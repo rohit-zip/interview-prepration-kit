@@ -458,7 +458,7 @@
           "n": 12,
           "title": "Binary Trees",
           "file": "content/dsa/12-binary-trees.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "binary-tree-inorder-traversal", "name": "Binary Tree Inorder Traversal", "diff": "E", "lc": "binary-tree-inorder-traversal", "num": 94, "pattern": "DFS traversal (recursive + iterative)", "tier": "core", "kind": "tutorial"},
             {"id": "binary-tree-level-order-traversal", "name": "Binary Tree Level Order Traversal", "diff": "M", "lc": "binary-tree-level-order-traversal", "num": 102, "pattern": "BFS level by level", "tier": "core", "kind": "tutorial"},
@@ -512,7 +512,7 @@
           "n": 13,
           "title": "Binary Search Trees",
           "file": "content/dsa/13-bst.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "insert-into-a-binary-search-tree", "name": "Insert into a Binary Search Tree", "diff": "M", "lc": "insert-into-a-binary-search-tree", "num": 701, "pattern": "BST walk + attach", "tier": "core", "kind": "tutorial"},
             {"id": "delete-node-in-a-bst", "name": "Delete Node in a BST", "diff": "M", "lc": "delete-node-in-a-bst", "num": 450, "pattern": "Successor replacement", "tier": "core", "kind": "tutorial"},
@@ -1120,8 +1120,24 @@
           "n": 4,
           "title": "Subqueries: scalar, IN, EXISTS, correlated",
           "file": "content/sql/04-subqueries.md",
-          "ready": false,
-          "planned": 14
+          "ready": true,
+          "planned": 14,
+          "questions": [
+            {"id": "sql-04-01", "name": "Above the company average salary", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-02", "name": "Each salary next to the company average", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-03", "name": "The highest-paid employee", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-04", "name": "Second highest salary", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-05", "name": "Employees in Bengaluru-based departments", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-06", "name": "Customers with a delivered UPI order (EXISTS)", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-07", "name": "Products nobody reviewed (NOT EXISTS)", "diff": "E", "kind": "sql"},
+            {"id": "sql-04-08", "name": "The NOT IN + NULL trap", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-09", "name": "Above their own department's average", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-10", "name": "Each customer's latest order", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-11", "name": "Departments paid above the company average", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-12", "name": "Averages of totals (subquery in FROM)", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-13", "name": "Students above their course average", "diff": "M", "kind": "sql"},
+            {"id": "sql-04-14", "name": "Customers who bought every product in a bundle", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-05",
@@ -1986,14 +2002,14 @@
           "n": 5,
           "title": "Exceptions: checked vs unchecked, try-with-resources",
           "file": "content/java/05-exceptions.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-06",
           "n": 6,
           "title": "Collections framework overview",
           "file": "content/java/06-collections-overview.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-07",

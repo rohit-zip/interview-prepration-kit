@@ -82,4 +82,6 @@ copied — every question links out to LeetCode.
   section tabs on topic pages, list-style question rows, one-question-at-a-time warm-ups, plain-English labels.
 - **Build 4:** DSA 9–11 (Linked List, Stack & Queue incl. monotonic, Sorting), Java Core chapter 4 (interfaces vs
   abstract classes), SQL chapter 3 (JOINs, incl. FULL OUTER, anti-join, ON vs WHERE). DSA 1–11 now fully built.
+- **Build 5:** DSA 12–13 (Binary Trees, BST — Phase 1's DSA topics 1–12 are complete), Java Core chapters 5–6
+  (Exceptions, Collections overview), SQL chapter 4 (Subqueries).
 - Next builds add 2–4 topics at a time in roadmap order.
