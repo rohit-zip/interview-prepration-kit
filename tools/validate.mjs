@@ -1,0 +1,322 @@
+#!/usr/bin/env node
+// Content validator. Run from the repo root:   node tools/validate.mjs [--no-java] [--no-sql] [path ...]
+// Checks: syllabus ids, directive syntax, every tutorial/practice/sql question of a ready topic has content,
+// quiz/card fields, SQL solutions run on their schema, Java blocks compile, no Devanagari text.
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const NO_JAVA = args.includes('--no-java');
+const NO_SQL = args.includes('--no-sql');
+// --part <file> <topicId>: check a partial file against a topic (missing-question checks skipped)
+const PARTS = [];
+for (let i = args.indexOf('--part'); i !== -1; i = args.indexOf('--part', i + 1)) {
+  PARTS.push({ file: path.resolve(args[i + 1]), topicId: args[i + 2] });
+  args.splice(i + 1, 2);
+}
+const ONLY = args.filter(a => !a.startsWith('--')).map(a => path.resolve(a));
+if (PARTS.length) ONLY.push('__none__');
+
+let errors = 0, warnings = 0;
+const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
+const warn = (where, msg) => { warnings++; console.log(`warn  ${where}: ${msg}`); };
+const rel = p => path.relative(ROOT, p);
+
+// ---------- directive parser (mirrors assets/js/app.js parseTopic) ----------
+const CALLOUTS = ['tip', 'note', 'warn', 'interview'];
+const TYPES = [...CALLOUTS, 'tutorial', 'practice', 'quiz', 'card', 'sql'];
+const FIELDS = {
+  practice: ['hint', 'approach'],
+  quiz: ['q', 'options', 'answer', 'explain'],
+  card: ['q', 'a'],
+  sql: ['schema', 'prompt', 'hint', 'solution', 'ordered', 'title'],
+};
+
+export function parseDirectives(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  const problems = [];
+  let fence = null;
+  let cur = null;
+  lines.forEach((line, i) => {
+    const fm = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fm) {
+      if (!fence) fence = fm[1];
+      else if (fm[1][0] === fence[0] && fm[1].length >= fence.length && line.trim() === fm[1]) fence = null;
+    }
+    if (!fence && !fm) {
+      const open = line.match(/^:::\s*([a-z-]+)(?:\s+(\S+))?\s*$/);
+      if (open && !cur) {
+        cur = { type: open[1], id: open[2] || null, line: i + 1, body: [] };
+        if (!TYPES.includes(cur.type)) problems.push(`line ${i + 1}: unknown directive "${cur.type}"`);
+        return;
+      }
+      if (line.trim() === ':::') {
+        if (!cur) problems.push(`line ${i + 1}: stray closing :::`);
+        else { blocks.push(cur); cur = null; }
+        return;
+      }
+      if (open && cur) problems.push(`line ${i + 1}: directive opened inside another (started line ${cur.line})`);
+    }
+    if (cur) cur.body.push(line);
+  });
+  if (cur) problems.push(`line ${cur.line}: directive "${cur.type}" never closed`);
+  if (fence) problems.push(`unclosed code fence`);
+  for (const b of blocks) {
+    b.text = b.body.join('\n').trim();
+    if (FIELDS[b.type]) b.fields = parseFields(b.body, FIELDS[b.type]);
+  }
+  return { blocks, problems };
+}
+
+function parseFields(lines, allowed) {
+  const out = {};
+  let key = null;
+  let fence = null;
+  for (const line of lines) {
+    const fm = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fm) {
+      if (!fence) fence = fm[1];
+      else if (fm[1][0] === fence[0] && line.trim() === fm[1]) fence = null;
+    }
+    const m = !fence && !fm && line.match(/^@([a-z]+)\b\s?(.*)$/);
+    if (m && allowed.includes(m[1])) {
+      key = m[1];
+      out[key] = m[2] ? [m[2]] : [];
+      continue;
+    }
+    if (key) out[key].push(line);
+  }
+  for (const k of Object.keys(out)) out[k] = out[k].join('\n').trim();
+  return out;
+}
+
+function codeBlocks(text) {
+  const lines = text.split('\n');
+  const res = [];
+  let cur = null;
+  lines.forEach((line, i) => {
+    const fm = line.match(/^(\s*)(`{3,}|~{3,})(.*)$/);
+    if (!cur && fm) { cur = { fence: fm[2], info: fm[3].trim(), line: i + 1, code: [] }; return; }
+    if (cur && fm && fm[2][0] === cur.fence[0] && fm[2].length >= cur.fence.length && fm[3].trim() === '') {
+      res.push({ ...cur, code: cur.code.join('\n') }); cur = null; return;
+    }
+    if (cur) cur.code.push(line);
+  });
+  return res;
+}
+
+// ---------- load syllabus ----------
+const syllabusPath = path.join(ROOT, 'data/syllabus.json');
+let syllabus;
+try { syllabus = JSON.parse(fs.readFileSync(syllabusPath, 'utf8')); }
+catch (e) { err('data/syllabus.json', e.message); process.exit(1); }
+
+const lcPath = path.join(ROOT, 'tools/lc-problems.json');
+const LC = fs.existsSync(lcPath) ? JSON.parse(fs.readFileSync(lcPath, 'utf8')) : null;
+
+const allIds = new Map();
+const topicIds = new Set();
+for (const track of syllabus.tracks) {
+  for (const t of track.topics) {
+    if (topicIds.has(t.id)) err('syllabus', `duplicate topic id ${t.id}`);
+    topicIds.add(t.id);
+    if (t.type === 'recap') {
+      for (const c of t.covers || []) if (!track.topics.some(x => x.id === c)) err('syllabus', `${t.id} covers unknown ${c}`);
+      continue;
+    }
+    for (const q of t.questions || []) {
+      if (!q.id || !q.name) err('syllabus', `question without id/name in ${t.id}`);
+      if (allIds.has(q.id)) err('syllabus', `duplicate question id ${q.id} (${t.id} and ${allIds.get(q.id).topic.id})`);
+      allIds.set(q.id, { q, topic: t, track });
+      if (q.lc && LC) {
+        const info = LC[q.lc];
+        if (!info) err('syllabus', `${q.id}: LeetCode slug "${q.lc}" not found in tools/lc-problems.json`);
+        else {
+          if (info[1] !== q.name) warn('syllabus', `${q.id}: name "${q.name}" differs from LeetCode title "${info[1]}"`);
+          if (info[3] && !q.premium) warn('syllabus', `${q.id}: premium problem not flagged`);
+        }
+      }
+    }
+  }
+}
+for (const c of syllabus.cheatsheets || []) {
+  if (!fs.existsSync(path.join(ROOT, c.file))) warn('syllabus', `cheat sheet file missing: ${c.file}`);
+}
+
+// ---------- check content files ----------
+const javaJobs = [];
+const sqlJobs = [];
+const schemaDir = path.join(ROOT, 'content/sql/schemas');
+const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)) : [];
+
+function checkCommon(file, text) {
+  const deva = text.match(/[ऀ-ॿ]+/);
+  if (deva) err(rel(file), `Devanagari text found ("${deva[0]}"). Use Roman-script Hinglish.`);
+  for (const b of codeBlocks(text)) {
+    const lang = b.info.split(/\s+/)[0];
+    if (lang === 'java' && !/\bnocheck\b/.test(b.info)) javaJobs.push({ file, line: b.line, code: b.code });
+  }
+}
+
+function checkTopic(track, topic, partFile = null) {
+  const file = partFile || path.join(ROOT, topic.file);
+  if (!partFile && ONLY.length && !ONLY.includes(file)) return;
+  if (!fs.existsSync(file)) { err(topic.id, `ready but file missing: ${topic.file}`); return; }
+  const text = fs.readFileSync(file, 'utf8');
+  checkCommon(file, text);
+  const where = rel(file);
+  const { blocks, problems } = parseDirectives(text);
+  problems.forEach(p => err(where, p));
+  const inTopic = new Map((topic.questions || []).map(q => [q.id, q]));
+  const seen = { tutorial: new Set(), practice: new Set(), sql: new Set() };
+  for (const b of blocks) {
+    const at = `${where}:${b.line}`;
+    if (['tutorial', 'practice', 'sql'].includes(b.type)) {
+      if (!b.id) { err(at, `${b.type} block needs an id`); continue; }
+      if (!inTopic.has(b.id)) { err(at, `${b.type} id "${b.id}" is not a question of ${topic.id}`); continue; }
+      if (seen[b.type].has(b.id)) err(at, `duplicate ${b.type} block for ${b.id}`);
+      seen[b.type].add(b.id);
+    }
+    if (b.type === 'tutorial') {
+      const need = ['Problem', 'Brute force', 'Optimal intuition', 'Dry run', 'Java code', 'Complexity', 'Common mistakes'];
+      const heads = [...b.text.matchAll(/^####\s+(.+)$/gm)].map(m => m[1]);
+      for (const n of need) if (!heads.some(h => h.toLowerCase().startsWith(n.toLowerCase()))) err(at, `tutorial ${b.id} missing "#### ${n}" section`);
+    }
+    if (b.type === 'practice') {
+      if (!b.fields.hint) err(at, `practice ${b.id} missing @hint`);
+      if (!b.fields.approach) err(at, `practice ${b.id} missing @approach`);
+    }
+    if (b.type === 'quiz') {
+      const f = b.fields;
+      const opts = (f.options || '').split('\n').filter(l => /^\s*[-*]\s+/.test(l));
+      const ans = parseInt(f.answer, 10);
+      if (!f.q) err(at, 'quiz missing @q');
+      if (opts.length < 2) err(at, 'quiz needs at least 2 options as a "- " list');
+      if (!(ans >= 1 && ans <= opts.length)) err(at, `quiz @answer "${f.answer}" out of range`);
+    }
+    if (b.type === 'card' && (!b.fields.q || !b.fields.a)) err(at, 'card needs @q and @a');
+    if (b.type === 'sql') {
+      const f = b.fields;
+      if (!f.prompt) err(at, `sql ${b.id} missing @prompt`);
+      if (!f.solution) err(at, `sql ${b.id} missing @solution`);
+      if (!schemas.includes(f.schema)) err(at, `sql ${b.id} unknown @schema "${f.schema}"`);
+      else if (f.solution) sqlJobs.push({ at, id: b.id, schema: f.schema, sql: f.solution });
+    }
+  }
+  if (partFile) return;
+  for (const q of topic.questions || []) {
+    if (q.kind === 'tutorial' && !seen.tutorial.has(q.id)) err(where, `missing tutorial block for ${q.id}`);
+    if (q.kind === 'practice' && track.id === 'dsa' && !seen.practice.has(q.id)) err(where, `missing practice block for ${q.id}`);
+    if (q.kind === 'sql' && !seen.sql.has(q.id)) err(where, `missing sql block for ${q.id}`);
+  }
+  const quizzes = blocks.filter(b => b.type === 'quiz').length;
+  const cards = blocks.filter(b => b.type === 'card').length;
+  if (track.id === 'dsa' && quizzes < 5) warn(where, `only ${quizzes} quiz questions (aim for 6–10)`);
+  if (track.kind === 'theory' && topic.type !== 'design' && cards < 8) warn(where, `only ${cards} flashcards (aim for 10–20)`);
+}
+
+for (const track of syllabus.tracks) {
+  for (const topic of track.topics) {
+    if (topic.ready && topic.file) checkTopic(track, topic);
+  }
+}
+for (const p of PARTS) {
+  const track = syllabus.tracks.find(t => t.topics.some(x => x.id === p.topicId));
+  if (!track) err('--part', `unknown topic ${p.topicId}`);
+  else if (!fs.existsSync(p.file)) err('--part', `missing file ${p.file}`);
+  else checkTopic(track, track.topics.find(x => x.id === p.topicId), p.file);
+}
+for (const c of syllabus.cheatsheets || []) {
+  const file = path.join(ROOT, c.file);
+  if (fs.existsSync(file) && (!ONLY.length || ONLY.includes(file))) {
+    const text = fs.readFileSync(file, 'utf8');
+    checkCommon(file, text);
+    parseDirectives(text).problems.forEach(p => err(rel(file), p));
+  }
+}
+
+// ---------- SQL ----------
+if (!NO_SQL && sqlJobs.length) {
+  const { DatabaseSync } = await import('node:sqlite');
+  const schemaSql = Object.fromEntries(schemas.map(s => [s, fs.readFileSync(path.join(schemaDir, s + '.sql'), 'utf8')]));
+  for (const j of sqlJobs) {
+    const db = new DatabaseSync(':memory:');
+    try {
+      db.exec(schemaSql[j.schema]);
+      const rows = db.prepare(j.sql.replace(/;\s*$/, '')).all();
+      if (!rows.length) warn(j.at, `sql ${j.id} solution returns 0 rows`);
+    } catch (e) {
+      err(j.at, `sql ${j.id} solution fails: ${e.message}`);
+    } finally { db.close(); }
+  }
+  console.log(`checked ${sqlJobs.length} SQL solutions`);
+}
+
+// ---------- Java ----------
+const STUBS = {
+  ListNode: `class ListNode { int val; ListNode next; ListNode() {} ListNode(int val) { this.val = val; } ListNode(int val, ListNode next) { this.val = val; this.next = next; } }`,
+  TreeNode: `class TreeNode { int val; TreeNode left; TreeNode right; TreeNode() {} TreeNode(int val) { this.val = val; } TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; } }`,
+  Node: `class Node { public int val; public Node next, random, left, right, prev, child; public List<Node> neighbors = new ArrayList<>(); public List<Node> children = new ArrayList<>(); public Node() {} public Node(int val) { this.val = val; } public Node(int val, ArrayList<Node> neighbors) { this.val = val; this.neighbors = neighbors; } public Node(int val, Node left, Node right, Node next) { this.val = val; this.left = left; this.right = right; this.next = next; } }`,
+  MountainArray: `interface MountainArray { int get(int index); int length(); }`,
+  GuessGame: `class GuessGame { int guess(int num) { return 0; } }`,
+  VersionControl: `class VersionControl { boolean isBadVersion(int version) { return false; } }`,
+  NestedInteger: `interface NestedInteger { boolean isInteger(); Integer getInteger(); List<NestedInteger> getList(); }`,
+};
+const IMPORTS = 'import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n';
+const DECL = /^\s*(?:(?:public|private|protected|final|abstract|static|sealed|non-sealed)\s+)*(class|interface|record|enum)\s+\w+/m;
+
+if (!NO_JAVA && javaJobs.length) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'javacheck-'));
+  const jobs = [];
+  javaJobs.forEach((j, i) => {
+    const hasDecl = DECL.test(j.code);
+    const code = j.code.replace(/^public\s+(?=(?:(?:final|abstract|sealed|non-sealed)\s+)*(?:class|interface|record|enum)\b)/gm, '');
+    const imports = /^\s*import\s/m.test(code) ? '' : IMPORTS;
+    const stubs = Object.entries(STUBS)
+      .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`(class|interface|record)\\s+${name}\\b`).test(code))
+      .map(([, s]) => s).join('\n');
+    const isDsa = j.file.includes(`${path.sep}content${path.sep}dsa${path.sep}`);
+    const opts = isDsa ? '--release\n21\n' : '--release\n25\n--enable-preview\n';
+    const variants = hasDecl
+      ? [`${imports}${code}\n${stubs}\n`]
+      : [`${IMPORTS}class Snippet { void run() throws Exception {\n${code}\n} }\n${stubs}\n`,
+         `${IMPORTS}class Snippet {\n${code}\n}\n${stubs}\n`];
+    variants.forEach((src, v) => {
+      const dir = path.join(tmp, `b${String(i).padStart(4, '0')}_${v}`);
+      fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'Snippet.java'), src);
+      fs.writeFileSync(path.join(dir, 'opts.txt'), opts);
+    });
+    jobs.push({ ...j, hasDecl, variants: variants.length, idx: i });
+  });
+  let out = '';
+  try {
+    out = execFileSync('java', [path.join(ROOT, 'tools/JavaCheck.java'), tmp], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  } catch (e) { out = (e.stdout || '') + (e.stderr || ''); }
+  const results = {};
+  let curDir = null;
+  for (const line of out.split('\n')) {
+    const m = line.match(/^(OK|FAIL) (b\d+_\d)$/);
+    if (m) { curDir = m[2]; results[curDir] = { ok: m[1] === 'OK', msg: '' }; }
+    else if (curDir && line.trim()) results[curDir].msg += line.trim() + '\n';
+  }
+  let compiled = 0;
+  for (const j of jobs) {
+    const keys = Array.from({ length: j.variants }, (_, v) => `b${String(j.idx).padStart(4, '0')}_${v}`);
+    const ok = keys.some(k => results[k]?.ok);
+    if (ok) { compiled++; continue; }
+    const msg = (results[keys[0]]?.msg || 'no result').split('\n').slice(0, 4).join(' | ');
+    if (j.hasDecl) err(`${rel(j.file)}:${j.line}`, `Java does not compile: ${msg}`);
+    else warn(`${rel(j.file)}:${j.line}`, `Java snippet does not compile (add "nocheck" if partial on purpose): ${msg}`);
+  }
+  console.log(`compiled ${compiled}/${jobs.length} Java blocks`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log(`\n${errors} error(s), ${warnings} warning(s)`);
+process.exit(errors ? 1 : 0);

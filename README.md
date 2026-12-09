@@ -1,0 +1,77 @@
+# FAANG Prep Kit
+
+A self-study website for SDE-2 / L4 interview prep (FAANG, Flipkart, PhonePe, Uber, Atlassian, Microsoft India…):
+tutorials, practice questions, an in-browser SQL playground and a progress tracker with spaced repetition.
+Explanations are in Roman-script Hinglish; code is Java.
+
+**Plain static site** — vanilla HTML/CSS/JS, no build step, no backend. Progress lives in your browser's
+`localStorage` (use **Settings → Export** for backups).
+
+## Tracks
+
+| Track | What's inside |
+|---|---|
+| 🧩 DSA | 27 topics, **691 LeetCode questions** (326 ⭐ core, 161 tutorial walkthroughs), 8 recap checkpoints |
+| 🗄️ SQL | SQLite playground (sql.js), 15 chapters, ~150 graded queries planned + LeetCode SQL 50 |
+| 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
+| 📐 LLD & Design Patterns | OOP, SOLID, 18 patterns, 20 machine-coding problems |
+| ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
+
+Features: dashboard with today's plan, streak and 28-week roadmap · soft-lock warnings · revision queue
+(Easy / Struggled / Couldn't → 21 / 7 / 3 days, gap doubles on each easy review) · recap checkpoints without topic
+labels · warm-up quiz before each topic · per-question notes and timer · Ctrl+K search · dark mode ·
+45-minute DSA and system-design mocks · printable cheat sheets · export/import.
+
+## Run locally
+
+The site loads content with `fetch`, so open it through a web server (not `file://`):
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+## Deploy (GitHub Pages)
+
+Settings → Pages → Build and deployment → **Deploy from a branch** → `main` / `(root)` → Save.
+The `.nojekyll` file keeps GitHub from converting the Markdown content files to HTML.
+
+## Layout
+
+```
+index.html                  shell
+assets/css/app.css
+assets/js/app.js            router, sidebar, dashboard, tracker, revision queue, search, mocks
+assets/js/sql-playground.js sql.js loader, exercise checker, schema browser
+data/syllabus.json          every track → topics → questions (ids, names, tiers, links); "ready" marks built topics
+content/<track>/NN-*.md     one Markdown file per topic, fetched on demand
+content/sql/schemas/*.sql   sample databases: company, shop, school, activity
+cheatsheets/*.md            one printable sheet per area
+docs/CONTENT_FORMAT.md      how topic files are written (directives for tutorials, practice, quiz, cards, SQL)
+tools/validate.mjs          content checker
+```
+
+## Adding content
+
+1. Write `content/<track>/<file>.md` following [`docs/CONTENT_FORMAT.md`](docs/CONTENT_FORMAT.md).
+2. Set `"ready": true` for that topic in `data/syllabus.json`.
+3. Run the checker (Node 22+, JDK 21+):
+
+```bash
+node tools/validate.mjs            # everything
+node tools/validate.mjs <file.md>  # one file
+```
+
+It checks question ids against the syllabus, required tutorial sections, hint/approach for every practice question,
+quiz/card fields, that every SQL solution runs on its schema, that every Java block compiles (DSA code at
+`--release 21`, like LeetCode), LeetCode slugs, and that no Devanagari slipped in.
+
+`tools/lc-problems.json` is a slug → title/difficulty index used only for link validation, derived from the
+public [doocs/leetcode](https://github.com/doocs/leetcode) dataset (CC BY-SA 4.0). Problem statements are never
+copied — every question links out to LeetCode.
+
+## Build status
+
+- **Build 1:** shell + full syllabus; content for DSA 1–2, SQL Basics (+ LeetCode SQL 50 guide), HLD chapter 1,
+  Java Core chapter 1, and 7 cheat sheets.
+- Next builds add 2–4 topics at a time in roadmap order.
