@@ -1,0 +1,8 @@
+# IDE
+.idea/
+
+# Local AI assistant notes
+CLAUDE.md
+
+# OS
+.DS_Store
