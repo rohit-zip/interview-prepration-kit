@@ -87,4 +87,7 @@ copied — every question links out to LeetCode.
 - **Build 6:** start of Phase 2 — DSA 14–15 (Heap / Priority Queue, Intervals & Sweep Line), Multithreading
   chapters 1–2 (threads & lifecycle; synchronized, wait/notify), SQL chapter 5 (CASE, NULL handling, string & date
   functions). SQL grader: row order is checked only for an ORDER BY in the outermost query.
+- **Build 7:** DSA 16–17 (Greedy, Backtracking — recap 6 now covers fully built topics), Multithreading chapter 3
+  (volatile, JMM & happens-before), LLD chapter 1 (OOP fundamentals — LLD track started), SQL chapter 6
+  (set operations).
 - Next builds add 2–4 topics at a time in roadmap order.

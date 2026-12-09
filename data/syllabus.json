@@ -612,7 +612,7 @@
           "n": 16,
           "title": "Greedy",
           "file": "content/dsa/16-greedy.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "assign-cookies", "name": "Assign Cookies", "diff": "E", "lc": "assign-cookies", "num": 455, "pattern": "Sort both + match smallest", "tier": "core", "kind": "tutorial"},
             {"id": "jump-game", "name": "Jump Game", "diff": "M", "lc": "jump-game", "num": 55, "pattern": "Track farthest reach", "tier": "core", "kind": "tutorial"},
@@ -651,7 +651,7 @@
           "n": 17,
           "title": "Backtracking",
           "file": "content/dsa/17-backtracking.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "subsets", "name": "Subsets", "diff": "M", "lc": "subsets", "num": 78, "pattern": "Include / exclude", "tier": "core", "kind": "tutorial"},
             {"id": "subsets-ii", "name": "Subsets II", "diff": "M", "lc": "subsets-ii", "num": 90, "pattern": "Sort + skip duplicates", "tier": "core", "kind": "tutorial"},
@@ -1168,8 +1168,18 @@
           "n": 6,
           "title": "Set operations: UNION, INTERSECT, EXCEPT",
           "file": "content/sql/06-set-operations.md",
-          "ready": false,
-          "planned": 8
+          "ready": true,
+          "planned": 8,
+          "questions": [
+            {"id": "sql-06-01", "name": "Every city we have a presence in (UNION)", "diff": "E", "kind": "sql"},
+            {"id": "sql-06-02", "name": "UNION vs UNION ALL", "diff": "E", "kind": "sql"},
+            {"id": "sql-06-03", "name": "Cities with both staff and an office (INTERSECT)", "diff": "E", "kind": "sql"},
+            {"id": "sql-06-04", "name": "Department offices with no local staff (EXCEPT)", "diff": "E", "kind": "sql"},
+            {"id": "sql-06-05", "name": "Sort and limit a combined result", "diff": "M", "kind": "sql"},
+            {"id": "sql-06-06", "name": "Labelled rows from two queries", "diff": "M", "kind": "sql"},
+            {"id": "sql-06-07", "name": "Customers who ordered in 2024 but not in 2025", "diff": "M", "kind": "sql"},
+            {"id": "sql-06-08", "name": "Ordered-but-unreviewed vs reviewed-but-unordered products", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-07",
@@ -1745,7 +1755,7 @@
           "n": 1,
           "title": "OOP fundamentals: the 4 pillars in Java",
           "file": "content/lld/01-oop.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-02",
@@ -2133,7 +2143,7 @@
           "n": 3,
           "title": "volatile, JMM & happens-before",
           "file": "content/mt/03-volatile-jmm.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-04",
