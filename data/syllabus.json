@@ -341,7 +341,7 @@
           "n": 9,
           "title": "Linked List",
           "file": "content/dsa/09-linked-list.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "reverse-linked-list", "name": "Reverse Linked List", "diff": "E", "lc": "reverse-linked-list", "num": 206, "pattern": "Iterative 3-pointer reversal", "tier": "core", "kind": "tutorial"},
             {"id": "middle-of-the-linked-list", "name": "Middle of the Linked List", "diff": "E", "lc": "middle-of-the-linked-list", "num": 876, "pattern": "Slow & fast pointers", "tier": "core", "kind": "tutorial"},
@@ -385,7 +385,7 @@
           "n": 10,
           "title": "Stack & Queue (incl. Monotonic)",
           "file": "content/dsa/10-stack-queue.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "valid-parentheses", "name": "Valid Parentheses", "diff": "E", "lc": "valid-parentheses", "num": 20, "pattern": "Stack matching", "tier": "core", "kind": "tutorial"},
             {"id": "min-stack", "name": "Min Stack", "diff": "M", "lc": "min-stack", "num": 155, "pattern": "Stack with running min", "tier": "core", "kind": "tutorial"},
@@ -437,7 +437,7 @@
           "n": 11,
           "title": "Sorting Algorithms",
           "file": "content/dsa/11-sorting.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "sort-an-array", "name": "Sort an Array", "diff": "M", "lc": "sort-an-array", "num": 912, "pattern": "Merge sort / quick sort / heap sort", "tier": "core", "kind": "tutorial"},
             {"id": "largest-number", "name": "Largest Number", "diff": "M", "lc": "largest-number", "num": 179, "pattern": "Custom comparator", "tier": "core", "kind": "tutorial"},
@@ -1092,8 +1092,28 @@
           "n": 3,
           "title": "JOINs: inner, left, right, full, self, cross",
           "file": "content/sql/03-joins.md",
-          "ready": false,
-          "planned": 18
+          "ready": true,
+          "planned": 18,
+          "questions": [
+            {"id": "sql-03-01", "name": "Employees with their department name", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-02", "name": "Keep employees who have no department", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-03", "name": "Departments with no employees", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-04", "name": "Headcount per department, including empty ones", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-05", "name": "Each employee and their manager", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-06", "name": "Employees who earn more than their manager", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-07", "name": "Who works on which project", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-08", "name": "Project hours per department", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-09", "name": "Customers who never ordered", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-10", "name": "Order totals with customer names", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-11", "name": "Revenue per category", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-12", "name": "Products that were never ordered", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-13", "name": "Who referred whom", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-14", "name": "Students and the courses they take", "diff": "E", "kind": "sql"},
+            {"id": "sql-03-15", "name": "Unmatched courses and teachers (FULL OUTER JOIN)", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-16", "name": "Average score per teacher", "diff": "M", "kind": "sql"},
+            {"id": "sql-03-17", "name": "Student–course pairs with no enrollment (CROSS JOIN)", "diff": "H", "kind": "sql"},
+            {"id": "sql-03-18", "name": "Filter in ON vs in WHERE", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-04",
@@ -1959,7 +1979,7 @@
           "n": 4,
           "title": "OOP in Java: interfaces vs abstract classes",
           "file": "content/java/04-interfaces-abstract.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-05",

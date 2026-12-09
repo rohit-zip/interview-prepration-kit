@@ -80,4 +80,6 @@ copied — every question links out to LeetCode.
 - **Build 3:** DSA 6–8 (Strings, Binary Search, Recursion), Java Core chapter 3 (equals/hashCode), SQL chapter 2
   (Aggregates, GROUP BY & HAVING). UI redesign: calmer type-led layout (Inter), line icons instead of emoji,
   section tabs on topic pages, list-style question rows, one-question-at-a-time warm-ups, plain-English labels.
+- **Build 4:** DSA 9–11 (Linked List, Stack & Queue incl. monotonic, Sorting), Java Core chapter 4 (interfaces vs
+  abstract classes), SQL chapter 3 (JOINs, incl. FULL OUTER, anti-join, ON vs WHERE). DSA 1–11 now fully built.
 - Next builds add 2–4 topics at a time in roadmap order.
