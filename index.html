@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FAANG Prep Kit</title>
   <meta name="description" content="Self-study interview prep: DSA, SQL, System Design, LLD, Java, Spring Boot, JS/React and more — with a progress tracker and spaced repetition.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' font-weight='800' fill='white' text-anchor='middle'%3EFP%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101828'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='800' fill='white' text-anchor='middle'%3EFP%3C/text%3E%3C/svg%3E">
   <script>
     // Apply the theme before first paint to avoid a flash.
     (function () {
@@ -17,13 +17,16 @@
       } catch (e) { document.documentElement.dataset.theme = 'light'; }
     })();
   </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" id="hljs-light" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css">
   <link rel="stylesheet" id="hljs-dark" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github-dark.min.css">
 </head>
 <body>
   <div class="layout">
-    <aside class="sidebar" id="sidebar" aria-label="Tracks">
+    <aside class="sidebar" id="sidebar" aria-label="Navigation">
       <div class="sidebar-head">
         <a class="brand" href="#/"><span class="brand-mark">FP</span><span>FAANG Prep Kit</span></a>
       </div>
@@ -32,11 +35,11 @@
     <div class="scrim" id="scrim"></div>
     <div class="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"></button>
         <div class="crumbs" id="crumbs"></div>
-        <button class="timer-chip" id="timerChip" hidden title="Mock interview running"></button>
-        <button class="icon-btn search-btn" id="searchBtn" aria-label="Search (Ctrl+K)"><span class="sb-text">🔎 Search…</span><kbd>Ctrl K</kbd></button>
-        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="timer-chip" id="timerChip" hidden title="Mock interview in progress"></button>
+        <button class="search-trigger" id="searchBtn" aria-label="Search (Ctrl+K)"><span class="st-text">Search</span><kbd>Ctrl K</kbd></button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
       </header>
       <main class="content" id="view" tabindex="-1">
         <div class="empty">Loading…</div>

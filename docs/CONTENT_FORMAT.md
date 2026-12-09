@@ -16,6 +16,8 @@ file only when the topic is opened. Adding a topic never needs a change to the s
   > Sliding window ka simple funda: jab question mein "contiguous subarray" ya "substring" ke saath longest/max/min
   > bole, toh do pointers lo. Right pointer window badhata hai, left pointer tab sikodta hai jab condition toot jaaye.
 - **Never copy LeetCode problem statements.** Summarise the problem in your own words (2–4 lines) and link out.
+- **No decorative emoji** in headings or prose. Plain ✓ / ✗ inside a comparison table is fine when it helps.
+- The site's own buttons and labels are in plain English; the explanations inside topic files are Hinglish.
 
 ## 2. File layout
 

@@ -28,7 +28,7 @@
         const s = document.createElement('script');
         s.src = CDN + 'sql-wasm.js';
         s.onload = () => window.initSqlJs({ locateFile: f => CDN + f }).then(resolve, reject);
-        s.onerror = () => reject(new Error('sql.js CDN se load nahi hua. Internet check karo aur page refresh karo.'));
+        s.onerror = () => reject(new Error('Could not load sql.js from the CDN. Check your connection and refresh.'));
         document.head.appendChild(s);
       }).catch(e => { sqlPromise = null; throw e; });
     }
@@ -38,7 +38,7 @@
   function schemaText(name) {
     if (!schemaTextCache[name]) {
       schemaTextCache[name] = fetch(`content/sql/schemas/${name}.sql`).then(r => {
-        if (!r.ok) throw new Error(`Schema "${name}" load nahi hua (HTTP ${r.status})`);
+        if (!r.ok) throw new Error(`Could not load the "${name}" database (HTTP ${r.status})`);
         return r.text();
       }).catch(e => { delete schemaTextCache[name]; throw e; });
     }
@@ -104,10 +104,10 @@
 
   function compare(user, exp, ordered) {
     if (user.columns.length !== exp.columns.length) {
-      return { ok: false, reason: `Columns ki sankhya match nahi hui: expected ${exp.columns.length} (${exp.columns.join(', ')}), tumhare ${user.columns.length}.` };
+      return { ok: false, reason: `Expected ${exp.columns.length} columns (${exp.columns.join(', ')}), got ${user.columns.length}.` };
     }
     if (user.rows.length !== exp.rows.length) {
-      return { ok: false, reason: `Rows ki sankhya alag hai: expected ${exp.rows.length}, tumhare ${user.rows.length}.` };
+      return { ok: false, reason: `Expected ${exp.rows.length} rows, got ${user.rows.length}.` };
     }
     const u = user.rows.map(rowKey);
     const e = exp.rows.map(rowKey);
@@ -118,7 +118,7 @@
         const sameSet = [...u].sort().join('\n') === [...e].sort().join('\n');
         return {
           ok: false, badRows: bad,
-          reason: sameSet ? 'Rows sahi hain, par order galat hai. ORDER BY (aur tie-breaker) check karo.' : `Row ${bad[0] + 1} se values match nahi ho rahi.`,
+          reason: sameSet ? 'The rows are right but the order is not. Check ORDER BY and the tie-breaker.' : `Values differ from row ${bad[0] + 1} onwards.`,
         };
       }
     } else {
@@ -129,15 +129,15 @@
         const c = count.get(k);
         if (c) count.set(k, c - 1); else bad.push(i);
       });
-      if (bad.length) return { ok: false, badRows: bad, reason: `${bad.length} row(s) expected output mein nahi hain (highlighted).` };
+      if (bad.length) return { ok: false, badRows: bad, reason: `${bad.length} highlighted row(s) are not in the expected output.` };
     }
     const sameNames = user.columns.every((c, i) => String(c).toLowerCase() === String(exp.columns[i]).toLowerCase());
-    return { ok: true, note: sameNames ? '' : `Values sahi hain. (Column names alag hain: expected ${exp.columns.join(', ')} — interview mein question ke naam use karna.)` };
+    return { ok: true, note: sameNames ? '' : `Column names differ (expected ${exp.columns.join(', ')}) — use the names the question asks for in an interview.` };
   }
 
   function tableHTML(res, opts = {}) {
     const limit = opts.limit || 200;
-    if (!res.columns.length) return `<div class="sql-msg info">Query chali, koi rows return nahi hui${res.changes ? ` (${res.changes} row(s) modified)` : ''}.</div>`;
+    if (!res.columns.length) return `<div class="sql-msg info">Query ran and returned no rows${res.changes ? ` (${res.changes} row(s) modified)` : ''}.</div>`;
     const bad = new Set(opts.badRows || []);
     const head = res.columns.map(c => `<th>${esc(c)}</th>`).join('');
     const body = res.rows.slice(0, limit).map((r, i) =>
@@ -151,11 +151,11 @@
 
   async function schemaPanelHTML(name) {
     const info = await schemaInfo(name);
-    return `<div class="small muted" style="margin-bottom:8px">Schema <b>${esc(name)}</b> · table pe "Preview" dabao rows dekhne ke liye.</div>
+    return `<div class="small muted" style="margin-bottom:10px">Database <b>${esc(name)}</b> · "Preview" se kisi bhi table ki rows dekho.</div>
       <div class="schema-tables">${info.map(t => `
         <div class="schema-table">
-          <div class="st-name"><span>${esc(t.name)}</span><button class="btn sm ghost" data-preview="${esc(t.name)}">Preview (${t.count})</button></div>
-          <ul>${t.cols.map(c => `<li>${c.pk ? '<b>' : ''}${esc(c.name)}${c.pk ? ' 🔑</b>' : ''} <span class="faint">${esc(c.type)}</span></li>`).join('')}</ul>
+          <div class="st-name"><span>${esc(t.name)}</span><button class="btn xs ghost" data-preview="${esc(t.name)}">Preview · ${t.count}</button></div>
+          <ul>${t.cols.map(c => `<li>${c.pk ? '<b>' : ''}${esc(c.name)}${c.pk ? '</b><span class="pk">PK</span>' : ''} <span class="faint">${esc(c.type)}</span></li>`).join('')}</ul>
         </div>`).join('')}</div>
       <div class="schema-preview" style="margin-top:10px"></div>`;
   }
@@ -192,22 +192,22 @@
     const draft = (hooks.getDraft && hooks.getDraft(ex.id)) || '';
     const ordered = ex.ordered != null ? ex.ordered : isOrdered(ex.solution);
     el.innerHTML = `
-      <div class="md sql-prompt">${ex.promptHtml}</div>
-      <div class="row wrap small muted" style="margin:6px 0 8px">
-        <span>Schema: <b>${esc(ex.schema)}</b> · ${ordered ? 'row order <b>matter karta hai</b>' : 'row order matter nahi karta'}</span>
-        <button class="btn sm ghost" data-a="schema">📋 Tables dekho</button>
+      <div class="prose sql-prompt">${ex.promptHtml}</div>
+      <div class="sql-meta">
+        <span>Database <b>${esc(ex.schema)}</b></span><span>·</span><span>${ordered ? 'Row order <b>is checked</b>' : 'Row order is not checked'}</span>
+        <button class="btn xs" data-a="schema">Show tables</button>
       </div>
       <div class="schema-panel" hidden></div>
       <textarea class="sql-editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="-- Apni query yahan likho, phir Ctrl/⌘ + Enter">${esc(draft)}</textarea>
       <div class="sql-actions">
-        <button class="btn primary" data-a="run">▶ Run</button>
-        <button class="btn" data-a="check">✓ Check answer</button>
+        <button class="btn" data-a="run">Run</button>
+        <button class="btn primary" data-a="check">Check answer</button>
         <button class="btn ghost" data-a="expected">Expected output</button>
-        ${ex.hintHtml ? '<button class="btn ghost" data-a="hint">💡 Hint</button>' : ''}
-        <button class="btn ghost" data-a="solution">🔑 Solution</button>
-        <span class="hint-k">Ctrl/⌘+Enter run · +Shift check</span>
+        ${ex.hintHtml ? '<button class="btn ghost" data-a="hint">Hint</button>' : ''}
+        <button class="btn ghost" data-a="solution">Solution</button>
+        <span class="kbd-hint">Ctrl/⌘ Enter runs · add Shift to check</span>
       </div>
-      <div class="sql-hint callout tip" hidden><div class="c-head">Hint</div><div class="md">${ex.hintHtml || ''}</div></div>
+      <div class="sql-hint callout tip prose" style="max-width:none" hidden><div class="c-head">Hint</div>${ex.hintHtml || ''}</div>
       <div class="sql-solution" hidden></div>
       <div class="sql-out"></div>`;
     const ta = el.querySelector('.sql-editor');
@@ -218,26 +218,26 @@
 
     ta.addEventListener('input', () => hooks.setDraft && hooks.setDraft(ex.id, ta.value));
     const doRun = async () => {
-      if (!ta.value.trim()) { out.innerHTML = '<div class="sql-msg info">Pehle query likho 🙂</div>'; return; }
+      if (!ta.value.trim()) { out.innerHTML = '<div class="sql-msg info">Write a query first.</div>'; return; }
       out.innerHTML = '<div class="sql-msg info">Running…</div>';
       try { out.innerHTML = tableHTML(await run(ex.schema, ta.value)); }
       catch (e) { out.innerHTML = errHTML(e); }
     };
     const doCheck = async () => {
-      if (!ta.value.trim()) { out.innerHTML = '<div class="sql-msg info">Pehle query likho 🙂</div>'; return; }
+      if (!ta.value.trim()) { out.innerHTML = '<div class="sql-msg info">Write a query first.</div>'; return; }
       out.innerHTML = '<div class="sql-msg info">Checking…</div>';
       let user;
       try { user = await run(ex.schema, ta.value); } catch (e) { out.innerHTML = errHTML(e); return; }
       let exp;
-      try { exp = await getExpected(); } catch (e) { out.innerHTML = errHTML('Reference solution fail hua: ' + e.message); return; }
+      try { exp = await getExpected(); } catch (e) { out.innerHTML = errHTML('The reference solution failed: ' + e.message); return; }
       const r = compare(user, exp, ordered);
       if (r.ok) {
-        out.innerHTML = `<div class="sql-msg ok">✅ Sahi jawab! ${esc(r.note)}</div>` + tableHTML(user, { title: 'Tumhara output' });
+        out.innerHTML = `<div class="sql-msg ok">Correct. ${esc(r.note)}</div>` + tableHTML(user, { title: 'Your output' });
         hooks.onCorrect && hooks.onCorrect(ex.id, el);
       } else {
-        out.innerHTML = `<div class="sql-msg bad">❌ Abhi match nahi hua. ${esc(r.reason)}</div>`
-          + tableHTML(user, { title: 'Tumhara output', badRows: r.badRows })
-          + `<details class="reveal" style="margin-top:10px"><summary>Expected output dekho</summary><div style="padding:0 10px 10px">${tableHTML(exp)}</div></details>`;
+        out.innerHTML = `<div class="sql-msg bad"><b>Not yet.</b> ${esc(r.reason)}</div>`
+          + tableHTML(user, { title: 'Your output', badRows: r.badRows })
+          + `<details class="disclosure" style="margin-top:12px"><summary>Show expected output</summary><div style="padding:0 14px 14px">${tableHTML(exp)}</div></details>`;
       }
     };
     wireEditor(ta, doRun, doCheck);
@@ -254,8 +254,8 @@
       else if (a === 'solution') {
         const box = el.querySelector('.sql-solution');
         if (box.hidden) {
-          box.innerHTML = `<div class="md"><pre><code class="language-sql">${esc(ex.solution)}</code></pre></div>
-            <div class="small muted" style="margin:-6px 0 10px">Solution dekh ke solve kiya? Toh rating mein "Couldn't" choose karna — revision jaldi aayega.</div>`;
+          box.innerHTML = `<div class="prose" style="max-width:none"><pre><code class="language-sql">${esc(ex.solution)}</code></pre></div>
+            <div class="small muted" style="margin:-6px 0 12px">Solution dekh ke solve kiya? Rating mein "Couldn't solve" choose karna — revision jaldi aayegi.</div>`;
           const code = box.querySelector('code');
           if (window.hljs) try { window.hljs.highlightElement(code); } catch (_) { /* ignore */ }
         }
@@ -276,19 +276,19 @@
     el.innerHTML = `
       <div class="pg-layout">
         <div>
-          <div class="row wrap" style="margin-bottom:10px">
+          <div class="row wrap" style="margin-bottom:12px">
             <label class="small muted" for="pgSchema">Database</label>
-            <select id="pgSchema">${SCHEMAS.map(s => `<option value="${s.id}"${s.id === schema0 ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select>
+            <select id="pgSchema" style="flex:1;max-width:480px">${SCHEMAS.map(s => `<option value="${s.id}"${s.id === schema0 ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select>
           </div>
           <textarea class="sql-editor" style="min-height:200px" spellcheck="false" autocapitalize="off">${esc(opts.initial || 'SELECT first_name, last_name, salary\nFROM employees\nORDER BY salary DESC\nLIMIT 5;')}</textarea>
           <div class="sql-actions">
-            <button class="btn primary" data-a="run">▶ Run</button>
+            <button class="btn primary" data-a="run">Run query</button>
             <button class="btn ghost" data-a="clear">Clear</button>
-            <span class="hint-k">Ctrl/⌘ + Enter = Run · har run fresh database pe chalta hai</span>
+            <span class="kbd-hint">Ctrl/⌘ Enter runs · every run uses a fresh database</span>
           </div>
           <div class="sql-out"></div>
         </div>
-        <div class="schema-panel" style="margin:0"></div>
+        <div class="schema-panel pg-side" style="margin:0"></div>
       </div>`;
     const ta = el.querySelector('.sql-editor');
     const out = el.querySelector('.sql-out');
@@ -302,10 +302,10 @@
       side.innerHTML = '<div class="small muted">Loading…</div>';
       try {
         const info = await schemaInfo(sel.value);
-        side.innerHTML = `<div class="card-title">Tables</div>` + info.map(t => `
+        side.innerHTML = `<div class="strong small" style="margin-bottom:10px">Tables</div>` + info.map(t => `
           <div class="schema-table" style="margin-bottom:8px">
-            <div class="st-name"><span>${esc(t.name)}</span><button class="btn sm ghost" data-q="${esc(t.name)}">Query (${t.count})</button></div>
-            <ul>${t.cols.map(c => `<li>${c.pk ? '<b>' : ''}${esc(c.name)}${c.pk ? ' 🔑</b>' : ''} <span class="faint">${esc(c.type)}</span></li>`).join('')}</ul>
+            <div class="st-name"><span>${esc(t.name)}</span><button class="btn xs ghost" data-q="${esc(t.name)}">Query · ${t.count}</button></div>
+            <ul>${t.cols.map(c => `<li>${c.pk ? '<b>' : ''}${esc(c.name)}${c.pk ? '</b><span class="pk">PK</span>' : ''} <span class="faint">${esc(c.type)}</span></li>`).join('')}</ul>
           </div>`).join('');
       } catch (e) { side.innerHTML = errHTML(e); }
     };

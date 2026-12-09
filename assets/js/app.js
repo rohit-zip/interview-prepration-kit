@@ -75,7 +75,7 @@
   }
   const persist = debounce(() => {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { toast('⚠️ Progress save nahi hua: ' + e.message); }
+    catch (e) { toast('Could not save progress: ' + e.message); }
   }, 120);
   const save = () => persist();
   function bump() { const d = today(); S.activity[d] = (S.activity[d] || 0) + 1; }
@@ -116,7 +116,6 @@
     const { track, idx } = TOPICS[t.id];
     return track.topics[idx + 1] || null;
   }
-  const topicNumLabel = t => t.type === 'recap' ? '↻' : (t.type === 'design' ? '◆' : pad(t.n));
 
   /* =========================================================================
    * Content fetching and parsing
@@ -138,7 +137,7 @@
     return parsedCache.get(t.id);
   }
 
-  const CALLOUT_TITLES = { tip: '💡 Tip', note: '📝 Note', warn: '⚠️ Dhyan do', interview: '🎯 Interview angle' };
+  const CALLOUT_TITLES = { tip: 'Tip', note: 'Note', warn: 'Watch out', interview: 'Interview angle' };
   const FIELD_KEYS = {
     practice: ['hint', 'approach'],
     quiz: ['q', 'options', 'answer', 'explain'],
@@ -320,12 +319,12 @@
     if (track.kind === 'dsa') {
       let d = 0, n = 0, c = 0, cd = 0;
       ts.forEach(t => { const s = topicStats(t); d += s.done; n += s.total; c += s.core || 0; cd += s.coreDone || 0; });
-      return { pct: n ? Math.round(d * 100 / n) : 0, label: `${d}/${n} solved · core ${cd}/${c}`, done: d, total: n };
+      return { pct: n ? Math.round(d * 100 / n) : 0, label: `${d} of ${n} solved · core ${cd} of ${c}`, done: d, total: n };
     }
     const stats = ts.map(topicStats);
     const avg = stats.reduce((a, s) => a + s.pct, 0) / (stats.length || 1);
     const full = stats.filter(s => s.pct === 100).length;
-    return { pct: Math.round(avg), label: `${full}/${ts.length} topics complete` };
+    return { pct: Math.round(avg), label: `${full} of ${ts.length} topics complete` };
   }
 
   function pendingCount(t) {
@@ -423,14 +422,60 @@
   }
   function describeNext(track) {
     const n = nextFor(track);
-    if (!n) return { text: 'Track complete 🎉', href: `#/track/${track.id}` };
+    if (!n) return { text: 'Track complete', href: `#/track/${track.id}` };
     if (n.q) return { text: n.q.name, sub: n.topic.title, href: `#/topic/${n.topic.id}?q=${encodeURIComponent(n.q.id)}` };
-    if (n.recap) return { text: n.topic.title, sub: 'Recap checkpoint', href: `#/topic/${n.topic.id}` };
-    return { text: n.topic.title, sub: n.soon ? 'Content agle build mein' : 'Chapter', href: `#/topic/${n.topic.id}` };
+    if (n.recap) return { text: n.topic.title.replace('Recap ', ''), sub: 'Checkpoint', href: `#/topic/${n.topic.id}` };
+    return { text: n.topic.title, sub: n.soon ? 'Coming in a later build' : 'Chapter', href: `#/topic/${n.topic.id}` };
   }
 
   /* =========================================================================
-   * UI helpers: toast, modal, popover
+   * Icons (inline SVG, 24px grid, stroke = currentColor)
+   * ========================================================================= */
+  const ICON_PATHS = {
+    home: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>',
+    repeat: '<path d="M4 11.5a8 8 0 0 1 13.7-5.2L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12.5a8 8 0 0 1-13.7 5.2L4 15.5"/><path d="M4 20v-4.5h4.5"/>',
+    code: '<path d="m8.5 7-5 5 5 5"/><path d="m15.5 7 5 5-5 5"/>',
+    database: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/>',
+    network: '<rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="3" y="16" width="6" height="5" rx="1.2"/><rect x="15" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/>',
+    shapes: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><circle cx="17" cy="7" r="3.5"/><path d="M7 13.5l3.8 6.5H3.2z"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    coffee: '<path d="M4 9h12.5v4.5a5 5 0 0 1-5 5h-2.5a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.2a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8 3.5v2.5M12 3.5v2.5"/>',
+    threads: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.6" fill="currentColor"/><circle cx="15.5" cy="12" r="1.6" fill="currentColor"/><circle cx="10.5" cy="18" r="1.6" fill="currentColor"/>',
+    leaf: '<path d="M5 19.5C5 11 10 5 20 4c-.6 10.4-6.6 15.5-15 15.5z"/><path d="M5 19.5 13.5 11"/>',
+    braces: '<path d="M9 4H8a2 2 0 0 0-2 2v3.5a2.5 2.5 0 0 1-2 2.5 2.5 2.5 0 0 1 2 2.5V18a2 2 0 0 0 2 2h1"/><path d="M15 4h1a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 0 2 2.5 2.5 2.5 0 0 0-2 2.5V18a2 2 0 0 1-2 2h-1"/>',
+    atom: '<circle cx="12" cy="12" r="1.5" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>',
+    toolbox: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 13.5h18"/>',
+    message: '<path d="M4 5.5h16v11H9.5L4 20.5z"/><path d="M8 10h8M8 13h5"/>',
+    file: '<path d="M6.5 3h7.5l4 4v14h-11.5z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/>',
+    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2"/><path d="M10 2.5h4"/>',
+    terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7.5 9.5 3 2.5-3 2.5"/><path d="M13 15h3.5"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    moon: '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/>',
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    external: '<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    chevron: '<path d="m9.5 6 6 6-6 6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    arrow: '<path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/>',
+    play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    alert: '<path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 16.8h.01"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',
+    layers: '<path d="m12 3.5 9 4.5-9 4.5L3 8z"/><path d="m3 12.5 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>',
+    circle: '<circle cx="12" cy="12" r="7.5"/>',
+    download: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
+    upload: '<path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9"/><path d="M5 19.5h14"/>',
+    printer: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  };
+  function icon(name, cls = '') {
+    const p = ICON_PATHS[name];
+    return p ? `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>` : '';
+  }
+  const trackIcon = track => icon(track.icon || 'book');
+
+  /* =========================================================================
+   * UI helpers: toast, popover, modal
    * ========================================================================= */
   function toast(msg, ms = 2600) {
     const t = document.createElement('div');
@@ -446,22 +491,23 @@
     closePopover();
     popEl = document.createElement('div');
     popEl.className = 'popover';
+    popEl.setAttribute('role', 'dialog');
     popEl.innerHTML = html;
     document.body.appendChild(popEl);
     const r = anchor.getBoundingClientRect();
     const w = popEl.offsetWidth, h = popEl.offsetHeight;
+    const vw = document.documentElement.clientWidth;
     let left = r.left + window.scrollX;
     let top = r.bottom + window.scrollY + 6;
-    if (left + w > window.scrollX + document.documentElement.clientWidth - 8) left = window.scrollX + document.documentElement.clientWidth - w - 8;
-    if (r.bottom + h + 8 > window.innerHeight && r.top > h + 8) top = r.top + window.scrollY - h - 6;
-    popEl.style.left = Math.max(8, left) + 'px';
+    if (left + w > window.scrollX + vw - 10) left = window.scrollX + vw - w - 10;
+    if (r.bottom + h + 10 > window.innerHeight && r.top > h + 10) top = r.top + window.scrollY - h - 6;
+    popEl.style.left = Math.max(10, left) + 'px';
     popEl.style.top = top + 'px';
     popEl.addEventListener('click', e => {
       const b = e.target.closest('[data-pop]');
       if (b) { const v = b.dataset.pop; closePopover(); onClick(v); }
     });
-    const first = popEl.querySelector('button');
-    if (first) first.focus();
+    popEl.querySelector('button')?.focus();
   }
 
   let modalEl = null;
@@ -476,8 +522,8 @@
     document.body.appendChild(modalEl);
     return modalEl;
   }
-  // In-page confirm (no browser dialogs). Resolves true/false.
-  function confirmBox(title, text, okLabel = 'Haan', danger = false) {
+  // In-page confirm (never a browser dialog). Resolves true/false.
+  function confirmBox(title, text, okLabel = 'Confirm', danger = false) {
     return new Promise(resolve => {
       const m = modal({
         title: esc(title), body: `<p style="margin:0">${text}</p>`,
@@ -487,40 +533,40 @@
         const b = e.target.closest('[data-c]');
         if (b) { closeModal(); resolve(b.dataset.c === '1'); }
       });
+      m.querySelector('[data-c="1"]').focus();
     });
   }
 
   /* =========================================================================
    * Rating / solve flow
    * ========================================================================= */
-  const RATE_HTML = `<div class="p-title">Kaisa gaya? 🤔</div>
-    <div class="p-sub">Isi se revision schedule banega (spaced repetition).</div>
-    <div class="p-actions">
-      <button class="btn easy" data-pop="easy">😎 Easy — khud se solve kiya <span class="faint">· 21 din</span></button>
-      <button class="btn medium" data-pop="struggled">😅 Struggled — time laga / hint li <span class="faint">· 7 din</span></button>
-      <button class="btn hard" data-pop="couldnt">😵 Couldn't — solution dekhna pada <span class="faint">· 3 din</span></button>
-    </div>`;
+  const RATE_OPTS = [
+    ['easy', 'Easy', 'Solved it on my own', 'var(--easy)'],
+    ['struggled', 'Struggled', 'Needed time or a hint', 'var(--medium)'],
+    ['couldnt', "Couldn't solve", 'Had to read the solution', 'var(--hard)'],
+  ];
+  const RATE_HTML = `<div class="p-head"><div class="p-title">How did it go?</div>
+    <div class="p-sub">Your answer decides when this comes back for revision.</div></div>
+    ${RATE_OPTS.map(([v, t, s, c]) => `<button class="opt" data-pop="${v}"><span class="o-dot" style="background:${c}"></span>
+      <span><div class="o-title">${t}</div><div class="o-sub">${s} · review in ${FIRST_GAP[v]} days</div></span></button>`).join('')}`;
 
   function askSolve(anchor, id, after) {
-    if (isSolved(id)) {
-      const e = S.q[id];
-      const r = S.rev[id];
-      popover(anchor, `<div class="p-title">Solved ✓</div>
-        <div class="p-sub">${fmtDate(e.at)} · ${RATING_LABEL[e.rating] || ''}${r ? ` · next review ${fmtDate(r.due)}` : ''}</div>
-        <div class="p-actions">
-          <button class="btn" data-pop="rerate">Rating badlo</button>
-          <button class="btn danger" data-pop="unmark">Unsolved mark karo</button>
-        </div>`, v => {
-        if (v === 'unmark') { unmarkSolved(id); after && after(); toast('Unsolved mark ho gaya'); }
-        else if (v === 'rerate') askRating(anchor, id, after);
-      });
-    } else askRating(anchor, id, after);
+    if (!isSolved(id)) return askRating(anchor, id, after);
+    const e = S.q[id];
+    const r = S.rev[id];
+    popover(anchor, `<div class="p-head"><div class="p-title">Solved</div>
+      <div class="p-sub">${fmtDate(e.at)} · ${RATING_LABEL[e.rating] || ''}${r ? ` · next review ${fmtDate(r.due)}` : ''}</div></div>
+      <button class="opt" data-pop="rerate"><span><div class="o-title">Change rating</div><div class="o-sub">Reschedules the revision</div></span></button>
+      <button class="opt danger" data-pop="unmark"><span><div class="o-title">Mark as unsolved</div><div class="o-sub">Removes it from the revision queue</div></span></button>`, v => {
+      if (v === 'unmark') { unmarkSolved(id); after && after(); toast('Marked as unsolved'); }
+      else if (v === 'rerate') askRating(anchor, id, after);
+    });
   }
   function askRating(anchor, id, after) {
     popover(anchor, RATE_HTML, rating => {
       markSolved(id, rating);
       after && after();
-      toast(`✅ Solved! Revision: ${fmtDate(S.rev[id].due)}`);
+      toast(`Solved. Next review on ${fmtDate(S.rev[id].due)}`);
     });
   }
 
@@ -537,16 +583,14 @@
     save();
   }
   const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
+  const timerLabel = id => { const e = S.q[id]; return e && e.timer ? `Stop · ${fmtClock(Date.now() - e.timer)}` : 'Start timer'; };
   setInterval(() => {
-    $$('[data-timer-for]').forEach(el => {
-      const e = S.q[el.dataset.timerFor];
-      el.textContent = e && e.timer ? `⏹ Stop ${fmtClock(Date.now() - e.timer)}` : '⏱ Start';
-    });
+    $$('[data-timer-for]').forEach(el => { el.textContent = timerLabel(el.dataset.timerFor); });
     updateTimerChip();
     const big = $('#mockClock');
     if (big && S.activeMock) {
       const left = S.activeMock.start + S.activeMock.dur * 1000 - Date.now();
-      big.textContent = left >= 0 ? fmtClock(left) : '-' + fmtClock(-left);
+      big.textContent = left >= 0 ? fmtClock(left) : '−' + fmtClock(-left);
       big.classList.toggle('low', left < 5 * 60 * 1000);
     }
   }, 1000);
@@ -556,7 +600,7 @@
     if (S.activeMock) {
       const left = S.activeMock.start + S.activeMock.dur * 1000 - Date.now();
       chip.hidden = false;
-      chip.textContent = `⏱ Mock ${left >= 0 ? fmtClock(left) : 'time up'}`;
+      chip.innerHTML = `${icon('timer', 'sm')} Mock · ${left >= 0 ? fmtClock(left) : 'time up'}`;
     } else chip.hidden = true;
   }
 
@@ -565,37 +609,46 @@
    * ========================================================================= */
   let curRoute = { name: 'dashboard', parts: [] };
 
+  function statusDot(t) {
+    if (t.type === 'recap') return `<span class="st cp${S.recap[t.id]?.done ? ' done' : ''}"></span>`;
+    const s = topicStats(t);
+    if (s.pct === 100) return '<span class="st done"></span>';
+    if (s.isQ && s.done > 0) return `<span class="st part" style="--p:${Math.max(8, s.pct)}%"></span>`;
+    if (!t.ready && !s.isQ) return '<span class="st soon"></span>';
+    return '<span class="st"></span>';
+  }
+
   function renderNav() {
     const due = dueList().length;
     const activeTrack = curRoute.trackId;
     const activeTopic = curRoute.topicId;
-    const item = (href, ico, label, active, extra = '') =>
-      `<a class="nav-item${active ? ' active' : ''}" href="${href}"><span class="ico">${ico}</span><span class="label">${esc(label)}</span>${extra}</a>`;
-    let h = '';
-    h += item('#/', '🏠', 'Dashboard', curRoute.name === 'dashboard');
-    h += item('#/revision', '🔁', 'Revision queue', curRoute.name === 'revision', due ? `<span class="badge">${due}</span>` : '');
-    h += '<div class="nav-section">Tracks</div>';
+    const item = (href, ic, label, active, extra = '') =>
+      `<a class="nav-item${active ? ' active' : ''}" href="${href}">${icon(ic)}<span class="label">${esc(label)}</span>${extra}</a>`;
+    let h = '<div class="nav-group">';
+    h += item('#/', 'home', 'Dashboard', curRoute.name === 'dashboard');
+    h += item('#/revision', 'repeat', 'Revision', curRoute.name === 'revision', due ? `<span class="count">${due}</span>` : '');
+    h += '</div><div class="nav-group"><div class="nav-label">Tracks</div>';
     for (const track of SYL.tracks) {
       const st = trackStats(track);
-      h += item(`#/track/${track.id}`, track.icon, track.title, activeTrack === track.id && !activeTopic, `<span class="pct">${st.pct}%</span>`);
-      if (activeTrack === track.id) {
+      const open = activeTrack === track.id;
+      h += `<a class="nav-item${open && !activeTopic ? ' active' : ''}" href="#/track/${track.id}">${trackIcon(track)}<span class="label">${esc(track.short || track.title)}</span><span class="meta">${st.pct ? st.pct + '%' : ''}</span></a>`;
+      if (open) {
         h += '<div class="nav-topics">';
         for (const t of track.topics) {
-          const s = topicStats(t);
-          const cls = ['nav-topic', t.id === activeTopic ? 'active' : '', t.type === 'recap' ? 'recap' : '', !t.ready && !(t.questions || []).length && t.type !== 'recap' ? 'planned' : ''].join(' ');
-          const title = t.type === 'recap' ? t.title : t.title;
-          h += `<a class="${cls}" href="#/topic/${t.id}" title="${esc(t.title)}">
-            <div class="row"><span class="num">${topicNumLabel(t)}</span><span class="t">${esc(title)}</span><span class="p">${s.isQ ? s.pct + '%' : (s.pct === 100 ? '✓' : '')}</span></div>
-            ${s.isQ ? `<div class="mini"><i style="width:${s.pct}%"></i></div>` : ''}</a>`;
+          const cls = ['nav-topic', t.id === activeTopic ? 'active' : '', t.type === 'recap' ? 'checkpoint' : '',
+            !t.ready && !(t.questions || []).length && t.type !== 'recap' ? 'planned' : ''].join(' ');
+          const title = t.type === 'recap' ? t.title.replace('Recap Checkpoint', 'Checkpoint') : t.title;
+          h += `<a class="${cls}" href="#/topic/${t.id}" title="${esc(t.title)}">${statusDot(t)}<span class="t">${esc(title)}</span></a>`;
         }
         h += '</div>';
       }
     }
-    h += '<div class="nav-section">Tools</div>';
-    h += item('#/cheatsheets', '📄', 'Cheat Sheets', curRoute.name === 'cheatsheets' || curRoute.name === 'cheatsheet');
-    h += item('#/mock', '⏱️', 'Mock Interview', curRoute.name === 'mock');
-    h += item('#/sql-playground', '🧪', 'SQL Playground', curRoute.name === 'playground');
-    h += item('#/settings', '⚙️', 'Settings & Backup', curRoute.name === 'settings');
+    h += '</div><div class="nav-group"><div class="nav-label">Tools</div>';
+    h += item('#/cheatsheets', 'file', 'Cheat sheets', curRoute.name === 'cheatsheets' || curRoute.name === 'cheatsheet');
+    h += item('#/mock', 'timer', 'Mock interview', curRoute.name === 'mock');
+    h += item('#/sql-playground', 'terminal', 'SQL playground', curRoute.name === 'playground');
+    h += item('#/settings', 'settings', 'Settings', curRoute.name === 'settings');
+    h += '</div>';
     const nav = $('#nav');
     const scroll = nav.scrollTop;
     nav.innerHTML = h;
@@ -605,64 +658,63 @@
   }
 
   function setCrumbs(items) {
-    $('#crumbs').innerHTML = [['Home', '#/'], ...items].map(([label, href], i, arr) =>
-      i === arr.length - 1 ? `<span class="cur">${esc(label)}</span>` : `<a href="${href}">${esc(label)}</a><span class="sep">/</span>`).join('');
+    $('#crumbs').innerHTML = items.length
+      ? [['Dashboard', '#/'], ...items].map(([label, href], i, arr) =>
+        i === arr.length - 1 ? `<span class="cur">${esc(label)}</span>` : `<a href="${href}">${esc(label)}</a><span class="sep">/</span>`).join('')
+      : '<span class="cur">Dashboard</span>';
     document.title = (items.length ? items[items.length - 1][0] + ' · ' : '') + 'FAANG Prep Kit';
   }
 
   /* =========================================================================
-   * Question cards (shared by DSA, SQL, recap, revision)
+   * Question rows (DSA, SQL, recap)
    * ========================================================================= */
-  // Per-page content for lazy rendering of question bodies.
   let pageQ = {};
+  const qSubline = id => {
+    if (!isSolved(id)) return '';
+    const e = S.q[id], r = S.rev[id];
+    return `Solved ${fmtDate(e.at)}${r ? ` · review ${r.due <= today() ? '<b style="color:var(--warn)">due now</b>' : fmtDate(r.due)}` : ''}${e.mins ? ` · ${e.mins} min` : ''}`;
+  };
 
-  function badges(q, opts = {}) {
-    const b = [];
-    if (q.diff) b.push(`<span class="pill ${q.diff}">${DIFF[q.diff]}</span>`);
-    if (q.tier === 'core') b.push('<span class="pill core" title="Core: must-do">⭐ Core</span>');
-    if (q.kind === 'tutorial') b.push('<span class="pill tut">Tutorial</span>');
-    if (q.premium) b.push('<span class="pill lock" title="LeetCode Premium">🔒</span>');
-    if (q.pattern && !opts.hidePattern) b.push(`<span class="pill pattern">${esc(q.pattern)}</span>`);
-    const r = S.rev[q.id];
-    if (r && r.due <= today()) b.push('<span class="pill lock">🔁 Due</span>');
-    return b.join('');
-  }
-
-  function revInfo(id) {
-    const e = S.q[id];
-    if (!isSolved(id)) return 'Abhi solve nahi hua.';
-    const r = S.rev[id];
-    return `Solved ${fmtDate(e.at)} · ${RATING_LABEL[e.rating] || ''}${r ? ` · next review <b>${fmtDate(r.due)}</b> (gap ${r.interval}d)` : ''}`;
+  function qRowHTML(q, opts = {}) {
+    const url = qUrl(q);
+    const solved = isSolved(q.id);
+    const due = S.rev[q.id] && S.rev[q.id].due <= today();
+    const sub = qSubline(q.id);
+    return `<div class="q${solved ? ' solved' : ''}" data-q="${esc(q.id)}" data-tier="${esc(q.tier || '')}" id="q-${esc(q.id)}">
+      <div class="q-head" data-action="expand">
+        <button class="check${solved ? ' on' : ''}" data-action="solve" data-id="${esc(q.id)}" aria-label="${solved ? 'Solved' : 'Mark as solved'}" title="${solved ? 'Solved' : 'Mark as solved'}">${icon('check')}</button>
+        <div class="q-title"><div class="q-name">${q.num && opts.showNum !== false ? `<span class="qnum">${q.num}.</span>` : ''}${esc(q.name)}</div>
+          <div class="q-sub" data-qsub="${esc(q.id)}"${sub ? '' : ' hidden'}>${sub}</div></div>
+        <div class="q-meta">
+          ${due && !solved ? '' : due ? '<span class="due">Review due</span>' : ''}
+          ${q.tier === 'core' ? '<span class="core-tag" title="Core: must-do">Core</span>' : ''}
+          ${q.diff ? `<span class="diff ${q.diff}">${DIFF[q.diff]}</span>` : ''}
+          ${url ? `<a class="ext" href="${url}" target="_blank" rel="noopener" data-stop title="Open on ${q.lc ? 'LeetCode' : 'the judge'}">${q.lc ? 'LeetCode' : 'Open'} ${icon('external', 'sm')}</a>` : ''}
+        </div>
+        <span class="q-chevron">${icon('chevron', 'sm')}</span>
+      </div>
+      <div class="q-body" hidden></div>
+    </div>`;
   }
 
   function trackerHTML(id) {
     const e = S.q[id] || {};
+    const solved = isSolved(id);
     return `<div class="tracker">
-      <div><label class="small muted" for="n-${esc(id)}">Notes (sirf tumhare browser mein save hote hain)</label>
-        <textarea id="n-${esc(id)}" data-notes="${esc(id)}" placeholder="Approach, galtiyan, edge cases, pattern…">${esc(e.notes || '')}</textarea></div>
+      <div><div class="t-label">Your notes</div>
+        <textarea data-notes="${esc(id)}" aria-label="Notes" placeholder="Approach, mistakes, edge cases — sirf tumhare browser mein save hota hai">${esc(e.notes || '')}</textarea></div>
       <div class="t-side">
-        <label for="m-${esc(id)}">Time taken (minutes)</label>
-        <div class="t-time"><input id="m-${esc(id)}" type="number" min="0" step="1" data-mins="${esc(id)}" value="${esc(e.mins ?? '')}">
-          <button class="btn sm" data-action="timer" data-id="${esc(id)}" data-timer-for="${esc(id)}">${e.timer ? '⏹ Stop' : '⏱ Start'}</button></div>
+        <div><div class="t-label">Time spent (minutes)</div>
+          <div class="t-time"><input type="number" min="0" step="1" data-mins="${esc(id)}" aria-label="Minutes" value="${esc(e.mins ?? '')}">
+          <button class="btn sm" data-action="timer" data-id="${esc(id)}" data-timer-for="${esc(id)}">${timerLabel(id)}</button></div></div>
         <div class="rev-info" data-revinfo="${esc(id)}">${revInfo(id)}</div>
-        <button class="btn sm ${isSolved(id) ? '' : 'primary'}" data-action="solve" data-id="${esc(id)}" data-solvebtn="${esc(id)}">${isSolved(id) ? '✓ Solved' : 'Mark solved'}</button>
+        <button class="btn sm ${solved ? '' : 'primary'}" data-action="solve" data-id="${esc(id)}" data-solvebtn="${esc(id)}">${solved ? `${icon('check', 'sm')} Solved` : 'Mark as solved'}</button>
       </div></div>`;
   }
-
-  function qCardHTML(q, opts = {}) {
-    const url = qUrl(q);
-    const solved = isSolved(q.id);
-    const linkLabel = q.lc ? 'LeetCode ↗' : 'Open ↗';
-    const nameHTML = opts.hidePattern ? esc(q.name) : esc(q.name);
-    return `<div class="q${solved ? ' solved' : ''}${opts.open ? ' open' : ''}" data-q="${esc(q.id)}" data-tier="${esc(q.tier || '')}" id="q-${esc(q.id)}">
-      <div class="q-head" data-action="expand">
-        <button class="check${solved ? ' on' : ''}" data-action="solve" data-id="${esc(q.id)}" aria-label="Mark solved" title="${solved ? 'Solved' : 'Mark solved'}">${solved ? '✓' : ''}</button>
-        <div class="q-name">${q.num && opts.showNum !== false ? `<span class="num">#${q.num}</span>` : ''}${nameHTML}</div>
-        <div class="q-meta">${badges(q, opts)}${url ? `<a class="btn sm ghost" href="${url}" target="_blank" rel="noopener" data-stop>${linkLabel}</a>` : ''}</div>
-        <span class="q-chevron">▶</span>
-      </div>
-      <div class="q-body"${opts.open ? '' : ' hidden'}></div>
-    </div>`;
+  function revInfo(id) {
+    if (!isSolved(id)) return 'Not solved yet.';
+    const e = S.q[id], r = S.rev[id];
+    return `Solved ${fmtDate(e.at)} · ${RATING_LABEL[e.rating] || ''}${r ? `<br>Next review <b>${fmtDate(r.due)}</b> (every ${r.interval} days)` : ''}`;
   }
 
   function fillQBody(card) {
@@ -673,21 +725,23 @@
     const c = pageQ[id] || {};
     const { q } = QS[id];
     let html = '';
-    if (c.recapReveal) html += `<div class="banner info" data-reveal-box="${esc(id)}"><span class="b-ico">🧩</span><div class="b-body">Pehle khud pattern socho, phir <button class="btn sm" data-action="reveal" data-id="${esc(id)}">Pattern + topic dikhao</button></div></div>`;
-    if (c.tutorial) html += '<div class="md" data-md="tutorial"></div>';
+    if (c.recapReveal) html += `<div class="notice info" data-reveal-box="${esc(id)}">${icon('info')}<div class="n-body">Pehle 2–3 minute mein pattern pehchano, phir check karo. <button class="link-btn" data-action="reveal" data-id="${esc(id)}">Reveal pattern and topic</button></div></div>`;
+    else if (c.tutorial && q.pattern) html += `<div class="q-pattern">Pattern: <b>${esc(q.pattern)}</b></div>`;
+    if (c.tutorial) html += '<div class="prose" data-md="tutorial"></div>';
     else if (c.sql) html += '<div data-sqlex></div>';
     else if (c.practice) {
-      html += `<details class="reveal"><summary>💡 Hint</summary><div class="md" data-md="hint"></div></details>
-        <details class="reveal"><summary>🧠 Approach</summary><div class="md" data-md="approach"></div></details>`;
-    } else if (!c.noContentNote) {
-      html += `<p class="small muted" style="margin-top:0">${qUrl(q) ? 'Is question ka hint/approach agle build mein aayega. Abhi LeetCode par solve karo aur yahan track karo.' : ''}</p>`;
+      html += `<details class="disclosure"><summary>${icon('chevron', 'sm')} Hint <span class="d-sub">— a small nudge</span></summary><div class="prose" data-md="hint"></div></details>
+        <details class="disclosure"><summary>${icon('chevron', 'sm')} Approach <span class="d-sub">— full idea and complexity</span></summary><div class="prose" data-md="approach"></div></details>`;
+    } else if (!c.noContentNote && qUrl(q)) {
+      html += `<p class="small muted" style="margin:0">Hint aur approach is topic ke content build ke saath aayenge. Abhi LeetCode par solve karo aur yahan track karo.</p>`;
     }
     html += trackerHTML(id);
     body.innerHTML = html;
     if (c.tutorial) renderMd($('[data-md="tutorial"]', body), c.tutorial);
     if (c.practice) {
       renderMd($('[data-md="hint"]', body), c.practice.hint || '_No hint._');
-      renderMd($('[data-md="approach"]', body), c.practice.approach || '_No approach._');
+      const ap = $('[data-md="approach"]', body);
+      renderMd(ap, (q.pattern ? `**Pattern:** ${q.pattern}\n\n` : '') + (c.practice.approach || '_No approach._'));
     }
     if (c.sql && window.SQLPG) {
       window.SQLPG.mountExercise($('[data-sqlex]', body), {
@@ -696,9 +750,7 @@
       }, {
         getDraft: qid => S.q[qid]?.draft || '',
         setDraft: debounce((qid, v) => { qState(qid).draft = v; cleanQ(qid); save(); }, 400),
-        onCorrect: (qid, el) => {
-          if (!isSolved(qid)) askRating($('.sql-actions .btn', el) || el, qid, () => refreshQ(qid));
-        },
+        onCorrect: (qid, el) => { if (!isSolved(qid)) askRating($('.sql-actions .btn', el) || el, qid, () => refreshQ(qid)); },
       });
     }
   }
@@ -706,21 +758,21 @@
   function toggleCard(card, force) {
     const open = force != null ? force : !card.classList.contains('open');
     card.classList.toggle('open', open);
-    const body = $('.q-body', card);
     if (open) fillQBody(card);
-    body.hidden = !open;
+    $('.q-body', card).hidden = !open;
   }
 
   function refreshQ(id) {
     const solved = isSolved(id);
-    $$(`[data-q="${CSS.escape(id)}"]`).forEach(card => {
+    const sel = CSS.escape(id);
+    $$(`[data-q="${sel}"]`).forEach(card => {
       card.classList.toggle('solved', solved);
       const chk = $('.check', card);
-      if (chk) { chk.classList.toggle('on', solved); chk.textContent = solved ? '✓' : ''; }
-      card.dataset.solved = solved ? '1' : '';
+      if (chk) chk.classList.toggle('on', solved);
     });
-    $$(`[data-revinfo="${CSS.escape(id)}"]`).forEach(el => { el.innerHTML = revInfo(id); });
-    $$(`[data-solvebtn="${CSS.escape(id)}"]`).forEach(b => { b.textContent = solved ? '✓ Solved' : 'Mark solved'; b.classList.toggle('primary', !solved); });
+    $$(`[data-qsub="${sel}"]`).forEach(el => { const s = qSubline(id); el.innerHTML = s; el.hidden = !s; });
+    $$(`[data-revinfo="${sel}"]`).forEach(el => { el.innerHTML = revInfo(id); });
+    $$(`[data-solvebtn="${sel}"]`).forEach(b => { b.innerHTML = solved ? `${icon('check', 'sm')} Solved` : 'Mark as solved'; b.classList.toggle('primary', !solved); });
     refreshProgress();
   }
 
@@ -733,18 +785,20 @@
   function topicProgressHTML(t) {
     const s = topicStats(t);
     if (s.isQ) {
-      return `<div class="progress" style="flex:1;min-width:160px"><i style="width:${s.pct}%"></i></div>
-        <span class="small muted nowrap">${s.core ? `⭐ Core ${s.coreDone}/${s.core} · ` : ''}All ${s.done}/${s.total}</span>`;
+      return `<div class="bar"><i style="width:${s.pct}%"></i></div>
+        <div class="lbls">${s.core ? `<span>Core <b>${s.coreDone}/${s.core}</b></span>` : ''}<span>${s.core ? 'All' : 'Solved'} <b>${s.done}/${s.total}</b></span></div>`;
     }
-    return `<span class="small muted">${s.pct === 100 ? `✅ Complete (${fmtDate(S.topics[t.id].done)})` : 'Abhi complete nahi'}</span>`;
+    return '';
   }
 
   /* Filters on question lists */
   let qFilter = 'all';
   function applyFilters() {
+    const counts = { all: 0, core: 0, extra: 0, todo: 0, done: 0 };
     $$('.q-list[data-filterable] .q').forEach(card => {
       const solved = isSolved(card.dataset.q);
       const tier = card.dataset.tier;
+      counts.all++; if (tier === 'core') counts.core++; if (tier === 'extra') counts.extra++; if (solved) counts.done++; else counts.todo++;
       let show = true;
       if (qFilter === 'core') show = tier === 'core';
       else if (qFilter === 'extra') show = tier === 'extra';
@@ -752,13 +806,16 @@
       else if (qFilter === 'done') show = solved;
       card.hidden = !show;
     });
-    $$('[data-filter]').forEach(c => c.classList.toggle('on', c.dataset.filter === qFilter));
+    $$('[data-filter]').forEach(c => {
+      c.classList.toggle('on', c.dataset.filter === qFilter);
+      const n = $('.c', c);
+      if (n) n.textContent = counts[c.dataset.filter];
+    });
   }
-  const filtersHTML = (withTier) => `<div class="filters">
-    <span class="small muted">Filter:</span>
-    <button class="chip" data-filter="all">All</button>
-    ${withTier ? '<button class="chip" data-filter="core">⭐ Core</button><button class="chip" data-filter="extra">Extra</button>' : ''}
-    <button class="chip" data-filter="todo">Unsolved</button><button class="chip" data-filter="done">Solved</button></div>`;
+  const filtersHTML = withTier => `<div class="toolbar"><div class="seg" role="tablist" aria-label="Filter questions">
+    <button data-filter="all">All <span class="c"></span></button>
+    ${withTier ? '<button data-filter="core">Core <span class="c"></span></button><button data-filter="extra">Extra <span class="c"></span></button>' : ''}
+    <button data-filter="todo">To do <span class="c"></span></button><button data-filter="done">Solved <span class="c"></span></button></div></div>`;
 
   /* =========================================================================
    * Quiz component
@@ -767,15 +824,43 @@
     if (!questions.length) { el.innerHTML = ''; return; }
     const prev = S.quiz[key];
     const answers = {};
-    el.innerHTML = `${opts.head || ''}<div class="quiz-wrap">${questions.map((qq, i) => `
+    const stepper = !!opts.stepper;
+    let cur = 0;
+    const qHTML = (qq, i) => `
       <div class="quiz-q" data-qi="${i}">
-        <div class="qq md">${md(`**Q${i + 1}.** ${qq.q}`)}</div>
+        <div class="qq prose">${md(`${stepper ? '' : `${i + 1}. `}${qq.q}`)}</div>
         <div class="quiz-opts">${qq.options.map((o, j) => `<button class="quiz-opt" data-oi="${j}"><span class="letter">${'ABCDEFGH'[j]}</span><span>${mdInline(o)}</span></button>`).join('')}</div>
-        <div class="quiz-explain" hidden></div>
-      </div>`).join('')}</div>
-      <div class="quiz-score small muted" style="margin-top:10px">${prev ? `Pichhli baar: ${prev.last}/${prev.total} · Best: ${prev.best}/${prev.total}` : ''}</div>`;
-    enhance(el);
+        <div class="quiz-explain prose" hidden></div>
+      </div>`;
+    const finish = () => {
+      const score = Object.values(answers).filter(Boolean).length;
+      const best = Math.max(score, S.quiz[key]?.best || 0);
+      S.quiz[key] = { last: score, best, total: questions.length, at: today() };
+      bump(); save();
+      const verdict = score === questions.length ? 'Perfect.' : score >= questions.length * 0.6 ? 'Good — review the ones you missed.' : 'Concept section ek baar phir padh lo.';
+      $('[data-quizfoot]', el).innerHTML = `<b style="color:var(--text)">Score ${score}/${questions.length}</b><span>${verdict}</span>${stepper ? '<span class="spacer"></span><button class="btn sm" data-quiz="restart">Try again</button>' : ''}`;
+      opts.onDone && opts.onDone(score);
+    };
+    const drawStep = () => {
+      el.innerHTML = `<div class="row small muted" style="padding-top:14px"><span>Question <b style="color:var(--text)">${cur + 1}</b> of ${questions.length}</span><span class="spacer"></span>
+          <div class="bar thin" style="width:120px"><i style="width:${Math.round(cur * 100 / questions.length)}%"></i></div></div>
+        ${qHTML(questions[cur], cur)}
+        <div class="quiz-foot" data-quizfoot>${prev ? `Last attempt ${prev.last}/${prev.total} · best ${prev.best}/${prev.total}` : 'Answer to see the explanation.'}</div>`;
+      enhance(el);
+    };
+    if (stepper) drawStep();
+    else {
+      el.innerHTML = `<div>${questions.map(qHTML).join('')}</div>
+        <div class="quiz-foot" data-quizfoot>${prev ? `Last attempt ${prev.last}/${prev.total} · best ${prev.best}/${prev.total}` : `${questions.length} questions · answer to see the explanation`}</div>`;
+      enhance(el);
+    }
     el.addEventListener('click', e => {
+      const ctl = e.target.closest('[data-quiz]');
+      if (ctl) {
+        if (ctl.dataset.quiz === 'next') { cur++; drawStep(); }
+        else if (ctl.dataset.quiz === 'restart') { cur = 0; Object.keys(answers).forEach(k => delete answers[k]); drawStep(); }
+        return;
+      }
       const b = e.target.closest('.quiz-opt');
       if (!b || b.disabled) return;
       const box = b.closest('.quiz-q');
@@ -789,16 +874,13 @@
       });
       const ex = $('.quiz-explain', box);
       ex.hidden = false;
-      ex.innerHTML = `<b>${answers[i] ? '✅ Sahi!' : '❌ Galat.'}</b> ${qq.explain ? md(qq.explain) : ''}`;
+      ex.innerHTML = `<span class="verdict ${answers[i] ? 'ok' : 'no'}">${answers[i] ? 'Correct.' : 'Not quite.'}</span> ${qq.explain ? md(qq.explain) : ''}`;
       enhance(ex);
-      if (Object.keys(answers).length === questions.length) {
-        const score = Object.values(answers).filter(Boolean).length;
-        const best = Math.max(score, S.quiz[key]?.best || 0);
-        S.quiz[key] = { last: score, best, total: questions.length, at: today() };
-        bump(); save();
-        $('.quiz-score', el).innerHTML = `<b>Score: ${score}/${questions.length}</b> ${score === questions.length ? '🎉' : score >= questions.length * 0.6 ? '👍 Theek hai' : '— concept ek baar phir padh lo'}`;
-        opts.onDone && opts.onDone(score);
+      const done = Object.keys(answers).length === questions.length;
+      if (stepper && !done) {
+        $('[data-quizfoot]', el).innerHTML = `<span>${Object.values(answers).filter(Boolean).length} correct so far</span><span class="spacer"></span><button class="btn sm primary" data-quiz="next">Next question</button>`;
       }
+      if (done) finish();
     });
   }
 
@@ -813,7 +895,7 @@
     return shuffle(qs).slice(0, 5).map(q => {
       const wrong = shuffle(patterns.filter(p => p !== q.pattern)).slice(0, 3);
       const options = shuffle([q.pattern, ...wrong]);
-      return { q: `"${q.name}" kis pattern se solve hota hai?`, options, answer: options.indexOf(q.pattern), explain: `Pattern: **${q.pattern}**.` };
+      return { q: `Which pattern solves **${q.name}**?`, options, answer: options.indexOf(q.pattern), explain: `Pattern: **${q.pattern}**.` };
     });
   }
 
@@ -821,50 +903,51 @@
    * Flashcards component
    * ========================================================================= */
   function renderDeck(el, cards, opts = {}) {
-    if (!cards.length) { el.innerHTML = '<div class="empty">Is chapter mein abhi flashcards nahi hain.</div>'; return; }
+    if (!cards.length) { el.innerHTML = '<div class="empty">No flashcards in this chapter yet.</div>'; return; }
     let onlyUnknown = false;
-    let order = shuffle(cards.map((_, i) => i));
+    const order = shuffle(cards.map((_, i) => i));
     let pos = 0, showA = false;
     const known = c => S.cards[c.id]?.k === 1;
+    const list = () => onlyUnknown ? order.filter(i => !known(cards[i])) : order;
     const draw = () => {
-      const list = onlyUnknown ? order.filter(i => !known(cards[i])) : order;
+      const l = list();
       const k = cards.filter(known).length;
-      if (!list.length) {
-        el.innerHTML = `<div class="banner ok"><span class="b-ico">🎉</span><div class="b-body">Saare ${cards.length} cards "Got it" ho gaye!</div></div>
-          <div class="flash-foot"><button class="btn" data-f="all">Saare cards phir se</button><button class="btn ghost" data-f="reset">Progress reset</button></div>`;
+      if (!l.length) {
+        el.innerHTML = `<div class="notice success">${icon('check')}<div class="n-body"><div class="n-title">All ${cards.length} cards marked as known.</div>
+          <div class="flash-actions"><button class="btn sm" data-f="all">Review all again</button><button class="btn sm ghost" data-f="reset">Reset progress</button></div></div></div>`;
         return;
       }
-      pos = Math.min(pos, list.length - 1);
-      const c = cards[list[pos]];
-      el.innerHTML = `<div class="flash">
-        <div class="row small muted" style="margin-bottom:8px"><span>Card ${pos + 1}/${list.length}${opts.source ? ` · ${esc(TOPICS[c.topicId]?.topic.title || '')}` : ''}</span><span class="spacer"></span><span>✅ ${k}/${cards.length} known</span></div>
+      pos = Math.min(pos, l.length - 1);
+      const c = cards[l[pos]];
+      el.innerHTML = `<div class="flash-top"><span>Card <b>${pos + 1}</b> of ${l.length}${opts.source ? ` · ${esc(TOPICS[c.topicId]?.topic.title || '')}` : ''}</span><span class="spacer"></span>
+          <span>${k}/${cards.length} known</span>
+          <label class="row" style="gap:6px"><input type="checkbox" data-f="unknown" ${onlyUnknown ? 'checked' : ''}> Unknown only</label></div>
         <div class="flash-card">
-          <div class="fc-label">Question</div><div class="fc-q md">${md(c.q)}</div>
-          ${showA ? `<div class="fc-a md">${md(c.a)}</div>` : ''}
+          <div class="fc-q prose">${md(c.q)}</div>
+          ${showA ? `<div class="fc-a prose">${md(c.a)}</div>` : '<div class="fc-hint">Answer pehle zor se bolo, phir reveal karo.</div>'}
         </div>
-        <div class="flash-foot">
-          ${showA ? `<button class="btn primary" data-f="know">✅ Got it</button><button class="btn" data-f="again">↺ Review again</button>`
-                  : `<button class="btn primary" data-f="show">Answer dikhao</button>`}
+        <div class="flash-actions">
+          ${showA ? `<button class="btn primary" data-f="know">${icon('check', 'sm')} Got it</button><button class="btn" data-f="again">Review again</button>`
+                  : '<button class="btn primary" data-f="show">Show answer</button>'}
           <span class="spacer"></span>
-          <button class="btn ghost sm" data-f="prev">← Prev</button><button class="btn ghost sm" data-f="next">Next →</button>
-          <label class="small muted"><input type="checkbox" data-f="unknown" ${onlyUnknown ? 'checked' : ''}> Sirf unknown</label>
-        </div></div>`;
+          <button class="btn ghost sm" data-f="prev">Previous</button><button class="btn ghost sm" data-f="next">Next</button>
+        </div>`;
       enhance(el);
     };
     el.onclick = e => {
       const b = e.target.closest('[data-f]');
       if (!b || b.tagName === 'INPUT') return;
-      const list = onlyUnknown ? order.filter(i => !known(cards[i])) : order;
-      const c = cards[list[pos]];
+      const l = list();
+      const c = cards[l[pos]];
       const f = b.dataset.f;
       if (f === 'show') showA = true;
       else if (f === 'know' || f === 'again') {
         S.cards[c.id] = { k: f === 'know' ? 1 : 0, at: today() };
         bump(); save();
         showA = false;
-        if (!(onlyUnknown && f === 'know')) pos = (pos + 1) % list.length;
-      } else if (f === 'next') { pos = (pos + 1) % list.length; showA = false; }
-      else if (f === 'prev') { pos = (pos - 1 + list.length) % list.length; showA = false; }
+        if (!(onlyUnknown && f === 'know')) pos = (pos + 1) % l.length;
+      } else if (f === 'next') { pos = (pos + 1) % l.length; showA = false; }
+      else if (f === 'prev') { pos = (pos - 1 + l.length) % l.length; showA = false; }
       else if (f === 'all') { onlyUnknown = false; pos = 0; }
       else if (f === 'reset') { cards.forEach(x => delete S.cards[x.id]); save(); pos = 0; }
       draw();
@@ -878,6 +961,8 @@
    * ========================================================================= */
   const view = () => $('#view');
   let navToken = 0;
+  const noticeHTML = (kind, ic, title, body, actions = '') =>
+    `<div class="notice ${kind}">${icon(ic)}<div class="n-body">${title ? `<div class="n-title">${title}</div>` : ''}${body ? `<div>${body}</div>` : ''}${actions ? `<div class="row wrap mt-8">${actions}</div>` : ''}</div></div>`;
 
   // ---------- Dashboard ----------
   function buildPlan() {
@@ -886,7 +971,7 @@
     const weekend = dow === 0 || dow === 6;
     const ph = currentPhase();
     const due = dueList().length;
-    if (due) items.push({ key: 'rev', kind: 'manual', text: `${plural(due, 'revision')} due — pehle ye clear karo`, href: '#/revision', tag: 'Spaced repetition' });
+    if (due) items.push({ key: 'rev', kind: 'manual', text: `Clear ${plural(due, 'due revision')}`, href: '#/revision', tag: 'Revision · do this first' });
 
     const addTrack = (trackId, role, budget) => {
       const track = TRACKS[trackId];
@@ -895,16 +980,16 @@
       if (track.kind === 'dsa' || track.id === 'sql') {
         const n = trackId === 'dsa' ? (budget === 'big' ? 4 : budget === 'one' ? 1 : 2) : (budget === 'big' ? 5 : 3);
         const nf = nextFor(track);
-        if (nf && nf.recap && budget !== 'one') items.push({ key: `recap:${nf.topic.id}`, kind: 'recap', id: nf.topic.id, text: `${nf.topic.title} (bina topic labels ke 8 questions)`, href: `#/topic/${nf.topic.id}`, tag });
+        if (nf && nf.recap && budget !== 'one') items.push({ key: `recap:${nf.topic.id}`, kind: 'recap', id: nf.topic.id, text: `${nf.topic.title.replace('Recap ', '')}: 8 mixed questions`, href: `#/topic/${nf.topic.id}`, tag });
         const qs = nextQuestions(track, n);
-        if (qs.length) qs.forEach(({ q, topic }) => items.push({ key: `q:${q.id}`, kind: 'q', id: q.id, text: `Solve: ${q.name}`, href: `#/topic/${topic.id}?q=${encodeURIComponent(q.id)}`, tag: `${tag} · ${topic.title}` }));
-        else if (nf) items.push({ key: `t:${nf.topic.id}`, kind: 'topic', id: nf.topic.id, text: `${nf.soon ? 'Next (coming soon)' : 'Read'}: ${nf.topic.title}`, href: `#/topic/${nf.topic.id}`, tag });
+        if (qs.length) qs.forEach(({ q, topic }) => items.push({ key: `q:${q.id}`, kind: 'q', id: q.id, text: `Solve ${q.name}`, href: `#/topic/${topic.id}?q=${encodeURIComponent(q.id)}`, tag: `${tag} · ${topic.title}` }));
+        else if (nf) items.push({ key: `t:${nf.topic.id}`, kind: nf.soon ? 'manual' : 'topic', id: nf.topic.id, text: `${nf.soon ? 'Coming next' : 'Read'}: ${nf.topic.title}`, href: `#/topic/${nf.topic.id}`, tag });
         return;
       }
       const nf = nextFor(track);
       if (!nf) return;
-      const what = budget === 'big' ? 'Padho + flashcards + quiz' : budget === 'small' ? '30–40 min padho' : 'Padho';
-      items.push({ key: `t:${nf.topic.id}`, kind: nf.soon ? 'manual' : 'topic', id: nf.topic.id, text: `${what}: ${nf.topic.title}${nf.soon ? ' (content agle build mein — tab tak revise/other track)' : ''}`, href: `#/topic/${nf.topic.id}`, tag });
+      const what = budget === 'big' ? 'Read + flashcards + quiz' : budget === 'small' ? 'Read for 30–40 min' : 'Read';
+      items.push({ key: `t:${nf.topic.id}`, kind: nf.soon ? 'manual' : 'topic', id: nf.topic.id, text: `${nf.soon ? 'Coming next' : what}: ${nf.topic.title}`, href: `#/topic/${nf.topic.id}`, tag });
     };
 
     addTrack(ph.main.track, 'Main', weekend ? 'big' : 'normal');
@@ -913,17 +998,15 @@
     if (weekend) sides.forEach(s => addTrack(s.track, 'Side', s.track === 'dsa' ? 'one' : 'normal'));
     else if (sides.length) { const s = sides[dow % sides.length]; addTrack(s.track, 'Side', s.track === 'dsa' ? 'one' : 'small'); }
     if (ph.main.track !== 'dsa' && !sides.some(s => s.track === 'dsa')) addTrack('dsa', 'Maintenance', 'one');
-    if (dow === 0 && ph.phase >= 3) items.push({ key: 'mock', kind: 'manual', text: 'Sunday mock: 45-min DSA ya system design mock do', href: '#/mock', tag: 'Mock interview' });
-    if (weekend) items.push({ key: 'weekly-review', kind: 'manual', text: 'Weekly review: is hafte ke notes padho, weak patterns note karo', href: '#/revision', tag: 'Review' });
-    // de-duplicate keys
+    if (dow === 0 && ph.phase >= 3) items.push({ key: 'mock', kind: 'manual', text: 'Take a 45-minute mock interview', href: '#/mock', tag: 'Sunday mock' });
+    if (weekend) items.push({ key: 'weekly-review', kind: 'manual', text: 'Weekly review: re-read this week’s notes', href: '#/revision', tag: 'Review' });
     const seen = new Set();
     return items.filter(i => !seen.has(i.key) && seen.add(i.key));
   }
   function planToday() {
     const d = today();
-    if (!S.plan[d]) {
-      S.plan[d] = { items: buildPlan(), checked: {} };
-      // keep only the last 30 days of plans
+    if (!S.plan[d] || S.plan[d].v !== 2) {
+      S.plan[d] = { v: 2, items: buildPlan(), checked: (S.plan[d] && S.plan[d].checked) || {} };
       Object.keys(S.plan).sort().slice(0, -30).forEach(k => delete S.plan[k]);
       save();
     }
@@ -937,7 +1020,7 @@
   }
 
   function heatmapHTML() {
-    const weeks = 18;
+    const weeks = 20;
     const end = parseDate(today());
     const start = new Date(end);
     start.setDate(start.getDate() - (weeks * 7 - 1) - end.getDay());
@@ -946,9 +1029,35 @@
       const k = dateStr(d);
       const n = S.activity[k] || 0;
       const l = n === 0 ? '' : n < 3 ? 'l1' : n < 6 ? 'l2' : n < 10 ? 'l3' : 'l4';
-      cells += `<i class="${l}${k === today() ? ' today' : ''}" title="${fmtDate(k)}: ${n} actions"></i>`;
+      cells += `<i class="${l}${k === today() ? ' today' : ''}" title="${fmtDate(k)}: ${n} ${n === 1 ? 'action' : 'actions'}"></i>`;
     }
     return `<div class="heatmap">${cells}</div>`;
+  }
+
+  function upNextHTML(ph) {
+    const track = TRACKS[ph.main.track];
+    const n = nextFor(track);
+    if (!n) return `<div class="upnext"><div class="un-label">Up next</div><div class="un-title">${esc(track.title)} complete</div></div>`;
+    let title, meta, href, cta;
+    if (n.q) {
+      title = n.q.name;
+      meta = [esc(n.topic.title), n.q.diff ? `<span class="diff ${n.q.diff}">${DIFF[n.q.diff]}</span>` : '', n.q.kind === 'tutorial' ? 'Tutorial question' : 'Practice'].filter(Boolean).join('<span class="faint">·</span>');
+      href = `#/topic/${n.topic.id}?q=${encodeURIComponent(n.q.id)}`;
+      cta = 'Open question';
+    } else {
+      title = n.topic.title;
+      meta = n.recap ? 'Recap checkpoint · 8 mixed questions' : n.soon ? 'Content arrives in a later build' : 'Chapter';
+      href = `#/topic/${n.topic.id}`;
+      cta = n.recap ? 'Start checkpoint' : 'Open chapter';
+    }
+    const st = trackStats(track);
+    return `<div class="upnext">
+      <div class="un-label">Up next · ${esc(track.title)}</div>
+      <div><div class="un-title">${esc(title)}</div><div class="un-meta mt-8">${meta}</div></div>
+      <div class="row wrap"><a class="btn primary" href="${href}">${cta} ${icon('arrow', 'sm')}</a>
+        <a class="btn ghost" href="#/track/${track.id}">View track</a></div>
+      <div class="progress-line"><div class="bar thin"><i style="width:${st.pct}%"></i></div><span class="lbl">${esc(st.label)}</span></div>
+    </div>`;
   }
 
   function viewDashboard() {
@@ -958,61 +1067,78 @@
     const ph = currentPhase();
     const w = weekNo();
     const due = dueList();
-    const solvedTotal = Object.values(S.q).filter(e => e.s === 'solved').length;
+    const solved = Object.values(S.q).filter(e => e.s === 'solved');
     const weekStart = addDays(today(), -6);
-    const solvedWeek = Object.values(S.q).filter(e => e.s === 'solved' && e.at >= weekStart).length;
+    const solvedWeek = solved.filter(e => e.at >= weekStart).length;
     const planDone = plan.items.filter(it => planItemDone(it, plan)).length;
     const firstVisit = !Object.keys(S.q).length && !Object.keys(S.topics).length;
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    const weekend = [0, 6].includes(new Date().getDay());
+    const totalWeeks = SYL.roadmap[SYL.roadmap.length - 1].weeks[1];
 
     view().innerHTML = `
       <div class="page-head">
-        <div class="small muted">${fmtDateLong(today())}</div>
-        <h1>Aaj ka plan 🎯</h1>
-        <p class="sub">Week <b>${w}</b> of 28 · Phase ${ph.phase}: <b>${esc(ph.name)}</b> — main: ${esc(ph.main.label)}; side: ${esc((ph.side || []).map(s => s.label).join(', '))}</p>
+        <div class="eyebrow">${fmtDateLong(today())}<span class="dot-sep"></span>Week ${w} of ${totalWeeks}</div>
+        <h1>${greet}</h1>
+        <p class="lede">Phase ${ph.phase}, ${esc(ph.name)}: main focus <b>${esc(ph.main.label)}</b>, side track ${esc((ph.side || []).map(s => s.label).join(', '))}.</p>
       </div>
-      ${firstVisit ? `<div class="banner info"><span class="b-ico">👋</span><div class="b-body"><b>Welcome!</b> Roadmap tumhari start date (<b>${fmtDate(S.settings.startDate)}</b>) se chalta hai — <a href="#/settings">Settings</a> mein badal sakte ho. Koi bhi track kabhi bhi kholo; order sirf track ke andar matter karta hai. Progress isi browser mein save hota hai — kabhi kabhi <a href="#/settings">Export</a> karke backup le lena.</div></div>` : ''}
-      <div class="grid cols-4" style="margin-bottom:16px">
-        <div class="card stat"><span class="v">🔥 ${streak()}</span><span class="k">day streak · best ${longestStreak()}</span></div>
-        <div class="card stat"><a href="#/revision" style="color:inherit"><span class="v">${due.length}</span></a><span class="k">revisions due today</span></div>
-        <div class="card stat"><span class="v">${solvedTotal}</span><span class="k">questions solved · ${solvedWeek} this week</span></div>
-        <div class="card stat"><span class="v">${planDone}/${plan.items.length}</span><span class="k">today's plan done</span></div>
-      </div>
-      <div class="grid cols-2">
-        <div class="card">
-          <div class="card-title">✅ Today's plan <span class="spacer"></span><button class="btn sm ghost" data-action="plan-regen" title="Plan dobara banao">↻ Regenerate</button></div>
-          <ul class="plan-list">${plan.items.map(it => {
-            const done = planItemDone(it, plan);
-            return `<li class="plan-item${done ? ' done' : ''}">
-              <button class="check${done ? ' on' : ''}" data-action="plan-check" data-key="${esc(it.key)}" aria-label="Done">${done ? '✓' : ''}</button>
-              <span class="pi-text"><a href="${it.href}">${esc(it.text)}</a><span class="pi-tag">${esc(it.tag || '')}</span></span></li>`;
-          }).join('') || '<li class="empty">Aaj ke liye kuch nahi — revision ya koi naya track try karo.</li>'}</ul>
-          <p class="small faint" style="margin:10px 0 0">${new Date().getDay() % 6 === 0 ? 'Weekend: ~5–6 hrs' : 'Weekday: ~2 hrs'}. Questions solve karte hi yahan auto-tick ho jaate hain.</p>
+      ${firstVisit ? noticeHTML('info', 'info', 'Welcome', `Progress isi browser mein save hota hai — koi account nahi. Roadmap ${fmtDate(S.settings.startDate)} se start hai (Settings mein badal sakte ho). Har hafte ek baar Settings se backup export kar lena.`) : ''}
+      <div class="card flush"><div class="stats">
+        <div class="stat"><div class="k">Current streak</div><div class="v">${streak()} <small>${streak() === 1 ? 'day' : 'days'}</small></div><div class="d">Best ${longestStreak()}</div></div>
+        <a class="stat" href="#/revision"><div class="k">Due for revision</div><div class="v">${due.length}</div><div class="d">${due.length ? 'Open the queue' : 'All clear'}</div></a>
+        <div class="stat"><div class="k">Solved this week</div><div class="v">${solvedWeek}</div><div class="d">Last 7 days</div></div>
+        <div class="stat"><div class="k">Total solved</div><div class="v">${solved.length}</div><div class="d">Across all tracks</div></div>
+      </div></div>
+
+      <div class="grid main-side mt-16">
+        <div class="stack" style="gap:16px">
+          <div class="card">${upNextHTML(ph)}</div>
+          <div class="card">
+            <div class="card-head"><h3>Today's plan</h3><span class="sub">${planDone} of ${plan.items.length} done · ${weekend ? 'weekend, about 5–6 hours' : 'weekday, about 2 hours'}</span><span class="spacer"></span>
+              <button class="btn ghost xs" data-action="plan-regen" title="Rebuild today's plan">Refresh</button></div>
+            <ul class="plan">${plan.items.map(it => {
+              const done = planItemDone(it, plan);
+              return `<li class="${done ? 'done' : ''}"><button class="check${done ? ' on' : ''}" data-action="plan-check" data-key="${esc(it.key)}" aria-label="${done ? 'Done' : 'Mark done'}">${icon('check')}</button>
+                <div class="p-main"><div class="p-title"><a href="${it.href}">${esc(it.text)}</a></div><div class="p-meta">${esc(it.tag || '')}</div></div></li>`;
+            }).join('') || '<li><div class="empty">Nothing planned for today.</div></li>'}</ul>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-title">🔁 Revisions due <span class="spacer"></span><a class="small" href="#/revision">Sab dekho →</a></div>
-          ${due.length ? `<div class="q-list">${due.slice(0, 5).map(d => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-              <a href="#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}">${esc(d.q.name)}</a><span class="small muted nowrap">${d.r.due < today() ? `overdue ${diffDays(d.r.due, today())}d` : 'today'}</span></div>`).join('')}</div>`
-            : '<div class="empty">Aaj koi revision due nahi 🎉<br><span class="small">Question solve karke rating do — wo yahan wapas aayega 21/7/3 din baad.</span></div>'}
-          <div class="card-title" style="margin-top:18px">📈 Activity (last 18 weeks)</div>
-          ${heatmapHTML()}
+        <div class="stack" style="gap:16px">
+          <div class="card">
+            <div class="card-head"><h3>Due for revision</h3><span class="spacer"></span>${due.length ? '<a class="small" href="#/revision">See all</a>' : ''}</div>
+            ${due.length ? due.slice(0, 5).map(d => `<div class="list-row"><div class="lr-main"><a class="lr-title" href="#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}">${esc(d.q.name)}</a>
+                <div class="lr-meta">${esc(d.topic.title)}</div></div><span class="xs ${d.r.due < today() ? '' : 'muted'}" style="${d.r.due < today() ? 'color:var(--warn);font-weight:600' : ''}">${d.r.due < today() ? `${diffDays(d.r.due, today())}d overdue` : 'Today'}</span></div>`).join('')
+              : '<div class="empty"><div class="e-title">Nothing due</div>Solve a question and rate it — it comes back here after 21, 7 or 3 days.</div>'}
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Activity</h3><span class="sub">last 20 weeks</span></div>
+            ${heatmapHTML()}
+          </div>
         </div>
       </div>
-      <h2 class="section-title" style="margin-top:28px">Tracks <span class="count">kisi bhi track pe switch karo, kabhi bhi</span></h2>
-      <div class="grid cols-3">${SYL.tracks.map(track => {
-        const st = trackStats(track);
-        const nx = describeNext(track);
-        return `<div class="card track-tile">
-          <div class="tt-head"><span>${track.icon}</span><a href="#/track/${track.id}">${esc(track.title)}</a><span class="tt-pct">${st.pct}%</span></div>
-          <div class="progress thin"><i style="width:${st.pct}%"></i></div>
-          <div class="tt-next">Next: <a href="${nx.href}">${esc(nx.text)}</a>${nx.sub ? ` <span class="faint">· ${esc(nx.sub)}</span>` : ''}</div>
-        </div>`;
-      }).join('')}</div>
-      <h2 class="section-title" style="margin-top:28px">Roadmap <span class="count">28 weeks · ~15 hrs/week · <a href="#/settings">start date: ${fmtDate(S.settings.startDate)}</a></span></h2>
-      <div class="card" style="padding:0;overflow:auto">
-        <table class="tbl"><thead><tr><th>Phase</th><th>Weeks</th><th>Main track</th><th>Side track</th></tr></thead>
-        <tbody>${SYL.roadmap.map(p => `<tr class="${p.phase === ph.phase ? 'current' : ''}"><td><b>${p.phase}. ${esc(p.name)}</b>${p.phase === ph.phase ? ' ← abhi' : ''}</td><td class="nowrap">${p.weeks[0]}–${p.weeks[1]}</td><td>${esc(p.main.label)}</td><td>${esc((p.side || []).map(s => s.label).join(', '))}</td></tr>`).join('')}</tbody></table>
-        <p class="small muted" style="padding:0 12px 12px;margin:8px 0 0">DSA kabhi rukta nahi — har phase mein maintenance mode mein chalta rehta hai.</p>
-      </div>`;
+
+      <section class="section">
+        <div class="section-head"><h2>Tracks</h2><span class="desc">Kisi bhi track pe kabhi bhi switch karo — order sirf track ke andar matter karta hai.</span></div>
+        <div class="card flush"><table class="track-table"><tbody>${SYL.tracks.map(track => {
+          const st = trackStats(track);
+          const nx = describeNext(track);
+          return `<tr><td><a class="tt-name" href="#/track/${track.id}">${trackIcon(track)}${esc(track.short || track.title)}</a></td>
+            <td class="tt-bar"><div class="bar thin"><i style="width:${st.pct}%"></i></div></td>
+            <td class="tt-pct">${st.pct}%</td>
+            <td class="tt-next">Next: <a href="${nx.href}">${esc(nx.text)}</a></td></tr>`;
+        }).join('')}</tbody></table></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2>Roadmap</h2><span class="count">${totalWeeks} weeks · about 15 hours a week · started ${fmtDate(S.settings.startDate)}</span></div>
+        <div class="timeline">${SYL.roadmap.map(p => {
+          const cls = p.phase === ph.phase ? 'now' : p.weeks[1] < w ? 'past' : '';
+          return `<div class="ph ${cls}" style="--w:${p.weeks[1] - p.weeks[0] + 1}"><div class="ph-name">${p.phase}. ${esc(p.name)}</div>
+            <div class="ph-weeks">Weeks ${p.weeks[0]}–${p.weeks[1]}${cls === 'now' ? ' · now' : ''}</div><div class="ph-main">${esc(p.main.label)}</div></div>`;
+        }).join('')}</div>
+        <p class="small muted mt-8">DSA never stops — it continues in maintenance mode through every phase.</p>
+      </section>`;
   }
 
   // ---------- Track page ----------
@@ -1023,41 +1149,69 @@
     setCrumbs([[track.title, `#/track/${id}`]]);
     const st = trackStats(track);
     const nx = describeNext(track);
-    const readyCount = track.topics.filter(t => t.ready).length;
+    const real = realTopics(track);
+    const readyCount = real.filter(t => t.ready).length;
+    const extraLinks = [
+      track.kind === 'theory' || track.id === 'sql' ? `<a class="btn sm" href="#/flashcards/${track.id}">Flashcards</a>` : '',
+      track.id === 'sql' ? '<a class="btn sm" href="#/sql-playground">SQL playground</a>' : '',
+      track.id === 'dsa' || track.id === 'hld' ? '<a class="btn sm" href="#/mock">Mock interview</a>' : '',
+    ].join('');
     view().innerHTML = `
       <div class="page-head">
-        <h1>${track.icon} ${esc(track.title)}</h1>
-        <p class="sub">${esc(track.blurb || '')}</p>
-      </div>
-      <div class="card" style="margin-bottom:18px">
-        <div class="row wrap"><div class="progress" style="flex:1;min-width:200px"><i style="width:${st.pct}%"></i></div><b>${st.pct}%</b><span class="small muted">${esc(st.label)}</span></div>
-        <div class="row wrap" style="margin-top:12px"><span>👉 Next: <a href="${nx.href}">${esc(nx.text)}</a>${nx.sub ? ` <span class="faint small">· ${esc(nx.sub)}</span>` : ''}</span><span class="spacer"></span>
-          ${track.kind === 'theory' || track.id === 'sql' ? `<a class="btn sm" href="#/flashcards/${track.id}">🃏 Flashcards</a>` : ''}
-          ${track.id === 'sql' ? '<a class="btn sm" href="#/sql-playground">🧪 Playground</a>' : ''}
-          ${track.id === 'dsa' ? '<a class="btn sm" href="#/mock">⏱️ DSA mock</a>' : ''}
-          ${track.id === 'hld' ? '<a class="btn sm" href="#/mock">⏱️ Design mock</a>' : ''}
+        <div class="head-row">
+          <div><div class="eyebrow">Track</div><h1>${esc(track.title)}</h1><p class="lede">${esc(track.blurb || '')}</p></div>
+          <a class="btn primary" href="${nx.href}">Continue ${icon('arrow', 'sm')}</a>
         </div>
-        <p class="small faint" style="margin:10px 0 0">${readyCount}/${track.topics.length} topics ka content ready hai; baaki agle builds mein aayenge.${track.id === 'dsa' ? ' DSA ke saare questions abhi se list mein hain — LeetCode par practise karke track kar sakte ho.' : ''}</p>
+        <div class="progress-line mt-16" style="max-width:640px"><div class="bar"><i style="width:${st.pct}%"></i></div><span class="lbl"><b>${st.pct}%</b> · ${esc(st.label)}</span></div>
+        <div class="small muted mt-8">Next: <a href="${nx.href}">${esc(nx.text)}</a>${nx.sub ? ` <span class="faint">· ${esc(nx.sub)}</span>` : ''}</div>
+        ${extraLinks ? `<div class="row wrap mt-16">${extraLinks}</div>` : ''}
       </div>
-      <div class="topic-list">${track.topics.map(t => {
+      <div class="card flush"><div class="topic-list">${track.topics.map(t => {
         const s = topicStats(t);
-        const isRecap = t.type === 'recap';
-        const planned = !t.ready && !(t.questions || []).length && !isRecap;
-        let sub = '';
-        if (isRecap) sub = `Mixed questions from topics ${t.covers.map(c => +c.split('-')[1]).join(', ')} — bina labels ke`;
-        else if ((t.questions || []).length) sub = `${plural(t.questions.length, 'question')}${s.core ? ` · ${s.core} core` : ''}${t.ready ? '' : ' · tutorial agle build mein'}`;
-        else sub = t.ready ? 'Chapter ready' : 'Coming in a later build';
-        const prog = isRecap ? (s.done ? '<span class="pill ok">Done</span>' : (recapReady(t) ? '<span class="pill">Ready</span>' : '<span class="pill soon">Locked-ish</span>'))
-          : s.isQ ? `<div class="progress thin"><i style="width:${s.pct}%"></i></div><span>${s.done}/${s.total}${s.core ? ` · core ${s.coreDone}/${s.core}` : ''}</span>`
-          : (s.pct === 100 ? '<span class="pill ok">✓ Complete</span>' : planned ? '<span class="pill soon">Soon</span>' : '<span class="pill">Ready</span>');
-        return `<a class="topic-row${isRecap ? ' recap' : ''}${planned ? ' planned' : ''}" href="#/topic/${t.id}">
-          <span class="tr-num">${topicNumLabel(t)}</span>
+        if (t.type === 'recap') {
+          const nums = t.covers.map(c => +c.split('-')[1]);
+          return `<a class="topic-row checkpoint" href="#/topic/${t.id}"><span>${statusDot(t)}</span>
+            <span><div class="tr-title">${esc(t.title.replace('Recap ', ''))}</div><div class="tr-sub">Mixed, unlabelled questions from topics ${nums[0]}–${nums[nums.length - 1]}</div></span>
+            <span class="tr-prog"><span class="lbl">${s.done ? 'Done' : recapReady(t) ? 'Ready' : ''}</span></span><span class="chev">${icon('chevron', 'sm')}</span></a>`;
+        }
+        const qs = t.questions || [];
+        const planned = !t.ready && !qs.length;
+        let sub;
+        if (qs.length) sub = `${plural(qs.length, 'question')}${s.core ? ` · ${s.core} core` : ''}${t.ready ? '' : ' · questions only for now'}`;
+        else sub = t.ready ? 'Chapter' : 'Coming in a later build';
+        const prog = s.isQ ? `<div class="bar thin"><i style="width:${s.pct}%"></i></div><span class="lbl">${s.done}/${s.total} solved</span>`
+          : `<span class="lbl">${s.pct === 100 ? 'Complete' : planned ? '' : 'Not started'}</span>`;
+        return `<a class="topic-row${planned ? ' planned' : ''}" href="#/topic/${t.id}">
+          <span class="tr-num">${t.type === 'design' ? '' : pad(t.n)}</span>
           <span><div class="tr-title">${esc(t.title)}</div><div class="tr-sub">${sub}</div></span>
-          <span class="tr-prog">${prog}</span></a>`;
-      }).join('')}</div>`;
+          <span class="tr-prog">${prog}</span><span class="chev">${icon('chevron', 'sm')}</span></a>`;
+      }).join('')}</div></div>
+      <p class="small muted mt-16">${readyCount} of ${real.length} topics have full content. The rest arrive in later builds${track.id === 'dsa' ? '; every DSA question is already listed so you can practise on LeetCode and track it here' : ''}.</p>`;
   }
 
   // ---------- Topic page ----------
+  let spyHandler = null;
+  function setupScrollSpy() {
+    if (spyHandler) window.removeEventListener('scroll', spyHandler);
+    const tabs = $$('.topic-tabs a[data-sec]');
+    if (!tabs.length) { spyHandler = null; return; }
+    const secs = tabs.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+    let ticking = false;
+    spyHandler = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const line = ($('.topic-tabs')?.getBoundingClientRect().bottom || 120) + 56;
+        let cur = secs[0];
+        for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+        tabs.forEach(a => a.classList.toggle('on', a.dataset.sec === cur.id));
+      });
+    };
+    window.addEventListener('scroll', spyHandler, { passive: true });
+    spyHandler();
+  }
+
   async function viewTopic(id, params) {
     const ent = TOPICS[id];
     if (!ent) return notFound();
@@ -1083,78 +1237,83 @@
     const pending = pendingCount(prev);
     const ack = S.topics[t.id]?.ack;
     const isSql = track.id === 'sql';
-    const hasQ = qs.length > 0;
+    const isLc50 = t.id === 'sql-lc50';
     const nxt = nextTopic(t);
+    const real = realTopics(track);
+    const s = topicStats(t);
 
-    // Soft-lock banner
-    let soft = '';
+    // Header meta line
+    const metaBits = [];
+    if (qs.length) {
+      metaBits.push(plural(qs.length, isSql && !isLc50 ? 'exercise' : 'question'));
+      if (s.core) metaBits.push(`${s.core} core`);
+      if (tuts.length) metaBits.push(`${tuts.length} with full walkthroughs`);
+    }
+    if (parsed && parsed.body) metaBits.push(`about ${Math.max(1, Math.round(parsed.body.split(/\s+/).length / 200))} min read`);
+    if (parsed && parsed.cards.length) metaBits.push(plural(parsed.cards.length, 'flashcard'));
+
+    let html = `<div class="page-head">
+        <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${t.type === 'design' ? 'Design problem' : `Topic ${t.n} of ${real.length}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
+        <h1>${esc(parsed?.title || t.title)}</h1>
+        ${metaBits.length ? `<p class="lede">${metaBits.join(' · ')}</p>` : ''}
+        ${s.isQ ? `<div class="head-progress" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>` : ''}
+      </div>`;
+
     if (prev && pending && !ack) {
-      const what = (prev.questions || []).length ? `<b>${pending}</b> ${isCoreLike(prev.questions[0]) && prev.questions[0].tier ? 'core ' : ''}practice question${pending > 1 ? 's' : ''} pending hain` : 'chapter abhi complete mark nahi hua';
-      soft = `<div class="banner warn" id="softlock"><span class="b-ico">⚠️</span><div class="b-body">Pichhle topic <a href="#/topic/${prev.id}">${esc(prev.title)}</a> mein ${what}. Aage badh sakte ho (koi lock nahi hai), par pehle wo khatam karna better rahega.</div>
-        <button class="btn sm" data-action="softlock-ok" data-topic="${t.id}">Samajh gaya, continue</button></div>`;
+      const qWord = (prev.questions || []).length ? `${pending} ${prev.questions[0].tier ? 'core ' : ''}question${pending > 1 ? 's' : ''} abhi baaki ${pending > 1 ? 'hain' : 'hai'}` : 'chapter abhi complete mark nahi hua';
+      html += `<div id="softlock">${noticeHTML('warn', 'alert', `Previous topic not finished`, `<a href="#/topic/${prev.id}">${esc(prev.title)}</a> mein ${qWord}. Aage badh sakte ho — kuch lock nahi hai — par pehle wo khatam karna better rahega.`,
+        `<a class="btn sm" href="#/topic/${prev.id}">Go to ${esc(prev.title.length > 28 ? 'previous topic' : prev.title)}</a><button class="btn sm ghost" data-action="softlock-ok" data-topic="${t.id}">Continue anyway</button>`)}</div>`;
     }
+    if (loadErr) html += noticeHTML('warn', 'alert', 'Content failed to load', `${esc(loadErr.message)}. Agar file:// se khola hai toh <code>python3 -m http.server</code> se serve karo.`);
+    if (!t.ready && qs.length) html += noticeHTML('info', 'info', 'Questions are ready, the lesson is not', 'Concept tutorial, walkthroughs aur hints agle build mein aayenge. Tab tak questions LeetCode par solve karo aur yahan track karo — revision queue bhi kaam karegi.');
 
-    const status = t.ready ? '' : (hasQ ? '<span class="pill soon">Question list ready · tutorial agle build mein</span>' : '<span class="pill soon">Coming soon</span>');
-    let html = `
-      <div class="page-head">
-        <div class="small muted">${track.icon} ${esc(track.title)}${t.n ? ` · ${t.type === 'design' ? 'Design' : 'Topic'} ${t.n}` : ''}</div>
-        <h1>${esc(parsed?.title || t.title)} ${status}</h1>
-        <div class="row wrap" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>
-      </div>
-      ${soft}
-      <div id="warmup"></div>`;
+    // Section tabs
+    const tabs = [];
+    if (parsed && parsed.body) tabs.push(['learn', 'Concept', '']);
+    if (tuts.length) tabs.push(['tutorials', 'Tutorial questions', tuts.length]);
+    if (rest.length) tabs.push(['practice', isSql && !isLc50 ? 'Exercises' : 'Practice', rest.length]);
+    if (parsed && parsed.quizzes.length) tabs.push(['quiz', 'Quiz', parsed.quizzes.length]);
+    if (parsed && parsed.cards.length) tabs.push(['cards', 'Flashcards', parsed.cards.length]);
+    if (tabs.length > 1) html += `<nav class="topic-tabs" aria-label="Sections">${tabs.map(([sec, label, c]) => `<a href="#/topic/${t.id}?s=${sec}" data-sec="${sec}">${label}${c !== '' ? ` <span class="c">${c}</span>` : ''}</a>`).join('')}</nav>`;
 
-    if (loadErr) html += `<div class="banner warn"><span class="b-ico">⚠️</span><div class="b-body">Content load nahi hua: ${esc(loadErr.message)}. Local file se khola hai toh <code>python3 -m http.server</code> se serve karo.</div></div>`;
+    html += '<div id="warmup"></div>';
 
-    const toc = [];
-    if (parsed && parsed.body) toc.push(['concept', '📘 Concept']);
-    if (tuts.length) toc.push(['tutorials', `🧑‍🏫 Tutorial questions (${tuts.length})`]);
-    if (rest.length) toc.push(['practice', isSql && t.id !== 'sql-lc50' ? `🧪 Exercises (${rest.length})` : `🏋️ Practice (${rest.length})`]);
-    if (parsed && parsed.quizzes.length) toc.push(['selfcheck', `❓ Self-check (${parsed.quizzes.length})`]);
-    if (parsed && parsed.cards.length) toc.push(['flashcards', `🃏 Flashcards (${parsed.cards.length})`]);
-    if (toc.length > 1) html += `<nav class="toc">${toc.map(([a, l]) => `<a href="#/topic/${t.id}?s=${a}">${l}</a>`).join('')}</nav>`;
-
-    if (parsed && parsed.body) html += `<details class="otp" id="otp" hidden><summary>On this page</summary><ol></ol></details><section id="concept" class="md"></section>`;
-    if (!t.ready && !hasQ) {
-      html += `<div class="card"><h3 style="margin-top:0">🚧 Ye chapter agle build mein aayega</h3>
-        <p>Content staged tarike se add ho raha hai (roadmap order mein, tumhari speed se aage). Tab tak:</p>
-        <ul><li>Is track ke ready chapters padho, ya</li><li>kisi aur track pe switch karo — order sirf track ke andar matter karta hai, ya</li><li><a href="#/revision">revision queue</a> clear karo.</li></ul>
-        ${nxt ? `<p class="small muted">Next in track: <a href="#/topic/${nxt.id}">${esc(nxt.title)}</a></p>` : ''}</div>`;
+    if (parsed && parsed.body) html += `<section id="learn" class="section mt-0"><details class="toc" id="otp" hidden><summary>${icon('chevron', 'sm')} Contents</summary><ol></ol></details><article class="prose" id="concept"></article></section>`;
+    if (!t.ready && !qs.length) {
+      html += `<div class="card"><h3>This chapter arrives in a later build</h3>
+        <p class="muted" style="margin:8px 0 0">Content roadmap order mein add ho raha hai, tumhari speed se thoda aage. Tab tak is track ke ready chapters padho, kisi aur track pe switch karo, ya <a href="#/revision">revision queue</a> clear karo.</p>
+        ${nxt ? `<p class="small muted" style="margin:12px 0 0">Next in this track: <a href="#/topic/${nxt.id}">${esc(nxt.title)}</a></p>` : ''}</div>`;
     }
-    if (!t.ready && hasQ) {
-      html += `<div class="banner info"><span class="b-ico">📌</span><div class="b-body">Is topic ka concept tutorial, tutorial walkthroughs aur hints agle build mein aayenge. Questions abhi se ready hain — LeetCode par solve karo, yahan tick karo, notes aur time likho. Revision queue bhi kaam karegi.</div></div>`;
-    }
-
     if (tuts.length) {
-      html += `<section class="section" id="tutorials"><h2 class="section-title">🧑‍🏫 Tutorial questions <span class="count">poori explanation ke saath · pehle ye karo</span></h2>
-        <div class="q-list">${tuts.map(q => qCardHTML(q)).join('')}</div></section>`;
+      html += `<section class="section" id="tutorials"><div class="section-head"><h2>Tutorial questions</h2><span class="count">${tuts.length}</span>
+        <span class="desc">Poori walkthrough ke saath: brute force, intuition, dry run, code, complexity. Pehle ye karo.</span></div>
+        <div class="q-list">${tuts.map(q => qRowHTML(q)).join('')}</div></section>`;
     }
     if (rest.length) {
-      const grouped = t.id === 'sql-lc50';
-      const title = isSql && !grouped ? '🧪 Exercises <span class="count">browser mein SQL likho, run karo, check karo</span>'
-        : `🏋️ Practice set <span class="count">${grouped ? 'LeetCode par solve karo, yahan track karo' : 'hint aur approach collapsible hain — pehle khud try karo'}</span>`;
-      html += `<section class="section" id="practice"><h2 class="section-title">${title}</h2>${filtersHTML(rest.some(q => q.tier === 'extra'))}`;
-      if (grouped) {
+      const desc = isLc50 ? 'LeetCode par solve karo (MySQL default hai), yahan tick karo.'
+        : isSql ? 'Query likho, run karo, aur expected output se check karo — sab browser mein.'
+        : t.ready ? 'Pehle khud try karo. Hint aur approach tab kholo jab atak jao.' : 'LeetCode par solve karo aur yahan track karo.';
+      html += `<section class="section" id="practice"><div class="section-head"><h2>${isSql && !isLc50 ? 'Exercises' : 'Practice'}</h2><span class="count">${rest.length}</span><span class="desc">${desc}</span></div>${filtersHTML(rest.some(q => q.tier === 'extra'))}`;
+      if (isLc50) {
         const groups = [...new Set(rest.map(q => q.pattern))];
-        html += groups.map(g => `<h3>${esc(g)}</h3><div class="q-list" data-filterable>${rest.filter(q => q.pattern === g).map(q => qCardHTML(q, { hidePattern: true })).join('')}</div>`).join('');
-      } else html += `<div class="q-list" data-filterable>${rest.map(q => qCardHTML(q, { showNum: !isSql })).join('')}</div>`;
+        html += groups.map((g, i) => `<h3 class="${i ? 'mt-24' : ''}" style="margin-bottom:10px">${esc(g)}</h3><div class="q-list" data-filterable>${rest.filter(q => q.pattern === g).map(q => qRowHTML(q)).join('')}</div>`).join('');
+      } else html += `<div class="q-list" data-filterable>${rest.map(q => qRowHTML(q, { showNum: !isSql })).join('')}</div>`;
       html += '</section>';
     }
-    if (parsed && parsed.quizzes.length) html += `<section class="section" id="selfcheck"><h2 class="section-title">❓ Self-check quiz <span class="count">topic khatam? Check karo kitna yaad hai</span></h2><div class="card" id="quizBox"></div></section>`;
-    if (parsed && parsed.cards.length) html += `<section class="section" id="flashcards"><h2 class="section-title">🃏 Interview flashcards <span class="count">answer bolke practise karo, phir reveal</span></h2><div class="card" id="deckBox"></div></section>`;
-    if (t.ready && !hasQ) {
+    if (parsed && parsed.quizzes.length) html += `<section class="section" id="quiz"><div class="section-head"><h2>Quiz</h2><span class="count">${parsed.quizzes.length}</span><span class="desc">Topic khatam? Check karo kitna yaad hai.</span></div><div class="card" id="quizBox"></div></section>`;
+    if (parsed && parsed.cards.length) html += `<section class="section" id="cards"><div class="section-head"><h2>Flashcards</h2><span class="count">${parsed.cards.length}</span><span class="desc">Interview-style Q&amp;A. Answer bolke practise karo, phir reveal.</span></div><div class="card" id="deckBox"></div></section>`;
+    if (t.ready && !qs.length) {
       const done = S.topics[t.id]?.done;
-      html += `<div class="section card row wrap" style="justify-content:space-between">
-        <span>${done ? `✅ Chapter complete (${fmtDate(done)})` : 'Chapter padh liya, flashcards ho gaye?'}</span>
-        <span class="row">${done ? `<button class="btn ghost" data-action="chapter-done" data-topic="${t.id}">Undo</button>` : `<button class="btn primary" data-action="chapter-done" data-topic="${t.id}">✓ Mark chapter complete</button>`}
-        ${nxt ? `<a class="btn" href="#/topic/${nxt.id}">Next →</a>` : ''}</span></div>`;
+      html += `<div class="complete-bar"><div class="cb-text"><div class="cb-title">${done ? 'Chapter complete' : 'Finished this chapter?'}</div>
+          <div class="cb-sub">${done ? `Marked on ${fmtDate(done)}` : 'Mark it complete once you have read it and gone through the flashcards.'}</div></div>
+        ${done ? `<button class="btn ghost" data-action="chapter-done" data-topic="${t.id}">Undo</button>` : `<button class="btn primary" data-action="chapter-done" data-topic="${t.id}">${icon('check', 'sm')} Mark complete</button>`}
+        ${nxt ? `<a class="btn" href="#/topic/${nxt.id}">Next chapter ${icon('arrow', 'sm')}</a>` : ''}</div>`;
     } else if (nxt) {
-      html += `<div class="section row" style="justify-content:flex-end"><a class="btn" href="#/topic/${nxt.id}">Next: ${esc(nxt.title)} →</a></div>`;
+      html += `<div class="next-link"><a class="btn" href="#/topic/${nxt.id}">Next: ${esc(nxt.title)} ${icon('arrow', 'sm')}</a></div>`;
     }
 
     view().innerHTML = html;
 
-    // Fill dynamic parts
     if (parsed && parsed.body) {
       const concept = $('#concept');
       renderMd(concept, parsed.body, parsed.callouts);
@@ -1162,7 +1321,7 @@
       if (heads.length >= 4) {
         const otp = $('#otp');
         otp.hidden = false;
-        $('ol', otp).innerHTML = heads.map(h => `<li><a href="#/topic/${t.id}?s=${h.id}">${esc(h.text)}</a></li>`).join('');
+        $('ol', otp).innerHTML = heads.map(h => `<li><a href="#/topic/${t.id}?s=${h.id}" data-sec="${h.id}">${esc(h.text)}</a></li>`).join('');
       }
     }
     for (const q of qs) {
@@ -1174,6 +1333,7 @@
     if (parsed && parsed.quizzes.length) renderQuiz($('#quizBox'), parsed.quizzes, `self:${t.id}`);
     if (parsed && parsed.cards.length) renderDeck($('#deckBox'), parsed.cards);
     applyFilters();
+    setupScrollSpy();
 
     // Warm-up quiz from the previous topic
     if (prev && (prev.ready || (prev.questions || []).length)) {
@@ -1182,10 +1342,12 @@
         const box = $('#warmup');
         const key = `warmup:${t.id}`;
         const taken = S.quiz[key];
-        box.innerHTML = `<details class="card" style="margin-bottom:18px" ${taken ? '' : 'open'}>
-          <summary style="cursor:pointer;font-weight:700">🔥 Warm-up: ${wq.length} quick questions on "${esc(prev.title)}" ${taken ? `<span class="pill ok">${taken.best}/${taken.total}</span>` : '<span class="small muted">(2 min · pehle ye karo)</span>'}</summary>
-          <div id="warmupQuiz" style="margin-top:8px"></div></details>`;
-        renderQuiz($('#warmupQuiz'), wq, key);
+        box.innerHTML = `<details class="warmup" ${taken ? '' : 'open'}>
+          <summary>${icon('chevron', 'sm chev')}<div style="flex:1"><div class="w-title">Warm-up: ${wq.length} quick questions on ${esc(prev.title)}</div>
+            <div class="w-sub">${taken ? `Done · best score ${taken.best}/${taken.total}` : 'Two minutes. Pichhla topic fresh karo, phir aage badho.'}</div></div>
+            ${taken ? `<span class="badge success">${taken.best}/${taken.total}</span>` : ''}</summary>
+          <div class="w-body" id="warmupQuiz"></div></details>`;
+        renderQuiz($('#warmupQuiz'), wq, key, { stepper: true });
       });
     }
 
@@ -1198,8 +1360,8 @@
         if (card.hidden) { qFilter = 'all'; applyFilters(); }
         toggleCard(card, true);
         card.classList.add('flash');
-        setTimeout(() => card.classList.remove('flash'), 2200);
-        requestAnimationFrame(() => card.scrollIntoView({ block: 'center' }));
+        setTimeout(() => card.classList.remove('flash'), 2400);
+        requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
       }
     } else if (sec) {
       const el = document.getElementById(sec);
@@ -1232,65 +1394,72 @@
     st.picks.forEach(id => { pageQ[id] = { recapReveal: !st.reveal?.[id] }; });
     const ready = recapReady(t);
     const nums = t.covers.map(c => +c.split('-')[1]);
+    const solvedHere = st.picks.filter(isSolved).length;
     view().innerHTML = `
       <div class="page-head">
-        <div class="small muted">${track.icon} ${esc(track.title)} · Recap checkpoint</div>
-        <h1>↻ ${esc(t.title)} ${st.done ? '<span class="pill ok">Done</span>' : ''}</h1>
-        <p class="sub">Topics ${nums[0]}–${nums[nums.length - 1]} ke mixed questions (zyada focus topics ${t.focus.map(f => +f.split('-')[1]).join(', ')} pe). Topic aur pattern labels chhupe hue hain — interview mein bhi koi nahi batata ki ye "sliding window" hai.</p>
+        <div class="head-row"><div>
+          <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>Checkpoint${st.done ? '<span class="badge success">Complete</span>' : ''}</div>
+          <h1>${esc(t.title.replace('Recap ', ''))}</h1>
+          <p class="lede">${t.count} mixed questions from topics ${nums[0]}–${nums[nums.length - 1]}, weighted towards topics ${t.focus.map(f => +f.split('-')[1]).join(', ')}. Topic and pattern labels are hidden — interview mein bhi koi nahi batata ki ye "sliding window" hai.</p>
+        </div></div>
+        <div class="progress-line mt-16" style="max-width:640px"><div class="bar"><i style="width:${Math.round(solvedHere * 100 / st.picks.length)}%"></i></div><span class="lbl"><b>${solvedHere}/${st.picks.length}</b> solved in this set</span></div>
       </div>
-      ${ready ? '' : `<div class="banner warn"><span class="b-ico">⚠️</span><div class="b-body">Focus topics ke kuch core questions abhi pending hain. Recap phir bhi kar sakte ho — bas pehle topics khatam karna zyada useful rahega.</div></div>`}
-      <div class="card" style="margin-bottom:16px"><b>Kaise karna hai:</b>
-        <ol style="margin:6px 0 0"><li>Har question kholo, 2–3 min mein <b>pattern pehchano</b> (notes mein likh do).</li><li>Phir "Pattern + topic dikhao" se check karo.</li><li>LeetCode par solve karo aur rating do — revision queue mein chala jayega.</li></ol></div>
-      <div class="q-list">${st.picks.map(id => qCardHTML(QS[id].q, { hidePattern: !st.reveal?.[id] })).join('')}</div>
-      <div class="section row wrap">
-        <button class="btn" data-action="recap-new" data-topic="${t.id}">🔀 Naya set banao</button>
-        <span class="spacer"></span>
-        ${st.done ? `<span class="muted">✅ Complete (${fmtDate(st.done)})</span> <button class="btn ghost" data-action="recap-done" data-topic="${t.id}">Undo</button>`
-                  : `<button class="btn primary" data-action="recap-done" data-topic="${t.id}">✓ Recap complete</button>`}
+      ${ready ? '' : noticeHTML('warn', 'alert', 'Some focus topics are unfinished', 'Checkpoint abhi bhi kar sakte ho, par pehle un topics ke core questions khatam karna zyada useful rahega.')}
+      <div class="card tight" style="margin-bottom:20px"><ol class="small" style="margin:0;padding-left:1.3em;color:var(--text-2)">
+        <li>Question kholo aur 2–3 minute mein <b>pattern pehchano</b> — notes mein likh do.</li>
+        <li>"Reveal pattern and topic" se apna guess check karo.</li>
+        <li>LeetCode par solve karo aur rating do — question revision queue mein chala jayega.</li></ol></div>
+      <div class="q-list">${st.picks.map(id => qRowHTML(QS[id].q)).join('')}</div>
+      <div class="complete-bar">
+        <div class="cb-text"><div class="cb-title">${st.done ? 'Checkpoint complete' : 'Done with this set?'}</div><div class="cb-sub">${st.done ? `Marked on ${fmtDate(st.done)}` : 'Mark it complete, or shuffle a fresh set to practise again.'}</div></div>
+        <button class="btn ghost" data-action="recap-new" data-topic="${t.id}">New set</button>
+        ${st.done ? `<button class="btn" data-action="recap-done" data-topic="${t.id}">Undo</button>` : `<button class="btn primary" data-action="recap-done" data-topic="${t.id}">${icon('check', 'sm')} Mark complete</button>`}
       </div>`;
   }
 
   // ---------- Revision ----------
   function viewRevision() {
-    setCrumbs([['Revision queue', '#/revision']]);
+    setCrumbs([['Revision', '#/revision']]);
     const due = dueList();
     const upcoming = Object.entries(S.rev).filter(([id, r]) => QS[id] && r.due > today()).sort((a, b) => a[1].due.localeCompare(b[1].due));
-    const row = d => `<div class="card" style="padding:12px 16px" data-revrow="${esc(d.id)}">
-      <div class="row wrap">
-        <div style="flex:1;min-width:220px"><a href="#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}"><b>${esc(d.q.name)}</b></a>
-          <div class="small muted">${esc(d.track.title)} · ${esc(d.topic.title)} · last: ${RATING_LABEL[d.r.lastRating] || '-'} · gap ${d.r.interval}d · ${d.r.due < today() ? `<b style="color:var(--danger)">overdue ${diffDays(d.r.due, today())}d</b>` : 'due today'}</div></div>
-        ${qUrl(d.q) ? `<a class="btn sm ghost" href="${qUrl(d.q)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
-        <button class="btn sm easy" data-action="rev" data-id="${esc(d.id)}" data-r="easy">😎 Easy (×2)</button>
-        <button class="btn sm medium" data-action="rev" data-id="${esc(d.id)}" data-r="struggled">😅 Struggled</button>
-        <button class="btn sm hard" data-action="rev" data-id="${esc(d.id)}" data-r="couldnt">😵 Couldn't</button>
-      </div></div>`;
+    const row = d => `<div class="list-row" style="padding:14px 18px" data-revrow="${esc(d.id)}">
+        <div class="lr-main"><a class="lr-title" href="#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}">${esc(d.q.name)}</a>
+          <div class="lr-meta">${esc(d.track.title)} · ${esc(d.topic.title)} · last rated ${RATING_LABEL[d.r.lastRating] || '-'} · every ${d.r.interval} days · ${d.r.due < today() ? `<b style="color:var(--warn)">${diffDays(d.r.due, today())} days overdue</b>` : 'due today'}</div></div>
+        ${qUrl(d.q) ? `<a class="btn sm ghost" href="${qUrl(d.q)}" target="_blank" rel="noopener">Open ${icon('external', 'sm')}</a>` : ''}
+        <div class="row" style="gap:6px"><button class="btn sm" data-action="rev" data-id="${esc(d.id)}" data-r="easy" title="Double the gap"><span class="diff E">Easy</span></button>
+        <button class="btn sm" data-action="rev" data-id="${esc(d.id)}" data-r="struggled" title="Keep the same gap"><span class="diff M">Struggled</span></button>
+        <button class="btn sm" data-action="rev" data-id="${esc(d.id)}" data-r="couldnt" title="Back to 3 days"><span class="diff H">Couldn't</span></button></div>
+      </div>`;
     view().innerHTML = `
-      <div class="page-head"><h1>🔁 Revision queue</h1>
-        <p class="sub">Solve karte waqt di gayi rating se schedule banta hai: Easy → 21 din, Struggled → 7 din, Couldn't → 3 din. Review pe <b>Easy</b> = gap double, <b>Struggled</b> = same gap, <b>Couldn't</b> = wapas 3 din.</p></div>
-      <h2 class="section-title">Due today <span class="count">${due.length}</span></h2>
-      <div class="q-list">${due.map(row).join('') || '<div class="card empty">Kuch due nahi 🎉 Naye questions solve karo.</div>'}</div>
-      <h2 class="section-title" style="margin-top:28px">Upcoming <span class="count">${upcoming.length}</span></h2>
-      <div class="card" style="padding:0;overflow:auto">${upcoming.length ? `<table class="tbl"><thead><tr><th>Question</th><th>Track</th><th>Due</th><th>Gap</th><th>Reviews</th></tr></thead><tbody>
-        ${upcoming.slice(0, 200).map(([id, r]) => { const e = QS[id]; return `<tr><td><a href="#/topic/${e.topic.id}?q=${encodeURIComponent(id)}">${esc(e.q.name)}</a></td><td class="small muted">${esc(e.track.title)}</td><td class="nowrap">${fmtDate(r.due)} <span class="faint small">(${diffDays(today(), r.due)}d)</span></td><td>${r.interval}d</td><td>${r.n || 0}</td></tr>`; }).join('')}
-        </tbody></table>` : '<div class="empty">Abhi koi scheduled revision nahi.</div>'}</div>`;
+      <div class="page-head"><h1>Revision</h1>
+        <p class="lede">Solve karte waqt di gayi rating se schedule banta hai: Easy 21 din, Struggled 7 din, Couldn't 3 din. Har review pe Easy gap double karta hai, Struggled same rakhta hai, Couldn't wapas 3 din kar deta hai.</p></div>
+      <section class="section mt-0"><div class="section-head"><h2>Due today</h2><span class="count">${due.length}</span><span class="desc">Re-solve from scratch on LeetCode without looking at your old code, then rate honestly.</span></div>
+        <div class="card flush">${due.map(row).join('') || '<div class="empty"><div class="e-title">Nothing due</div>Naye questions solve karo — unki revision yahan apne aap aayegi.</div>'}</div></section>
+      <section class="section"><div class="section-head"><h2>Upcoming</h2><span class="count">${upcoming.length}</span></div>
+        <div class="card flush">${upcoming.length ? `<table class="tbl"><thead><tr><th>Question</th><th>Track</th><th>Due</th><th>Gap</th><th>Reviews</th></tr></thead><tbody>
+          ${upcoming.slice(0, 200).map(([id, r]) => { const e = QS[id]; return `<tr><td><a href="#/topic/${e.topic.id}?q=${encodeURIComponent(id)}">${esc(e.q.name)}</a></td><td class="muted">${esc(e.track.title)}</td><td class="nowrap">${fmtDate(r.due)} <span class="faint">· in ${diffDays(today(), r.due)}d</span></td><td class="num">${r.interval}d</td><td class="num">${r.n || 0}</td></tr>`; }).join('')}
+          </tbody></table>` : '<div class="empty">No revisions scheduled yet.</div>'}</div></section>`;
   }
 
   // ---------- Mock ----------
   const SD_CHECKLIST = [
-    ['Functional requirements clarify kiye (3–5 core features, out-of-scope bola)', 4],
+    ['Clarify functional requirements (3–5 core features, call out what is out of scope)', 4],
     ['Non-functional: scale, latency, availability vs consistency, read/write ratio', 3],
-    ['Back-of-envelope: QPS, storage, bandwidth', 4],
-    ['API design (endpoints / RPCs, request-response)', 4],
-    ['Data model + database choice (with reason)', 5],
-    ['High-level design diagram (client → LB → services → DB/cache/queue)', 8],
-    ['Deep dive 1: sabse critical component', 7],
-    ['Deep dive 2: scaling / bottleneck (sharding, caching, async)', 5],
-    ['Failure handling, monitoring, edge cases', 3],
-    ['Trade-offs aur alternatives clearly bole', 2],
+    ['Back-of-the-envelope: QPS, storage, bandwidth', 4],
+    ['API design (endpoints or RPCs, request and response)', 4],
+    ['Data model and database choice, with the reason', 5],
+    ['High-level diagram: client → load balancer → services → DB / cache / queue', 8],
+    ['Deep dive 1: the most critical component', 7],
+    ['Deep dive 2: scaling and bottlenecks (sharding, caching, async)', 5],
+    ['Failure handling, monitoring and edge cases', 3],
+    ['Trade-offs and alternatives, said out loud', 2],
+  ];
+  const DSA_FLOW = [
+    ['Restate the problem, ask about constraints', 2], ['Walk through 2–3 examples and edge cases', 3], ['Brute force and its complexity', 3],
+    ['Optimal approach, dry run', 7], ['Write clean code', 20], ['Test with your cases, state complexity', 5],
   ];
   function pickMockQuestion(diff, pool) {
-    const dsa = TRACKS.dsa;
-    let topics = realTopics(dsa);
+    let topics = realTopics(TRACKS.dsa);
     if (pool === 'started') {
       const started = topics.filter(t => (t.questions || []).some(q => S.q[q.id]));
       const lastIdx = started.length ? Math.max(...started.map(t => TOPICS[t.id].idx)) : TOPICS['dsa-02'].idx;
@@ -1301,32 +1470,35 @@
     return cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
   }
   function viewMock() {
-    setCrumbs([['Mock Interview', '#/mock']]);
+    setCrumbs([['Mock interview', '#/mock']]);
     const m = S.activeMock;
     if (m) {
       const isDsa = m.kind === 'dsa';
       const info = isDsa ? QS[m.id] : TOPICS[m.id];
       const title = isDsa ? info.q.name : info.topic.title.replace(/^Design:\s*/, '');
+      const steps = isDsa ? DSA_FLOW : SD_CHECKLIST;
       view().innerHTML = `
-        <div class="page-head"><div class="small muted">${isDsa ? 'DSA mock' : 'System design mock'} · started ${new Date(m.start).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
+        <div class="page-head"><div class="eyebrow">${isDsa ? 'DSA mock' : 'System design mock'}<span class="dot-sep"></span>started at ${new Date(m.start).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</div>
           <h1>${esc(title)}</h1></div>
-        <div class="grid cols-2">
-          <div class="card" style="text-align:center">
-            <div id="mockClock" class="big-timer">--:--</div>
-            <p class="muted small">45 minute ka timer. Interview jaisa socho: bolke socho, pehle clarify, phir code.</p>
-            ${isDsa ? `<a class="btn primary" href="${qUrl(info.q)}" target="_blank" rel="noopener">LeetCode pe kholo ↗</a> <span class="small muted">${DIFF[info.q.diff]}</span>`
-                    : `<a class="btn" href="#/topic/${m.id}">Design chapter</a>`}
-          </div>
+        <div class="grid main-side">
           <div class="card">
-            ${isDsa ? `<div class="card-title">Interview flow</div><ol class="small" style="margin:0;padding-left:1.2em"><li>Problem apne words mein dohrao, constraints poochho (2 min)</li><li>2–3 examples + edge cases (3 min)</li><li>Brute force bolo + complexity (3 min)</li><li>Optimal approach, dry run (7 min)</li><li>Clean code (20 min)</li><li>Test cases se verify, complexity (5 min)</li></ol>`
-                    : `<div class="card-title">Checklist</div><ul class="checklist">${SD_CHECKLIST.map(([txt, min], i) => `<li><button class="check${m.checks?.[i] ? ' on' : ''}" data-action="mock-check" data-i="${i}">${m.checks?.[i] ? '✓' : ''}</button><span>${esc(txt)}</span><span class="cl-min">~${min} min</span></li>`).join('')}</ul>`}
+            <div class="card-head"><h3>${isDsa ? 'Interview flow' : 'Checklist'}</h3><span class="sub">suggested minutes</span></div>
+            <ul class="steps">${steps.map(([txt, min], i) => isDsa
+              ? `<li><span class="s-n">${i + 1}</span><span>${esc(txt)}</span><span class="s-min">${min} min</span></li>`
+              : `<li><button class="check${m.checks?.[i] ? ' on' : ''}" data-action="mock-check" data-i="${i}" aria-label="Done">${icon('check')}</button><span>${esc(txt)}</span><span class="s-min">${min} min</span></li>`).join('')}</ul>
+          </div>
+          <div class="card" style="text-align:center">
+            <div class="small muted">Time left</div>
+            <div id="mockClock" class="big-timer mt-8">--:--</div>
+            <div class="mt-16">${isDsa ? `<a class="btn primary" href="${qUrl(info.q)}" target="_blank" rel="noopener">Open on LeetCode ${icon('external', 'sm')}</a><div class="small muted mt-8">${DIFF[info.q.diff]} · pattern hidden</div>`
+                                       : `<a class="btn" href="#/topic/${m.id}">Open design chapter</a>`}</div>
           </div>
         </div>
-        <div class="card" style="margin-top:16px"><label class="small muted" for="mockNotes">Notes (approach, kahan atke, kya improve karna hai)</label>
-          <textarea id="mockNotes" data-mocknotes rows="5">${esc(m.notes || '')}</textarea>
-          <div class="row wrap" style="margin-top:12px">
-            ${isDsa ? `<button class="btn primary" data-action="mock-finish" data-r="solved">✅ Solved</button><button class="btn" data-action="mock-finish" data-r="partial">🟡 Partially</button><button class="btn" data-action="mock-finish" data-r="failed">❌ Not solved</button>`
-                    : `<span class="small muted">Self-score:</span>${[1, 2, 3, 4, 5].map(n => `<button class="btn" data-action="mock-finish" data-r="${n}">${n}★</button>`).join('')}`}
+        <div class="card mt-16"><label class="field" for="mockNotes">Notes — approach, kahan atke, kya improve karna hai
+          <textarea id="mockNotes" data-mocknotes rows="5">${esc(m.notes || '')}</textarea></label>
+          <div class="row wrap mt-16">
+            ${isDsa ? `<button class="btn primary" data-action="mock-finish" data-r="solved">Solved</button><button class="btn" data-action="mock-finish" data-r="partial">Partially solved</button><button class="btn" data-action="mock-finish" data-r="failed">Not solved</button>`
+                    : `<span class="small muted">Rate yourself</span>${[1, 2, 3, 4, 5].map(n => `<button class="btn sm" data-action="mock-finish" data-r="${n}">${n} / 5</button>`).join('')}`}
             <span class="spacer"></span><button class="btn ghost danger" data-action="mock-abort">Abort</button>
           </div></div>`;
       return;
@@ -1334,55 +1506,58 @@
     const designs = TRACKS.hld.topics.filter(t => t.type === 'design');
     const hist = S.mocks.slice().reverse();
     view().innerHTML = `
-      <div class="page-head"><h1>⏱️ Mock interview</h1><p class="sub">Real interview jaisa pressure: 45 minute, ek question, koi labels nahi.</p></div>
+      <div class="page-head"><h1>Mock interview</h1><p class="lede">45 minutes, one question, no labels — the closest thing to the real round.</p></div>
       <div class="grid cols-2">
-        <div class="card"><div class="card-title">🧩 DSA mock</div>
-          <p class="small muted" style="margin-top:0">Random <b>unseen</b> question (jise tumne kabhi touch nahi kiya).</p>
-          <div class="row wrap" style="margin-bottom:12px">
-            <select id="mDiff"><option value="M">Medium</option><option value="H">Hard</option><option value="E">Easy</option><option value="any">Any difficulty</option></select>
-            <select id="mPool"><option value="started">Jo topics shuru kiye (tak)</option><option value="all">Saare topics</option></select>
+        <div class="card stack">
+          <div><h3>DSA mock</h3><p class="small muted" style="margin:4px 0 0">A random question you have never touched.</p></div>
+          <div class="row wrap">
+            <label class="field">Difficulty<select id="mDiff"><option value="M">Medium</option><option value="H">Hard</option><option value="E">Easy</option><option value="any">Any</option></select></label>
+            <label class="field">Pool<select id="mPool"><option value="started">Topics I have started</option><option value="all">All topics</option></select></label>
           </div>
-          <button class="btn primary" data-action="mock-start-dsa">Start 45-min DSA mock</button></div>
-        <div class="card"><div class="card-title">🏗️ System design mock</div>
-          <p class="small muted" style="margin-top:0">${designs.length} classic designs mein se random, checklist + timer ke saath.</p>
-          <div class="row wrap" style="margin-bottom:12px"><select id="mDesign"><option value="">🎲 Random</option>${designs.map(d => `<option value="${d.id}">${esc(d.title.replace(/^Design:\s*/, ''))}</option>`).join('')}</select></div>
-          <button class="btn primary" data-action="mock-start-sd">Start 45-min design mock</button></div>
+          <div><button class="btn primary" data-action="mock-start-dsa">Start 45-minute DSA mock</button></div>
+        </div>
+        <div class="card stack">
+          <div><h3>System design mock</h3><p class="small muted" style="margin:4px 0 0">One of ${designs.length} classic designs, with a time-boxed checklist.</p></div>
+          <div class="row wrap"><label class="field" style="flex:1">Problem<select id="mDesign"><option value="">Random</option>${designs.map(d => `<option value="${d.id}">${esc(d.title.replace(/^Design:\s*/, ''))}</option>`).join('')}</select></label></div>
+          <div><button class="btn primary" data-action="mock-start-sd">Start 45-minute design mock</button></div>
+        </div>
       </div>
-      <h2 class="section-title" style="margin-top:28px">History <span class="count">${hist.length}</span></h2>
-      <div class="card" style="padding:0;overflow:auto">${hist.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Question</th><th>Result</th><th>Time</th><th>Notes</th></tr></thead><tbody>
-        ${hist.map(h => { const name = h.kind === 'dsa' ? QS[h.id]?.q.name : TOPICS[h.id]?.topic.title.replace(/^Design:\s*/, ''); return `<tr><td class="nowrap">${fmtDate(dateStr(new Date(h.start)))}</td><td>${h.kind === 'dsa' ? 'DSA' : 'Design'}</td><td>${esc(name || h.id)}</td><td>${esc(h.kind === 'dsa' ? h.result : h.result + '★')}</td><td>${Math.round((h.end - h.start) / 60000)} min</td><td class="small">${esc((h.notes || '').slice(0, 120))}</td></tr>`; }).join('')}
-        </tbody></table>` : '<div class="empty">Abhi tak koi mock nahi diya. Phase 3 se har Sunday ek mock karna.</div>'}</div>`;
+      <section class="section"><div class="section-head"><h2>History</h2><span class="count">${hist.length}</span></div>
+        <div class="card flush">${hist.length ? `<table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Question</th><th>Result</th><th>Time</th><th>Notes</th></tr></thead><tbody>
+          ${hist.map(h => { const name = h.kind === 'dsa' ? QS[h.id]?.q.name : TOPICS[h.id]?.topic.title.replace(/^Design:\s*/, ''); const res = h.kind === 'dsa' ? ({ solved: 'Solved', partial: 'Partial', failed: 'Not solved' }[h.result] || h.result) : `${h.result}/5`; return `<tr><td class="nowrap">${fmtDate(dateStr(new Date(h.start)))}</td><td>${h.kind === 'dsa' ? 'DSA' : 'Design'}</td><td>${esc(name || h.id)}</td><td>${esc(res)}</td><td class="num">${Math.round((h.end - h.start) / 60000)} min</td><td class="small muted">${esc((h.notes || '').slice(0, 120))}</td></tr>`; }).join('')}
+          </tbody></table>` : '<div class="empty"><div class="e-title">No mocks yet</div>Phase 3 se har Sunday ek mock karna.</div>'}</div></section>`;
   }
 
   // ---------- Cheat sheets ----------
   function viewCheatsheets() {
-    setCrumbs([['Cheat Sheets', '#/cheatsheets']]);
-    view().innerHTML = `<div class="page-head"><h1>📄 Cheat sheets</h1><p class="sub">Har track ka ek printable page. Interview se pehle 10 minute ka revision.</p></div>
-      <div class="sheet-list">${SYL.cheatsheets.map(c => `<a class="card" href="#/cheatsheet/${c.id}"><div class="card-title">📄 ${esc(c.title)}</div><span class="small muted">Open → Print / Save as PDF</span></a>`).join('')}</div>`;
+    setCrumbs([['Cheat sheets', '#/cheatsheets']]);
+    view().innerHTML = `<div class="page-head"><h1>Cheat sheets</h1><p class="lede">One printable page per area, for a ten-minute revision before an interview.</p></div>
+      <div class="sheet-grid">${SYL.cheatsheets.map(c => `<a class="sheet-card" href="#/cheatsheet/${c.id}">${icon('file', 'lg')}<span><div class="sc-title">${esc(c.title)}</div><div class="sc-sub">Open, then print or save as PDF</div></span></a>`).join('')}</div>`;
   }
   async function viewCheatsheet(id) {
     const c = SYL.cheatsheets.find(x => x.id === id);
     if (!c) return notFound();
-    setCrumbs([['Cheat Sheets', '#/cheatsheets'], [c.title]]);
+    setCrumbs([['Cheat sheets', '#/cheatsheets'], [c.title]]);
     const token = navToken;
     view().innerHTML = '<div class="empty">Loading…</div>';
     let text;
     try { text = await fetchText(c.file); } catch (e) {
-      if (token === navToken) view().innerHTML = `<div class="card"><h2 style="margin-top:0">${esc(c.title)}</h2><p class="muted">Ye cheat sheet abhi available nahi hai (${esc(e.message)}).</p></div>`;
+      if (token === navToken) view().innerHTML = `<div class="card"><h3>${esc(c.title)}</h3><p class="muted">This cheat sheet is not available (${esc(e.message)}).</p></div>`;
       return;
     }
     if (token !== navToken) return;
     const p = parseTopic(text, `sheet-${id}`);
-    view().innerHTML = `<div class="row no-print" style="justify-content:flex-end;margin-bottom:8px"><button class="btn" data-action="print">🖨️ Print / PDF</button></div>
-      <div class="cheatsheet"><h1>${esc(p.title || c.title)}</h1><div class="md" id="sheet"></div></div>`;
+    view().innerHTML = `<div class="page-head"><div class="head-row"><div><div class="eyebrow">Cheat sheet</div><h1>${esc(p.title || c.title)}</h1></div>
+        <button class="btn no-print" data-action="print">${icon('printer', 'sm')} Print or PDF</button></div></div>
+      <div class="cheatsheet"><article class="prose" id="sheet"></article></div>`;
     renderMd($('#sheet'), p.body, p.callouts);
     headingIds($('#sheet'));
   }
 
   // ---------- SQL playground ----------
   function viewPlayground() {
-    setCrumbs([['SQL Playground', '#/sql-playground']]);
-    view().innerHTML = `<div class="page-head"><h1>🧪 SQL Playground</h1><p class="sub">SQLite (sql.js) tumhare browser mein. 4 sample databases — kuch bhi query karo, kuch tootega nahi: har run fresh database pe hota hai.</p></div><div id="pg"></div>`;
+    setCrumbs([['SQL playground', '#/sql-playground']]);
+    view().innerHTML = `<div class="page-head"><h1>SQL playground</h1><p class="lede">SQLite running in your browser with four sample databases. Kuch bhi query karo — har run fresh database pe hota hai, kuch tootega nahi.</p></div><div id="pg"></div>`;
     if (window.SQLPG) window.SQLPG.mountPlayground($('#pg'));
     $('#view').classList.add('wide');
   }
@@ -1399,34 +1574,32 @@
     const parsed = await Promise.all(ready.map(t => loadTopic(t).catch(() => null)));
     if (token !== navToken) return;
     const cards = parsed.flatMap(p => p ? p.cards : []);
-    view().innerHTML = `<div class="page-head"><h1>🃏 ${esc(track.title)} flashcards</h1><p class="sub">${ready.length} ready chapters ke ${cards.length} cards, shuffled. Answer pehle bolke socho, phir reveal karo.</p></div><div class="card" id="deckBox"></div>`;
+    view().innerHTML = `<div class="page-head"><div class="eyebrow">${esc(track.title)}</div><h1>Flashcards</h1><p class="lede">${plural(cards.length, 'card')} from ${plural(ready.length, 'ready chapter')}, shuffled.</p></div><div class="card" id="deckBox"></div>`;
     renderDeck($('#deckBox'), cards, { source: true });
   }
 
   // ---------- Settings ----------
   function viewSettings() {
-    setCrumbs([['Settings & Backup', '#/settings']]);
+    setCrumbs([['Settings', '#/settings']]);
     const bytes = (localStorage.getItem(KEY) || '').length;
+    const ph = currentPhase();
     view().innerHTML = `
-      <div class="page-head"><h1>⚙️ Settings & backup</h1><p class="sub">Sab kuch sirf is browser ke localStorage mein hai — koi account, koi server nahi.</p></div>
+      <div class="page-head"><h1>Settings</h1><p class="lede">Everything lives in this browser's local storage — no account, no server.</p></div>
       <div class="grid cols-2">
-        <div class="card"><div class="card-title">🗓️ Roadmap start date</div>
-          <p class="small muted" style="margin-top:0">Dashboard ka "Week X" aur today's plan isi se nikalta hai.</p>
-          <div class="row"><input type="date" id="startDate" value="${esc(S.settings.startDate)}"><button class="btn" data-action="save-start">Save</button></div>
-          <p class="small muted">Abhi: week ${weekNo()} · phase ${currentPhase().phase} (${esc(currentPhase().name)})</p></div>
-        <div class="card"><div class="card-title">🎨 Theme</div>
-          <div class="row wrap">${['system', 'light', 'dark'].map(v => `<button class="chip${S.settings.theme === v ? ' on' : ''}" data-action="set-theme" data-v="${v}">${v === 'system' ? '🖥️ System' : v === 'light' ? '☀️ Light' : '🌙 Dark'}</button>`).join('')}</div></div>
-        <div class="card"><div class="card-title">💾 Export / Import</div>
-          <p class="small muted" style="margin-top:0">Hafte mein ek baar export karke backup rakho (browser data clear hua toh progress gaya). Doosre device pe import kar sakte ho.</p>
-          <div class="row wrap"><button class="btn primary" data-action="export">⬇️ Export JSON</button>
-            <label class="btn">⬆️ Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
-          <p class="small faint">Stored: ${(bytes / 1024).toFixed(1)} KB · ${Object.keys(S.q).length} question entries · ${Object.keys(S.rev).length} in revision</p></div>
-        <div class="card"><div class="card-title">🧨 Reset</div>
-          <p class="small muted" style="margin-top:0">Saara progress delete. Pehle export kar lena.</p>
-          <button class="btn danger" data-action="reset">Reset all progress</button></div>
+        <div class="card stack"><div><h3>Roadmap start date</h3><p class="small muted" style="margin:4px 0 0">The dashboard's week number and today's plan are based on this.</p></div>
+          <div class="row"><input type="date" id="startDate" value="${esc(S.settings.startDate)}" aria-label="Start date"><button class="btn" data-action="save-start">Save</button></div>
+          <div class="small muted">Now: week ${weekNo()}, phase ${ph.phase} (${esc(ph.name)})</div></div>
+        <div class="card stack"><div><h3>Appearance</h3><p class="small muted" style="margin:4px 0 0">System follows your OS setting.</p></div>
+          <div><div class="seg">${['system', 'light', 'dark'].map(v => `<button class="${S.settings.theme === v ? 'on' : ''}" data-action="set-theme" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div></div>
+        <div class="card stack"><div><h3>Backup</h3><p class="small muted" style="margin:4px 0 0">Export once a week. Clearing browser data deletes progress; an export lets you restore it here or on another device.</p></div>
+          <div class="row wrap"><button class="btn primary" data-action="export">${icon('download', 'sm')} Export JSON</button>
+            <label class="btn">${icon('upload', 'sm')} Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
+          <div class="xs faint">${(bytes / 1024).toFixed(1)} KB stored · ${Object.keys(S.q).length} question entries · ${Object.keys(S.rev).length} in revision</div></div>
+        <div class="card stack"><div><h3>Reset</h3><p class="small muted" style="margin:4px 0 0">Deletes all progress, notes and the revision queue. Export first.</p></div>
+          <div><button class="btn danger" data-action="reset">Reset all progress</button></div></div>
       </div>
-      <div class="card" style="margin-top:16px"><div class="card-title">⌨️ Shortcuts</div>
-        <p class="small" style="margin:0"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> search · <kbd>Esc</kbd> close · SQL editor mein <kbd>Ctrl</kbd> + <kbd>Enter</kbd> run, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> check</p></div>`;
+      <div class="card mt-16"><h3>Keyboard shortcuts</h3>
+        <p class="small muted" style="margin:8px 0 0"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> <kbd>K</kbd> search · <kbd>/</kbd> search · <kbd>Esc</kbd> close · in the SQL editor <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd> checks</p></div>`;
     $('#importFile').addEventListener('change', importFile);
   }
 
@@ -1438,7 +1611,7 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    toast('⬇️ Backup download ho gaya');
+    toast('Backup downloaded');
   }
   async function importFile(e) {
     const f = e.target.files[0];
@@ -1446,23 +1619,23 @@
     try {
       const data = JSON.parse(await f.text());
       const st = data.state || data;
-      if (!st || st.v !== 1 || typeof st.q !== 'object') throw new Error('Ye is app ka backup file nahi lagta');
+      if (!st || st.v !== 1 || typeof st.q !== 'object') throw new Error('This does not look like a backup from this app');
       const n = Object.values(st.q).filter(x => x.s === 'solved').length;
-      const ok = await confirmBox('Import progress?', `Is file mein <b>${n}</b> solved questions hain. Import karne se is browser ka current progress <b>replace</b> ho jayega.`, 'Replace & import', true);
+      const ok = await confirmBox('Import this backup?', `It contains <b>${n}</b> solved questions. Importing <b>replaces</b> the progress currently in this browser.`, 'Replace and import', true);
       if (!ok) return;
       const base = freshState();
       S = Object.assign(base, st, { settings: Object.assign(base.settings, st.settings || {}) });
       localStorage.setItem(KEY, JSON.stringify(S));
       applyTheme();
-      toast('✅ Import ho gaya');
+      toast('Backup imported');
       route();
-    } catch (err) { toast('❌ Import fail: ' + err.message, 4000); }
+    } catch (err) { toast('Import failed: ' + err.message, 4000); }
     finally { e.target.value = ''; }
   }
 
   function notFound() {
     setCrumbs([['Not found']]);
-    view().innerHTML = '<div class="card empty"><h2>404</h2><p>Ye page nahi mila. <a href="#/">Dashboard</a> pe jao.</p></div>';
+    view().innerHTML = '<div class="card empty"><div class="e-title">Page not found</div><a href="#/">Back to the dashboard</a></div>';
   }
 
   /* =========================================================================
@@ -1472,20 +1645,20 @@
   let sectionIndexP = null;
   function buildIndex() {
     const idx = [];
-    const pages = [['Dashboard', '#/', '🏠'], ['Revision queue', '#/revision', '🔁'], ['Mock interview', '#/mock', '⏱️'], ['SQL Playground', '#/sql-playground', '🧪'], ['Cheat sheets', '#/cheatsheets', '📄'], ['Settings, export & import', '#/settings', '⚙️']];
-    pages.forEach(([t, h, i]) => idx.push({ g: 'Pages', title: t, href: h, icon: i, hay: t.toLowerCase() }));
+    [['Dashboard', '#/', 'home'], ['Revision', '#/revision', 'repeat'], ['Mock interview', '#/mock', 'timer'], ['SQL playground', '#/sql-playground', 'terminal'], ['Cheat sheets', '#/cheatsheets', 'file'], ['Settings, export and import', '#/settings', 'settings']]
+      .forEach(([t, h, i]) => idx.push({ g: 'Pages', title: t, href: h, icon: i, hay: t.toLowerCase() }));
     for (const track of SYL.tracks) {
       idx.push({ g: 'Tracks', title: track.title, href: `#/track/${track.id}`, icon: track.icon, sub: track.blurb || '', hay: track.title.toLowerCase() });
       for (const t of track.topics) {
-        idx.push({ g: 'Topics', title: t.title, href: `#/topic/${t.id}`, icon: track.icon, sub: `${track.title}${t.ready ? '' : ' · coming soon'}`, hay: `${t.title} ${track.title}`.toLowerCase() });
+        idx.push({ g: 'Topics', title: t.title, href: `#/topic/${t.id}`, icon: 'book', sub: `${track.title}${t.ready ? '' : ' · coming soon'}`, hay: `${t.title} ${track.title}`.toLowerCase() });
         for (const q of t.questions || []) {
-          idx.push({ g: 'Questions', title: q.name, href: `#/topic/${t.id}?q=${encodeURIComponent(q.id)}`, icon: isSolved(q.id) ? '✅' : '•', id: q.id,
-            sub: `${track.title} · ${t.title}${q.diff ? ` · ${DIFF[q.diff]}` : ''}${q.pattern ? ` · ${q.pattern}` : ''}`,
+          idx.push({ g: 'Questions', title: q.name, href: `#/topic/${t.id}?q=${encodeURIComponent(q.id)}`, icon: isSolved(q.id) ? 'check' : 'circle',
+            sub: `${track.title} · ${t.title}${q.diff ? ` · ${DIFF[q.diff]}` : ''}`,
             hay: `${q.name} ${q.pattern || ''} ${t.title} ${q.num || ''} ${q.lc || ''}`.toLowerCase(), num: q.num });
         }
       }
     }
-    SYL.cheatsheets.forEach(c => idx.push({ g: 'Cheat sheets', title: c.title, href: `#/cheatsheet/${c.id}`, icon: '📄', hay: `${c.title} cheat sheet`.toLowerCase() }));
+    SYL.cheatsheets.forEach(c => idx.push({ g: 'Cheat sheets', title: c.title, href: `#/cheatsheet/${c.id}`, icon: 'file', hay: `${c.title} cheat sheet`.toLowerCase() }));
     return idx;
   }
   function loadSectionIndex() {
@@ -1500,9 +1673,9 @@
           const fenceFree = p.body.replace(/```[\s\S]*?```/g, '').replace(/~~~[\s\S]*?~~~/g, '');
           while ((m = re.exec(fenceFree))) {
             const text = m[2].replace(/[*_`]/g, '').trim();
-            out.push({ g: 'Sections', title: text, href: `#/topic/${t.id}?s=${slugify(text)}`, icon: '§', sub: `${tr.title} · ${t.title}`, hay: `${text} ${t.title}`.toLowerCase() });
+            out.push({ g: 'Sections', title: text, href: `#/topic/${t.id}?s=${slugify(text)}`, icon: 'hash', sub: `${tr.title} · ${t.title}`, hay: `${text} ${t.title}`.toLowerCase() });
           }
-          p.cards.forEach(c => out.push({ g: 'Flashcards', title: c.q.replace(/[*_`]/g, ''), href: `#/topic/${t.id}?s=flashcards`, icon: '🃏', sub: `${tr.title} · ${t.title}`, hay: c.q.toLowerCase() }));
+          p.cards.forEach(c => out.push({ g: 'Flashcards', title: c.q.replace(/[*_`]/g, ''), href: `#/topic/${t.id}?s=cards`, icon: 'layers', sub: `${tr.title} · ${t.title}`, hay: c.q.toLowerCase() }));
           return out;
         } catch (e) { return []; }
       })).then(r => r.flat());
@@ -1517,7 +1690,7 @@
     else if (t.startsWith(q)) s += 60;
     else if (t.includes(q)) s += 30;
     if (toks.every(tok => new RegExp(`(^|[^a-z0-9])${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t))) s += 15;
-    if (item.num && String(item.num) === q.replace('#', '')) s += 120;
+    if (item.num && String(item.num) === q) s += 120;
     s += { Pages: 6, Tracks: 8, Topics: 7, Questions: 4, 'Cheat sheets': 5, Sections: 2, Flashcards: 1 }[item.g] || 0;
     return s - t.length / 200;
   }
@@ -1525,12 +1698,11 @@
     if (!SYL) return;
     searchIndex = buildIndex();
     let extra = [];
-    loadSectionIndex().then(r => { extra = r; doSearch(); });
     const m = modal({
       cls: 'search-modal',
-      body: `<div class="search-input"><span>🔎</span><input id="sq" type="search" placeholder="Search questions, topics, concepts…  (e.g. sliding window, two sum, #146, isolation)" autocomplete="off"><kbd>Esc</kbd></div>
+      body: `<div class="search-input">${icon('search', 'lg')}<input id="sq" type="search" placeholder="Search questions, topics and concepts" autocomplete="off" aria-label="Search"><kbd>Esc</kbd></div>
         <div class="search-results" id="sres"></div>
-        <div class="sr-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span>Questions, topics, sections, flashcards — sab tracks</span></div>`,
+        <div class="sr-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span>Try "sliding window", "#146" or "isolation"</span></div>`,
     });
     const body = $('.modal-body', m);
     body.style.padding = '0';
@@ -1540,20 +1712,24 @@
     const doSearch = () => {
       const q = input.value.trim().toLowerCase().replace(/^#(?=\d)/, '');
       if (!q) {
-        const due = dueList().slice(0, 5).map(d => ({ g: 'Due for revision', title: d.q.name, href: `#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}`, icon: '🔁', sub: d.topic.title }));
+        const due = dueList().slice(0, 5).map(d => ({ g: 'Due for revision', title: d.q.name, href: `#/topic/${d.topic.id}?q=${encodeURIComponent(d.id)}`, icon: 'repeat', sub: d.topic.title }));
         results = [...due, ...searchIndex.filter(i => i.g === 'Pages' || i.g === 'Tracks')];
       } else {
         const toks = q.split(/\s+/).filter(Boolean);
-        results = [...searchIndex, ...extra].map(i => [searchScore(i, q, toks), i]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, 40).map(([, i]) => i);
+        const scored = [...searchIndex, ...extra].map(i => [searchScore(i, q, toks), i]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, 40);
+        const best = {};
+        scored.forEach(([s, i]) => { if (!(i.g in best)) best[i.g] = s; });
+        results = scored.sort((a, b) => (best[b[1].g] - best[a[1].g]) || (b[0] - a[0])).map(([, i]) => i);
       }
       sel = 0;
       let lastG = null;
       res.innerHTML = results.map((r, i) => {
         const head = r.g !== lastG ? `<div class="sr-group">${esc(r.g)}</div>` : '';
         lastG = r.g;
-        return `${head}<a class="sr-item${i === 0 ? ' sel' : ''}" href="${r.href}" data-i="${i}"><span>${r.icon || '•'}</span><span class="sr-main"><div class="sr-title">${esc(r.title)}</div>${r.sub ? `<div class="sr-sub">${esc(r.sub)}</div>` : ''}</span></a>`;
-      }).join('') || '<div class="empty">Kuch nahi mila. Doosre words try karo.</div>';
+        return `${head}<a class="sr-item${i === 0 ? ' sel' : ''}" href="${r.href}" data-i="${i}">${icon(r.icon || 'circle')}<span class="sr-main"><div class="sr-title">${esc(r.title)}</div>${r.sub ? `<div class="sr-sub">${esc(r.sub)}</div>` : ''}</span></a>`;
+      }).join('') || '<div class="empty">No results. Try different words.</div>';
     };
+    loadSectionIndex().then(r => { extra = r; if (modalEl === m) doSearch(); });
     const move = d => {
       const items = $$('.sr-item', res);
       if (!items.length) return;
@@ -1584,7 +1760,7 @@
     if (light) light.disabled = t === 'dark';
     if (dark) dark.disabled = t !== 'dark';
     const btn = $('#themeBtn');
-    if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    if (btn) { btn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon', 'lg'); btn.title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'; }
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'system') applyTheme(); });
 
@@ -1596,6 +1772,7 @@
     navToken++;
     closePopover();
     closeModal();
+    if (spyHandler) { window.removeEventListener('scroll', spyHandler); spyHandler = null; }
     document.body.classList.remove('nav-open');
     $('#view').classList.remove('wide');
     const hash = location.hash.replace(/^#/, '') || '/';
@@ -1626,7 +1803,17 @@
    * ========================================================================= */
   document.addEventListener('click', async e => {
     if (popEl && !popEl.contains(e.target) && !e.target.closest('[data-action="solve"]')) closePopover();
-    if (e.target.closest('[data-stop]')) return; // links inside question headers
+    if (e.target.closest('[data-stop]')) return; // links inside question rows
+    const secLink = e.target.closest('a[data-sec]');
+    if (secLink) {
+      const el = document.getElementById(secLink.dataset.sec);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', secLink.getAttribute('href'));
+      }
+      return;
+    }
     const el = e.target.closest('[data-action],[data-filter]');
     if (!el) return;
     if (el.dataset.filter) { qFilter = el.dataset.filter; applyFilters(); return; }
@@ -1645,34 +1832,34 @@
       }
       case 'timer': {
         const st = S.q[id];
-        if (st && st.timer) { stopTimer(id); const inp = $(`[data-mins="${CSS.escape(id)}"]`); if (inp) inp.value = S.q[id].mins; toast(`⏱ ${S.q[id].mins} min recorded`); }
-        else { startTimer(id); bump(); }
-        $$(`[data-timer-for="${CSS.escape(id)}"]`).forEach(b => { b.textContent = S.q[id]?.timer ? '⏹ Stop 00:00' : '⏱ Start'; });
+        if (st && st.timer) {
+          stopTimer(id);
+          $$(`[data-mins="${CSS.escape(id)}"]`).forEach(inp => { inp.value = S.q[id].mins; });
+          toast(`${S.q[id].mins} min recorded`);
+        } else { startTimer(id); bump(); }
+        $$(`[data-timer-for="${CSS.escape(id)}"]`).forEach(b => { b.textContent = timerLabel(id); });
         break;
       }
       case 'copy-code': {
         const code = el.parentElement.querySelector('code');
-        try { await navigator.clipboard.writeText(code.textContent); el.textContent = 'Copied!'; setTimeout(() => { el.textContent = 'Copy'; }, 1200); }
-        catch (err) { toast('Copy nahi hua'); }
+        try { await navigator.clipboard.writeText(code.textContent); el.textContent = 'Copied'; setTimeout(() => { el.textContent = 'Copy'; }, 1200); }
+        catch (err) { toast('Could not copy'); }
         break;
       }
       case 'rev': {
         review(id, el.dataset.r);
+        toast(`Next review on ${fmtDate(S.rev[id].due)} (${S.rev[id].interval} days)`);
         const row = el.closest('[data-revrow]');
-        toast(`Next review: ${fmtDate(S.rev[id].due)} (${S.rev[id].interval} din)`);
-        if (row) { row.style.opacity = '.4'; setTimeout(() => viewRevision(), 350); }
+        if (row) { row.style.opacity = '.4'; setTimeout(() => viewRevision(), 300); }
         renderNav();
         break;
       }
       case 'reveal': {
         const rc = S.recap[curRoute.parts[1]];
         if (rc) { (rc.reveal = rc.reveal || {})[id] = true; save(); }
-        const card = el.closest('.q');
         const box = el.closest('[data-reveal-box]');
         const { q, topic } = QS[id];
-        if (box) box.innerHTML = `<span class="b-ico">🧩</span><div class="b-body">Pattern: <b>${esc(q.pattern || '-')}</b> · Topic: <a href="#/topic/${topic.id}">${esc(topic.title)}</a></div>`;
-        const meta = $('.q-meta', card);
-        if (meta) meta.insertAdjacentHTML('afterbegin', `<span class="pill pattern">${esc(q.pattern || '')}</span>`);
+        if (box) box.outerHTML = `<div class="q-pattern">Pattern: <b>${esc(q.pattern || '-')}</b> · Topic: <a href="#/topic/${topic.id}">${esc(topic.title)}</a></div>`;
         break;
       }
       case 'recap-new': {
@@ -1683,14 +1870,14 @@
       }
       case 'recap-done': {
         const r = S.recap[el.dataset.topic] || (S.recap[el.dataset.topic] = {});
-        if (r.done) delete r.done; else { r.done = today(); bump(); toast('✅ Recap complete!'); }
+        if (r.done) delete r.done; else { r.done = today(); bump(); toast('Checkpoint complete'); }
         save(); route();
         break;
       }
       case 'chapter-done': {
         const tid = el.dataset.topic;
         const st = S.topics[tid] || (S.topics[tid] = {});
-        if (st.done) delete st.done; else { st.done = today(); bump(); toast('✅ Chapter complete!'); }
+        if (st.done) delete st.done; else { st.done = today(); bump(); toast('Chapter marked complete'); }
         save(); route();
         break;
       }
@@ -1704,17 +1891,16 @@
         const plan = planToday();
         const it = plan.items.find(x => x.key === el.dataset.key);
         if (!it) break;
-        if (it.kind === 'q') { location.hash = it.href.slice(1); break; }
-        if (it.kind === 'topic' || it.kind === 'recap') { location.hash = it.href.slice(1); break; }
+        if (it.kind === 'q' || it.kind === 'topic' || it.kind === 'recap') { location.hash = it.href.slice(1); break; }
         plan.checked[it.key] = !plan.checked[it.key];
         if (plan.checked[it.key]) bump();
         save(); viewDashboard();
         break;
       }
-      case 'plan-regen': { delete S.plan[today()]; save(); viewDashboard(); toast('Plan refresh ho gaya'); break; }
+      case 'plan-regen': { const old = S.plan[today()]; S.plan[today()] = { v: 2, items: buildPlan(), checked: old?.checked || {} }; save(); viewDashboard(); toast("Today's plan refreshed"); break; }
       case 'mock-start-dsa': {
         const q = pickMockQuestion($('#mDiff').value, $('#mPool').value);
-        if (!q) { toast('Is filter mein koi unseen question nahi bacha — filter badlo.'); break; }
+        if (!q) { toast('No unseen question matches this filter — widen it.'); break; }
         S.activeMock = { kind: 'dsa', id: q.id, start: Date.now(), dur: 45 * 60, notes: '' };
         save(); viewMock();
         break;
@@ -1722,7 +1908,7 @@
       case 'mock-start-sd': {
         const designs = TRACKS.hld.topics.filter(t => t.type === 'design');
         const chosen = $('#mDesign').value;
-        const undone = designs.filter(d => !S.topics[d.id]?.done && !S.mocks.some(m => m.id === d.id));
+        const undone = designs.filter(d => !S.topics[d.id]?.done && !S.mocks.some(x => x.id === d.id));
         const pool = undone.length ? undone : designs;
         const d = chosen ? TOPICS[chosen].topic : pool[Math.floor(Math.random() * pool.length)];
         S.activeMock = { kind: 'sd', id: d.id, start: Date.now(), dur: 45 * 60, notes: '', checks: {} };
@@ -1735,7 +1921,6 @@
         m.checks = m.checks || {};
         m.checks[el.dataset.i] = !m.checks[el.dataset.i];
         el.classList.toggle('on', !!m.checks[el.dataset.i]);
-        el.textContent = m.checks[el.dataset.i] ? '✓' : '';
         save();
         break;
       }
@@ -1748,27 +1933,27 @@
         S.activeMock = null;
         bump();
         if (m.kind === 'dsa') {
-          const e = qState(m.id);
-          if (m.notes) e.notes = [e.notes, `[Mock ${today()}] ${m.notes}`].filter(Boolean).join('\n');
-          e.mins = Math.round((Date.now() - m.start) / 60000);
+          const e2 = qState(m.id);
+          if (m.notes) e2.notes = [e2.notes, `[Mock ${today()}] ${m.notes}`].filter(Boolean).join('\n');
+          e2.mins = Math.round((Date.now() - m.start) / 60000);
           if (result === 'solved') markSolved(m.id, 'struggled');
           else if (result === 'partial') markSolved(m.id, 'couldnt');
         }
-        save(); toast('Mock saved 📝'); viewMock();
+        save(); toast('Mock saved'); viewMock();
         break;
       }
       case 'mock-abort': {
-        if (await confirmBox('Mock abort karein?', 'Ye mock history mein save nahi hoga.', 'Abort', true)) { S.activeMock = null; save(); viewMock(); }
+        if (await confirmBox('Abort this mock?', 'It will not be saved to your history.', 'Abort', true)) { S.activeMock = null; save(); viewMock(); }
         break;
       }
       case 'export': exportState(); break;
       case 'reset': {
-        if (await confirmBox('Saara progress delete karein?', 'Solved questions, notes, revision queue, streak — sab chala jayega. Undo nahi hoga.', 'Delete everything', true)) {
+        if (await confirmBox('Delete all progress?', 'Solved questions, notes, the revision queue and your streak will be deleted. This cannot be undone.', 'Delete everything', true)) {
           const theme = S.settings.theme;
           S = freshState();
           S.settings.theme = theme;
           localStorage.setItem(KEY, JSON.stringify(S));
-          toast('Reset ho gaya'); route();
+          toast('All progress deleted'); route();
         }
         break;
       }
@@ -1788,8 +1973,10 @@
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.notes) saveNotes(t.dataset.notes, t.value);
-    else if (t.dataset.mins) { const v = t.value === '' ? undefined : Math.max(0, parseInt(t.value, 10) || 0); qState(t.dataset.mins).mins = v; cleanQ(t.dataset.mins); save(); }
-    else if (t.hasAttribute('data-mocknotes') && S.activeMock) { S.activeMock.notes = t.value; save(); }
+    else if (t.dataset.mins) {
+      const v = t.value === '' ? undefined : Math.max(0, parseInt(t.value, 10) || 0);
+      qState(t.dataset.mins).mins = v; cleanQ(t.dataset.mins); save();
+    } else if (t.hasAttribute('data-mocknotes') && S.activeMock) { S.activeMock.notes = t.value; save(); }
   });
 
   document.addEventListener('keydown', e => {
@@ -1803,9 +1990,10 @@
    * ========================================================================= */
   async function init() {
     applyTheme();
+    $('#menuBtn').innerHTML = icon('menu', 'lg');
+    $('#searchBtn').insertAdjacentHTML('afterbegin', icon('search'));
     $('#themeBtn').addEventListener('click', () => {
-      const dark = isDark();
-      S.settings.theme = dark ? 'light' : 'dark';
+      S.settings.theme = isDark() ? 'light' : 'dark';
       save(); applyTheme();
       if (curRoute.name === 'settings') viewSettings();
     });
@@ -1818,8 +2006,8 @@
     try {
       await loadSyllabus();
     } catch (e) {
-      view().innerHTML = `<div class="card"><h2 style="margin-top:0">Syllabus load nahi hua</h2><p>${esc(e.message)}</p>
-        <p class="muted">Ye site <code>fetch</code> use karti hai, isliye file:// se nahi chalegi. Repo folder mein <code>python3 -m http.server 8000</code> chalao aur <a href="http://localhost:8000">localhost:8000</a> kholo — ya GitHub Pages pe deploy karo.</p></div>`;
+      view().innerHTML = `<div class="card"><h3>Could not load the syllabus</h3><p>${esc(e.message)}</p>
+        <p class="muted">The site uses <code>fetch</code>, so it does not work from file://. Run <code>python3 -m http.server 8000</code> in the repo folder and open <a href="http://localhost:8000">localhost:8000</a>, or deploy to GitHub Pages.</p></div>`;
       return;
     }
     if (!localStorage.getItem(KEY)) save();

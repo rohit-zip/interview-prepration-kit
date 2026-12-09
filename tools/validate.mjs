@@ -101,6 +101,8 @@ function parseFields(lines, allowed) {
   return out;
 }
 
+const stripComments = code => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
 function codeBlocks(text) {
   const lines = text.split('\n');
   const res = [];
@@ -199,7 +201,7 @@ function checkTopic(track, topic, partFile = null) {
       const codes = codeBlocks(b.text).filter(c => c.info.split(/\s+/)[0] === 'java' && !/\bnocheck\b/.test(c.info)).map(c => c.code);
       if (info && info[5] && codes.length) {
         const [cls, methods] = [info[5], info[6] || []];
-        const ok = codes.some(c => new RegExp(`class\\s+${cls}\\b`).test(c) && methods.every(m => new RegExp(`\\b${m}\\s*\\(`).test(c)));
+        const ok = codes.map(stripComments).some(c => new RegExp(`class\\s+${cls}\\b`).test(c) && methods.every(m => new RegExp(`\\b${m}\\s*\\(`).test(c)));
         if (!ok) err(at, `${b.type} ${b.id}: no Java block uses LeetCode's signature (class ${cls}, methods ${methods.join(', ')})`);
       }
     }
@@ -296,8 +298,9 @@ if (!NO_JAVA && javaJobs.length) {
     const hasDecl = DECL.test(j.code);
     const code = j.code.replace(/^public\s+(?=(?:(?:final|abstract|sealed|non-sealed)\s+)*(?:class|interface|record|enum)\b)/gm, '');
     const imports = /^\s*import\s/m.test(code) ? '' : IMPORTS;
+    const bare = stripComments(code);
     const stubs = Object.entries(STUBS)
-      .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`(class|interface|record)\\s+${name}\\b`).test(code))
+      .filter(([name]) => new RegExp(`\\b${name}\\b`).test(bare) && !new RegExp(`(class|interface|record)\\s+${name}\\b`).test(bare))
       .map(([, s]) => s).join('\n');
     const isDsa = j.file.includes(`${path.sep}content${path.sep}dsa${path.sep}`);
     const opts = isDsa ? '--release\n21\n' : '--release\n25\n--enable-preview\n';

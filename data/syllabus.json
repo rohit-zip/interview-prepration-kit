@@ -21,7 +21,7 @@
     {
       "id": "dsa",
       "title": "DSA",
-      "icon": "🧩",
+      "icon": "code",
       "kind": "dsa",
       "blurb": "27 topics, 690+ questions. Tutorial questions poori detail mein, baaki practice LeetCode par.",
       "topics": [
@@ -226,7 +226,7 @@
           "n": 6,
           "title": "Strings",
           "file": "content/dsa/06-strings.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "longest-common-prefix", "name": "Longest Common Prefix", "diff": "E", "lc": "longest-common-prefix", "num": 14, "pattern": "Vertical scan", "tier": "core", "kind": "tutorial"},
             {"id": "isomorphic-strings", "name": "Isomorphic Strings", "diff": "E", "lc": "isomorphic-strings", "num": 205, "pattern": "Two-way character mapping", "tier": "core", "kind": "tutorial"},
@@ -265,7 +265,7 @@
           "n": 7,
           "title": "Binary Search (incl. on answer)",
           "file": "content/dsa/07-binary-search.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "binary-search", "name": "Binary Search", "diff": "E", "lc": "binary-search", "num": 704, "pattern": "Classic binary search", "tier": "core", "kind": "tutorial"},
             {"id": "find-first-and-last-position-of-element-in-sorted-array", "name": "Find First and Last Position of Element in Sorted Array", "diff": "M", "lc": "find-first-and-last-position-of-element-in-sorted-array", "num": 34, "pattern": "Lower bound / upper bound", "tier": "core", "kind": "tutorial"},
@@ -317,7 +317,7 @@
           "n": 8,
           "title": "Recursion Basics",
           "file": "content/dsa/08-recursion.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "fibonacci-number", "name": "Fibonacci Number", "diff": "E", "lc": "fibonacci-number", "num": 509, "pattern": "Basic recursion + memo idea", "tier": "core", "kind": "tutorial"},
             {"id": "powx-n", "name": "Pow(x, n)", "diff": "M", "lc": "powx-n", "num": 50, "pattern": "Fast exponentiation (divide & conquer)", "tier": "core", "kind": "tutorial"},
@@ -1028,7 +1028,7 @@
     {
       "id": "sql",
       "title": "SQL",
-      "icon": "🗄️",
+      "icon": "database",
       "kind": "sql",
       "blurb": "In-browser SQLite playground. Query likho, run karo, expected output se match karo.",
       "topics": [
@@ -1067,8 +1067,25 @@
           "n": 2,
           "title": "Aggregates, GROUP BY & HAVING",
           "file": "content/sql/02-aggregates.md",
-          "ready": false,
-          "planned": 15
+          "ready": true,
+          "planned": 15,
+          "questions": [
+            {"id": "sql-02-01", "name": "Count all employees", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-02", "name": "COUNT(*) vs COUNT(column)", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-03", "name": "Salary summary: SUM, AVG, MIN, MAX", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-04", "name": "Headcount per department", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-05", "name": "Average salary per department", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-06", "name": "NULL forms its own group", "diff": "M", "kind": "sql"},
+            {"id": "sql-02-07", "name": "Group by two columns", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-08", "name": "Filter groups with HAVING", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-09", "name": "WHERE and HAVING together", "diff": "M", "kind": "sql"},
+            {"id": "sql-02-10", "name": "COUNT(DISTINCT ...)", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-11", "name": "Orders per status", "diff": "E", "kind": "sql"},
+            {"id": "sql-02-12", "name": "Order value from line items", "diff": "M", "kind": "sql"},
+            {"id": "sql-02-13", "name": "Monthly order counts", "diff": "M", "kind": "sql"},
+            {"id": "sql-02-14", "name": "Products with a high average rating", "diff": "M", "kind": "sql"},
+            {"id": "sql-02-15", "name": "Customers who paid more than one way", "diff": "M", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-03",
@@ -1233,8 +1250,9 @@
     },
     {
       "id": "hld",
+      "short": "System Design",
       "title": "System Design (HLD)",
-      "icon": "🏗️",
+      "icon": "network",
       "kind": "theory",
       "blurb": "Zero se shuru: concepts pehle, phir 30 classic designs.",
       "topics": [
@@ -1664,8 +1682,9 @@
     },
     {
       "id": "lld",
+      "short": "LLD & Patterns",
       "title": "LLD & Design Patterns",
-      "icon": "📐",
+      "icon": "shapes",
       "kind": "theory",
       "blurb": "OOP, SOLID, 18 patterns aur 20 machine-coding problems (runnable Java).",
       "topics": [
@@ -1911,7 +1930,7 @@
     {
       "id": "java",
       "title": "Java Core",
-      "icon": "☕",
+      "icon": "coffee",
       "kind": "theory",
       "topics": [
         {
@@ -1933,7 +1952,7 @@
           "n": 3,
           "title": "Object class: equals/hashCode contract",
           "file": "content/java/03-equals-hashcode.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-04",
@@ -2038,8 +2057,9 @@
     },
     {
       "id": "mt",
+      "short": "Multithreading",
       "title": "Multithreading & Concurrency",
-      "icon": "🧵",
+      "icon": "threads",
       "kind": "theory",
       "topics": [
         {
@@ -2146,7 +2166,7 @@
     {
       "id": "spring",
       "title": "Spring Boot",
-      "icon": "🌱",
+      "icon": "leaf",
       "kind": "theory",
       "topics": [
         {
@@ -2280,8 +2300,9 @@
     },
     {
       "id": "js",
+      "short": "JavaScript & TS",
       "title": "JavaScript & TypeScript",
-      "icon": "🟨",
+      "icon": "braces",
       "kind": "theory",
       "topics": [
         {
@@ -2381,7 +2402,7 @@
     {
       "id": "react",
       "title": "React → Next.js",
-      "icon": "⚛️",
+      "icon": "atom",
       "kind": "theory",
       "topics": [
         {
@@ -2480,8 +2501,9 @@
     },
     {
       "id": "misc",
+      "short": "Kafka, AWS & more",
       "title": "Misc: Kafka, AWS, Redis, Docker/K8s, Networking & OS, AI",
-      "icon": "🧰",
+      "icon": "toolbox",
       "kind": "theory",
       "topics": [
         {
@@ -2567,7 +2589,7 @@
     {
       "id": "beh",
       "title": "Behavioral",
-      "icon": "🗣️",
+      "icon": "message",
       "kind": "theory",
       "topics": [
         {

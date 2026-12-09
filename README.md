@@ -77,4 +77,7 @@ copied — every question links out to LeetCode.
   Java Core chapter 1, and 7 cheat sheets.
 - **Build 2:** DSA 3–5 (Prefix Sum, Two Pointers, Sliding Window — recaps 1–2 now fully usable), Java Core
   chapter 2 (Strings). Validator also checks that every DSA solution uses LeetCode's exact class/method signature.
+- **Build 3:** DSA 6–8 (Strings, Binary Search, Recursion), Java Core chapter 3 (equals/hashCode), SQL chapter 2
+  (Aggregates, GROUP BY & HAVING). UI redesign: calmer type-led layout (Inter), line icons instead of emoji,
+  section tabs on topic pages, list-style question rows, one-question-at-a-time warm-ups, plain-English labels.
 - Next builds add 2–4 topics at a time in roadmap order.
