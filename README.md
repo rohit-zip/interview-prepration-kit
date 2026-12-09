@@ -64,7 +64,8 @@ node tools/validate.mjs <file.md>  # one file
 
 It checks question ids against the syllabus, required tutorial sections, hint/approach for every practice question,
 quiz/card fields, that every SQL solution runs on its schema, that every Java block compiles (DSA code at
-`--release 21`, like LeetCode), LeetCode slugs, and that no Devanagari slipped in.
+`--release 21`, like LeetCode), that DSA solutions use LeetCode's exact class/method names, LeetCode slugs, and
+that no Devanagari slipped in. `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
 
 `tools/lc-problems.json` is a slug → title/difficulty index used only for link validation, derived from the
 public [doocs/leetcode](https://github.com/doocs/leetcode) dataset (CC BY-SA 4.0). Problem statements are never
@@ -74,4 +75,6 @@ copied — every question links out to LeetCode.
 
 - **Build 1:** shell + full syllabus; content for DSA 1–2, SQL Basics (+ LeetCode SQL 50 guide), HLD chapter 1,
   Java Core chapter 1, and 7 cheat sheets.
+- **Build 2:** DSA 3–5 (Prefix Sum, Two Pointers, Sliding Window — recaps 1–2 now fully usable), Java Core
+  chapter 2 (Strings). Validator also checks that every DSA solution uses LeetCode's exact class/method signature.
 - Next builds add 2–4 topics at a time in roadmap order.

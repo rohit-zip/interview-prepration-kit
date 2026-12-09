@@ -18,8 +18,14 @@ for (let i = args.indexOf('--part'); i !== -1; i = args.indexOf('--part', i + 1)
   PARTS.push({ file: path.resolve(args[i + 1]), topicId: args[i + 2] });
   args.splice(i + 1, 2);
 }
+// --topic <topicId>: fully check a topic's file even if it is not marked ready yet
+const FORCE = new Set();
+for (let i = args.indexOf('--topic'); i !== -1; i = args.indexOf('--topic', i + 1)) {
+  FORCE.add(args[i + 1]);
+  args.splice(i + 1, 1);
+}
 const ONLY = args.filter(a => !a.startsWith('--')).map(a => path.resolve(a));
-if (PARTS.length) ONLY.push('__none__');
+if (PARTS.length || FORCE.size) ONLY.push('__none__');
 
 let errors = 0, warnings = 0;
 const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
@@ -187,6 +193,16 @@ function checkTopic(track, topic, partFile = null) {
       const heads = [...b.text.matchAll(/^####\s+(.+)$/gm)].map(m => m[1]);
       for (const n of need) if (!heads.some(h => h.toLowerCase().startsWith(n.toLowerCase()))) err(at, `tutorial ${b.id} missing "#### ${n}" section`);
     }
+    if ((b.type === 'tutorial' || b.type === 'practice') && LC) {
+      const q = inTopic.get(b.id);
+      const info = q && q.lc ? LC[q.lc] : null;
+      const codes = codeBlocks(b.text).filter(c => c.info.split(/\s+/)[0] === 'java' && !/\bnocheck\b/.test(c.info)).map(c => c.code);
+      if (info && info[5] && codes.length) {
+        const [cls, methods] = [info[5], info[6] || []];
+        const ok = codes.some(c => new RegExp(`class\\s+${cls}\\b`).test(c) && methods.every(m => new RegExp(`\\b${m}\\s*\\(`).test(c)));
+        if (!ok) err(at, `${b.type} ${b.id}: no Java block uses LeetCode's signature (class ${cls}, methods ${methods.join(', ')})`);
+      }
+    }
     if (b.type === 'practice') {
       if (!b.fields.hint) err(at, `practice ${b.id} missing @hint`);
       if (!b.fields.approach) err(at, `practice ${b.id} missing @approach`);
@@ -222,7 +238,10 @@ function checkTopic(track, topic, partFile = null) {
 
 for (const track of syllabus.tracks) {
   for (const topic of track.topics) {
-    if (topic.ready && topic.file) checkTopic(track, topic);
+    if (FORCE.has(topic.id) && topic.file) {
+      ONLY.push(path.join(ROOT, topic.file));
+      checkTopic(track, topic);
+    } else if (topic.ready && topic.file) checkTopic(track, topic);
   }
 }
 for (const p of PARTS) {

@@ -103,7 +103,7 @@
           "n": 3,
           "title": "Prefix Sum",
           "file": "content/dsa/03-prefix-sum.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "range-sum-query-immutable", "name": "Range Sum Query - Immutable", "diff": "E", "lc": "range-sum-query-immutable", "num": 303, "pattern": "1D prefix sum", "tier": "core", "kind": "tutorial"},
             {"id": "find-pivot-index", "name": "Find Pivot Index", "diff": "E", "lc": "find-pivot-index", "num": 724, "pattern": "Left sum vs right sum", "tier": "core", "kind": "tutorial"},
@@ -140,7 +140,7 @@
           "n": 4,
           "title": "Two Pointers",
           "file": "content/dsa/04-two-pointers.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "valid-palindrome", "name": "Valid Palindrome", "diff": "E", "lc": "valid-palindrome", "num": 125, "pattern": "Opposite ends", "tier": "core", "kind": "tutorial"},
             {"id": "two-sum-ii-input-array-is-sorted", "name": "Two Sum II - Input Array Is Sorted", "diff": "M", "lc": "two-sum-ii-input-array-is-sorted", "num": 167, "pattern": "Opposite ends on sorted array", "tier": "core", "kind": "tutorial"},
@@ -179,7 +179,7 @@
           "n": 5,
           "title": "Sliding Window",
           "file": "content/dsa/05-sliding-window.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "maximum-average-subarray-i", "name": "Maximum Average Subarray I", "diff": "E", "lc": "maximum-average-subarray-i", "num": 643, "pattern": "Fixed-size window", "tier": "core", "kind": "tutorial"},
             {"id": "longest-substring-without-repeating-characters", "name": "Longest Substring Without Repeating Characters", "diff": "M", "lc": "longest-substring-without-repeating-characters", "num": 3, "pattern": "Variable window + HashSet/last index", "tier": "core", "kind": "tutorial"},
@@ -1926,7 +1926,7 @@
           "n": 2,
           "title": "Strings: pool, immutability, StringBuilder",
           "file": "content/java/02-strings.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-03",

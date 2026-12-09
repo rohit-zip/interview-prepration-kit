@@ -480,13 +480,13 @@ FROM departments;
 ::: sql sql-01-04
 @schema company
 @prompt
-Un employees ka `emp_id`, `first_name`, `job_title` aur `salary` nikalo jinki salary **150000 ya usse zyada** hai.
+Un employees ka `emp_id`, `first_name`, `job_title` aur `salary` nikalo jinki salary **160000 ya usse zyada** hai.
 @hint
-"Ya usse zyada" ka matlab `>=` hai, `>` nahi. Aditya ki salary 155000 hai, Ananya ki 160000.
+"Ya usse zyada" ka matlab `>=` hai, `>` nahi. Ananya ki salary exactly 160000 hai — `>` lagaoge toh wo chhoot jaayegi.
 @solution
 SELECT emp_id, first_name, job_title, salary
 FROM employees
-WHERE salary >= 150000;
+WHERE salary >= 160000;
 :::
 
 ::: sql sql-01-05
