@@ -549,7 +549,7 @@
           "n": 14,
           "title": "Heap / Priority Queue",
           "file": "content/dsa/14-heap.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "kth-largest-element-in-a-stream", "name": "Kth Largest Element in a Stream", "diff": "E", "lc": "kth-largest-element-in-a-stream", "num": 703, "pattern": "Min-heap of size k", "tier": "core", "kind": "tutorial"},
             {"id": "kth-largest-element-in-an-array", "name": "Kth Largest Element in an Array", "diff": "M", "lc": "kth-largest-element-in-an-array", "num": 215, "pattern": "Min-heap of size k / quickselect", "tier": "core", "kind": "tutorial"},
@@ -588,7 +588,7 @@
           "n": 15,
           "title": "Intervals & Sweep Line",
           "file": "content/dsa/15-intervals.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "merge-intervals", "name": "Merge Intervals", "diff": "M", "lc": "merge-intervals", "num": 56, "pattern": "Sort by start + merge", "tier": "core", "kind": "tutorial"},
             {"id": "insert-interval", "name": "Insert Interval", "diff": "M", "lc": "insert-interval", "num": 57, "pattern": "Three-phase insert", "tier": "core", "kind": "tutorial"},
@@ -1144,8 +1144,24 @@
           "n": 5,
           "title": "CASE, NULL handling, string & date functions",
           "file": "content/sql/05-case-null-functions.md",
-          "ready": false,
-          "planned": 14
+          "ready": true,
+          "planned": 14,
+          "questions": [
+            {"id": "sql-05-01", "name": "Salary bands with CASE", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-02", "name": "Custom sort order with CASE", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-03", "name": "Conditional counts per department", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-04", "name": "Pivot order statuses into columns", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-05", "name": "Fill missing bonus with COALESCE", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-06", "name": "Avoid divide-by-zero with NULLIF", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-07", "name": "NULL-safe total compensation", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-08", "name": "Clean up names: UPPER, LOWER, LENGTH", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-09", "name": "Extract the email domain", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-10", "name": "Initials from first and last name", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-11", "name": "Year and month from a date", "diff": "E", "kind": "sql"},
+            {"id": "sql-05-12", "name": "Tenure in days and years", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-13", "name": "Orders by day of the week", "diff": "M", "kind": "sql"},
+            {"id": "sql-05-14", "name": "Days from signup to first order", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-06",
@@ -2103,14 +2119,14 @@
           "n": 1,
           "title": "Threads & lifecycle",
           "file": "content/mt/01-threads-lifecycle.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-02",
           "n": 2,
           "title": "synchronized, intrinsic locks, wait/notify",
           "file": "content/mt/02-synchronized-wait-notify.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-03",

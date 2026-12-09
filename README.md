@@ -84,4 +84,7 @@ copied — every question links out to LeetCode.
   abstract classes), SQL chapter 3 (JOINs, incl. FULL OUTER, anti-join, ON vs WHERE). DSA 1–11 now fully built.
 - **Build 5:** DSA 12–13 (Binary Trees, BST — Phase 1's DSA topics 1–12 are complete), Java Core chapters 5–6
   (Exceptions, Collections overview), SQL chapter 4 (Subqueries).
+- **Build 6:** start of Phase 2 — DSA 14–15 (Heap / Priority Queue, Intervals & Sweep Line), Multithreading
+  chapters 1–2 (threads & lifecycle; synchronized, wait/notify), SQL chapter 5 (CASE, NULL handling, string & date
+  functions). SQL grader: row order is checked only for an ORDER BY in the outermost query.
 - Next builds add 2–4 topics at a time in roadmap order.

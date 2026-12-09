@@ -128,8 +128,8 @@ Time: O(n) — reason. Space: O(n) — reason.
 - `@schema` is one of the files in `content/sql/schemas/` without `.sql` (`company`, `shop`, `school`, `activity`).
 - `@solution` is the reference query (SQLite dialect, which the playground runs). The expected output is produced by
   running it, so it never goes stale.
-- Row order is compared only when the solution has an `ORDER BY` at the end. Column names are not compared, values are
-  (numbers rounded to 2 decimals).
+- Row order is compared only when the outermost query has its own `ORDER BY` (an ORDER BY inside parentheses —
+  subqueries or `OVER (...)` — does not count). Column names are not compared, values are (numbers rounded to 2 decimals).
 - Optional `@ordered false` / `@ordered true` overrides the automatic decision.
 
 ## 6. Quizzes and cards

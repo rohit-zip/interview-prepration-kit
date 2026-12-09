@@ -94,12 +94,20 @@
   }
   const rowKey = r => r.map(norm).join('␟');
 
+  // Row order matters only when the outermost query has its own ORDER BY.
+  // ORDER BY inside parentheses (subqueries, OVER(...) windows) does not count.
   function isOrdered(sql) {
-    const s = String(sql).replace(/--.*$/gm, '').replace(/;\s*$/, '');
-    const m = [...s.matchAll(/order\s+by/gi)];
-    if (!m.length) return false;
-    const lastOrder = m[m.length - 1].index;
-    return lastOrder > s.lastIndexOf(')');
+    const s = String(sql).replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ');
+    let depth = 0, quote = null;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (quote) { if (c === quote) quote = null; continue; }
+      if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+      if (c === '(') depth++;
+      else if (c === ')') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && (c === 'o' || c === 'O') && /^order\s+by\b/i.test(s.slice(i, i + 12)) && !/[\w$]/.test(s[i - 1] || ' ')) return true;
+    }
+    return false;
   }
 
   function compare(user, exp, ordered) {
