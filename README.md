@@ -94,4 +94,7 @@ copied — every question links out to LeetCode.
   track is now complete (27 topics, 691 questions, recaps 1–8); Multithreading chapters 4–14 (track complete, incl.
   6 LeetCode concurrency problems); LLD chapters 2–11 (SOLID, UML, machine-coding approach, all design patterns);
   cheat sheets for Multithreading and SOLID + design patterns.
+- **Java Core catch-up (Phase 1 side track):** chapters 7–17 (HashMap / LinkedHashMap / TreeMap / ConcurrentHashMap
+  internals, iterators & comparators, generics, lambdas, streams & Optional, modern Java to 25, modern concurrency,
+  JVM memory & class loading, JIT & GC, leaks & reference types). Java Core track complete; Phases 1 and 2 complete.
 - From here, builds go phase by phase (Phase 3 next: HLD, LLD machine-coding problems, Spring Boot, SQL).

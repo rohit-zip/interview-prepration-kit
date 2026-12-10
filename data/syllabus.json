@@ -2044,77 +2044,77 @@
           "n": 7,
           "title": "HashMap internals: hashing, resize, treeify",
           "file": "content/java/07-hashmap-internals.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-08",
           "n": 8,
           "title": "LinkedHashMap, TreeMap & ConcurrentHashMap internals",
           "file": "content/java/08-linkedhashmap-treemap-chm.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-09",
           "n": 9,
           "title": "Fail-fast vs fail-safe; Comparable vs Comparator",
           "file": "content/java/09-iterators-comparators.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-10",
           "n": 10,
           "title": "Generics: erasure, wildcards, PECS",
           "file": "content/java/10-generics.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-11",
           "n": 11,
           "title": "Java 8: lambdas, functional interfaces, method refs",
           "file": "content/java/11-java8-lambdas.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-12",
           "n": 12,
           "title": "Streams, Collectors & Optional",
           "file": "content/java/12-streams-optional.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-13",
           "n": 13,
           "title": "Modern Java to 25 LTS: records, sealed, pattern matching",
           "file": "content/java/13-modern-java.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-14",
           "n": 14,
           "title": "Modern concurrency: virtual threads, scoped values, structured concurrency",
           "file": "content/java/14-modern-concurrency.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-15",
           "n": 15,
           "title": "JVM memory & class loading",
           "file": "content/java/15-jvm-memory-classloading.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-16",
           "n": 16,
           "title": "JIT & garbage collection (G1, ZGC)",
           "file": "content/java/16-jit-gc.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "java-17",
           "n": 17,
           "title": "Memory leaks, OOM & reference types",
           "file": "content/java/17-leaks-references.md",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "JVM se Java 25 tak: internals jo interview mein poochhe jaate hain."
