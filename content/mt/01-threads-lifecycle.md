@@ -209,7 +209,7 @@ Rules:
 - Daemon sirf un kaamon ke liye jinka beech mein katna chale (heartbeat, metrics, cache cleanup). File write, DB transaction, message publish: kabhi nahi.
 
 ::: warn
-Do ulte traps: (1) `Executors.newFixedThreadPool()` ke threads **non-daemon** hain: `shutdown()`/`close()` bhool gaye toh `main` ke baad bhi program exit nahi karega. (2) `ForkJoinPool.commonPool()` ke threads **daemon** hain, aur `CompletableFuture.supplyAsync()` bina executor ke aam taur pe wahi pool use karta hai: `main` ne `join()` kiye bina return kiya toh async kaam beech mein gayab.
+Do ulte traps: (1) `Executors.newFixedThreadPool()` ke threads **non-daemon** hain: `shutdown()`/`close()` bhool gaye toh `main` ke baad bhi program exit nahi karega. (2) `ForkJoinPool.commonPool()` ke threads **daemon** hain, aur `CompletableFuture.supplyAsync()` bina executor ke wahi common pool use karta hai (JDK 25 mein `ForkJoinPool.asyncCommonPool()`, jo kam se kam thodi parallelism ensure karta hai): `main` ne `join()` kiye bina return kiya toh async kaam beech mein gayab.
 :::
 
 ### Priorities aur thread groups (legacy)

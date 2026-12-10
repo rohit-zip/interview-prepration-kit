@@ -90,4 +90,8 @@ copied — every question links out to LeetCode.
 - **Build 7:** DSA 16–17 (Greedy, Backtracking — recap 6 now covers fully built topics), Multithreading chapter 3
   (volatile, JMM & happens-before), LLD chapter 1 (OOP fundamentals — LLD track started), SQL chapter 6
   (set operations).
-- Next builds add 2–4 topics at a time in roadmap order.
+- **Phase 2 (one build):** DSA 18–27 (Graphs I–II, DP I–III, Tries, Bits, Math, Advanced, Design-style) — the DSA
+  track is now complete (27 topics, 691 questions, recaps 1–8); Multithreading chapters 4–14 (track complete, incl.
+  6 LeetCode concurrency problems); LLD chapters 2–11 (SOLID, UML, machine-coding approach, all design patterns);
+  cheat sheets for Multithreading and SOLID + design patterns.
+- From here, builds go phase by phase (Phase 3 next: HLD, LLD machine-coding problems, Spring Boot, SQL).

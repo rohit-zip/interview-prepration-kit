@@ -15,7 +15,9 @@
     {"id": "system-design", "title": "System design numbers", "file": "cheatsheets/system-design.md"},
     {"id": "spring", "title": "Spring annotations", "file": "cheatsheets/spring.md"},
     {"id": "kafka", "title": "Kafka", "file": "cheatsheets/kafka.md"},
-    {"id": "aws", "title": "AWS core services", "file": "cheatsheets/aws.md"}
+    {"id": "aws", "title": "AWS core services", "file": "cheatsheets/aws.md"},
+    {"id": "multithreading", "title": "Multithreading & concurrency", "file": "cheatsheets/multithreading.md"},
+    {"id": "design-patterns", "title": "SOLID + design patterns", "file": "cheatsheets/design-patterns.md"}
   ],
   "tracks": [
     {
@@ -698,7 +700,7 @@
           "n": 18,
           "title": "Graphs I: BFS/DFS & Grids",
           "file": "content/dsa/18-graphs-1.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "number-of-islands", "name": "Number of Islands", "diff": "M", "lc": "number-of-islands", "num": 200, "pattern": "Grid DFS/BFS flood fill", "tier": "core", "kind": "tutorial"},
             {"id": "flood-fill", "name": "Flood Fill", "diff": "E", "lc": "flood-fill", "num": 733, "pattern": "Grid DFS flood fill", "tier": "core", "kind": "tutorial"},
@@ -742,7 +744,7 @@
           "n": 19,
           "title": "Graphs II: Topo Sort, Union-Find, Shortest Paths, MST",
           "file": "content/dsa/19-graphs-2.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "course-schedule", "name": "Course Schedule", "diff": "M", "lc": "course-schedule", "num": 207, "pattern": "Topological sort (Kahn) cycle check", "tier": "core", "kind": "tutorial"},
             {"id": "course-schedule-ii", "name": "Course Schedule II", "diff": "M", "lc": "course-schedule-ii", "num": 210, "pattern": "Topological sort order", "tier": "core", "kind": "tutorial"},
@@ -794,7 +796,7 @@
           "n": 20,
           "title": "DP I: 1D",
           "file": "content/dsa/20-dp-1d.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "climbing-stairs", "name": "Climbing Stairs", "diff": "E", "lc": "climbing-stairs", "num": 70, "pattern": "Fibonacci-style DP", "tier": "core", "kind": "tutorial"},
             {"id": "house-robber", "name": "House Robber", "diff": "M", "lc": "house-robber", "num": 198, "pattern": "Take / skip DP", "tier": "core", "kind": "tutorial"},
@@ -828,7 +830,7 @@
           "n": 21,
           "title": "DP II: 2D, Grid & Strings",
           "file": "content/dsa/21-dp-2d.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "unique-paths", "name": "Unique Paths", "diff": "M", "lc": "unique-paths", "num": 62, "pattern": "Grid path counting DP", "tier": "core", "kind": "tutorial"},
             {"id": "minimum-path-sum", "name": "Minimum Path Sum", "diff": "M", "lc": "minimum-path-sum", "num": 64, "pattern": "Grid min-cost DP", "tier": "core", "kind": "tutorial"},
@@ -872,7 +874,7 @@
           "n": 22,
           "title": "DP III: Knapsack, LIS, Interval, Tree, Bitmask, Stocks",
           "file": "content/dsa/22-dp-3.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "partition-equal-subset-sum", "name": "Partition Equal Subset Sum", "diff": "M", "lc": "partition-equal-subset-sum", "num": 416, "pattern": "0/1 knapsack (boolean)", "tier": "core", "kind": "tutorial"},
             {"id": "coin-change-ii", "name": "Coin Change II", "diff": "M", "lc": "coin-change-ii", "num": 518, "pattern": "Unbounded knapsack (count ways)", "tier": "core", "kind": "tutorial"},
@@ -919,7 +921,7 @@
           "n": 23,
           "title": "Tries",
           "file": "content/dsa/23-tries.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "implement-trie-prefix-tree", "name": "Implement Trie (Prefix Tree)", "diff": "M", "lc": "implement-trie-prefix-tree", "num": 208, "pattern": "Trie insert / search / prefix", "tier": "core", "kind": "tutorial"},
             {"id": "design-add-and-search-words-data-structure", "name": "Design Add and Search Words Data Structure", "diff": "M", "lc": "design-add-and-search-words-data-structure", "num": 211, "pattern": "Trie + DFS for wildcard", "tier": "core", "kind": "tutorial"},
@@ -940,7 +942,7 @@
           "n": 24,
           "title": "Bit Manipulation",
           "file": "content/dsa/24-bit-manipulation.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "single-number", "name": "Single Number", "diff": "E", "lc": "single-number", "num": 136, "pattern": "XOR cancels pairs", "tier": "core", "kind": "tutorial"},
             {"id": "number-of-1-bits", "name": "Number of 1 Bits", "diff": "E", "lc": "number-of-1-bits", "num": 191, "pattern": "n & (n - 1) trick", "tier": "core", "kind": "tutorial"},
@@ -964,7 +966,7 @@
           "n": 25,
           "title": "Math & Number Theory",
           "file": "content/dsa/25-math.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "count-primes", "name": "Count Primes", "diff": "M", "lc": "count-primes", "num": 204, "pattern": "Sieve of Eratosthenes", "tier": "core", "kind": "tutorial"},
             {"id": "find-greatest-common-divisor-of-array", "name": "Find Greatest Common Divisor of Array", "diff": "E", "lc": "find-greatest-common-divisor-of-array", "num": 1979, "pattern": "Euclid GCD", "tier": "core", "kind": "tutorial"},
@@ -985,7 +987,7 @@
           "n": 26,
           "title": "Advanced: Segment Tree, Fenwick, KMP / Rabin-Karp",
           "file": "content/dsa/26-advanced.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "range-sum-query-mutable", "name": "Range Sum Query - Mutable", "diff": "M", "lc": "range-sum-query-mutable", "num": 307, "pattern": "Segment tree / Fenwick tree", "tier": "core", "kind": "tutorial"},
             {"id": "longest-happy-prefix", "name": "Longest Happy Prefix", "diff": "H", "lc": "longest-happy-prefix", "num": 1392, "pattern": "KMP prefix function (LPS)", "tier": "core", "kind": "tutorial"},
@@ -1009,7 +1011,7 @@
           "n": 27,
           "title": "Design-style DSA (LRU, LFU, etc.)",
           "file": "content/dsa/27-design-dsa.md",
-          "ready": false,
+          "ready": true,
           "questions": [
             {"id": "lru-cache", "name": "LRU Cache", "diff": "M", "lc": "lru-cache", "num": 146, "pattern": "HashMap + doubly linked list", "tier": "core", "kind": "tutorial"},
             {"id": "lfu-cache", "name": "LFU Cache", "diff": "H", "lc": "lfu-cache", "num": 460, "pattern": "HashMap + frequency buckets", "tier": "core", "kind": "tutorial"},
@@ -1762,70 +1764,70 @@
           "n": 2,
           "title": "SOLID principles",
           "file": "content/lld/02-solid.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-03",
           "n": 3,
           "title": "Composition over inheritance + UML class & sequence diagrams",
           "file": "content/lld/03-composition-uml.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-04",
           "n": 4,
           "title": "How to approach a machine coding round",
           "file": "content/lld/04-machine-coding-approach.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-05",
           "n": 5,
           "title": "Creational I: Singleton & Factory Method",
           "file": "content/lld/05-singleton-factory.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-06",
           "n": 6,
           "title": "Creational II: Abstract Factory, Builder, Prototype",
           "file": "content/lld/06-abstract-factory-builder-prototype.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-07",
           "n": 7,
           "title": "Structural I: Adapter, Decorator, Proxy",
           "file": "content/lld/07-adapter-decorator-proxy.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-08",
           "n": 8,
           "title": "Structural II: Facade & Composite",
           "file": "content/lld/08-facade-composite.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-09",
           "n": 9,
           "title": "Behavioral I: Strategy, Observer, State",
           "file": "content/lld/09-strategy-observer-state.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-10",
           "n": 10,
           "title": "Behavioral II: Command, Chain of Responsibility, Template Method",
           "file": "content/lld/10-command-chain-template.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-11",
           "n": 11,
           "title": "Behavioral III: Iterator & Mediator",
           "file": "content/lld/11-iterator-mediator.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m01",
@@ -2150,77 +2152,85 @@
           "n": 4,
           "title": "Locks: ReentrantLock, ReadWriteLock, StampedLock",
           "file": "content/mt/04-locks.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-05",
           "n": 5,
           "title": "Atomics & CAS",
           "file": "content/mt/05-atomics-cas.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-06",
           "n": 6,
           "title": "Executors & ThreadPoolExecutor",
           "file": "content/mt/06-executors.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-07",
           "n": 7,
           "title": "ForkJoinPool & parallel streams",
           "file": "content/mt/07-forkjoin.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-08",
           "n": 8,
           "title": "CompletableFuture",
           "file": "content/mt/08-completablefuture.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-09",
           "n": 9,
           "title": "Concurrent collections & BlockingQueue",
           "file": "content/mt/09-concurrent-collections.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-10",
           "n": 10,
           "title": "Synchronizers: CountDownLatch, CyclicBarrier, Semaphore",
           "file": "content/mt/10-synchronizers.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-11",
           "n": 11,
           "title": "Deadlock, livelock & starvation",
           "file": "content/mt/11-liveness.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-12",
           "n": 12,
           "title": "ThreadLocal & its leaks",
           "file": "content/mt/12-threadlocal.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-13",
           "n": 13,
           "title": "Virtual threads & pinning (JEP 491)",
           "file": "content/mt/13-virtual-threads.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mt-14",
           "n": 14,
           "title": "Coding classics: producer-consumer, odd/even, bounded queue, dining philosophers, singleton",
           "file": "content/mt/14-coding-classics.md",
-          "ready": false
+          "ready": true,
+          "questions": [
+            {"id": "print-in-order", "name": "Print in Order", "diff": "E", "lc": "print-in-order", "num": 1114, "pattern": "Ordering with latches / semaphores", "tier": "core", "kind": "practice"},
+            {"id": "print-foobar-alternately", "name": "Print FooBar Alternately", "diff": "M", "lc": "print-foobar-alternately", "num": 1115, "pattern": "Alternating turns with semaphores", "tier": "core", "kind": "practice"},
+            {"id": "print-zero-even-odd", "name": "Print Zero Even Odd", "diff": "M", "lc": "print-zero-even-odd", "num": 1116, "pattern": "Three-way turn taking", "tier": "core", "kind": "practice"},
+            {"id": "building-h2o", "name": "Building H2O", "diff": "M", "lc": "building-h2o", "num": 1117, "pattern": "Barrier + semaphores (grouping)", "tier": "extra", "kind": "practice"},
+            {"id": "fizz-buzz-multithreaded", "name": "Fizz Buzz Multithreaded", "diff": "M", "lc": "fizz-buzz-multithreaded", "num": 1195, "pattern": "Shared counter + condition signalling", "tier": "extra", "kind": "practice"},
+            {"id": "the-dining-philosophers", "name": "The Dining Philosophers", "diff": "M", "lc": "the-dining-philosophers", "num": 1226, "pattern": "Deadlock avoidance (ordering / limiting)", "tier": "core", "kind": "practice"}
+          ]
         }
       ],
       "blurb": "Threads, locks, JMM, executors, virtual threads aur coding classics."
