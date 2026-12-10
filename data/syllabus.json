@@ -1188,8 +1188,22 @@
           "n": 7,
           "title": "CTEs (incl. recursive)",
           "file": "content/sql/07-ctes.md",
-          "ready": false,
-          "planned": 12
+          "ready": true,
+          "planned": 12,
+          "questions": [
+            {"id": "sql-07-01", "name": "Project load with one CTE", "diff": "E", "kind": "sql"},
+            {"id": "sql-07-02", "name": "Customers above the average spend (one CTE, used twice)", "diff": "E", "kind": "sql"},
+            {"id": "sql-07-03", "name": "Department share of payroll (chained CTEs)", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-04", "name": "Average active days per country", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-05", "name": "Months that beat the previous month (CTE self-join)", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-06", "name": "Fill the missing days with zero (recursive calendar)", "diff": "E", "kind": "sql"},
+            {"id": "sql-07-07", "name": "Missing dates for every store", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-08", "name": "Everyone under a manager, with levels", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-09", "name": "Who started each referral chain", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-10", "name": "Span of control for every manager", "diff": "H", "kind": "sql"},
+            {"id": "sql-07-11", "name": "Category breadcrumb for every product", "diff": "M", "kind": "sql"},
+            {"id": "sql-07-12", "name": "Revenue rolled up to top-level categories", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-08",
@@ -1332,28 +1346,28 @@
           "n": 2,
           "title": "APIs: REST vs gRPC vs GraphQL",
           "file": "content/hld/02-apis.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-03",
           "n": 3,
           "title": "Real-time: WebSockets, SSE & long polling",
           "file": "content/hld/03-realtime.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-04",
           "n": 4,
           "title": "Scaling basics: vertical vs horizontal, stateless services",
           "file": "content/hld/04-scaling.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-05",
           "n": 5,
           "title": "Load balancers & API gateway",
           "file": "content/hld/05-load-balancers-gateway.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-06",

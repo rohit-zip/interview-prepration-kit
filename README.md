@@ -97,4 +97,8 @@ copied — every question links out to LeetCode.
 - **Java Core catch-up (Phase 1 side track):** chapters 7–17 (HashMap / LinkedHashMap / TreeMap / ConcurrentHashMap
   internals, iterators & comparators, generics, lambdas, streams & Optional, modern Java to 25, modern concurrency,
   JVM memory & class loading, JIT & GC, leaks & reference types). Java Core track complete; Phases 1 and 2 complete.
-- From here, builds go phase by phase (Phase 3 next: HLD, LLD machine-coding problems, Spring Boot, SQL).
+- **Phase 3, build 1:** HLD chapters 2–5 (APIs: REST vs gRPC vs GraphQL; real-time: polling, SSE, WebSockets and
+  scaling persistent connections; scaling basics and stateless services; load balancers and API gateway), SQL
+  chapter 7 (CTEs incl. recursive: pipelines, calendar series, org charts, category trees, cycles; 12 graded queries).
+- Next in Phase 3: HLD 6–9 (CDN, estimation, SQL vs NoSQL, storage engines), SQL window functions, first LLD
+  machine-coding problems, Spring Boot.
