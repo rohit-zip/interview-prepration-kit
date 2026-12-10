@@ -1210,16 +1210,48 @@
           "n": 8,
           "title": "Window Functions I: ROW_NUMBER, RANK, DENSE_RANK, NTILE",
           "file": "content/sql/08-window-functions-1.md",
-          "ready": false,
-          "planned": 14
+          "ready": true,
+          "planned": 14,
+          "questions": [
+            {"id": "sql-08-01", "name": "Department average on every row", "diff": "E", "kind": "sql"},
+            {"id": "sql-08-02", "name": "Share of department payroll", "diff": "E", "kind": "sql"},
+            {"id": "sql-08-03", "name": "ROW_NUMBER vs RANK vs DENSE_RANK side by side", "diff": "E", "kind": "sql"},
+            {"id": "sql-08-04", "name": "Rank students within each course", "diff": "E", "kind": "sql"},
+            {"id": "sql-08-05", "name": "Exactly 3 per department (ROW_NUMBER)", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-06", "name": "Top 3 salary levels per department (DENSE_RANK)", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-07", "name": "Second highest salary per department, NULL if none", "diff": "H", "kind": "sql"},
+            {"id": "sql-08-08", "name": "Each customer's first successful order", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-09", "name": "First login per user per day (dedupe)", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-10", "name": "Salary quartiles with NTILE", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-11", "name": "Revenue share per payment method", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-12", "name": "Best-selling product per category, ties kept", "diff": "H", "kind": "sql"},
+            {"id": "sql-08-13", "name": "Top 30% students with CUME_DIST", "diff": "M", "kind": "sql"},
+            {"id": "sql-08-14", "name": "Each customer's biggest order and its share", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-09",
           "n": 9,
           "title": "Window Functions II: LAG/LEAD, running totals, frames",
           "file": "content/sql/09-window-functions-2.md",
-          "ready": false,
-          "planned": 14
+          "ready": true,
+          "planned": 14,
+          "questions": [
+            {"id": "sql-09-01", "name": "Day-over-day change at one store (LAG)", "diff": "E", "kind": "sql"},
+            {"id": "sql-09-02", "name": "Days since the customer's previous order", "diff": "E", "kind": "sql"},
+            {"id": "sql-09-03", "name": "Raise percentage at every salary revision", "diff": "E", "kind": "sql"},
+            {"id": "sql-09-04", "name": "Months where orders dropped (filter a LAG result)", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-05", "name": "Did they come back the next day? (LEAD)", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-06", "name": "Starting, second and current salary (FIRST / NTH / LAST_VALUE)", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-07", "name": "First and latest product per customer", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-08", "name": "Running total per store", "diff": "E", "kind": "sql"},
+            {"id": "sql-09-09", "name": "Running headcount: same-day hires together vs one by one", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-10", "name": "Running wallet balance", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-11", "name": "7-day moving average with a full window", "diff": "M", "kind": "sql"},
+            {"id": "sql-09-12", "name": "3-calendar-day sales when days are missing", "diff": "H", "kind": "sql"},
+            {"id": "sql-09-13", "name": "Longest login streak per user (gaps and islands)", "diff": "H", "kind": "sql"},
+            {"id": "sql-09-14", "name": "Split events into 30-minute sessions", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-10",
@@ -1374,28 +1406,28 @@
           "n": 6,
           "title": "CDN & edge caching",
           "file": "content/hld/06-cdn.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-07",
           "n": 7,
           "title": "Back-of-the-envelope estimation",
           "file": "content/hld/07-estimation.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-08",
           "n": 8,
           "title": "Databases: SQL vs NoSQL",
           "file": "content/hld/08-sql-vs-nosql.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-09",
           "n": 9,
           "title": "Storage engines: B-tree vs LSM tree",
           "file": "content/hld/09-btree-lsm.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-10",

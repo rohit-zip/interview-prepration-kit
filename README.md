@@ -100,5 +100,9 @@ copied — every question links out to LeetCode.
 - **Phase 3, build 1:** HLD chapters 2–5 (APIs: REST vs gRPC vs GraphQL; real-time: polling, SSE, WebSockets and
   scaling persistent connections; scaling basics and stateless services; load balancers and API gateway), SQL
   chapter 7 (CTEs incl. recursive: pipelines, calendar series, org charts, category trees, cycles; 12 graded queries).
-- Next in Phase 3: HLD 6–9 (CDN, estimation, SQL vs NoSQL, storage engines), SQL window functions, first LLD
-  machine-coding problems, Spring Boot.
+- **Phase 3, build 2:** HLD chapters 6–9 (CDN & edge caching; back-of-the-envelope estimation with five worked
+  examples; SQL vs NoSQL; storage engines: B-tree vs LSM with a toy LSM in Java), SQL chapters 8–9 (window functions:
+  ranking, top-N per group, dedupe, NTILE / CUME_DIST; LAG / LEAD, running totals, frames, moving averages, gaps &
+  islands, sessionization; 28 graded queries).
+- Next in Phase 3: HLD 10–13 (replication, sharding, consistent hashing, caching), SQL classic interview problems,
+  first LLD machine-coding problems, Spring Boot.
