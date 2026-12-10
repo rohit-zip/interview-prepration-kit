@@ -104,5 +104,11 @@ copied — every question links out to LeetCode.
   examples; SQL vs NoSQL; storage engines: B-tree vs LSM with a toy LSM in Java), SQL chapters 8–9 (window functions:
   ranking, top-N per group, dedupe, NTILE / CUME_DIST; LAG / LEAD, running totals, frames, moving averages, gaps &
   islands, sessionization; 28 graded queries).
-- Next in Phase 3: HLD 10–13 (replication, sharding, consistent hashing, caching), SQL classic interview problems,
-  first LLD machine-coding problems, Spring Boot.
+- **Phase 3, build 3:** HLD chapters 10–13 (replication: leader/follower, lag anomalies, failover, multi-leader,
+  leaderless; sharding: strategies, shard keys, hot spots, cross-shard queries, resharding; consistent hashing with
+  vnodes, a compiling ring + jump hash in Java and alternatives; caching: patterns, invalidation races, stampede /
+  penetration / avalanche, eviction, Redis vs Memcached), SQL chapter 10 (classic interview problems as a pattern
+  library: median, as-of lookup, funnels, rolling distinct users, interval overlap, market basket, Pareto, all / none /
+  only, sorting traps; 16 graded queries).
+- Next in Phase 3: HLD 14–17 (CAP/PACELC, quorum and Raft, 2PC vs Saga, idempotency and IDs), SQL DML and theory
+  chapters, first LLD machine-coding problems, Spring Boot.
