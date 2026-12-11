@@ -15,7 +15,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
-| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 20 classic machine-coding problems |
+| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 25 classic machine-coding problems; cheat sheet |
 | 🔍 AI-Assisted & Code Reading | AI-enabled coding and code-comprehension rounds, practice repos (coming in Phase 4) |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
@@ -151,8 +151,15 @@ copied — every question links out to LeetCode.
   notification sender (sliding-window limits, fallback, backoff retries, quiet hours, idempotency), spreadsheet
   (recursive-descent formulas, topological recalculation, cycle detection, autofill with `$` refs), snake (clock-driven
   ticks, tail edge case, turn buffering) and battleship (fleet rules, fog of war, hunt/target AI). ~100 flashcards,
-  63 quizzes; validator: 2205 Java blocks compile, 442 programs match their output. Next: classic problems
-  mc-m21–m25 and the machine-coding cheat sheet.
+  63 quizzes; validator: 2205 Java blocks compile, 442 programs match their output.
+- **Phase 4, build 3 (Machine Coding track complete, 40/40):** 5 new classic problems, each one runnable thread-safe
+  program with a concurrency demo: in-memory file system (Composite, path normalisation, mv/cp/rm rules, one
+  read-write lock), digital wallet (double-entry ledger, KYC limits as config, idempotency, ordered locks), car rental
+  (per-vehicle calendars, pricing rules, late and cancellation fees, "any SEDAN" fallback), cricket scoreboard
+  (ball-by-ball rules, extras, maidens, immutable snapshots for readers) and a Q&A forum (votes, reputation as data,
+  accept, tag/keyword index). Cheat sheet 10: **machine coding** (time plans, clarifying checklist, seams, skeleton,
+  `java.time` and `BigDecimal` tables, concurrency patterns, rubric, review checklist, viva). Validator: 2212 Java
+  blocks compile, 447 programs match their output. Next: the AI-Assisted & Code Reading track.
 - **DSA practice-repo packages:** every DSA page shows its Java package (`dsa.arrays`, `dsa.trees.bst`,
   `dsa.dp.onedim`...; DSA 00 drill groups get `dsa.fundamentals.logic`, `.patterns`, `.math`...; drills of other topics
   go in `<package>.warmup`), and every question shows its file (`dsa/arrays/TwoSum.java`) with a "Copy class stub"

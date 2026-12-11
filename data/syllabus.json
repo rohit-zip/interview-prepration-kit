@@ -17,7 +17,8 @@
     {"id": "kafka", "title": "Kafka", "file": "cheatsheets/kafka.md"},
     {"id": "aws", "title": "AWS core services", "file": "cheatsheets/aws.md"},
     {"id": "multithreading", "title": "Multithreading & concurrency", "file": "cheatsheets/multithreading.md"},
-    {"id": "design-patterns", "title": "SOLID + design patterns", "file": "cheatsheets/design-patterns.md"}
+    {"id": "design-patterns", "title": "SOLID + design patterns", "file": "cheatsheets/design-patterns.md"},
+    {"id": "machine-coding", "title": "Machine coding: time plans, seams, java.time, rubric", "file": "cheatsheets/machine-coding.md"}
   ],
   "tracks": [
     {
@@ -2512,7 +2513,7 @@
           "type": "design",
           "title": "Machine coding: In-memory File System",
           "file": "content/mc/problems/21-in-memory-file-system.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-m22",
@@ -2520,7 +2521,7 @@
           "type": "design",
           "title": "Machine coding: Digital Wallet",
           "file": "content/mc/problems/22-digital-wallet.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-m23",
@@ -2528,7 +2529,7 @@
           "type": "design",
           "title": "Machine coding: Car Rental",
           "file": "content/mc/problems/23-car-rental.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-m24",
@@ -2536,7 +2537,7 @@
           "type": "design",
           "title": "Machine coding: Cricket Scoreboard",
           "file": "content/mc/problems/24-cricket-scoreboard.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-m25",
@@ -2544,7 +2545,7 @@
           "type": "design",
           "title": "Machine coding: Stack Overflow-style Q&A",
           "file": "content/mc/problems/25-qa-forum.md",
-          "ready": false
+          "ready": true
         }
       ]
     },
