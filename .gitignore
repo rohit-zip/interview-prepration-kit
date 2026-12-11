@@ -6,3 +6,7 @@ CLAUDE.md
 
 # OS
 .DS_Store
+
+# Dev tools for the validator (npm install --prefix tools)
+tools/node_modules/
+tools/package-lock.json

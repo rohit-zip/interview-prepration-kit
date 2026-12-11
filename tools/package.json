@@ -1,0 +1,8 @@
+{
+  "name": "prep-kit-tools",
+  "private": true,
+  "description": "Dev-only dependencies for tools/validate.mjs (the site itself has no build step). Install with: npm install --prefix tools",
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

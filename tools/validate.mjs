@@ -2,17 +2,22 @@
 // Content validator. Run from the repo root:   node tools/validate.mjs [--no-java] [--no-sql] [path ...]
 // Checks: syllabus ids, practice-repo homes (pkg, groupPkg, subs, app, cls, dir, srcRoot), directive syntax, every tutorial/practice/sql question of a ready topic has content,
 // quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
-// ```output block, no Devanagari text.
+// ```output block, no Devanagari text. JavaScript/TypeScript: ```js blocks must parse, ```js run / ```ts run blocks run
+// with Node and must print exactly their ```output block, ```ts blocks are type-checked (strict) when TypeScript is
+// installed in tools/ (npm install --prefix tools).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execFile } from 'node:child_process';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const NO_JAVA = args.includes('--no-java');
 const NO_SQL = args.includes('--no-sql');
+const NO_JS = args.includes('--no-js');
 // --part <file> <topicId>: check a partial file against a topic (missing-question checks skipped)
 const PARTS = [];
 for (let i = args.indexOf('--part'); i !== -1; i = args.indexOf('--part', i + 1)) {
@@ -235,6 +240,8 @@ for (const c of syllabus.cheatsheets || []) {
 
 // ---------- check content files ----------
 const javaJobs = [];
+const jsJobs = [];
+const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts' };
 const sqlJobs = [];
 const schemaDir = path.join(ROOT, 'content/sql/schemas');
 const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)) : [];
@@ -245,6 +252,17 @@ function checkCommon(file, text) {
   const cbs = codeBlocks(text);
   cbs.forEach((b, i) => {
     const lang = b.info.split(/\s+/)[0];
+    if (JS_LANGS[lang] && !/\bnocheck\b/.test(b.info)) {
+      const job = { file, line: b.line, code: b.code, lang: JS_LANGS[lang], module: /\bmodule\b/.test(b.info) };
+      if (/\brun\b/.test(b.info)) {
+        let k = i + 1, input = '';
+        if (cbs[k] && cbs[k].info.trim() === 'input') { input = cbs[k].code + '\n'; k++; }
+        if (!cbs[k] || cbs[k].info.trim() !== 'output') err(`${rel(file)}:${b.line}`, `\`${lang} run\` block must be followed by an \`\`\`output block (optionally \`\`\`input first)`);
+        else job.run = { input, expected: cbs[k].code };
+      }
+      jsJobs.push(job);
+      return;
+    }
     if (lang !== 'java' || /\bnocheck\b/.test(b.info)) return;
     const job = { file, line: b.line, code: b.code };
     if (/\brun\b/.test(b.info)) {
@@ -538,6 +556,99 @@ if (!NO_JAVA && javaJobs.length) {
     else warn(`${rel(j.file)}:${j.line}`, `Java snippet does not compile (add "nocheck" if partial on purpose): ${msg}`);
   }
   console.log(`compiled ${compiled}/${jobs.length} Java blocks; ran ${runs} \`java run\` blocks, ${ran} matched their output`);
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// ---------- JavaScript / TypeScript ----------
+// ```js        must parse (as a classic script, or as an ES module if it uses import/export/top-level await).
+// ```js run    runs with Node as a CommonJS script (sloppy mode, like a browser classic script), or as an ES module
+//              when the fence says `js run module` or the code only parses as a module; stdout must match ```output.
+// ```ts        type-checked with tsc --strict (lib: ES2023 + DOM). Every block is its own module, so names never clash.
+//              Show a deliberate compile error with a `// @ts-expect-error` line above it.
+// ```ts run    type-checked, then run with Node (types stripped), stdout must match ```output.
+// Add `nocheck` to skip a block (partial snippets with "..." placeholders).
+if (!NO_JS && jsJobs.length) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jscheck-'));
+  const parsesAs = code => {
+    try { new vm.Script(code); return 'script'; } catch (e) { if (!(e instanceof SyntaxError)) return 'script'; }
+    return null;
+  };
+  // 1. Syntax (js) and file layout
+  const modCheck = [];
+  jsJobs.forEach((j, i) => {
+    j.where = `${rel(j.file)}:${j.line}`;
+    j.name = `b${String(i).padStart(4, '0')}`;
+    if (j.lang === 'ts') { j.path = path.join(tmp, j.name + '.mts'); return; }
+    const kind = j.module ? null : parsesAs(j.code);
+    j.path = path.join(tmp, j.name + (kind === 'script' ? '.cjs' : '.mjs'));
+    fs.writeFileSync(j.path, j.code + '\n');
+    if (kind !== 'script') modCheck.push(j);
+  });
+  const run = (cmd, argv, opts = {}) => new Promise(res => {
+    const child = execFile(cmd, argv, { encoding: 'utf8', timeout: 15000, maxBuffer: 16 * 1024 * 1024, cwd: tmp, ...opts },
+      (e, stdout, stderr) => res({ e, stdout: String(stdout || ''), stderr: String(stderr || '') }));
+    if (opts.input !== undefined) { child.stdin.end(opts.input); }
+  });
+  const pool = async (items, n, fn) => {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+      while (next < items.length) { const it = items[next++]; await fn(it); }
+    }));
+  };
+  const CPUS = Math.max(2, os.cpus().length);
+  const firstErr = s => s.split('\n').filter(l => /Error|error/.test(l)).slice(0, 2).join(' | ') || s.split('\n').slice(0, 3).join(' | ');
+  await pool(modCheck, CPUS, async j => {
+    const r = await run(process.execPath, ['--check', j.path]);
+    if (r.e) { j.bad = true; err(j.where, `JavaScript does not parse (add "nocheck" if partial on purpose): ${firstErr(r.stderr)}`); }
+  });
+
+  // 2. Type-check TypeScript blocks in one program
+  const tsJobs = jsJobs.filter(j => j.lang === 'ts');
+  let tsChecked = false;
+  if (tsJobs.length) {
+    let ts = null;
+    try { ts = createRequire(path.join(ROOT, 'tools/package.json'))('typescript'); } catch { /* not installed */ }
+    tsJobs.forEach(j => fs.writeFileSync(j.path, j.code + (/^\s*(import|export)\s/m.test(j.code) ? '\n' : '\nexport {};\n')));
+    if (!ts) warn('typescript', `TypeScript is not installed, so ${tsJobs.length} \`ts\` block(s) were not type-checked. Run: npm install --prefix tools`);
+    else {
+      tsChecked = true;
+      const program = ts.createProgram(tsJobs.map(j => j.path), {
+        strict: true, noEmit: true, target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2023.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
+        types: [], skipLibCheck: true, allowImportingTsExtensions: true, exactOptionalPropertyTypes: false,
+      });
+      const byPath = new Map(tsJobs.map(j => [path.resolve(j.path), j]));
+      for (const d of ts.getPreEmitDiagnostics(program)) {
+        const j = d.file && byPath.get(path.resolve(d.file.fileName));
+        const msg = ts.flattenDiagnosticMessageText(d.messageText, ' ');
+        if (!j) { err('typescript', msg); continue; }
+        const { line } = d.file.getLineAndCharacterOfPosition(d.start || 0);
+        j.bad = true;
+        err(`${rel(j.file)}:${j.line + 1 + line}`, `TypeScript error TS${d.code}: ${msg}`);
+      }
+    }
+  }
+
+  // 3. Run `js run` / `ts run` blocks
+  const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+  const runJobs = jsJobs.filter(j => j.run && !j.bad);
+  let matched = 0;
+  await pool(runJobs, CPUS, async j => {
+    const flags = ['--no-warnings', ...(j.lang === 'ts' ? ['--experimental-transform-types'] : [])];
+    const r = await run(process.execPath, [...flags, j.path], { input: j.run.input });
+    if (r.e) {
+      const why = r.e.killed ? 'did not finish in 15 s' : `exited with an error: ${firstErr(r.stderr)}`;
+      err(j.where, `${j.lang} run ${why}`);
+      return;
+    }
+    const actual = norm(r.stdout), expected = norm(j.run.expected);
+    if (actual === expected) { matched++; return; }
+    const a = actual.split('\n'), e = expected.split('\n');
+    let d = 0; while (d < Math.max(a.length, e.length) && a[d] === e[d]) d++;
+    err(j.where, `output differs from the \`\`\`output block at line ${d + 1}: expected ${JSON.stringify(e[d] ?? '<end>')}, got ${JSON.stringify(a[d] ?? '<end>')}`);
+  });
+  const nTs = tsJobs.length;
+  console.log(`checked ${jsJobs.length - nTs} JS and ${nTs} TS blocks${nTs ? (tsChecked ? ' (TS type-checked)' : ' (TS not type-checked)') : ''}; ran ${runJobs.length} \`js/ts run\` blocks, ${matched} matched their output`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 

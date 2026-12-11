@@ -5,7 +5,7 @@ file only when the topic is opened. Adding a topic never needs a change to the s
 
 1. Write the file in the format below.
 2. In `data/syllabus.json`, set `"ready": true` on the topic (the `file` path is already there).
-3. Run `node tools/validate.mjs` (checks ids, Java compiles, SQL runs) and fix anything it reports.
+3. Run `node tools/validate.mjs` (checks ids, Java compiles, SQL runs, JS/TS runs and type-checks) and fix anything it reports.
 
 ## 1. Language and tone
 
@@ -307,6 +307,34 @@ Markdown here, code fences work too.
 - Every ```java block that declares a class/interface/record/enum **must compile** (`tools/validate.mjs` checks it).
   Short statement-only snippets are wrapped in a method and checked too, but only warn.
 - To skip the check for a deliberately partial snippet, write the fence as ```` ```java nocheck ````.
+
+## 4a. JavaScript and TypeScript code rules (JS/TS and React tracks)
+
+`tools/validate.mjs` checks every fence whose language is `js`/`javascript` or `ts`/`typescript`:
+
+| Fence | What the validator does |
+|---|---|
+| ```` ```js ```` | Must parse (as a classic script, or as an ES module if it uses `import`/`export`/top-level `await`). Not run. Use it for browser-only code (DOM, `fetch`, `requestAnimationFrame`). |
+| ```` ```js run ```` | Runs with Node; stdout must equal the next ```` ```output ```` block (optional ```` ```input ```` before it = stdin). |
+| ```` ```js run module ```` | Same, but always runs as an ES module (strict mode, top-level `await`). |
+| ```` ```ts ```` | Type-checked with `strict` (lib ES2023 + DOM, no Node types). Each block is its own module, so names never clash between blocks. |
+| ```` ```ts run ```` | Type-checked, then run with Node (types stripped; enums allowed); stdout must equal ```` ```output ````. |
+| `... nocheck` | Skipped. For partial snippets with `...` placeholders, or syntax newer than the local Node. |
+
+- A `js run` block without `import`/`export` runs as a **CommonJS script in sloppy mode**: a plain function call gets
+  `this === globalThis`, but top-level `this` is `module.exports` (`{}`) and a top-level `var` does **not** become a
+  property of `globalThis` (in a browser classic script it would). When a lesson depends on browser globals, say so and
+  show the browser behaviour in prose or a plain `js` block.
+- The output is **Node's** `console.log` format (`{ a: 1 }`, `[ 1, 2, 3 ]`, `[Function: f]`, `Promise { <pending> }`).
+  Mention it when the browser console would show something different.
+- Output must be deterministic: no `Date.now()`/`Math.random()` in what is printed, no `setTimeout(0)` vs
+  `setImmediate` race from the main module, and keep each run under a second or two (the limit is 15 s). A run that
+  exits with an uncaught error or an unhandled rejection fails, so catch and print errors on purpose.
+- To show a deliberate TypeScript compile error, put `// @ts-expect-error` on the line above it: the checker then
+  fails if the line does **not** error, so the lesson cannot go stale.
+- TypeScript is type-checked only when it is installed in `tools/` (`npm install --prefix tools`, pinned in
+  `tools/package.json`; `node_modules` is git-ignored). Without it the validator warns and still runs `ts run` blocks.
+- `jsx`/`tsx` fences are highlighted but not checked yet.
 
 ## 5. SQL questions
 

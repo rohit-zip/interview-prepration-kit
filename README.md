@@ -52,13 +52,14 @@ content/sql/schemas/*.sql   sample databases: company, shop, school, activity
 cheatsheets/*.md            one printable sheet per area
 docs/CONTENT_FORMAT.md      how topic files are written (directives for tutorials, practice, quiz, cards, SQL)
 tools/validate.mjs          content checker
+tools/package.json          dev-only: TypeScript for the checker (npm install --prefix tools)
 ```
 
 ## Adding content
 
 1. Write `content/<track>/<file>.md` following [`docs/CONTENT_FORMAT.md`](docs/CONTENT_FORMAT.md).
 2. Set `"ready": true` for that topic in `data/syllabus.json`.
-3. Run the checker (Node 22+, JDK 21+):
+3. Run the checker (Node 22+, JDK 21+; for TypeScript type-checks, once: `npm install --prefix tools`):
 
 ```bash
 node tools/validate.mjs            # everything
@@ -69,7 +70,9 @@ It checks question ids against the syllabus, required tutorial sections, hint/ap
 that every warm-up drill / non-LeetCode classic has a runnable `class Main` whose stdout matches its ```` ```output ```` block,
 quiz/card fields, that every SQL solution runs on its schema, that every Java block compiles (DSA code at
 `--release 21`, like LeetCode), that DSA solutions use LeetCode's exact class/method names, LeetCode slugs, and
-that no Devanagari slipped in. `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
+that no Devanagari slipped in. JavaScript/TypeScript blocks: ```` ```js ```` must parse, ```` ```js run ```` /
+```` ```ts run ```` run with Node and must match their ```` ```output ````, and ```` ```ts ```` blocks are type-checked
+with `strict` (see section 4a of the format doc). `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
 
 `tools/lc-problems.json` is a slug → title/difficulty index used only for link validation, derived from the
 public [doocs/leetcode](https://github.com/doocs/leetcode) dataset (CC BY-SA 4.0). Problem statements are never
@@ -174,3 +177,17 @@ copied — every question links out to LeetCode.
   go in `<package>.warmup`), and every question shows its file (`dsa/arrays/TwoSum.java`) with a "Copy class stub"
   button. Data: `pkg` / `groupPkg` on topics and `cls` on all 972 DSA questions in the syllabus; the validator checks
   the names and catches class clashes.
+- **Phase 5, build 1 (JavaScript & TypeScript track complete, 13/13):** validator support for JS/TS: ```` ```js ````
+  blocks must parse, ```` ```js run ```` / ```` ```ts run ```` blocks run with Node and must match their
+  ```` ```output ````, ```` ```ts ```` blocks are type-checked with `strict` (TypeScript pinned in `tools/package.json`;
+  deliberate errors are marked `// @ts-expect-error`, so they stay real). Chapters js-01–13: scope, hoisting & TDZ;
+  closures (once, memoize, curry, stale closures, memory); `this` and call/apply/bind; prototypes and classes (`myNew`,
+  `myInstanceOf`, private fields, prototype pollution); coercion and the `==` algorithm; the event loop (browser and
+  Node phases, an 8-level output-order ladder); promises and combinators (promise pool, retry, dedupe); async/await
+  (AbortController, async iterators, error patterns); ES2015–ES2025 features (Set methods, Iterator helpers);
+  debounce/throttle on a fake clock and event delegation on a small fake DOM; CORS (decision simulator, Spring Boot
+  fixes, same-origin proxy) and the rendering pipeline (Core Web Vitals); polyfills (map/reduce/flat, call/apply/bind,
+  Promise.all/allSettled/race/any, a `MyPromise`, deep clone vs `structuredClone`, EventEmitter); TypeScript
+  (narrowing, generics, utility types re-implemented and proved equal, TS 6/7 and Node type stripping). ~19,400 lines,
+  254 flashcards, 130 quizzes; validator: 388 JS + 52 TS blocks checked, 355 JS/TS programs match their output.
+  Next: React → Next.js.

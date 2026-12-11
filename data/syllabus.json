@@ -3270,7 +3270,7 @@
           "title": "Scope, hoisting & TDZ",
           "file": "content/js/01-scope-hoisting.md",
           "dir": "web/js/01-scope-hoisting",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-02",
@@ -3278,7 +3278,7 @@
           "title": "Closures",
           "file": "content/js/02-closures.md",
           "dir": "web/js/02-closures",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-03",
@@ -3286,7 +3286,7 @@
           "title": "this, call, apply, bind",
           "file": "content/js/03-this.md",
           "dir": "web/js/03-this",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-04",
@@ -3294,7 +3294,7 @@
           "title": "Prototypes & inheritance",
           "file": "content/js/04-prototypes.md",
           "dir": "web/js/04-prototypes",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-05",
@@ -3302,7 +3302,7 @@
           "title": "Type coercion & equality",
           "file": "content/js/05-coercion.md",
           "dir": "web/js/05-coercion",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-06",
@@ -3310,7 +3310,7 @@
           "title": "Event loop: microtasks vs macrotasks",
           "file": "content/js/06-event-loop.md",
           "dir": "web/js/06-event-loop",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-07",
@@ -3318,7 +3318,7 @@
           "title": "Promises & combinators",
           "file": "content/js/07-promises.md",
           "dir": "web/js/07-promises",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-08",
@@ -3326,7 +3326,7 @@
           "title": "async/await & error handling",
           "file": "content/js/08-async-await.md",
           "dir": "web/js/08-async-await",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-09",
@@ -3334,7 +3334,7 @@
           "title": "ES6+ features",
           "file": "content/js/09-es6.md",
           "dir": "web/js/09-es6",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-10",
@@ -3342,7 +3342,7 @@
           "title": "Debounce, throttle & event delegation",
           "file": "content/js/10-debounce-throttle.md",
           "dir": "web/js/10-debounce-throttle",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-11",
@@ -3350,7 +3350,7 @@
           "title": "Browser: CORS & the rendering pipeline",
           "file": "content/js/11-browser.md",
           "dir": "web/js/11-browser",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-12",
@@ -3358,7 +3358,7 @@
           "title": "Polyfills: map, bind, Promise.all, deep clone",
           "file": "content/js/12-polyfills.md",
           "dir": "web/js/12-polyfills",
-          "ready": false
+          "ready": true
         },
         {
           "id": "js-13",
@@ -3366,7 +3366,7 @@
           "title": "TypeScript: generics, utility types, narrowing",
           "file": "content/js/13-typescript.md",
           "dir": "web/js/13-typescript",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "Closures, event loop, promises, polyfills aur TypeScript."
