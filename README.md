@@ -15,7 +15,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
-| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; live feature problems (requirements grow level by level); 20 classic machine-coding problems |
+| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 20 classic machine-coding problems |
 | 🔍 AI-Assisted & Code Reading | AI-enabled coding and code-comprehension rounds, practice repos (coming in Phase 4) |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
@@ -142,7 +142,17 @@ copied — every question links out to LeetCode.
   **SLA breach tracker** (4 levels: business days → holidays and custom weekends → working hours, priorities, time
   zones → hold/resume, MET/AT_RISK, breaching-soon list; plus O(1) business-day maths and a scale follow-up). Live
   feature template in `docs/CONTENT_FORMAT.md`. 88 flashcards, 47 quizzes; validator: 2163 Java blocks compile,
-  400 programs match their output. Next: live feature problems mc-f02–f10.
+  400 programs match their output.
+- **Phase 4, build 2:** the other **9 live feature problems** (mc-f02–f10), each 4 levels with one runnable program
+  per level that covers every level so far, plus a follow-up and a scale section: meeting room booking (TreeMap
+  conflicts, recurring series, free-slot suggestion), KV store with nested transactions (layered writes, tombstones,
+  TTL), order lifecycle (cancellation policy, pro-rated refunds, audit + replay), leave & attendance (half-day units,
+  accrual, approvals, attendance report), expense approvals (policy chain, delegation, idempotent escalation),
+  notification sender (sliding-window limits, fallback, backoff retries, quiet hours, idempotency), spreadsheet
+  (recursive-descent formulas, topological recalculation, cycle detection, autofill with `$` refs), snake (clock-driven
+  ticks, tail edge case, turn buffering) and battleship (fleet rules, fog of war, hunt/target AI). ~100 flashcards,
+  63 quizzes; validator: 2205 Java blocks compile, 442 programs match their output. Next: classic problems
+  mc-m21–m25 and the machine-coding cheat sheet.
 - **DSA practice-repo packages:** every DSA page shows its Java package (`dsa.arrays`, `dsa.trees.bst`,
   `dsa.dp.onedim`...; DSA 00 drill groups get `dsa.fundamentals.logic`, `.patterns`, `.math`...; drills of other topics
   go in `<package>.warmup`), and every question shows its file (`dsa/arrays/TwoSum.java`) with a "Copy class stub"

@@ -2280,7 +2280,7 @@
           "type": "live",
           "title": "Live feature: Meeting Room Booking",
           "file": "content/mc/live/02-meeting-room-booking.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f03",
@@ -2288,7 +2288,7 @@
           "type": "live",
           "title": "Live feature: In-memory KV Store with Transactions",
           "file": "content/mc/live/03-kv-store-transactions.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f04",
@@ -2296,7 +2296,7 @@
           "type": "live",
           "title": "Live feature: Order Lifecycle",
           "file": "content/mc/live/04-order-lifecycle.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f05",
@@ -2304,7 +2304,7 @@
           "type": "live",
           "title": "Live feature: Leave & Attendance",
           "file": "content/mc/live/05-leave-attendance.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f06",
@@ -2312,7 +2312,7 @@
           "type": "live",
           "title": "Live feature: Expense Approvals",
           "file": "content/mc/live/06-expense-approvals.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f07",
@@ -2320,7 +2320,7 @@
           "type": "live",
           "title": "Live feature: Notification Sender",
           "file": "content/mc/live/07-notification-sender.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f08",
@@ -2328,7 +2328,7 @@
           "type": "live",
           "title": "Live feature: Spreadsheet with Formulas",
           "file": "content/mc/live/08-spreadsheet.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f09",
@@ -2336,7 +2336,7 @@
           "type": "live",
           "title": "Live feature: Snake Game",
           "file": "content/mc/live/09-snake-game.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f10",
@@ -2344,7 +2344,7 @@
           "type": "live",
           "title": "Live feature: Battleship",
           "file": "content/mc/live/10-battleship.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m01",
