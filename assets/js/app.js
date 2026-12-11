@@ -110,6 +110,24 @@
   // Topic types that get their own eyebrow label instead of "Topic N of M" (and no number in the track list)
   const TYPE_LABEL = { design: 'Design problem', live: 'Live feature problem', repo: 'Practice repo' };
   const typeLabel = (t, track) => t.type === 'design' && track.id === 'mc' ? 'Machine coding problem' : TYPE_LABEL[t.type];
+  // Where a question lives in the learner's own practice repo: topic.pkg, topic.groupPkg (DSA 00 drill groups),
+  // drills of other topics in <pkg>.warmup, class name from q.cls. Null for tracks without packages.
+  const drillPkg = (t, group) => t.groupPkg?.[group] || `${t.pkg}.warmup`;
+  function javaHome(q) {
+    const t = QS[q.id]?.topic;
+    if (!t?.pkg || !q.cls) return null;
+    const pkg = q.kind === 'drill' ? drillPkg(t, q.group) : t.pkg;
+    return { pkg, cls: q.cls, path: `${pkg.replace(/\./g, '/')}/${q.cls}.java` };
+  }
+  function javaStub(q) {
+    const h = javaHome(q), url = qUrl(q);
+    return `package ${h.pkg};\n\n// ${q.name}${url ? ` - ${url}` : ''}\npublic class ${h.cls} {\n\n    public static void main(String[] args) {\n    }\n}\n`;
+  }
+  const pkgHTML = (pkg, label = 'Package') => `<span class="pkg"><span class="pkg-k">${label}</span><code>${esc(pkg)}</code><button class="pkg-copy" data-action="copy-text" data-text="${esc(pkg)}" title="Copy package name" aria-label="Copy package name">${icon('copy', 'sm')}</button></span>`;
+  function qFileHTML(q) {
+    const h = javaHome(q);
+    return h ? `<div class="q-file">${icon('file', 'sm')}<code title="File in your practice repo">${esc(h.path)}</code><button class="btn sm ghost" data-action="copy-stub" data-id="${esc(q.id)}">Copy class stub</button></div>` : '';
+  }
   function prevTopic(t) {
     const { track, idx } = TOPICS[t.id];
     for (let i = idx - 1; i >= 0; i--) if (track.topics[i].type !== 'recap') return track.topics[i];
@@ -476,6 +494,7 @@
     circle: '<circle cx="12" cy="12" r="7.5"/>',
     download: '<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
     upload: '<path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9"/><path d="M5 19.5h14"/>',
+    copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
     printer: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
   };
   function icon(name, cls = '') {
@@ -770,6 +789,7 @@
     let html = '';
     if (c.recapReveal) html += `<div class="notice info" data-reveal-box="${esc(id)}">${icon('info')}<div class="n-body">Pehle 2–3 minute mein pattern pehchano, phir check karo. <button class="link-btn" data-action="reveal" data-id="${esc(id)}">Reveal pattern and topic</button></div></div>`;
     else if (c.tutorial && q.pattern) html += `<div class="q-pattern">Pattern: <b>${esc(q.pattern)}</b></div>`;
+    if (!c.recapReveal) html += qFileHTML(q);
     if (c.drill) {
       html += `<div class="prose drill-problem" data-md="problem"></div>
         <details class="disclosure"><summary>${icon('chevron', 'sm')} Hint <span class="d-sub">— a small nudge</span></summary><div class="prose" data-md="hint"></div></details>
@@ -1310,6 +1330,7 @@
         <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${TYPE_LABEL[t.type] ? typeLabel(t, track) : t.n === 0 ? 'Start here' : `Topic ${t.n} of ${Math.max(...real.map(x => x.n || 0))}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
         <h1>${esc(parsed?.title || t.title)}</h1>
         ${metaBits.length ? `<p class="lede">${metaBits.join(' · ')}</p>` : ''}
+        ${t.pkg ? `<div class="pkg-line">${pkgHTML(t.pkg)}<span class="pkg-note">${t.groupPkg ? 'Each drill group below has its own sub-package.' : drills.length ? `Warm-up drills go in <code>${esc(drillPkg(t))}</code>.` : ''}</span></div>` : ''}
         ${s.isQ ? `<div class="head-progress" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>` : ''}
       </div>`;
 
@@ -1344,7 +1365,8 @@
       const list = qs2 => `<div class="q-list">${qs2.map(q => qRowHTML(q, { showNum: false })).join('')}</div>`;
       html += `<section class="section" id="drills"><div class="section-head"><h2>Warm-up drills</h2><span class="count">${drills.length}</span>
         <span class="desc">Chhote, seedhe sawaal: question yahin hai, solution bhi yahin. IntelliJ mein khud likho, run karo, output match karo, phir solution dekho.</span></div>
-        ${groups.length > 1 ? groups.map((g, i) => `<h3 class="${i ? 'mt-24' : ''}" style="margin-bottom:10px">${esc(g)}</h3>${list(drills.filter(q => (q.group || '') === g))}`).join('') : list(drills)}</section>`;
+        ${groups.length > 1 ? groups.map((g, i) => `<h3 class="${i ? 'mt-24' : ''}" style="margin-bottom:10px">${esc(g)}</h3>${t.pkg ? `<div class="pkg-line sm">${pkgHTML(drillPkg(t, g))}</div>` : ''}${list(drills.filter(q => (q.group || '') === g))}`).join('')
+          : (t.pkg ? `<div class="pkg-line sm">${pkgHTML(drillPkg(t))}</div>` : '') + list(drills)}</section>`;
     }
     if (tuts.length) {
       html += `<section class="section" id="tutorials"><div class="section-head"><h2>Tutorial questions</h2><span class="count">${tuts.length}</span>
@@ -1717,7 +1739,7 @@
         for (const q of t.questions || []) {
           idx.push({ g: 'Questions', title: q.name, href: `#/topic/${t.id}?q=${encodeURIComponent(q.id)}`, icon: isSolved(q.id) ? 'check' : 'circle',
             sub: `${track.title} · ${t.title}${q.diff ? ` · ${DIFF[q.diff]}` : ''}`,
-            hay: `${q.name} ${q.pattern || ''} ${q.group || ''} ${q.kind === 'drill' ? 'drill warm-up' : ''} ${t.title} ${q.num || ''} ${q.lc || ''}`.toLowerCase(), num: q.num });
+            hay: `${q.name} ${q.cls || ''} ${q.pattern || ''} ${q.group || ''} ${q.kind === 'drill' ? 'drill warm-up' : ''} ${t.title} ${q.num || ''} ${q.lc || ''}`.toLowerCase(), num: q.num });
         }
       }
     }
@@ -1973,6 +1995,13 @@
         $$(`[data-timer-for="${CSS.escape(id)}"]`).forEach(b => { b.textContent = timerLabel(id); });
         break;
       }
+      case 'copy-text':
+      case 'copy-stub': {
+        const text = a === 'copy-stub' ? javaStub(QS[id].q) : el.dataset.text;
+        try { await navigator.clipboard.writeText(text); toast(a === 'copy-stub' ? `Copied ${QS[id].q.cls}.java stub` : `Copied ${text}`); }
+        catch (err) { toast('Could not copy'); }
+        break;
+      }
       case 'copy-code': {
         const code = el.parentElement.querySelector('code');
         try { await navigator.clipboard.writeText(code.textContent); el.textContent = 'Copied'; setTimeout(() => { el.textContent = 'Copy'; }, 1200); }
@@ -1992,7 +2021,7 @@
         if (rc) { (rc.reveal = rc.reveal || {})[id] = true; save(); }
         const box = el.closest('[data-reveal-box]');
         const { q, topic } = QS[id];
-        if (box) box.outerHTML = `<div class="q-pattern">Pattern: <b>${esc(q.pattern || '-')}</b> · Topic: <a href="#/topic/${topic.id}">${esc(topic.title)}</a></div>`;
+        if (box) box.outerHTML = `<div class="q-pattern">Pattern: <b>${esc(q.pattern || '-')}</b> · Topic: <a href="#/topic/${topic.id}">${esc(topic.title)}</a></div>${qFileHTML(q)}`;
         break;
       }
       case 'recap-new': {

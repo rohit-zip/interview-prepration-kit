@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Content validator. Run from the repo root:   node tools/validate.mjs [--no-java] [--no-sql] [path ...]
-// Checks: syllabus ids, directive syntax, every tutorial/practice/sql question of a ready topic has content,
+// Checks: syllabus ids, Java package/class names (pkg, groupPkg, cls), directive syntax, every tutorial/practice/sql question of a ready topic has content,
 // quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
 // ```output block, no Devanagari text.
 import fs from 'node:fs';
@@ -156,6 +156,53 @@ for (const track of syllabus.tracks) {
 }
 for (const c of syllabus.cheatsheets || []) {
   if (!fs.existsSync(path.join(ROOT, c.file))) warn('syllabus', `cheat sheet file missing: ${c.file}`);
+}
+
+// ---------- Java package / class names for the practice repo (topic.pkg, topic.groupPkg, question.cls) ----------
+{
+  const KEYWORDS = new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum ' +
+    'extends final finally float for goto if implements import instanceof int interface long native new package private ' +
+    'protected public return short static strictfp super switch synchronized this throw throws transient try void volatile ' +
+    'while true false null var record yield sealed permits').split(' '));
+  // Classes a question class must not shadow: java.lang, the LeetCode harness and the shared helpers in dsa.common
+  const SHADOW = new Set(('String StringBuilder Math Integer Long Short Byte Double Float Character Boolean Number Object ' +
+    'System Thread Runnable Record Enum Class Process Runtime Iterable Comparable Exception Error Override Void ' +
+    'Main Solution ListNode TreeNode Node').split(' '));
+  const pkgOk = p => typeof p === 'string' && /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(p) && p.split('.').every(x => !KEYWORDS.has(x));
+  const homes = new Map(); // "pkg.Class" -> question id
+  const pkgOwner = new Map(); // package -> topic id (+ group)
+  const claim = (pkg, who) => {
+    if (!pkgOk(pkg)) err('syllabus', `${who}: "${pkg}" is not a valid Java package name (lowercase segments, no keywords)`);
+    else if (pkgOwner.has(pkg)) err('syllabus', `${who}: package ${pkg} is already used by ${pkgOwner.get(pkg)}`);
+    else pkgOwner.set(pkg, who);
+  };
+  for (const track of syllabus.tracks) {
+    const topics = track.topics.filter(t => t.type !== 'recap');
+    if (!topics.some(t => t.pkg)) continue;
+    for (const t of topics) {
+      if (!t.pkg) { err('syllabus', `${t.id}: track ${track.id} uses Java packages, so this topic needs "pkg"`); continue; }
+      claim(t.pkg, t.id);
+      const drills = (t.questions || []).filter(q => q.kind === 'drill');
+      const groups = new Set(drills.map(q => q.group || ''));
+      if (t.groupPkg) {
+        for (const g of groups) if (!t.groupPkg[g]) err('syllabus', `${t.id}: drill group "${g}" has no entry in groupPkg`);
+        for (const [g, p] of Object.entries(t.groupPkg)) {
+          if (!groups.has(g)) err('syllabus', `${t.id}: groupPkg names unknown drill group "${g}"`);
+          if (pkgOk(p) && !p.startsWith(t.pkg + '.')) err('syllabus', `${t.id}: group package ${p} should sit under ${t.pkg}`);
+          claim(p, `${t.id} (${g})`);
+        }
+      } else if (drills.length) claim(`${t.pkg}.warmup`, `${t.id} (warm-up)`);
+      for (const q of t.questions || []) {
+        if (!q.cls) { err('syllabus', `${q.id}: topic ${t.id} has a package, so the question needs "cls" (its Java class name)`); continue; }
+        if (!/^[A-Z][A-Za-z0-9]*$/.test(q.cls)) err('syllabus', `${q.id}: cls "${q.cls}" must be PascalCase letters/digits, starting with a capital`);
+        if (SHADOW.has(q.cls)) err('syllabus', `${q.id}: cls "${q.cls}" would shadow a JDK/helper class`);
+        const pkg = q.kind === 'drill' ? (t.groupPkg?.[q.group] || `${t.pkg}.warmup`) : t.pkg;
+        const key = `${pkg}.${q.cls}`.toLowerCase(); // macOS/Windows file names ignore case
+        if (homes.has(key)) err('syllabus', `${q.id}: class ${key} is also used by ${homes.get(key)}`);
+        else homes.set(key, q.id);
+      }
+    }
+  }
 }
 
 // ---------- check content files ----------

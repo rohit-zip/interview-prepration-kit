@@ -143,3 +143,8 @@ copied — every question links out to LeetCode.
   zones → hold/resume, MET/AT_RISK, breaching-soon list; plus O(1) business-day maths and a scale follow-up). Live
   feature template in `docs/CONTENT_FORMAT.md`. 88 flashcards, 47 quizzes; validator: 2163 Java blocks compile,
   400 programs match their output. Next: live feature problems mc-f02–f10.
+- **DSA practice-repo packages:** every DSA page shows its Java package (`dsa.arrays`, `dsa.trees.bst`,
+  `dsa.dp.onedim`...; DSA 00 drill groups get `dsa.fundamentals.logic`, `.patterns`, `.math`...; drills of other topics
+  go in `<package>.warmup`), and every question shows its file (`dsa/arrays/TwoSum.java`) with a "Copy class stub"
+  button. Data: `pkg` / `groupPkg` on topics and `cls` on all 972 DSA questions in the syllabus; the validator checks
+  the names and catches class clashes.

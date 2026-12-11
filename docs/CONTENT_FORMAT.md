@@ -80,6 +80,25 @@ SELECT first_name, last_name, salary FROM employees WHERE salary > 90000;
 - Directive order in the file does not matter. The page always shows: concept → warm-up drills → tutorial questions →
   practice set, in the order the syllabus lists the questions.
 
+## 2a. Java packages and class names (DSA practice repo)
+
+The learner solves DSA questions in their own IntelliJ repo, one file per question, with the repo root as the Sources
+Root. Every DSA page shows which package the questions go in, and every question shows its file
+(`dsa/arrays/TwoSum.java`) with a "Copy class stub" button. This comes from `data/syllabus.json`, not the `.md` files:
+
+- **`topic.pkg`**: the topic's package, e.g. `"pkg": "dsa.arrays"`. Lowercase segments, letters and digits only, no
+  Java keywords. One package per topic page; related topics share a parent (`dsa.trees.binary` / `dsa.trees.bst`,
+  `dsa.graphs.*`, `dsa.dp.*`). Recap checkpoints have no package (their questions belong to their own topics).
+- **Drills** go in `<pkg>.warmup`. A topic that splits its drills into groups (DSA 00) maps every group to its own
+  sub-package with **`topic.groupPkg`**: `{"Pattern printing": "dsa.fundamentals.patterns", ...}`.
+- **`question.cls`**: the Java class name, PascalCase from the question name (`Two Sum` → `TwoSum`). LeetCode design
+  problems use LeetCode's own class (`LRUCache`, `MinStack`, `Trie`). Names that start with a digit are spelled out
+  (`3Sum` → `ThreeSum`, `01 Matrix` → `ZeroOneMatrix`); pattern drills are zero-padded (`Pattern03NumberTriangle`)
+  so they sort in order. Never `Main`, `Solution`, `ListNode`, `TreeNode`, `Node` or a `java.lang` name.
+- Once a track has packages, every non-recap topic in it needs `pkg` and every question needs `cls`. `validate.mjs`
+  checks the names, that no package is used twice and that no two classes collide in a package (case-insensitive).
+  A new question added to a DSA topic must come with its `cls`.
+
 ## 3. Tutorial question template (DSA)
 
 Every `::: tutorial <id>` block follows exactly this order, using `####` headings:

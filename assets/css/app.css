@@ -638,6 +638,22 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
 .q-body .prose { max-width: none; }
 .q-pattern { font-size: 0.8125rem; color: var(--muted); margin-bottom: 12px; }
 .q-pattern b { color: var(--text-2); font-weight: 700; }
+.q-file { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; color: var(--muted); }
+.q-file code { font-size: 0.8125rem; color: var(--text-2); overflow-wrap: anywhere; }
+.q-file .btn.sm { height: 28px; padding: 0 10px; }
+
+/* Java package labels (practice-repo package for a topic / drill group) */
+.pkg-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 14px; }
+.pkg-line.sm { margin: 0 0 10px; }
+.pkg-note { font-size: 0.8125rem; color: var(--muted); }
+.pkg-note code { font-size: 0.78125rem; color: var(--text-2); }
+.pkg { display: inline-flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; border: 1px solid var(--border); border-radius: var(--r-xs); background: var(--surface-2); max-width: 100%; }
+.pkg-k { font-size: 0.6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.pkg code { font-size: 0.8125rem; color: var(--text); overflow-wrap: anywhere; }
+.pkg-copy { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: var(--r-xs); background: transparent; color: var(--muted); cursor: pointer; }
+.pkg-copy:hover { background: var(--surface-3); color: var(--text); }
+.pkg-copy:focus-visible { outline: none; box-shadow: var(--ring); }
+@media print { .pkg-copy, .q-file .btn { display: none; } }
 .check {
   width: 20px; height: 20px; border-radius: 7px 7px 2px 7px; border: 1.5px solid var(--border-strong); background: var(--surface);
   display: grid; place-items: center; padding: 0; color: transparent; transition: background-color .14s, border-color .14s;
