@@ -172,6 +172,38 @@ Some interview classics are not on LeetCode (0/1 Knapsack, Job Sequencing, Rat i
 own (`#### Problem (apne words mein)` with examples), and `#### Java code` must be a ```` ```java run ```` block +
 ```` ```output ```` block as in drills, with the solution method called from `main` on the examples.
 
+## 3c. Live feature problems (Machine Coding track)
+
+Files `content/mc/live/NN-slug.md`, syllabus topics `mc-fNN` with `"type": "live"` (the page labels them "Live feature
+problem"; classic problems keep `"type": "design"`, labelled "Machine coding problem" in the `mc` track). A live problem
+mimics a 45–60 minute round where the interviewer adds requirements level by level, so the file shows one design
+growing, not four separate solutions. Sections, as `##` headings in this order:
+
+1. **Problem**: Level 1 only, as an `interview` callout worded the way an interviewer says it, short and deliberately
+   vague. Then a small time-plan table for a 60-minute round (and what is realistic in 45).
+2. **Clarifying questions**: a table of what to ask and the answer we assume.
+3. **Level 1 … Level 4**, one `##` section each. Every level has:
+   - the new requirement as an `interview` callout;
+   - "Kya badla aur kyun": what changes in the design and why, showing that the earlier code absorbs it (name the
+     classes that did not change);
+   - **one complete `java run` block (`public class Main`) + `output` block covering every level so far**, including
+     edge-case scenarios (boundaries, invalid input printed as caught exceptions);
+   - a short walkthrough of the interesting output lines.
+4. Optional follow-up sections the problem calls for (e.g. "Optimisation follow-up").
+5. **What the interviewer grades**: a table of criterion / strong signal / weak signal.
+6. **Common mistakes**.
+7. **Scale follow-up**: what changes with millions of records; link the HLD chapters (`#/topic/hld-...`).
+8. **Quick recap**, then ~10 `card` and ~6 `quiz` blocks.
+
+Rules for the code:
+
+- Time always comes from an injected `java.time.Clock` (a fixed clock, or a small settable `MutableClock` in `main`),
+  never `now()` without a clock, so the output is deterministic. Store moments as `Instant`; do calendar maths in the
+  team's `ZoneId`.
+- Money is `BigDecimal`, ids come from an `AtomicLong` (`T-1`, `T-2`), printed collections are sorted or ordered.
+- Write each level's program by extending the previous one; generate the `output` block by running it, then check
+  the numbers by hand (dates, weekdays, rounding).
+
 ## 4. Java code rules
 
 - Solutions use the LeetCode method signature inside `class Solution { ... }` (or the LeetCode design class name,

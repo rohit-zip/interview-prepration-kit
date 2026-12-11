@@ -107,6 +107,9 @@
   }
   const qUrl = q => q.lc ? `https://leetcode.com/problems/${q.lc}/` : (q.url || null);
   const realTopics = track => track.topics.filter(t => t.type !== 'recap');
+  // Topic types that get their own eyebrow label instead of "Topic N of M" (and no number in the track list)
+  const TYPE_LABEL = { design: 'Design problem', live: 'Live feature problem', repo: 'Practice repo' };
+  const typeLabel = (t, track) => t.type === 'design' && track.id === 'mc' ? 'Machine coding problem' : TYPE_LABEL[t.type];
   function prevTopic(t) {
     const { track, idx } = TOPICS[t.id];
     for (let i = idx - 1; i >= 0; i--) if (track.topics[i].type !== 'recap') return track.topics[i];
@@ -1231,7 +1234,7 @@
         const prog = s.isQ ? `<div class="bar thin"><i style="width:${s.pct}%"></i></div><span class="lbl">${s.done}/${s.total} solved</span>`
           : `<span class="lbl">${s.pct === 100 ? 'Complete' : planned ? '' : 'Not started'}</span>`;
         return `<a class="topic-row${planned ? ' planned' : ''}" href="#/topic/${t.id}">
-          <span class="tr-num">${t.type === 'design' ? '' : pad(t.n)}</span>
+          <span class="tr-num">${TYPE_LABEL[t.type] ? '' : pad(t.n)}</span>
           <span><div class="tr-title">${esc(t.title)}</div><div class="tr-sub">${sub}</div></span>
           <span class="tr-prog">${prog}</span><span class="chev">${icon('chevron', 'sm')}</span></a>`;
       }).join('')}</div></div>
@@ -1304,7 +1307,7 @@
     if (parsed && parsed.cards.length) metaBits.push(plural(parsed.cards.length, 'flashcard'));
 
     let html = `<div class="page-head">
-        <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${t.type === 'design' ? 'Design problem' : t.n === 0 ? 'Start here' : `Topic ${t.n} of ${Math.max(...real.map(x => x.n || 0))}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
+        <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${TYPE_LABEL[t.type] ? typeLabel(t, track) : t.n === 0 ? 'Start here' : `Topic ${t.n} of ${Math.max(...real.map(x => x.n || 0))}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
         <h1>${esc(parsed?.title || t.title)}</h1>
         ${metaBits.length ? `<p class="lede">${metaBits.join(' · ')}</p>` : ''}
         ${s.isQ ? `<div class="head-progress" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>` : ''}

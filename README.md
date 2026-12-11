@@ -14,7 +14,9 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🧩 DSA | 28 topics (starts at **00 Programming Foundations**), **972 questions**: 229 warm-up drills with our own statement + runnable solution, 692 LeetCode questions, 51 non-LeetCode classics; 212 tutorial walkthroughs, 8 recap checkpoints |
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
-| 📐 LLD & Design Patterns | OOP, SOLID, 18 patterns, 20 machine-coding problems |
+| 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
+| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; live feature problems (requirements grow level by level); 20 classic machine-coding problems |
+| 🔍 AI-Assisted & Code Reading | AI-enabled coding and code-comprehension rounds, practice repos (coming in Phase 4) |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
 Features: dashboard with today's plan, streak and 28-week roadmap · soft-lock warnings · revision queue
@@ -130,4 +132,14 @@ copied — every question links out to LeetCode.
   Boot 4 / Framework 7, with plain-JDK demos of DI, proxies, persistence context, propagation, JWT, PKCE, circuit
   breaker); **SQL 11–15** (DML with 6 graded `RETURNING` exercises, indexes & EXPLAIN, normalization, transactions &
   isolation, locks & deadlocks). 86 new chapters, ~1,230 flashcards, ~700 quizzes, 173 diagrams; validator: 2126 Java
-  blocks compile, 373 programs match their output. Next: Phase 4 (JS/TS, React → Next.js).
+  blocks compile, 373 programs match their output.
+- **Roadmap re-plan:** Phase 4 is now Machine coding & AI rounds (weeks 21–24); Full-stack (JS/TS, React → Next.js)
+  moved to Phase 5. Misc and Behavioral are anytime tracks.
+- **Phase 4, build 1:** new **Machine Coding** track (LLD's machine-coding approach chapter and its 20 problems moved
+  in, same ids, so progress is kept) and the planned **AI-Assisted & Code Reading** track in the syllabus. Guides
+  mc-01–04 (round types and grading, Java toolkit: `java.time`/injected `Clock`/business days/`BigDecimal`/enums,
+  live feature rounds, the code review round with 7 snippets to review) and the first live feature problem,
+  **SLA breach tracker** (4 levels: business days → holidays and custom weekends → working hours, priorities, time
+  zones → hold/resume, MET/AT_RISK, breaching-soon list; plus O(1) business-day maths and a scale follow-up). Live
+  feature template in `docs/CONTENT_FORMAT.md`. 88 flashcards, 47 quizzes; validator: 2163 Java blocks compile,
+  400 programs match their output. Next: live feature problems mc-f02–f10.

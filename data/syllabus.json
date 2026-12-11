@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-11",
   "roadmap": [
     {"phase": 1, "name": "Foundations", "weeks": [1, 6], "main": {"track": "dsa", "label": "DSA topics 0–12", "topics": ["dsa-00", "dsa-01", "dsa-02", "dsa-03", "dsa-04", "dsa-05", "dsa-06", "dsa-07", "dsa-08", "dsa-09", "dsa-10", "dsa-11", "dsa-12"]}, "side": [{"track": "java", "label": "Java Core + Collections internals"}]},
     {"phase": 2, "name": "Depth", "weeks": [7, 12], "main": {"track": "dsa", "label": "DSA heaps, graphs, DP, tries", "topics": ["dsa-13", "dsa-14", "dsa-15", "dsa-16", "dsa-17", "dsa-18", "dsa-19", "dsa-20", "dsa-21", "dsa-22", "dsa-23"]}, "side": [{"track": "mt", "label": "Multithreading"}, {"track": "lld", "label": "LLD basics"}]},
-    {"phase": 3, "name": "Design", "weeks": [13, 20], "main": {"track": "hld", "label": "HLD concepts → classic designs"}, "side": [{"track": "lld", "label": "2 LLD problems/week"}, {"track": "spring", "label": "Spring Boot"}, {"track": "sql", "label": "SQL"}]},
-    {"phase": 4, "name": "Full-stack", "weeks": [21, 24], "main": {"track": "js", "label": "JS/TS, React 19, Next.js 16", "also": ["react"]}, "side": [{"track": "dsa", "label": "DSA revision, company-tagged + contests"}]},
-    {"phase": 5, "name": "Interview mode", "weeks": [25, 28], "main": {"track": "beh", "label": "Mocks, story bank, AI-assisted practice, resume + referrals", "also": ["misc"]}, "side": [{"track": "dsa", "label": "1 problem/day"}]}
+    {"phase": 3, "name": "Design", "weeks": [13, 20], "main": {"track": "hld", "label": "HLD concepts → classic designs"}, "side": [{"track": "mc", "label": "2 classic machine-coding problems/week"}, {"track": "spring", "label": "Spring Boot"}, {"track": "sql", "label": "SQL"}]},
+    {"phase": 4, "name": "Machine coding & AI rounds", "weeks": [21, 24], "main": {"track": "mc", "label": "Machine coding guides, live features, classics → AI rounds", "also": ["ai"]}, "side": [{"track": "dsa", "label": "1 problem/day"}]},
+    {"phase": 5, "name": "Full-stack", "weeks": [25, 28], "main": {"track": "js", "label": "JS/TS, React 19, Next.js 16", "also": ["react"]}, "side": [{"track": "dsa", "label": "DSA revision, company-tagged + contests"}]}
   ],
   "cheatsheets": [
     {"id": "dsa", "title": "DSA: Big-O + pattern recognition", "file": "cheatsheets/dsa.md"},
@@ -2112,7 +2112,7 @@
       "title": "LLD & Design Patterns",
       "icon": "shapes",
       "kind": "theory",
-      "blurb": "OOP, SOLID, 18 patterns aur 20 machine-coding problems (runnable Java).",
+      "blurb": "OOP, SOLID, UML aur 18 design patterns. Machine-coding problems ab Machine Coding track mein hain.",
       "topics": [
         {
           "id": "lld-01",
@@ -2136,64 +2136,182 @@
           "ready": true
         },
         {
-          "id": "lld-04",
-          "n": 4,
-          "title": "How to approach a machine coding round",
-          "file": "content/lld/04-machine-coding-approach.md",
-          "ready": true
-        },
-        {
           "id": "lld-05",
-          "n": 5,
+          "n": 4,
           "title": "Creational I: Singleton & Factory Method",
           "file": "content/lld/05-singleton-factory.md",
           "ready": true
         },
         {
           "id": "lld-06",
-          "n": 6,
+          "n": 5,
           "title": "Creational II: Abstract Factory, Builder, Prototype",
           "file": "content/lld/06-abstract-factory-builder-prototype.md",
           "ready": true
         },
         {
           "id": "lld-07",
-          "n": 7,
+          "n": 6,
           "title": "Structural I: Adapter, Decorator, Proxy",
           "file": "content/lld/07-adapter-decorator-proxy.md",
           "ready": true
         },
         {
           "id": "lld-08",
-          "n": 8,
+          "n": 7,
           "title": "Structural II: Facade & Composite",
           "file": "content/lld/08-facade-composite.md",
           "ready": true
         },
         {
           "id": "lld-09",
-          "n": 9,
+          "n": 8,
           "title": "Behavioral I: Strategy, Observer, State",
           "file": "content/lld/09-strategy-observer-state.md",
           "ready": true
         },
         {
           "id": "lld-10",
-          "n": 10,
+          "n": 9,
           "title": "Behavioral II: Command, Chain of Responsibility, Template Method",
           "file": "content/lld/10-command-chain-template.md",
           "ready": true
         },
         {
           "id": "lld-11",
-          "n": 11,
+          "n": 10,
           "title": "Behavioral III: Iterator & Mediator",
           "file": "content/lld/11-iterator-mediator.md",
           "ready": true
+        }
+      ]
+    },
+    {
+      "id": "mc",
+      "short": "Machine Coding",
+      "title": "Machine Coding",
+      "icon": "terminal",
+      "kind": "theory",
+      "blurb": "Teen round types: classic machine coding (90–120 min, poora app), live feature rounds (requirement level by level badhti hai) aur code review. Guides, 10 live feature problems aur 25 classic problems, sab runnable Java.",
+      "topics": [
+        {
+          "id": "mc-01",
+          "n": 1,
+          "title": "Machine coding round types and how they're graded",
+          "file": "content/mc/01-round-types-grading.md",
+          "ready": true
+        },
+        {
+          "id": "lld-04",
+          "n": 2,
+          "title": "How to approach a machine coding round",
+          "file": "content/lld/04-machine-coding-approach.md",
+          "ready": true
+        },
+        {
+          "id": "mc-02",
+          "n": 3,
+          "title": "Java toolkit for machine coding: java.time, Clock, BigDecimal, enums",
+          "file": "content/mc/02-java-toolkit.md",
+          "ready": true
+        },
+        {
+          "id": "mc-03",
+          "n": 4,
+          "title": "Live feature rounds: clarify, extend level by level, talk while coding",
+          "file": "content/mc/03-live-feature-rounds.md",
+          "ready": true
+        },
+        {
+          "id": "mc-04",
+          "n": 5,
+          "title": "The code review round",
+          "file": "content/mc/04-code-review-round.md",
+          "ready": true
+        },
+        {
+          "id": "mc-f01",
+          "n": 6,
+          "type": "live",
+          "title": "Live feature: SLA Breach Tracker",
+          "file": "content/mc/live/01-sla-breach-tracker.md",
+          "ready": true
+        },
+        {
+          "id": "mc-f02",
+          "n": 7,
+          "type": "live",
+          "title": "Live feature: Meeting Room Booking",
+          "file": "content/mc/live/02-meeting-room-booking.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f03",
+          "n": 8,
+          "type": "live",
+          "title": "Live feature: In-memory KV Store with Transactions",
+          "file": "content/mc/live/03-kv-store-transactions.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f04",
+          "n": 9,
+          "type": "live",
+          "title": "Live feature: Order Lifecycle",
+          "file": "content/mc/live/04-order-lifecycle.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f05",
+          "n": 10,
+          "type": "live",
+          "title": "Live feature: Leave & Attendance",
+          "file": "content/mc/live/05-leave-attendance.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f06",
+          "n": 11,
+          "type": "live",
+          "title": "Live feature: Expense Approvals",
+          "file": "content/mc/live/06-expense-approvals.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f07",
+          "n": 12,
+          "type": "live",
+          "title": "Live feature: Notification Sender",
+          "file": "content/mc/live/07-notification-sender.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f08",
+          "n": 13,
+          "type": "live",
+          "title": "Live feature: Spreadsheet with Formulas",
+          "file": "content/mc/live/08-spreadsheet.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f09",
+          "n": 14,
+          "type": "live",
+          "title": "Live feature: Snake Game",
+          "file": "content/mc/live/09-snake-game.md",
+          "ready": false
+        },
+        {
+          "id": "mc-f10",
+          "n": 15,
+          "type": "live",
+          "title": "Live feature: Battleship",
+          "file": "content/mc/live/10-battleship.md",
+          "ready": false
         },
         {
           "id": "lld-m01",
-          "n": 12,
+          "n": 16,
           "type": "design",
           "title": "Machine coding: Parking Lot",
           "file": "content/lld/problems/01-parking-lot.md",
@@ -2201,7 +2319,7 @@
         },
         {
           "id": "lld-m02",
-          "n": 13,
+          "n": 17,
           "type": "design",
           "title": "Machine coding: Elevator System",
           "file": "content/lld/problems/02-elevator-system.md",
@@ -2209,7 +2327,7 @@
         },
         {
           "id": "lld-m03",
-          "n": 14,
+          "n": 18,
           "type": "design",
           "title": "Machine coding: Vending Machine",
           "file": "content/lld/problems/03-vending-machine.md",
@@ -2217,7 +2335,7 @@
         },
         {
           "id": "lld-m04",
-          "n": 15,
+          "n": 19,
           "type": "design",
           "title": "Machine coding: Splitwise",
           "file": "content/lld/problems/04-splitwise.md",
@@ -2225,7 +2343,7 @@
         },
         {
           "id": "lld-m05",
-          "n": 16,
+          "n": 20,
           "type": "design",
           "title": "Machine coding: BookMyShow",
           "file": "content/lld/problems/05-bookmyshow.md",
@@ -2233,7 +2351,7 @@
         },
         {
           "id": "lld-m06",
-          "n": 17,
+          "n": 21,
           "type": "design",
           "title": "Machine coding: Snake & Ladder",
           "file": "content/lld/problems/06-snake-ladder.md",
@@ -2241,7 +2359,7 @@
         },
         {
           "id": "lld-m07",
-          "n": 18,
+          "n": 22,
           "type": "design",
           "title": "Machine coding: Tic-Tac-Toe",
           "file": "content/lld/problems/07-tic-tac-toe.md",
@@ -2249,7 +2367,7 @@
         },
         {
           "id": "lld-m08",
-          "n": 19,
+          "n": 23,
           "type": "design",
           "title": "Machine coding: Chess",
           "file": "content/lld/problems/08-chess.md",
@@ -2257,7 +2375,7 @@
         },
         {
           "id": "lld-m09",
-          "n": 20,
+          "n": 24,
           "type": "design",
           "title": "Machine coding: LRU Cache",
           "file": "content/lld/problems/09-lru-cache.md",
@@ -2265,7 +2383,7 @@
         },
         {
           "id": "lld-m10",
-          "n": 21,
+          "n": 25,
           "type": "design",
           "title": "Machine coding: Logger",
           "file": "content/lld/problems/10-logger.md",
@@ -2273,7 +2391,7 @@
         },
         {
           "id": "lld-m11",
-          "n": 22,
+          "n": 26,
           "type": "design",
           "title": "Machine coding: Pub-Sub Queue",
           "file": "content/lld/problems/11-pub-sub-queue.md",
@@ -2281,7 +2399,7 @@
         },
         {
           "id": "lld-m12",
-          "n": 23,
+          "n": 27,
           "type": "design",
           "title": "Machine coding: Rate Limiter",
           "file": "content/lld/problems/12-rate-limiter.md",
@@ -2289,7 +2407,7 @@
         },
         {
           "id": "lld-m13",
-          "n": 24,
+          "n": 28,
           "type": "design",
           "title": "Machine coding: ATM",
           "file": "content/lld/problems/13-atm.md",
@@ -2297,7 +2415,7 @@
         },
         {
           "id": "lld-m14",
-          "n": 25,
+          "n": 29,
           "type": "design",
           "title": "Machine coding: Cab Booking",
           "file": "content/lld/problems/14-cab-booking.md",
@@ -2305,7 +2423,7 @@
         },
         {
           "id": "lld-m15",
-          "n": 26,
+          "n": 30,
           "type": "design",
           "title": "Machine coding: Food Delivery",
           "file": "content/lld/problems/15-food-delivery.md",
@@ -2313,7 +2431,7 @@
         },
         {
           "id": "lld-m16",
-          "n": 27,
+          "n": 31,
           "type": "design",
           "title": "Machine coding: Library Management",
           "file": "content/lld/problems/16-library-management.md",
@@ -2321,7 +2439,7 @@
         },
         {
           "id": "lld-m17",
-          "n": 28,
+          "n": 32,
           "type": "design",
           "title": "Machine coding: Hotel Booking",
           "file": "content/lld/problems/17-hotel-booking.md",
@@ -2329,7 +2447,7 @@
         },
         {
           "id": "lld-m18",
-          "n": 29,
+          "n": 33,
           "type": "design",
           "title": "Machine coding: BNPL (Buy Now Pay Later)",
           "file": "content/lld/problems/18-bnpl-buy-now-pay-later.md",
@@ -2337,7 +2455,7 @@
         },
         {
           "id": "lld-m19",
-          "n": 30,
+          "n": 34,
           "type": "design",
           "title": "Machine coding: Task Scheduler",
           "file": "content/lld/problems/19-task-scheduler.md",
@@ -2345,11 +2463,153 @@
         },
         {
           "id": "lld-m20",
-          "n": 31,
+          "n": 35,
           "type": "design",
           "title": "Machine coding: Inventory System",
           "file": "content/lld/problems/20-inventory-system.md",
           "ready": true
+        },
+        {
+          "id": "mc-m21",
+          "n": 36,
+          "type": "design",
+          "title": "Machine coding: In-memory File System",
+          "file": "content/mc/problems/21-in-memory-file-system.md",
+          "ready": false
+        },
+        {
+          "id": "mc-m22",
+          "n": 37,
+          "type": "design",
+          "title": "Machine coding: Digital Wallet",
+          "file": "content/mc/problems/22-digital-wallet.md",
+          "ready": false
+        },
+        {
+          "id": "mc-m23",
+          "n": 38,
+          "type": "design",
+          "title": "Machine coding: Car Rental",
+          "file": "content/mc/problems/23-car-rental.md",
+          "ready": false
+        },
+        {
+          "id": "mc-m24",
+          "n": 39,
+          "type": "design",
+          "title": "Machine coding: Cricket Scoreboard",
+          "file": "content/mc/problems/24-cricket-scoreboard.md",
+          "ready": false
+        },
+        {
+          "id": "mc-m25",
+          "n": 40,
+          "type": "design",
+          "title": "Machine coding: Stack Overflow-style Q&A",
+          "file": "content/mc/problems/25-qa-forum.md",
+          "ready": false
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "short": "AI & Code Reading",
+      "title": "AI-Assisted & Code Reading",
+      "icon": "search",
+      "kind": "theory",
+      "blurb": "AI-enabled coding aur code-comprehension rounds: anjaan codebase padhna, AI se narrow prompts, galat suggestion pakadna, debug method, aur 8 multi-file practice repos.",
+      "topics": [
+        {
+          "id": "ai-01",
+          "n": 1,
+          "title": "How AI-assisted and code-comprehension rounds work",
+          "file": "content/ai/01-ai-rounds.md",
+          "ready": false
+        },
+        {
+          "id": "ai-02",
+          "n": 2,
+          "title": "Reading unfamiliar code fast",
+          "file": "content/ai/02-reading-code.md",
+          "ready": false
+        },
+        {
+          "id": "ai-03",
+          "n": 3,
+          "title": "Working with an AI assistant in the round",
+          "file": "content/ai/03-working-with-ai.md",
+          "ready": false
+        },
+        {
+          "id": "ai-04",
+          "n": 4,
+          "title": "A debugging method: reproduce, isolate, fix, test",
+          "file": "content/ai/04-debugging-method.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p01",
+          "n": 5,
+          "type": "repo",
+          "title": "Practice repo: Inventory Service",
+          "file": "content/ai/repos/p01-inventory-service.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p02",
+          "n": 6,
+          "type": "repo",
+          "title": "Practice repo: Booking Service",
+          "file": "content/ai/repos/p02-booking-service.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p03",
+          "n": 7,
+          "type": "repo",
+          "title": "Practice repo: Log Parser",
+          "file": "content/ai/repos/p03-log-parser.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p04",
+          "n": 8,
+          "type": "repo",
+          "title": "Practice repo: LRU Cache Library",
+          "file": "content/ai/repos/p04-lru-cache-library.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p05",
+          "n": 9,
+          "type": "repo",
+          "title": "Practice repo: Rate Limiter Service",
+          "file": "content/ai/repos/p05-rate-limiter-service.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p06",
+          "n": 10,
+          "type": "repo",
+          "title": "Practice repo: Text Search Index",
+          "file": "content/ai/repos/p06-text-search-index.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p07",
+          "n": 11,
+          "type": "repo",
+          "title": "Practice repo: Order Matching Engine",
+          "file": "content/ai/repos/p07-order-matching-engine.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p08",
+          "n": 12,
+          "type": "repo",
+          "title": "Practice repo: URL Router",
+          "file": "content/ai/repos/p08-url-router.md",
+          "ready": false
         }
       ]
     },
@@ -2936,7 +3196,7 @@
     {
       "id": "misc",
       "short": "Kafka, AWS & more",
-      "title": "Misc: Kafka, AWS, Redis, Docker/K8s, Networking & OS, AI",
+      "title": "Misc: Kafka, AWS, Redis, Docker/K8s, Networking & OS",
       "icon": "toolbox",
       "kind": "theory",
       "topics": [
@@ -3009,16 +3269,9 @@
           "title": "OS basics: processes, threads, memory, scheduling",
           "file": "content/misc/10-os.md",
           "ready": false
-        },
-        {
-          "id": "misc-11",
-          "n": 11,
-          "title": "AI-assisted coding interviews",
-          "file": "content/misc/11-ai-assisted-interviews.md",
-          "ready": false
         }
       ],
-      "blurb": "Kafka, AWS, Redis, Docker/K8s, networking, OS aur AI-assisted rounds."
+      "blurb": "Kafka, AWS, Redis, Docker/K8s, networking aur OS."
     },
     {
       "id": "beh",
