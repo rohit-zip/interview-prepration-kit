@@ -1,6 +1,6 @@
-/* FAANG Prep Kit — app shell.
+/* MAANG Prep Kit — app shell.
  * Router, sidebar, dashboard, topic pages, tracker, revision queue (spaced repetition), recaps,
- * warm-up quizzes, flashcards, mock mode, Ctrl+K search, dark mode, export/import.
+ * warm-up quizzes, flashcards, mock mode, Ctrl+K search, dark mode, text size, collapsible sidebar, export/import.
  * Content format: docs/CONTENT_FORMAT.md. Progress lives in localStorage under "fpk:v1".
  */
 (function () {
@@ -461,6 +461,7 @@
     external: '<path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     chevron: '<path d="m9.5 6 6 6-6 6"/>',
+    fold: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9.5 4v16"/><path d="m15.5 10-2 2 2 2"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     arrow: '<path d="M5 12h14M13.5 6.5 19 12l-5.5 5.5"/>',
     play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>',
@@ -492,7 +493,7 @@
   }
 
   let popEl = null;
-  function closePopover() { if (popEl) { popEl.remove(); popEl = null; } }
+  function closePopover() { if (popEl) { popEl.remove(); popEl = null; $('#displayBtn')?.classList.remove('on'); } }
   function popover(anchor, html, onClick) {
     closePopover();
     popEl = document.createElement('div');
@@ -636,37 +637,57 @@
     return '<span class="st"></span>';
   }
 
+  // A track's topic list is open when the learner opened it with its caret; until they touch it, only the track
+  // being viewed is open. Groups (Tracks, Tools) fold the same way. Both are remembered in settings.
+  const navOpen = () => S.settings.navOpen || (S.settings.navOpen = {});
+  const navGroupsClosed = () => S.settings.navGroupsClosed || (S.settings.navGroupsClosed = {});
+  function trackOpen(id) {
+    const v = navOpen()[id];
+    return v == null ? curRoute.trackId === id : v;
+  }
+
   function renderNav() {
     const due = dueList().length;
     const activeTrack = curRoute.trackId;
     const activeTopic = curRoute.topicId;
+    // Opening a topic shows it in the sidebar, even inside a track the learner had folded.
+    if (curRoute.scrollNav && activeTopic && navOpen()[activeTrack] === false) delete navOpen()[activeTrack];
     const item = (href, ic, label, active, extra = '') =>
-      `<a class="nav-item${active ? ' active' : ''}" href="${href}">${icon(ic)}<span class="label">${esc(label)}</span>${extra}</a>`;
-    let h = '<div class="nav-group">';
-    h += item('#/', 'home', 'Dashboard', curRoute.name === 'dashboard');
-    h += item('#/revision', 'repeat', 'Revision', curRoute.name === 'revision', due ? `<span class="count">${due}</span>` : '');
-    h += '</div><div class="nav-group"><div class="nav-label">Tracks</div>';
+      `<a class="nav-item${active ? ' active' : ''}" href="${href}" title="${esc(label)}">${icon(ic)}<span class="label">${esc(label)}</span>${extra}</a>`;
+    const group = (key, label, body) => {
+      const closed = !!navGroupsClosed()[key];
+      return `<div class="nav-group${closed ? ' closed' : ''}">${label ? `<button class="nav-label" data-action="nav-group" data-key="${key}" aria-expanded="${!closed}"><span>${esc(label)}</span>${icon('chevron')}</button>` : ''}<div class="nav-body">${body}</div></div>`;
+    };
+    let h = group('main', '',
+      item('#/', 'home', 'Dashboard', curRoute.name === 'dashboard') +
+      item('#/revision', 'repeat', 'Revision', curRoute.name === 'revision', due ? `<span class="count">${due}</span>` : ''));
+    let tracks = '';
     for (const track of SYL.tracks) {
       const st = trackStats(track);
-      const open = activeTrack === track.id;
-      h += `<a class="nav-item${open && !activeTopic ? ' active' : ''}" href="#/track/${track.id}">${trackIcon(track)}<span class="label">${esc(track.short || track.title)}</span><span class="meta">${st.pct ? st.pct + '%' : ''}</span></a>`;
+      const here = activeTrack === track.id;
+      const open = trackOpen(track.id);
+      const name = track.short || track.title;
+      const cls = here && !activeTopic ? ' active' : here ? ' within' : '';
+      tracks += `<div class="nav-track${open ? ' open' : ''}"><a class="nav-item${cls}" href="#/track/${track.id}" title="${esc(name)}${st.pct ? ` · ${st.pct}%` : ''}">${trackIcon(track)}<span class="label">${esc(name)}</span><span class="meta">${st.pct ? st.pct + '%' : ''}</span></a>`
+        + `<button class="nav-caret" data-action="nav-toggle" data-id="${track.id}" aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(name)} topics">${icon('chevron')}</button>`;
       if (open) {
-        h += '<div class="nav-topics">';
+        tracks += '<div class="nav-topics">';
         for (const t of track.topics) {
-          const cls = ['nav-topic', t.id === activeTopic ? 'active' : '', t.type === 'recap' ? 'checkpoint' : '',
+          const tc = ['nav-topic', t.id === activeTopic ? 'active' : '', t.type === 'recap' ? 'checkpoint' : '',
             !t.ready && !(t.questions || []).length && t.type !== 'recap' ? 'planned' : ''].join(' ');
           const title = t.type === 'recap' ? t.title.replace('Recap Checkpoint', 'Checkpoint') : t.title;
-          h += `<a class="${cls}" href="#/topic/${t.id}" title="${esc(t.title)}">${statusDot(t)}<span class="t">${esc(title)}</span></a>`;
+          tracks += `<a class="${tc}" href="#/topic/${t.id}" title="${esc(t.title)}">${statusDot(t)}<span class="t">${esc(title)}</span></a>`;
         }
-        h += '</div>';
+        tracks += '</div>';
       }
+      tracks += '</div>';
     }
-    h += '</div><div class="nav-group"><div class="nav-label">Tools</div>';
-    h += item('#/cheatsheets', 'file', 'Cheat sheets', curRoute.name === 'cheatsheets' || curRoute.name === 'cheatsheet');
-    h += item('#/mock', 'timer', 'Mock interview', curRoute.name === 'mock');
-    h += item('#/sql-playground', 'terminal', 'SQL playground', curRoute.name === 'playground');
-    h += item('#/settings', 'settings', 'Settings', curRoute.name === 'settings');
-    h += '</div>';
+    h += group('tracks', 'Tracks', tracks);
+    h += group('tools', 'Tools',
+      item('#/cheatsheets', 'file', 'Cheat sheets', curRoute.name === 'cheatsheets' || curRoute.name === 'cheatsheet') +
+      item('#/mock', 'timer', 'Mock interview', curRoute.name === 'mock') +
+      item('#/sql-playground', 'terminal', 'SQL playground', curRoute.name === 'playground') +
+      item('#/settings', 'settings', 'Settings', curRoute.name === 'settings'));
     const nav = $('#nav');
     const scroll = nav.scrollTop;
     nav.innerHTML = h;
@@ -680,7 +701,7 @@
       ? [['Dashboard', '#/'], ...items].map(([label, href], i, arr) =>
         i === arr.length - 1 ? `<span class="cur">${esc(label)}</span>` : `<a href="${href}">${esc(label)}</a><span class="sep">/</span>`).join('')
       : '<span class="cur">Dashboard</span>';
-    document.title = (items.length ? items[items.length - 1][0] + ' · ' : '') + 'FAANG Prep Kit';
+    document.title = (items.length ? items[items.length - 1][0] + ' · ' : '') + 'MAANG Prep Kit';
   }
 
   /* =========================================================================
@@ -1090,7 +1111,7 @@
 
   function viewDashboard() {
     setCrumbs([]);
-    document.title = 'Dashboard · FAANG Prep Kit';
+    document.title = 'Dashboard · MAANG Prep Kit';
     const plan = planToday();
     const ph = currentPhase();
     const w = weekNo();
@@ -1624,12 +1645,12 @@
     const ph = currentPhase();
     view().innerHTML = `
       <div class="page-head"><h1>Settings</h1><p class="lede">Everything lives in this browser's local storage — no account, no server.</p></div>
-      <div class="grid cols-2">
+      <div class="grid cols-2" style="align-items:start">
         <div class="card stack"><div><h3>Roadmap start date</h3><p class="small muted" style="margin:4px 0 0">The dashboard's week number and today's plan are based on this.</p></div>
           <div class="row"><input type="date" id="startDate" value="${esc(S.settings.startDate)}" aria-label="Start date"><button class="btn" data-action="save-start">Save</button></div>
           <div class="small muted">Now: week ${weekNo()}, phase ${ph.phase} (${esc(ph.name)})</div></div>
-        <div class="card stack"><div><h3>Appearance</h3><p class="small muted" style="margin:4px 0 0">System follows your OS setting.</p></div>
-          <div><div class="seg">${['system', 'light', 'dark'].map(v => `<button class="${S.settings.theme === v ? 'on' : ''}" data-action="set-theme" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div></div>
+        <div class="card stack"><div><h3>Appearance</h3><p class="small muted" style="margin:4px 0 0">Text size scales the whole kit, sidebar included. System theme follows your OS. The <b>Aa</b> button in the top bar has the same controls.</p></div>
+          <div class="display-settings" id="displaySettings">${displayHTML(true)}</div></div>
         <div class="card stack"><div><h3>Backup</h3><p class="small muted" style="margin:4px 0 0">Export once a week. Clearing browser data deletes progress; an export lets you restore it here or on another device.</p></div>
           <div class="row wrap"><button class="btn primary" data-action="export">${icon('download', 'sm')} Export JSON</button>
             <label class="btn">${icon('upload', 'sm')} Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
@@ -1643,10 +1664,10 @@
   }
 
   function exportState() {
-    const blob = new Blob([JSON.stringify({ app: 'faang-prep-kit', exportedAt: new Date().toISOString(), state: S }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'maang-prep-kit', exportedAt: new Date().toISOString(), state: S }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `faang-prep-progress-${today()}.json`;
+    a.download = `maang-prep-progress-${today()}.json`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1665,7 +1686,7 @@
       const base = freshState();
       S = Object.assign(base, st, { settings: Object.assign(base.settings, st.settings || {}) });
       localStorage.setItem(KEY, JSON.stringify(S));
-      applyTheme();
+      applyTheme(); applyFontScale(); applyLayout();
       toast('Backup imported');
       route();
     } catch (err) { toast('Import failed: ' + err.message, 4000); }
@@ -1804,6 +1825,76 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.settings.theme === 'system') applyTheme(); });
 
   /* =========================================================================
+   * Text size and the folded sidebar
+   * Every font size in app.css is in rem, and <html> sets font-size: calc(100% * --font-scale), so one variable
+   * scales the whole kit. index.html applies both settings before first paint too.
+   * ========================================================================= */
+  const FONT_STEPS = [0.875, 0.9375, 1, 1.0625, 1.125, 1.1875, 1.25, 1.375];
+  const fontPct = v => Math.round(v * 100) + '%';
+  function fontIndex() {
+    const v = S.settings.fontScale || 1;
+    let best = 0;
+    FONT_STEPS.forEach((x, i) => { if (Math.abs(x - v) < Math.abs(FONT_STEPS[best] - v)) best = i; });
+    return best;
+  }
+  function applyFontScale() {
+    const v = S.settings.fontScale || 1;
+    if (v === 1) document.documentElement.style.removeProperty('--font-scale');
+    else document.documentElement.style.setProperty('--font-scale', v);
+  }
+  function setFontScale(i) {
+    const idx = Math.max(0, Math.min(FONT_STEPS.length - 1, i));
+    const v = FONT_STEPS[idx];
+    if (v === 1) delete S.settings.fontScale; else S.settings.fontScale = v;
+    save(); applyFontScale(); refreshDisplayControls();
+  }
+  function applyLayout() {
+    const folded = !!S.settings.navFolded;
+    document.documentElement.classList.toggle('nav-folded', folded);
+    const b = $('#foldBtn');
+    if (b) {
+      const label = folded ? 'Expand sidebar' : 'Collapse sidebar';
+      b.innerHTML = `${icon('fold')}<span class="label">${label}</span>`;
+      b.title = label; b.setAttribute('aria-label', label);
+    }
+  }
+  // The text size and theme controls, shared by the top bar's "Aa" popover and the Settings page.
+  function displayHTML(withSidebar) {
+    const i = fontIndex();
+    const theme = S.settings.theme || 'system';
+    return `<div class="dp-sec">
+        <div class="dp-label">Text size <b>${fontPct(FONT_STEPS[i])}</b></div>
+        <div class="font-ctl">
+          <button class="fc-step dn" data-action="font-step" data-v="-1" aria-label="Smaller text" title="Smaller text" ${i === 0 ? 'disabled' : ''}>A</button>
+          <div class="fc-track" role="group" aria-label="Text size">${FONT_STEPS.map((v, k) =>
+            `<button class="fc-dot${k === i ? ' on' : ''}" data-action="font-set" data-v="${k}" title="${fontPct(v)}" aria-label="Text size ${fontPct(v)}" aria-pressed="${k === i}"><i></i></button>`).join('')}</div>
+          <button class="fc-step up" data-action="font-step" data-v="1" aria-label="Larger text" title="Larger text" ${i === FONT_STEPS.length - 1 ? 'disabled' : ''}>A</button>
+        </div>
+        <div class="font-preview">Sliding window: contiguous subarray dikhe toh do pointers lo.</div>
+        ${FONT_STEPS[i] !== 1 ? `<button class="btn ghost xs dp-reset" data-action="font-set" data-v="${FONT_STEPS.indexOf(1)}">Reset to 100%</button>` : ''}
+      </div>
+      <div class="dp-sec">
+        <div class="dp-label">Theme</div>
+        <div class="seg">${['system', 'light', 'dark'].map(v => `<button class="${theme === v ? 'on' : ''}" data-action="set-theme" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
+      </div>
+      ${withSidebar ? `<div class="dp-sec">
+        <div class="dp-label">Sidebar</div>
+        <div class="seg">${[[false, 'Full'], [true, 'Icons only']].map(([v, l]) => `<button class="${!!S.settings.navFolded === v ? 'on' : ''}" ${!!S.settings.navFolded === v ? '' : 'data-action="nav-fold"'}>${l}</button>`).join('')}</div>
+      </div>` : ''}`;
+  }
+  function openDisplay(anchor) {
+    popover(anchor, displayHTML(false), () => {});
+    popEl.classList.add('display-pop');
+    popEl.setAttribute('aria-label', 'Text size and theme');
+    anchor.classList.add('on');
+  }
+  function refreshDisplayControls() {
+    if (popEl && popEl.classList.contains('display-pop')) popEl.innerHTML = displayHTML(false);
+    const box = $('#displaySettings');
+    if (box) box.innerHTML = displayHTML(true);
+  }
+
+  /* =========================================================================
    * Router
    * ========================================================================= */
   function route() {
@@ -1841,7 +1932,7 @@
    * Global event delegation
    * ========================================================================= */
   document.addEventListener('click', async e => {
-    if (popEl && !popEl.contains(e.target) && !e.target.closest('[data-action="solve"]')) closePopover();
+    if (popEl && !popEl.contains(e.target) && !e.target.closest('[data-action="solve"],[data-action="display"]')) closePopover();
     if (e.target.closest('[data-stop]')) return; // links inside question rows
     const secLink = e.target.closest('a[data-sec]');
     if (secLink) {
@@ -1988,9 +2079,9 @@
       case 'export': exportState(); break;
       case 'reset': {
         if (await confirmBox('Delete all progress?', 'Solved questions, notes, the revision queue and your streak will be deleted. This cannot be undone.', 'Delete everything', true)) {
-          const theme = S.settings.theme;
+          const { theme, fontScale, navFolded, navOpen: open, navGroupsClosed: closed } = S.settings;
           S = freshState();
-          S.settings.theme = theme;
+          Object.assign(S.settings, { theme, fontScale, navFolded, navOpen: open, navGroupsClosed: closed });
           localStorage.setItem(KEY, JSON.stringify(S));
           toast('All progress deleted'); route();
         }
@@ -2001,7 +2092,26 @@
         if (v) { S.settings.startDate = v; delete S.plan[today()]; save(); toast('Start date saved'); viewSettings(); }
         break;
       }
-      case 'set-theme': { S.settings.theme = el.dataset.v; save(); applyTheme(); viewSettings(); break; }
+      case 'set-theme': { S.settings.theme = el.dataset.v; save(); applyTheme(); refreshDisplayControls(); break; }
+      case 'display': {
+        if (popEl && popEl.classList.contains('display-pop')) closePopover();
+        else openDisplay(el);
+        break;
+      }
+      case 'font-step': setFontScale(fontIndex() + Number(el.dataset.v)); break;
+      case 'font-set': setFontScale(Number(el.dataset.v)); break;
+      case 'nav-toggle': {
+        navOpen()[el.dataset.id] = !trackOpen(el.dataset.id);
+        save(); renderNav();
+        break;
+      }
+      case 'nav-group': {
+        const g = navGroupsClosed();
+        if (g[el.dataset.key]) delete g[el.dataset.key]; else g[el.dataset.key] = true;
+        save(); renderNav();
+        break;
+      }
+      case 'nav-fold': { S.settings.navFolded = !S.settings.navFolded; save(); applyLayout(); refreshDisplayControls(); break; }
       case 'print': window.print(); break;
       default: break;
     }
@@ -2029,19 +2139,21 @@
    * ========================================================================= */
   async function init() {
     applyTheme();
+    applyFontScale();
+    applyLayout();
+    $('#foldBtn').dataset.action = 'nav-fold';
     $('#menuBtn').innerHTML = icon('menu', 'lg');
     $('#searchBtn').insertAdjacentHTML('afterbegin', icon('search'));
     $('#themeBtn').addEventListener('click', () => {
       S.settings.theme = isDark() ? 'light' : 'dark';
-      save(); applyTheme();
-      if (curRoute.name === 'settings') viewSettings();
+      save(); applyTheme(); refreshDisplayControls();
     });
     $('#searchBtn').addEventListener('click', openSearch);
     $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
     $('#scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
     $('#timerChip').addEventListener('click', () => { location.hash = '/mock'; });
     window.addEventListener('hashchange', route);
-    window.addEventListener('storage', e => { if (e.key === KEY) { S = loadState(); route(); } });
+    window.addEventListener('storage', e => { if (e.key === KEY) { S = loadState(); applyTheme(); applyFontScale(); applyLayout(); route(); } });
     try {
       await loadSyllabus();
     } catch (e) {

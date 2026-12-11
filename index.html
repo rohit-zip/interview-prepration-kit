@@ -3,22 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FAANG Prep Kit</title>
-  <meta name="description" content="Self-study interview prep: DSA, SQL, System Design, LLD, Java, Spring Boot, JS/React and more — with a progress tracker and spaced repetition.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101828'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='800' fill='white' text-anchor='middle'%3EFP%3C/text%3E%3C/svg%3E">
+  <title>MAANG Prep Kit</title>
+  <meta name="description" content="Self-study interview prep for MAANG and top product companies: DSA, SQL, System Design, LLD, Java, Spring Boot, JS/React and more — with a progress tracker and spaced repetition.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fa">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f1c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 0h0a32 32 0 0 1 32 32v24a8 8 0 0 1-8 8H32A32 32 0 0 1 0 32 32 32 0 0 1 32 0z' fill='%231a66ff'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' font-weight='800' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
   <script>
-    // Apply the theme before first paint to avoid a flash.
+    // Apply theme, text size and the folded sidebar before first paint, so nothing flashes or jumps.
     (function () {
+      var d = document.documentElement;
       try {
-        var s = JSON.parse(localStorage.getItem('fpk:v1') || '{}');
-        var t = s.settings && s.settings.theme;
+        var s = JSON.parse(localStorage.getItem('fpk:v1') || '{}').settings || {};
+        var t = s.theme;
         if (!t || t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+        d.dataset.theme = t;
+        if (s.fontScale) d.style.setProperty('--font-scale', s.fontScale);
+        if (s.navFolded) d.classList.add('nav-folded');
+      } catch (e) { d.dataset.theme = 'light'; }
     })();
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.1/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5.3.1/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" id="hljs-light" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/styles/github.min.css">
@@ -28,22 +33,32 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar" aria-label="Navigation">
       <div class="sidebar-head">
-        <a class="brand" href="#/"><span class="brand-mark">FP</span><span>FAANG Prep Kit</span></a>
+        <a class="brand" href="#/" title="MAANG Prep Kit"><span class="brand-mark">M</span><span class="brand-text"><span class="brand-name">MAANG Prep Kit</span><span class="brand-sub">SDE-2 interview prep</span></span></a>
       </div>
       <nav class="sidebar-nav" id="nav"></nav>
+      <div class="sidebar-foot">
+        <button class="nav-item fold-btn" id="foldBtn" aria-label="Collapse sidebar" title="Collapse sidebar"></button>
+      </div>
     </aside>
     <div class="scrim" id="scrim"></div>
     <div class="main">
-      <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"></button>
-        <div class="crumbs" id="crumbs"></div>
-        <button class="timer-chip" id="timerChip" hidden title="Mock interview in progress"></button>
-        <button class="search-trigger" id="searchBtn" aria-label="Search (Ctrl+K)"><span class="st-text">Search</span><kbd>Ctrl K</kbd></button>
-        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
-      </header>
-      <main class="content" id="view" tabindex="-1">
-        <div class="empty">Loading…</div>
-      </main>
+      <div class="frame-head">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation"></button>
+          <div class="crumbs" id="crumbs"></div>
+          <button class="timer-chip" id="timerChip" hidden title="Mock interview in progress"></button>
+          <button class="search-trigger" id="searchBtn" aria-label="Search (Ctrl+K)"><span class="st-text">Search</span><kbd>Ctrl K</kbd></button>
+          <button class="icon-btn text-btn" id="displayBtn" data-action="display" aria-label="Text size and theme" title="Text size and theme">Aa</button>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+        </header>
+        <div class="frame-cap"></div>
+      </div>
+      <div class="frame-card">
+        <main class="content" id="view" tabindex="-1">
+          <div class="empty">Loading…</div>
+        </main>
+      </div>
+      <div class="frame-foot"></div>
     </div>
   </div>
   <div class="toast-wrap" id="toasts" aria-live="polite"></div>

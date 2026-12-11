@@ -1,6 +1,6 @@
-# FAANG Prep Kit
+# MAANG Prep Kit
 
-A self-study website for SDE-2 / L4 interview prep (FAANG, Flipkart, PhonePe, Uber, Atlassian, Microsoft India…):
+A self-study website for SDE-2 / L4 interview prep (MAANG, Flipkart, PhonePe, Uber, Atlassian, Microsoft India…):
 tutorials, practice questions, an in-browser SQL playground and a progress tracker with spaced repetition.
 Explanations are in Roman-script Hinglish; code is Java.
 
@@ -20,7 +20,8 @@ Explanations are in Roman-script Hinglish; code is Java.
 Features: dashboard with today's plan, streak and 28-week roadmap · soft-lock warnings · revision queue
 (Easy / Struggled / Couldn't → 21 / 7 / 3 days, gap doubles on each easy review) · recap checkpoints without topic
 labels · warm-up quiz before each topic · per-question notes and timer · Ctrl+K search · dark mode ·
-45-minute DSA and system-design mocks · printable cheat sheets · export/import.
+45-minute DSA and system-design mocks · printable cheat sheets · adjustable text size · collapsible sidebar
+(per-track, per-group, or folded to an icon rail) · export/import.
 
 ## Run locally
 
