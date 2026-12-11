@@ -1132,3 +1132,272 @@ vals.remove(x);
 @answer 1
 @explain Count sirf ±1 badalta hai, toh key hamesha padosi bucket mein jaati hai, aur sorted order bina search ke bana rehta hai. Min = pehla bucket, max = aakhri (All O(1)). Snapshot ke liye history + binary search, random ke liye ArrayList + map, expiry ke liye map + expiry order.
 :::
+
+::: drill w-design-lru-linkedhashmap
+@problem
+Capacity `c` wala LRU cache banao, Java ke `LinkedHashMap` se (doubly linked list khud likhe bina):
+- `get(key)`: value lautao, ya `-1` agar key nahi hai. Get bhi "use" gina jaata hai.
+- `put(key, value)`: daalo ya update karo. Capacity se zyada ho jaaye toh **least recently used** key nikaal do.
+
+Capacity 2:
+
+| Operation | Output |
+|---|---|
+| put(1, 1), put(2, 2), get(1) | 1 |
+| put(3, 3) → key 2 evict, get(2) | -1 |
+| put(4, 4) → key 1 evict, get(1) | -1 |
+| get(3) | 3 |
+| get(4) | 4 |
+@hint
+`new LinkedHashMap<>(capacity, 0.75f, true)`: teesra argument `accessOrder = true` iteration order ko "least recently accessed pehle" bana deta hai. Eviction ke liye `removeEldestEntry` override karo.
+@solution
+`LinkedHashMap` andar se HashMap + doubly linked list hi hai, yaani wahi structure jo LRU ke liye chahiye. `accessOrder = true` dene pe har `get` / `put` us entry ko list ke end (most recent) pe le jaata hai. `removeEldestEntry` har insert ke baad call hota hai; `size() > capacity` pe `true` lautao toh head (eldest = least recent) hat jaata hai. Interview mein pehle ye 10-line version bolo, phir interviewer maange toh khud ki linked list wala version (LeetCode 146, isi topic ka tutorial). Trap: constructor mein `accessOrder` dena bhool jaana. Default insertion order hai, aur tab ye FIFO cache ban jaata hai, LRU nahi.
+
+```java run
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class Main {
+    static class LRUCache {
+        private final Map<Integer, Integer> map;
+
+        LRUCache(int capacity) {
+            // accessOrder = true: get() and put() move the entry to the most-recent end
+            this.map = new LinkedHashMap<>(capacity, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+                    return size() > capacity;
+                }
+            };
+        }
+
+        int get(int key) {
+            Integer v = map.get(key); // counts as an access
+            return v == null ? -1 : v;
+        }
+
+        void put(int key, int value) {
+            map.put(key, value);
+        }
+
+        String keysOldestFirst() {
+            return map.keySet().toString();
+        }
+    }
+
+    public static void main(String[] args) {
+        LRUCache cache = new LRUCache(2);
+        cache.put(1, 1);
+        cache.put(2, 2);
+        System.out.println(cache.get(1));
+        cache.put(3, 3); // evicts 2
+        System.out.println(cache.get(2));
+        cache.put(4, 4); // evicts 1
+        System.out.println(cache.get(1));
+        System.out.println(cache.get(3));
+        System.out.println(cache.get(4));
+        System.out.println("keys (least recent first): " + cache.keysOldestFirst());
+    }
+}
+```
+
+```output
+1
+-1
+-1
+3
+4
+keys (least recent first): [3, 4]
+```
+
+Time: get aur put O(1) average. Space: O(capacity).
+:::
+
+::: drill w-design-ttl-cache
+@problem
+Ek key-value store banao jismein har entry ki expiry (TTL) ho. Time hum khud argument mein denge (seconds), real clock nahi:
+- `put(key, value, ttl, now)`: entry `now + ttl` tak valid hai. Same key dobara put ho toh value aur expiry dono naye.
+- `get(key, now)`: valid hai toh value, warna `-1`. Entry `now >= expireAt` pe expire maani jaayegi.
+- `size(now)`: abhi kitni valid entries hain (expired ko hata ke).
+
+| Operation | Output |
+|---|---|
+| put("a", 1, ttl 10, t 0); get("a", t 5) | 1 |
+| get("a", t 10) | -1 |
+| put("b", 2, ttl 5, t 12); put("b", 3, ttl 5, t 14); get("b", t 18) | 3 |
+| get("b", t 19) | -1 |
+| put("x", 7, ttl 3, t 20); put("y", 8, ttl 10, t 20); size(t 25) | 1 |
+@hint
+`HashMap<String, Entry>` jahan Entry mein value aur `expireAt`. Get pe check karo; expired ho toh usi waqt hata do (lazy deletion).
+@solution
+Har entry ke saath absolute expiry time `now + ttl` store karo (ttl nahi, kyunki ttl relative hai). `get` mein `now >= expireAt` ho toh entry delete karke `-1`: isse "lazy expiry" kehte hain, jaise Redis karta hai. `size` mein saari entries pe chalo aur expired ko `removeIf` se hata do. Real system mein background cleaner ya expiry ke hisaab se sorted structure (PriorityQueue) bhi hota hai, taaki kabhi na padhi gayi keys memory na khaayein. Trap: re-put pe purani expiry rakh lena. Naya put = nayi expiry, isliye "b" t = 18 pe bhi zinda hai (expiry 19).
+
+```java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    static class TtlCache {
+        private static class Entry {
+            final int value;
+            final long expireAt;
+            Entry(int value, long expireAt) { this.value = value; this.expireAt = expireAt; }
+        }
+
+        private final Map<String, Entry> map = new HashMap<>();
+
+        void put(String key, int value, long ttl, long now) {
+            map.put(key, new Entry(value, now + ttl)); // a new put resets the expiry
+        }
+
+        int get(String key, long now) {
+            Entry e = map.get(key);
+            if (e == null) return -1;
+            if (now >= e.expireAt) { map.remove(key); return -1; } // lazy expiry
+            return e.value;
+        }
+
+        int size(long now) {
+            map.values().removeIf(e -> now >= e.expireAt);
+            return map.size();
+        }
+    }
+
+    public static void main(String[] args) {
+        TtlCache cache = new TtlCache();
+        cache.put("a", 1, 10, 0);
+        System.out.println(cache.get("a", 5));
+        System.out.println(cache.get("a", 10));
+        cache.put("b", 2, 5, 12);
+        cache.put("b", 3, 5, 14);
+        System.out.println(cache.get("b", 18));
+        System.out.println(cache.get("b", 19));
+        cache.put("x", 7, 3, 20);
+        cache.put("y", 8, 10, 20);
+        System.out.println(cache.size(25));
+    }
+}
+```
+
+```output
+1
+-1
+3
+-1
+1
+```
+
+Time: put aur get O(1) average, size O(n). Space: O(n) entries.
+:::
+
+::: tutorial c-design-hit-counter
+#### Problem (apne words mein)
+Ek website ke hits ginne wala counter banao:
+- `hit(t)`: second `t` pe ek hit aaya.
+- `getHits(t)`: pichhle **300 seconds** mein kitne hits aaye, yaani time range `(t − 300, t]` mein.
+
+Calls time ke order mein aati hain (`t` kabhi peeche nahi jaata), aur ek hi second mein bahut saare hits aa sakte hain.
+
+Example: hit(1), hit(2), hit(3) → getHits(4) = 3. hit(300) → getHits(300) = 4. getHits(301) = 3, kyunki second 1 ab window `(1, 301]` se bahar hai.
+
+Note: ye LeetCode 362 hai, jo premium-only hai, isliye yahan apne version pe practise karte hain. Interview mein ye system design ka chhota bhai hai (rate limiter, metrics).
+
+#### Brute force
+Saare hit timestamps ek list mein daalo, aur `getHits(t)` pe poori list scan karke gino ki kitne `> t − 300` hain. hit O(1), lekin getHits O(total hits ever), aur memory bhi hamesha badhti rehti hai, kyunki purane hits kabhi delete nahi hote.
+
+#### Optimal intuition
+**Approach 1: queue (sliding window).** Timestamps ek queue mein daalo. Calls sorted aati hain, toh purane hits hamesha queue ke front pe honge. `getHits(t)` pe front se tab tak nikaalo jab tak `front <= t − 300`; jo bacha woh window hai, answer = `queue.size()`. Har hit ek baar andar aata hai aur ek baar bahar, toh amortized O(1). Problem: ek second mein 1 lakh hits aaye toh queue mein 1 lakh entries.
+
+**Approach 2: 300 circular buckets.** Window sirf 300 seconds ki hai, toh `times[300]` aur `counts[300]` rakho. Second `t` ka bucket `t % 300` hai. hit(t): agar `times[idx] != t` toh woh bucket kisi purane second ka hai, use reset karo (`times[idx] = t`, `counts[idx] = 1`); warna `counts[idx]++`. getHits(t): saare 300 buckets pe chalo aur un buckets ke counts jodo jinke liye `t − times[i] < 300`. Memory fixed O(300), chahe hits kitne bhi hon. Pattern: **sliding window over time with fixed buckets** (yahi idea rate limiters mein use hota hai).
+
+#### Dry run
+Bucket approach. Hits: 1, 2, 3, 300 (sab alag buckets: 1, 2, 3, 0).
+
+| Call | Bucket badla | Window check | Answer |
+|---|---|---|---|
+| hit(1) | idx 1: times = 1, count = 1 | | |
+| hit(2) | idx 2: times = 2, count = 1 | | |
+| hit(3) | idx 3: times = 3, count = 1 | | |
+| getHits(4) | | 4−1, 4−2, 4−3 sab < 300 | 3 |
+| hit(300) | idx 0: times = 300, count = 1 | | |
+| getHits(300) | | 299, 298, 297, 0 sab < 300 | 4 |
+| getHits(301) | | 301 − 1 = 300, **not** < 300 → bucket 1 bahar | 3 |
+| hit(301) x3 | idx 1: times 1 ≠ 301 → reset, phir count = 3 | | |
+| getHits(600) | | 600 − 300 = 300 → bucket 0 bahar; bucket 1 (301): 299 < 300 | 3 |
+| getHits(601) | | bucket 1: 601 − 301 = 300 → bahar | 0 |
+
+#### Java code
+```java run
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    // Approach 1: a queue of timestamps (one entry per hit).
+    static class QueueHitCounter {
+        private final Deque<Integer> q = new ArrayDeque<>();
+
+        void hit(int t) { q.addLast(t); }
+
+        int getHits(int t) {
+            while (!q.isEmpty() && q.peekFirst() <= t - 300) q.pollFirst(); // drop hits outside (t-300, t]
+            return q.size();
+        }
+    }
+
+    // Approach 2: 300 circular buckets (fixed memory, no matter how many hits).
+    static class BucketHitCounter {
+        private final int[] times = new int[300];
+        private final int[] counts = new int[300];
+
+        void hit(int t) {
+            int idx = t % 300;
+            if (times[idx] != t) { // the bucket still holds an old second: reuse it
+                times[idx] = t;
+                counts[idx] = 1;
+            } else {
+                counts[idx]++;
+            }
+        }
+
+        int getHits(int t) {
+            int total = 0;
+            for (int i = 0; i < 300; i++) {
+                if (counts[i] > 0 && t - times[i] < 300) total += counts[i];
+            }
+            return total;
+        }
+    }
+
+    public static void main(String[] args) {
+        QueueHitCounter a = new QueueHitCounter();
+        BucketHitCounter b = new BucketHitCounter();
+        int[] hits1 = {1, 2, 3};
+        for (int t : hits1) { a.hit(t); b.hit(t); }
+        System.out.println(a.getHits(4) + " " + b.getHits(4));
+        a.hit(300); b.hit(300);
+        System.out.println(a.getHits(300) + " " + b.getHits(300));
+        System.out.println(a.getHits(301) + " " + b.getHits(301));
+        for (int k = 0; k < 3; k++) { a.hit(301); b.hit(301); }
+        System.out.println(a.getHits(600) + " " + b.getHits(600));
+        System.out.println(a.getHits(601) + " " + b.getHits(601));
+    }
+}
+```
+
+```output
+3 3
+4 4
+3 3
+3 3
+0 0
+```
+
+#### Complexity
+Queue: hit O(1), getHits amortized O(1), space O(hits in the last 300 s), jo bahut bada ho sakta hai. Buckets: hit O(1), getHits O(300) = O(1), space O(300) fixed.
+
+#### Common mistakes
+- Window boundary galat: `(t − 300, t]` hai, toh second `t − 300` ka hit **bahar** hai. Queue mein `<= t − 300` pop karo, bucket mein `t − times[i] < 300` check karo.
+- Bucket approach mein reset bhool jaana: second 301 ka hit bucket 1 mein second 1 ke purane count ke upar jud jaayega.
+- Follow-up "ek second mein lakhon hits" pe queue approach hi bolte rehna. Wahan buckets (ya queue mein `(time, count)` pairs) ka point yahi hai.
+- Multi-threaded follow-up: dono methods ek shared state badalte hain, toh `synchronized` ya `AtomicIntegerArray` / `LongAdder` per bucket. Distributed version mein har server ke counts ko aggregate karna padta hai (yahin se rate limiter design ki baat shuru hoti hai).
+:::

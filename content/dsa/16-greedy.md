@@ -1421,3 +1421,389 @@ class Solution {
 @answer 2
 @explain `'c'` aage phir milega toh use abhi hata ke baad mein rakh sakte ho, aur `'a'` pehle aa jaata hai: result chhota. Agar ye `'c'` ki aakhri copy thi, toh hataoge toh `'c'` result se gayab ho jaayega, jo allowed nahi.
 :::
+
+::: drill w-greedy-min-coins
+@problem
+Indian currency ke coins/notes hain: `1, 2, 5, 10, 20, 50, 100, 200, 500, 2000`, har ek ki supply unlimited. Ek amount `V` diya hai. **Kam se kam kitne** coins/notes mein V ban sakta hai? Kaunse use hue woh bhi bade se chhote order mein print karo.
+
+| Input | Output |
+|---|---|
+| 49 | `[20, 20, 5, 2, 2]` (5 coins) |
+| 93 | `[50, 20, 20, 2, 1]` (5 coins) |
+| 2500 | `[2000, 500]` (2 coins) |
+@hint
+Sabse bade denomination se shuru karo jo bache hue amount se bada na ho.
+@solution
+Bade se chhote denominations pe chalo. Jab tak current coin bache hue amount mein fit hota hai, use lo aur amount ghatao. Indian (aur US) coin system "canonical" hai, isliye yahan greedy hamesha optimal hai. Trap: ye greedy **har** coin system pe kaam nahi karta. Coins `{1, 3, 4}` aur amount 6: greedy 4 + 1 + 1 = 3 coins deta hai, jabki 3 + 3 = 2 coins. Aise arbitrary coins ke liye DP (Coin Change) chahiye.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static final int[] COINS = {2000, 500, 200, 100, 50, 20, 10, 5, 2, 1};
+
+    static List<Integer> minCoins(int amount) {
+        List<Integer> used = new ArrayList<>();
+        for (int c : COINS) {
+            while (amount >= c) { // take the biggest coin that still fits
+                used.add(c);
+                amount -= c;
+            }
+        }
+        return used;
+    }
+
+    public static void main(String[] args) {
+        for (int v : new int[]{49, 93, 2500}) {
+            List<Integer> used = minCoins(v);
+            System.out.println(v + " -> " + used + " (" + used.size() + " coins)");
+        }
+    }
+}
+```
+
+```output
+49 -> [20, 20, 5, 2, 2] (5 coins)
+93 -> [50, 20, 20, 2, 1] (5 coins)
+2500 -> [2000, 500] (2 coins)
+```
+
+Time: O(V) worst case coins ke liye (ya `amount / c` se O(number of denominations)). Space: O(answer size).
+:::
+
+::: drill w-greedy-sjf
+@problem
+CPU pe n processes chalne hain, sab time 0 pe aa chuke hain. Har process ka burst time (kitni der chalega) diya hai. Ek waqt mein ek hi process chalta hai aur beech mein roka nahi jaata (non-preemptive). Aisa order chuno ki **average waiting time** sabse kam ho. Kisi process ka waiting time = uske shuru hone se pehle kitni der ruka. Total aur average dono print karo.
+
+| Input (burst times) | Output |
+|---|---|
+| `[4, 3, 7, 1, 2]` | total 20, average 4.0 |
+| `[3, 1, 2, 5]` | total 10, average 2.5 |
+| `[5, 5, 5]` | total 15, average 5.0 |
+@hint
+Lamba process pehle chala toh baaki sab uske peeche rukenge. Kaunsa process pehle chalna chahiye?
+@solution
+Shortest Job First: burst times ascending sort karo aur usi order mein chalao. Har process ka waiting time = usse pehle chale saare processes ke burst times ka sum, toh ek running sum rakho. Chhote jobs pehle rakhne se zyada processes ko kam wait karna padta hai. Trap: average nikalte waqt `total / n` integer division se karna. `10 / 4` int mein 2 aata hai, 2.5 nahi.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void sjf(int[] burst) {
+        int[] b = burst.clone();
+        Arrays.sort(b);
+        long elapsed = 0, totalWait = 0;
+        for (int t : b) {
+            totalWait += elapsed; // this job waited for everything before it
+            elapsed += t;
+        }
+        double avg = (double) totalWait / b.length;
+        System.out.println("total wait = " + totalWait + ", average = " + avg);
+    }
+
+    public static void main(String[] args) {
+        sjf(new int[]{4, 3, 7, 1, 2});
+        sjf(new int[]{3, 1, 2, 5});
+        sjf(new int[]{5, 5, 5});
+    }
+}
+```
+
+```output
+total wait = 20, average = 4.0
+total wait = 10, average = 2.5
+total wait = 15, average = 5.0
+```
+
+Time: O(n log n) sort ki wajah se. Space: O(n) copy.
+:::
+
+::: drill w-greedy-largest-number-sum
+@problem
+Do numbers diye hain: `d` (kitne digits) aur `s` (digits ka sum). **Sabse bada** `d`-digit number banao jiske digits ka sum exactly `s` ho. Number ki shuruaat 0 se nahi ho sakti (sirf `d = 1, s = 0` pe answer `0` hai). Possible nahi hai toh `-1`.
+
+| Input | Output |
+|---|---|
+| d = 2, s = 9 | `90` |
+| d = 3, s = 20 | `992` |
+| d = 2, s = 20 | `-1` (2 digits ka max sum 18) |
+| d = 3, s = 0 | `-1` |
+@hint
+Bada number chahiye toh left wale digits jitne bade ho sakein utne bade rakho.
+@solution
+Left se right har position pe `min(9, s)` daalo aur `s` mein se ghatao. Left digit ka weight sabse zyada hai, isliye wahan 9 daalna hamesha best hai. Pehle impossible cases check karo: `s > 9 * d` (itna sum aa hi nahi sakta) ya `s == 0` aur `d > 1` (leading zero ban jaayega). Trap: number ko `int`/`long` mein banana. d = 30 pe overflow hoga, isliye `StringBuilder` use karo.
+
+```java run
+public class Main {
+    static String largestNumber(int d, int s) {
+        if (s > 9 * d || (s == 0 && d > 1)) return "-1";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < d; i++) {
+            int digit = Math.min(9, s); // biggest digit we can still afford
+            sb.append(digit);
+            s -= digit;
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(largestNumber(2, 9));
+        System.out.println(largestNumber(3, 20));
+        System.out.println(largestNumber(2, 20));
+        System.out.println(largestNumber(3, 0));
+    }
+}
+```
+
+```output
+90
+992
+-1
+-1
+```
+
+Time: O(d). Space: O(d) string ke liye.
+:::
+
+::: tutorial c-n-meetings
+#### Problem (apne words mein)
+Ek hi meeting room hai aur n meetings hain. Meeting `i` (1 se number) ka start aur end time diya hai. Room mein ek waqt mein ek meeting. Agli meeting tabhi ho sakti hai jab uska start pichhli meeting ke end se **strictly bada** ho (end = 3 aur start = 3 allowed nahi). **Zyada se zyada** kitni meetings ho sakti hain? Chuni hui meetings ke numbers bhi print karo.
+
+Example: start `[2, 1, 4, 6, 5, 9]`, end `[3, 4, 5, 8, 7, 11]` → 4 meetings: `[1, 3, 4, 6]`.
+
+#### Brute force
+Har subset try karo (2ⁿ), check karo ki usmein koi do meetings clash toh nahi karti, sabse bada valid subset lo. n = 30 pe hi 10⁹ subsets. Bekaar.
+
+#### Optimal intuition
+Pattern: **activity selection, sort by end time**. Intuition: jo meeting sabse **jaldi khatam** hoti hai, use pehle le lo. Wo room ko sabse jaldi free karti hai, toh baaki meetings ke liye sabse zyada time bachta hai.
+
+Kyun sahi hai (exchange argument): maan lo kisi best answer ki pehli meeting X hai, aur sabse jaldi khatam hone wali meeting E hai. X ko E se badal do. E ka end X ke end se pehle ya barabar hai, toh X ke baad wali koi meeting E se clash nahi karegi. Count same raha, toh E se shuru karna kabhi nuksaan nahi karta. Yahi argument har step pe lagao.
+
+Steps: (start, end, index) ko end se sort karo (tie mein chhota index pehle). `lastEnd = -infinity`. Har meeting: `start > lastEnd` hai toh lo aur `lastEnd = end`.
+
+Dhyaan do: start time se sort karna kaam nahi karta. Ek meeting 0 se 100 tak, aur das chhoti meetings 1–2, 3–4... start-sort pehle lambi meeting le lega.
+
+#### Dry run
+End se sort: m1 (2, 3), m2 (1, 4), m3 (4, 5), m5 (5, 7), m4 (6, 8), m6 (9, 11).
+
+| Meeting | (start, end) | start > lastEnd? | Liya? | lastEnd |
+|---|---|---|---|---|
+| m1 | (2, 3) | 2 > -inf | haan | 3 |
+| m2 | (1, 4) | 1 > 3? nahi | nahi | 3 |
+| m3 | (4, 5) | 4 > 3 | haan | 5 |
+| m5 | (5, 7) | 5 > 5? nahi (strict) | nahi | 5 |
+| m4 | (6, 8) | 6 > 5 | haan | 8 |
+| m6 | (9, 11) | 9 > 8 | haan | 11 |
+
+Answer: 4 meetings, `[1, 3, 4, 6]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> maxMeetings(int[] start, int[] end) {
+        int n = start.length;
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        // earliest end first; on equal end, smaller meeting number first
+        Arrays.sort(order, (x, y) -> end[x] != end[y] ? Integer.compare(end[x], end[y]) : Integer.compare(x, y));
+
+        List<Integer> chosen = new ArrayList<>();
+        long lastEnd = Long.MIN_VALUE;
+        for (int i : order) {
+            if (start[i] > lastEnd) { // must start strictly after the previous meeting ends
+                chosen.add(i + 1);    // 1-based meeting number
+                lastEnd = end[i];
+            }
+        }
+        return chosen;
+    }
+
+    public static void main(String[] args) {
+        List<Integer> a = maxMeetings(new int[]{2, 1, 4, 6, 5, 9}, new int[]{3, 4, 5, 8, 7, 11});
+        System.out.println("count = " + a.size() + ", meetings = " + a);
+        List<Integer> b = maxMeetings(new int[]{1, 1, 1}, new int[]{2, 3, 4});
+        System.out.println("count = " + b.size() + ", meetings = " + b);
+    }
+}
+```
+
+```output
+count = 4, meetings = [1, 3, 4, 6]
+count = 1, meetings = [1]
+```
+
+#### Complexity
+Time: O(n log n) sort, phir ek pass. Space: O(n) index array.
+
+#### Common mistakes
+- Start time ya duration se sort karna. Sirf **end time** wala greedy provably optimal hai.
+- Strict aur non-strict ka farak: `start > lastEnd` vs `start >= lastEnd`. Question ka rule padho. LeetCode wale "non-overlapping intervals" mein touch allowed hota hai.
+- Sort karte waqt original index kho dena. Meeting numbers chahiye toh index ke saath sort karo.
+- `lastEnd = 0` se shuru karna. Agar koi meeting time 0 pe start hoti hai toh woh galti se reject ho jaayegi.
+:::
+
+::: tutorial c-job-sequencing
+#### Problem (apne words mein)
+n jobs hain. Har job ka id, ek **deadline** aur ek **profit** hai. Har job 1 unit time leti hai, aur ek waqt mein ek hi job chalti hai (time slots 1, 2, 3, ...). Job ka profit tabhi milta hai jab woh apni deadline wale slot tak (ya usse pehle) complete ho jaaye. Maximum profit kamao. Kitni jobs hui aur total profit print karo.
+
+Example: jobs (id, deadline, profit) = J1 (3, 35), J2 (4, 30), J3 (4, 25), J4 (2, 20), J5 (3, 15), J6 (1, 12), J7 (2, 5) → 4 jobs, profit 110.
+
+#### Brute force
+Jobs ke saare subsets aur unke orders try karo, check karo deadlines meet hoti hain ya nahi. Exponential, O(2ⁿ · n) se bhi zyada.
+
+#### Optimal intuition
+Pattern: **greedy by profit + latest free slot**. Do ideas:
+
+1. Sabse zyada profit wali job pehle consider karo. Agar use kahin fit kar sakte ho toh karo, kyunki ek bada profit chhodna kabhi faayde ka nahi.
+2. Job ko uski deadline ke **sabse late free slot** mein rakho, jaldi wale slot mein nahi. Jaldi wale slots un jobs ke liye bacha ke rakho jinki deadline chhoti hai.
+
+Steps: profit descending sort karo. `slot[1..maxDeadline]` khaali. Har job ke liye `t = deadline` se `1` tak neeche aao, pehla khaali slot mile toh job wahan rakho.
+
+Speed-up: har job pe neeche scan karna worst case O(n) hai. **DSU (Disjoint Set Union)** se `find(d)` seedha "d ya usse pehle ka latest free slot" de deta hai. Slot use hone pe `parent[s] = s - 1` kar do. Tab total lagbhag O(n log n) ho jaata hai.
+
+#### Dry run
+Profit ke order mein (pehle se sorted), slots 1–4:
+
+| Job | deadline, profit | Slots check (d se neeche) | Rakha | Slots 1..4 ke baad | Profit |
+|---|---|---|---|---|---|
+| J1 | 3, 35 | 3 khaali | slot 3 | [-, -, J1, -] | 35 |
+| J2 | 4, 30 | 4 khaali | slot 4 | [-, -, J1, J2] | 65 |
+| J3 | 4, 25 | 4 bhara, 3 bhara, 2 khaali | slot 2 | [-, J3, J1, J2] | 90 |
+| J4 | 2, 20 | 2 bhara, 1 khaali | slot 1 | [J4, J3, J1, J2] | 110 |
+| J5 | 3, 15 | 3, 2, 1 bhare | skip | | 110 |
+| J6 | 1, 12 | 1 bhara | skip | | 110 |
+| J7 | 2, 5 | 2, 1 bhare | skip | | 110 |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    record Job(String id, int deadline, int profit) {}
+
+    static void schedule(Job[] jobs) {
+        Job[] a = jobs.clone();
+        Arrays.sort(a, (x, y) -> Integer.compare(y.profit(), x.profit())); // stable: equal profits keep input order
+        int maxD = 0;
+        for (Job j : a) maxD = Math.max(maxD, j.deadline());
+        String[] slot = new String[maxD + 1]; // slot[1..maxD]
+        int count = 0, profit = 0;
+        for (Job j : a) {
+            for (int t = j.deadline(); t >= 1; t--) {
+                if (slot[t] == null) { // latest free slot not after the deadline
+                    slot[t] = j.id();
+                    count++;
+                    profit += j.profit();
+                    break;
+                }
+            }
+        }
+        List<String> order = new ArrayList<>();
+        for (int t = 1; t <= maxD; t++) if (slot[t] != null) order.add(slot[t]);
+        System.out.println("jobs = " + count + ", profit = " + profit + ", order = " + order);
+    }
+
+    public static void main(String[] args) {
+        schedule(new Job[]{
+            new Job("J1", 3, 35), new Job("J2", 4, 30), new Job("J3", 4, 25), new Job("J4", 2, 20),
+            new Job("J5", 3, 15), new Job("J6", 1, 12), new Job("J7", 2, 5)});
+        schedule(new Job[]{new Job("J1", 1, 50), new Job("J2", 1, 60)});
+    }
+}
+```
+
+```output
+jobs = 4, profit = 110, order = [J4, J3, J1, J2]
+jobs = 1, profit = 60, order = [J2]
+```
+
+#### Complexity
+Time: O(n log n + n · D), jahan D = max deadline (har job slots scan kar sakti hai). DSU ke saath O(n log n). Space: O(D) slots.
+
+#### Common mistakes
+- Job ko sabse **pehle** free slot mein rakhna. Tab chhoti deadline wali jobs ke liye jagah nahi bachti. Dry run wale input pe: J1 → slot 1, J2 → slot 2, J3 → slot 3, aur J4 (deadline 2) ke liye koi slot nahi bacha. Profit 90 aata, 110 nahi.
+- Deadline se sort karna. Profit se sort karna hai, deadline sirf jagah dhoondhne ke kaam aati hai.
+- Slots array ko n size ka banana jabki deadline n se badi ho sakti hai. Size `maxDeadline + 1` rakho (ya `min(n, maxDeadline)`, kyunki n se zyada slots kabhi bhar nahi sakte).
+- Slot 0 use kar lena. Time slots 1 se shuru hote hain.
+:::
+
+::: tutorial c-fractional-knapsack
+#### Problem (apne words mein)
+n items hain, har ek ki value aur weight di hai. Ek bag ki capacity `W` hai. Kisi item ka **koi bhi fraction** le sakte ho (aadha item = aadha weight, aadhi value). Bag mein maximum kitni value aa sakti hai? Answer 2 decimal places tak.
+
+Example: values `[30, 40, 45, 77, 90]`, weights `[5, 10, 15, 22, 25]`, W = 60 → `230.00`.
+
+#### Brute force
+Fractions allowed hain, toh choices infinite hain. 0/1 jaisa socho toh bhi har subset try karna 2ⁿ hai, aur aakhri item ka fraction alag se tay karna padega. Seedha nahi banta.
+
+#### Optimal intuition
+Pattern: **greedy by value per weight (ratio)**. Bag mein har 1 kg jagah ki keemat hai. Jo item **prati kg sabse zyada value** deta hai, use pehle bharo. Fraction allowed hai, isliye kabhi "thoda jagah bach gayi par item fit nahi hua" waali problem nahi aati: aakhri item ka jitna hissa fit ho, utna lo.
+
+Steps: ratio `value / weight` descending sort karo. Har item: poora fit hota hai toh poora lo, warna bachi capacity jitna fraction lo aur ruk jao.
+
+Dhyaan do: ye greedy **sirf fractional** version pe sahi hai. 0/1 Knapsack (item ya poora ya bilkul nahi) mein ye fail hota hai, wahan DP lagti hai.
+
+#### Dry run
+Ratios: item1 30/5 = 6, item2 40/10 = 4, item3 45/15 = 3, item4 77/22 = 3.5, item5 90/25 = 3.6. Sorted: item1, item2, item5, item4, item3.
+
+| Item | value, weight | Bachi capacity pehle | Liya | Value add | Total |
+|---|---|---|---|---|---|
+| item1 | 30, 5 | 60 | poora | 30 | 30 |
+| item2 | 40, 10 | 55 | poora | 40 | 70 |
+| item5 | 90, 25 | 45 | poora | 90 | 160 |
+| item4 | 77, 22 | 20 | 20/22 hissa | 77 × 20/22 = 70 | 230 |
+| item3 | 45, 15 | 0 | ruk gaye | | 230 |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static double fractionalKnapsack(int[] value, int[] weight, int capacity) {
+        int n = value.length;
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        // highest value-per-weight first
+        Arrays.sort(order, (x, y) -> Double.compare((double) value[y] / weight[y], (double) value[x] / weight[x]));
+
+        double total = 0;
+        int left = capacity;
+        for (int i : order) {
+            if (left == 0) break;
+            if (weight[i] <= left) {          // whole item fits
+                total += value[i];
+                left -= weight[i];
+            } else {                          // take only the part that fits, then the bag is full
+                total += (double) value[i] * left / weight[i];
+                left = 0;
+            }
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        // Locale.US keeps the decimal point a '.', whatever the machine's language settings
+        System.out.println(String.format(Locale.US, "%.2f", fractionalKnapsack(new int[]{30, 40, 45, 77, 90}, new int[]{5, 10, 15, 22, 25}, 60)));
+        System.out.println(String.format(Locale.US, "%.2f", fractionalKnapsack(new int[]{10}, new int[]{4}, 2)));
+        System.out.println(String.format(Locale.US, "%.2f", fractionalKnapsack(new int[]{20, 30}, new int[]{10, 10}, 50)));
+    }
+}
+```
+
+```output
+230.00
+5.00
+50.00
+```
+
+#### Complexity
+Time: O(n log n) sort, phir ek pass. Space: O(n) index array.
+
+#### Common mistakes
+- Ratio ko integer division se nikaalna: `value / weight` int mein 77 / 22 = 3 deta hai aur 3.6 vs 3.5 ka farak mit jaata hai. `double` mein cast karo.
+- Sirf value ya sirf weight se sort karna. Sort ka key **ratio** hai.
+- Fraction lene ke baad loop chalate rehna. Bag bhar gaya, ab ruk jao.
+- Isi greedy ko 0/1 Knapsack pe lagana. Wahan counter-example aasaani se milta hai, DP use karo.
+:::

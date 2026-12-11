@@ -1991,3 +1991,1177 @@ return dummy;
 @answer 3
 @explain `LinkedList.get(i)` random access nahi hai: woh paas wale end se nodes chal ke i tak pahunchta hai, O(n). n baar call → O(n²). For-each ya `Iterator` se ghumao, O(n).
 :::
+
+::: drill w-ll-array-to-list
+@problem
+Ek `int[]` array diya hai. Usse ek singly linked list banao (array ka order same rehna chahiye) aur list ko `1 -> 2 -> 3` format mein print karo. Agar array khaali hai toh list `null` hogi, tab `empty` print karo.
+
+| Input | Output |
+|---|---|
+| [1, 2, 3, 4] | 1 -> 2 -> 3 -> 4 |
+| [7] | 7 |
+| [] | empty |
+@hint
+Ek `tail` pointer saath rakho. Har naya node `tail.next` pe lagao aur `tail` aage badhao, taaki har insert O(1) ho.
+@solution
+Pehla element `head` banta hai, aur `tail` bhi wahi hai. Baaki har element ke liye naya node banao, `tail.next` mein jodo, aur `tail = tail.next`. Trap: har baar head se end tak chal ke insert karoge toh O(n²) ho jaayega, isliye tail pointer zaroori hai. Print karte waqt `head` ko mat badlo, ek alag `cur` pointer chalao.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node fromArray(int[] arr) {
+        if (arr.length == 0) return null;
+        Node head = new Node(arr[0]);
+        Node tail = head;
+        for (int i = 1; i < arr.length; i++) {
+            tail.next = new Node(arr[i]); // attach at the end in O(1)
+            tail = tail.next;
+        }
+        return head;
+    }
+
+    static String show(Node head) {
+        if (head == null) return "empty";
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(show(fromArray(new int[]{1, 2, 3, 4})));
+        System.out.println(show(fromArray(new int[]{7})));
+        System.out.println(show(fromArray(new int[]{})));
+    }
+}
+```
+
+```output
+1 -> 2 -> 3 -> 4
+7
+empty
+```
+
+Time: O(n), har element ek baar. Space: O(n) nodes ke liye (wahi toh output hai), extra O(1).
+:::
+
+::: drill w-ll-length-search
+@problem
+Ek singly linked list ka `head` diya hai. Do kaam karo:
+1. List ki length (nodes ki ginti) return karo.
+2. Ek value `x` search karo aur uska 0-based index return karo; nahi mile toh `-1`.
+
+| List | Kaam | Output |
+|---|---|---|
+| 5 -> 8 -> 2 -> 9 | length | 4 |
+| 5 -> 8 -> 2 -> 9 | search 2 | 2 |
+| 5 -> 8 -> 2 -> 9 | search 7 | -1 |
+| empty | length | 0 |
+@hint
+Dono kaam ek hi traversal pattern hain: `cur = head; while (cur != null) { ...; cur = cur.next; }`. Search mein ek index counter saath chalao.
+@solution
+Length: `cur` ko head se `null` tak chalao aur har node pe count++ karo. Search: wahi loop, plus ek `index`; jaise hi `cur.data == x` mile, index return. Loop khatam matlab nahi mila, `-1`. Trap: `while (cur.next != null)` likhoge toh last node chhoot jaayega aur empty list pe NullPointerException aayega.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data, Node next) { this.data = data; this.next = next; }
+    }
+
+    static int length(Node head) {
+        int count = 0;
+        for (Node cur = head; cur != null; cur = cur.next) count++;
+        return count;
+    }
+
+    static int search(Node head, int x) {
+        int index = 0;
+        for (Node cur = head; cur != null; cur = cur.next, index++) {
+            if (cur.data == x) return index;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Node head = new Node(5, new Node(8, new Node(2, new Node(9, null))));
+        System.out.println("Length: " + length(head));
+        System.out.println("Search 2: " + search(head, 2));
+        System.out.println("Search 7: " + search(head, 7));
+        System.out.println("Length of empty list: " + length(null));
+    }
+}
+```
+
+```output
+Length: 4
+Search 2: 2
+Search 7: -1
+Length of empty list: 0
+```
+
+Time: O(n) dono ke liye. Space: O(1).
+:::
+
+::: drill w-ll-insert
+@problem
+Singly linked list mein teen tarah ke insert likho. Har function naya `head` return kare (kyunki head badal sakta hai):
+- `insertHead(head, x)`: shuru mein jodo.
+- `insertTail(head, x)`: end mein jodo.
+- `insertAt(head, k, x)`: naya node **k-th position** (1-based) pe aaye. `k` 1 se `length + 1` tak valid hai.
+
+| Start | Operation | Result |
+|---|---|---|
+| 10 -> 20 -> 30 | insertHead 5 | 5 -> 10 -> 20 -> 30 |
+| 5 -> 10 -> 20 -> 30 | insertTail 40 | 5 -> 10 -> 20 -> 30 -> 40 |
+| 5 -> 10 -> 20 -> 30 -> 40 | insertAt k=3, x=15 | 5 -> 10 -> 15 -> 20 -> 30 -> 40 |
+| empty | insertAt k=1, x=99 | 99 |
+@hint
+Position k pe daalne ke liye (k-1)-th node tak ruko, phir `node.next = prev.next; prev.next = node;`. `k == 1` alag case hai.
+@solution
+- Head: `new Node(x, head)` hi naya head hai.
+- Tail: list khaali hai toh naya node hi head; warna last node tak jao aur uske `next` mein lagao.
+- Position k: `k == 1` toh insertHead. Warna `prev` ko (k-1) th node tak le jao, phir pehle `node.next = prev.next`, uske baad `prev.next = node`. Trap: ye do lines ulti likh di toh baaki list kho jaayegi.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data, Node next) { this.data = data; this.next = next; }
+    }
+
+    static Node insertHead(Node head, int x) {
+        return new Node(x, head);
+    }
+
+    static Node insertTail(Node head, int x) {
+        Node node = new Node(x, null);
+        if (head == null) return node;
+        Node cur = head;
+        while (cur.next != null) cur = cur.next;
+        cur.next = node;
+        return head;
+    }
+
+    // k is 1-based: the new node becomes the k-th node.
+    static Node insertAt(Node head, int k, int x) {
+        if (k == 1) return insertHead(head, x);
+        Node prev = head;
+        for (int i = 1; i < k - 1 && prev != null; i++) prev = prev.next;
+        if (prev == null) return head; // k is out of range, list unchanged
+        Node node = new Node(x, prev.next); // link to the rest first
+        prev.next = node;                    // then hook it in
+        return head;
+    }
+
+    static String show(Node head) {
+        if (head == null) return "empty";
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = new Node(10, new Node(20, new Node(30, null)));
+        head = insertHead(head, 5);
+        System.out.println(show(head));
+        head = insertTail(head, 40);
+        System.out.println(show(head));
+        head = insertAt(head, 3, 15);
+        System.out.println(show(head));
+        System.out.println(show(insertAt(null, 1, 99)));
+    }
+}
+```
+
+```output
+5 -> 10 -> 20 -> 30
+5 -> 10 -> 20 -> 30 -> 40
+5 -> 10 -> 15 -> 20 -> 30 -> 40
+99
+```
+
+Time: head O(1), tail O(n), position k O(k). Space: O(1).
+:::
+
+::: drill w-ll-delete
+@problem
+Singly linked list mein delete ke chaar functions likho, har ek naya `head` return kare:
+- `deleteHead(head)`, `deleteTail(head)`
+- `deleteAt(head, k)`: k-th node (1-based) hatao.
+- `deleteValue(head, x)`: pehla node jiski value `x` hai, use hatao (nahi mila toh list same).
+
+| Start | Operation | Result |
+|---|---|---|
+| 1 -> 2 -> 3 -> 4 -> 5 -> 6 | deleteHead | 2 -> 3 -> 4 -> 5 -> 6 |
+| 2 -> 3 -> 4 -> 5 -> 6 | deleteTail | 2 -> 3 -> 4 -> 5 |
+| 2 -> 3 -> 4 -> 5 | deleteAt k=2 | 2 -> 4 -> 5 |
+| 2 -> 4 -> 5 | deleteValue 5 | 2 -> 4 |
+| 8 | deleteTail | empty |
+@hint
+Kisi node ko hatane ke liye uske **pichhle** node pe khade hona padta hai: `prev.next = prev.next.next`.
+@solution
+- Head: `return head.next` (empty list pe `null`).
+- Tail: ek hi node hai toh `null`. Warna second-last tak jao (`cur.next.next != null`) aur `cur.next = null`.
+- Position k: `k == 1` toh deleteHead. Warna (k-1)-th node `prev` tak jao, aur `prev.next = prev.next.next`.
+- Value: head hi match kare toh `head.next`. Warna `prev` chalao jab tak `prev.next.data != x`.
+
+Trap: empty list aur single-node list ke cases sabse pehle sambhalo, warna `cur.next.next` pe NullPointerException.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node deleteHead(Node head) {
+        return head == null ? null : head.next;
+    }
+
+    static Node deleteTail(Node head) {
+        if (head == null || head.next == null) return null;
+        Node cur = head;
+        while (cur.next.next != null) cur = cur.next; // stop at the second-last node
+        cur.next = null;
+        return head;
+    }
+
+    static Node deleteAt(Node head, int k) {
+        if (head == null) return null;
+        if (k == 1) return head.next;
+        Node prev = head;
+        for (int i = 1; i < k - 1 && prev != null; i++) prev = prev.next;
+        if (prev == null || prev.next == null) return head; // k out of range
+        prev.next = prev.next.next;
+        return head;
+    }
+
+    static Node deleteValue(Node head, int x) {
+        if (head == null) return null;
+        if (head.data == x) return head.next;
+        Node prev = head;
+        while (prev.next != null && prev.next.data != x) prev = prev.next;
+        if (prev.next != null) prev.next = prev.next.next;
+        return head;
+    }
+
+    static Node fromArray(int... arr) {
+        Node dummy = new Node(0), tail = dummy;
+        for (int v : arr) { tail.next = new Node(v); tail = tail.next; }
+        return dummy.next;
+    }
+
+    static String show(Node head) {
+        if (head == null) return "empty";
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = fromArray(1, 2, 3, 4, 5, 6);
+        head = deleteHead(head);
+        System.out.println(show(head));
+        head = deleteTail(head);
+        System.out.println(show(head));
+        head = deleteAt(head, 2);
+        System.out.println(show(head));
+        head = deleteValue(head, 5);
+        System.out.println(show(head));
+        head = deleteValue(head, 9);
+        System.out.println(show(head));
+        System.out.println(show(deleteTail(fromArray(8))));
+    }
+}
+```
+
+```output
+2 -> 3 -> 4 -> 5 -> 6
+2 -> 3 -> 4 -> 5
+2 -> 4 -> 5
+2 -> 4
+2 -> 4
+empty
+```
+
+Time: head O(1), baaki O(n). Space: O(1). (Java mein hataaya hua node garbage collector khud saaf kar deta hai.)
+:::
+
+::: drill w-dll-build-insert
+@problem
+Doubly linked list (har node mein `prev` aur `next`) banao:
+- `fromArray(arr)`: array se DLL.
+- `insertHead(head, x)`, `insertTail(head, x)`.
+- `insertAt(head, k, x)`: naya node k-th position (1-based) pe aaye.
+
+Har step ke baad list aage se print karo (`5 <-> 10 <-> 20`). End mein list ko **peeche se** bhi print karo, taaki pata chale `prev` links sahi jude hain.
+
+| Steps | Output |
+|---|---|
+| build [10, 20, 30] | 10 <-> 20 <-> 30 |
+| insertHead 5, insertTail 40 | 5 <-> 10 <-> 20 <-> 30 <-> 40 |
+| insertAt k=3, x=15 | 5 <-> 10 <-> 15 <-> 20 <-> 30 <-> 40 |
+| backward | 40 <-> 30 <-> 20 <-> 15 <-> 10 <-> 5 |
+@hint
+DLL mein har insert pe **chaar** links set hote hain: naye node ke `prev` aur `next`, aur dono padosiyon ka ek-ek link.
+@solution
+Build: tail pointer ke saath, `tail.next = node; node.prev = tail; tail = node`. Head insert: `node.next = head; head.prev = node`. Position k: (k-1)-th node `prev` tak jao, `next = prev.next`, phir `node.prev = prev; node.next = next; prev.next = node;` aur agar `next != null` toh `next.prev = node`. Trap: `next.prev` update bhool jaana. Aage se print sahi aayega, lekin peeche se print galat aayega, isiliye backward print se test karte hain.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static Node insertHead(Node head, int x) {
+        Node node = new Node(x);
+        node.next = head;
+        if (head != null) head.prev = node;
+        return node;
+    }
+
+    static Node insertTail(Node head, int x) {
+        Node node = new Node(x);
+        if (head == null) return node;
+        Node cur = head;
+        while (cur.next != null) cur = cur.next;
+        cur.next = node;
+        node.prev = cur;
+        return head;
+    }
+
+    static Node insertAt(Node head, int k, int x) {
+        if (k == 1) return insertHead(head, x);
+        Node prev = head;
+        for (int i = 1; i < k - 1 && prev != null; i++) prev = prev.next;
+        if (prev == null) return head; // k out of range
+        Node next = prev.next;
+        Node node = new Node(x);
+        node.prev = prev;
+        node.next = next;
+        prev.next = node;
+        if (next != null) next.prev = node; // the link people forget
+        return head;
+    }
+
+    static String forward(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    static String backward(Node head) {
+        if (head == null) return "empty";
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = tail; cur != null; cur = cur.prev) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = fromArray(10, 20, 30);
+        System.out.println(forward(head));
+        head = insertHead(head, 5);
+        head = insertTail(head, 40);
+        System.out.println(forward(head));
+        head = insertAt(head, 3, 15);
+        System.out.println(forward(head));
+        System.out.println("Backward: " + backward(head));
+    }
+}
+```
+
+```output
+10 <-> 20 <-> 30
+5 <-> 10 <-> 20 <-> 30 <-> 40
+5 <-> 10 <-> 15 <-> 20 <-> 30 <-> 40
+Backward: 40 <-> 30 <-> 20 <-> 15 <-> 10 <-> 5
+```
+
+Time: build O(n), head O(1), tail O(n) (tail pointer rakhoge toh O(1)), position k O(k). Space: O(1) extra.
+:::
+
+::: drill w-dll-delete
+@problem
+Doubly linked list mein delete likho: `deleteHead`, `deleteTail` aur `deleteAt(head, k)` (k-th node, 1-based). Har function naya head return kare. Har step ke baad list aage se print karo, aur end mein peeche se bhi.
+
+| Steps (start: 1 <-> 2 <-> 3 <-> 4 <-> 5) | Output |
+|---|---|
+| deleteHead | 2 <-> 3 <-> 4 <-> 5 |
+| deleteTail | 2 <-> 3 <-> 4 |
+| deleteAt k=2 | 2 <-> 4 |
+| backward | 4 <-> 2 |
+@hint
+DLL mein node khud jaanta hai uska pichhla kaun hai. Node `cur` ko hatane ke liye `cur.prev.next = cur.next` aur `cur.next.prev = cur.prev`, null checks ke saath.
+@solution
+Head: `newHead = head.next`, aur agar woh null nahi toh `newHead.prev = null`. Tail: last node pe jao, `tail.prev.next = null`. Position k: k-th node `cur` tak jao aur use dono taraf se unlink karo; agar `cur` head tha toh naya head `cur.next` hai. Trap: naye head ka `prev` null na karna. Aage se print theek aayega, par peeche se chalne pe purana node dikh jaayega.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node deleteHead(Node head) {
+        if (head == null || head.next == null) return null;
+        Node newHead = head.next;
+        newHead.prev = null;
+        head.next = null;
+        return newHead;
+    }
+
+    static Node deleteTail(Node head) {
+        if (head == null || head.next == null) return null;
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        tail.prev.next = null;
+        tail.prev = null;
+        return head;
+    }
+
+    static Node deleteAt(Node head, int k) {
+        Node cur = head;
+        for (int i = 1; i < k && cur != null; i++) cur = cur.next;
+        if (cur == null) return head; // k out of range
+        if (cur.prev != null) cur.prev.next = cur.next;
+        else head = cur.next;         // deleting the head
+        if (cur.next != null) cur.next.prev = cur.prev;
+        return head;
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static String forward(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    static String backward(Node head) {
+        if (head == null) return "empty";
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = tail; cur != null; cur = cur.prev) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = fromArray(1, 2, 3, 4, 5);
+        head = deleteHead(head);
+        System.out.println(forward(head));
+        head = deleteTail(head);
+        System.out.println(forward(head));
+        head = deleteAt(head, 2);
+        System.out.println(forward(head));
+        System.out.println("Backward: " + backward(head));
+    }
+}
+```
+
+```output
+2 <-> 3 <-> 4 <-> 5
+2 <-> 3 <-> 4
+2 <-> 4
+Backward: 4 <-> 2
+```
+
+Time: head O(1), tail O(n), position k O(k). Space: O(1).
+:::
+
+::: drill w-dll-reverse
+@problem
+Ek doubly linked list ko ulta karo aur naya head return karo. Peeche se print karke bhi check karo ki `prev` links sahi hain.
+
+| Input | Output |
+|---|---|
+| 1 <-> 2 <-> 3 <-> 4 | 4 <-> 3 <-> 2 <-> 1 |
+| 7 | 7 |
+| empty | empty |
+@hint
+Har node ke `prev` aur `next` ko aapas mein swap kar do. Swap ke baad "aage" jaane ke liye `cur.prev` use karna padega.
+@solution
+Har node pe `prev` aur `next` swap karo. Swap ke baad original next ab `cur.prev` mein hai, toh `cur = cur.prev` se aage badho. Jo node last mein process hua (original tail), wahi naya head hai. Trap: swap ke baad `cur = cur.next` likhna. Woh tumhe wapas peeche le jaayega aur loop galat chalega.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node reverse(Node head) {
+        Node cur = head, newHead = head;
+        while (cur != null) {
+            Node tmp = cur.prev;   // swap prev and next
+            cur.prev = cur.next;
+            cur.next = tmp;
+            newHead = cur;         // the last node we touch becomes the head
+            cur = cur.prev;        // cur.prev now holds the old next
+        }
+        return newHead;
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static String forward(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    static String backward(Node head) {
+        if (head == null) return "empty";
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = tail; cur != null; cur = cur.prev) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = reverse(fromArray(1, 2, 3, 4));
+        System.out.println(forward(head));
+        System.out.println("Backward: " + backward(head));
+        System.out.println(forward(reverse(fromArray(7))));
+        System.out.println(forward(reverse(null)));
+    }
+}
+```
+
+```output
+4 <-> 3 <-> 2 <-> 1
+Backward: 1 <-> 2 <-> 3 <-> 4
+7
+empty
+```
+
+Time: O(n), ek pass. Space: O(1). (Stack mein values daal ke wapas likhna bhi chalta hai, par woh O(n) space leta hai.)
+:::
+
+::: drill w-dll-delete-all-key
+@problem
+Doubly linked list aur ek `key` diya hai. Jitne bhi nodes ki value `key` hai, sab hatao aur naya head return karo.
+
+| Input | key | Output |
+|---|---|---|
+| 2 <-> 2 <-> 10 <-> 8 <-> 4 <-> 2 <-> 5 <-> 2 | 2 | 10 <-> 8 <-> 4 <-> 5 |
+| 3 <-> 3 <-> 3 | 3 | empty |
+| 1 <-> 4 <-> 6 | 9 | 1 <-> 4 <-> 6 |
+@hint
+Ek hi pass mein chalo. Match mile toh node ko dono taraf se unlink karo, aur agar woh head tha toh head aage khisko.
+@solution
+`cur` ko head se chalao. `cur.data == key` ho toh: `next = cur.next` pehle save karo, phir `cur.prev.next = cur.next` (ya head = next agar cur head tha) aur `cur.next.prev = cur.prev` (agar next hai). Uske baad `cur = next`. Match na ho toh bas `cur = cur.next`. Trap: unlink ke baad `cur.next` pe jaana. Agar tumne cur ke links null kar diye toh traversal wahin toot jaayega, isliye `next` pehle save karo.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node deleteAll(Node head, int key) {
+        Node cur = head;
+        while (cur != null) {
+            Node next = cur.next; // save before unlinking
+            if (cur.data == key) {
+                if (cur.prev != null) cur.prev.next = next;
+                else head = next;          // removing the current head
+                if (next != null) next.prev = cur.prev;
+                cur.prev = cur.next = null;
+            }
+            cur = next;
+        }
+        return head;
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static String forward(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    static String backward(Node head) {
+        if (head == null) return "empty";
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = tail; cur != null; cur = cur.prev) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = deleteAll(fromArray(2, 2, 10, 8, 4, 2, 5, 2), 2);
+        System.out.println(forward(head));
+        System.out.println("Backward: " + backward(head));
+        System.out.println(forward(deleteAll(fromArray(3, 3, 3), 3)));
+        System.out.println(forward(deleteAll(fromArray(1, 4, 6), 9)));
+    }
+}
+```
+
+```output
+10 <-> 8 <-> 4 <-> 5
+Backward: 5 <-> 4 <-> 8 <-> 10
+empty
+1 <-> 4 <-> 6
+```
+
+Time: O(n). Space: O(1).
+:::
+
+::: drill w-dll-pairs-sum
+@problem
+Ek **sorted** doubly linked list hai jismein saari values distinct hain, aur ek `target` diya hai. Saare pairs `(a, b)` print karo jinka sum `target` hai, `a < b`, chhote `a` wale pehle. Koi pair nahi mila toh `none` print karo.
+
+| List | target | Output |
+|---|---|---|
+| 1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9 | 7 | (1, 6) (2, 5) |
+| 1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9 | 10 | (1, 9) (2, 8) (4, 6) |
+| 1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9 | 100 | none |
+@hint
+Sorted array wala two-pointer yahan bhi chalega. `left` head pe, `right` tail pe. DLL mein `prev` hai, toh right peeche aa sakta hai.
+@solution
+Pehle `right` ko tail tak le jao. Jab tak `left.data < right.data`: sum barabar hai toh pair note karo aur dono pointers andar khiskao; sum chhota hai toh `left = left.next`; bada hai toh `right = right.prev`. Trap: loop condition `left != right` rakhna. Even length pe dono pointers ek doosre ko cross kar jaate hain bina kabhi barabar hue, toh woh condition kabhi false nahi hoti. Values distinct aur sorted hain, isliye `left.data < right.data` sahi condition hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static List<int[]> pairsWithSum(Node head, int target) {
+        List<int[]> out = new ArrayList<>();
+        if (head == null) return out;
+        Node left = head, right = head;
+        while (right.next != null) right = right.next; // start right at the tail
+        while (left.data < right.data) {
+            int sum = left.data + right.data;
+            if (sum == target) {
+                out.add(new int[]{left.data, right.data});
+                left = left.next;
+                right = right.prev;
+            } else if (sum < target) {
+                left = left.next;   // need a bigger sum
+            } else {
+                right = right.prev; // need a smaller sum
+            }
+        }
+        return out;
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static String show(List<int[]> pairs) {
+        if (pairs.isEmpty()) return "none";
+        StringBuilder sb = new StringBuilder();
+        for (int[] p : pairs) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append('(').append(p[0]).append(", ").append(p[1]).append(')');
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = fromArray(1, 2, 4, 5, 6, 8, 9);
+        System.out.println(show(pairsWithSum(head, 7)));
+        System.out.println(show(pairsWithSum(head, 10)));
+        System.out.println(show(pairsWithSum(head, 100)));
+    }
+}
+```
+
+```output
+(1, 6) (2, 5)
+(1, 9) (2, 8) (4, 6)
+none
+```
+
+Time: O(n), dono pointers milke list ek baar chalte hain. Space: O(1) extra (output list ke alawa).
+:::
+
+::: drill w-dll-remove-duplicates
+@problem
+Ek **sorted** doubly linked list mein duplicates hain. Har value ka sirf ek node rakho, baaki hatao, aur head return karo.
+
+| Input | Output |
+|---|---|
+| 1 <-> 1 <-> 1 <-> 2 <-> 3 <-> 3 <-> 4 | 1 <-> 2 <-> 3 <-> 4 |
+| 5 <-> 5 | 5 |
+| 2 <-> 6 | 2 <-> 6 |
+@hint
+Sorted hai, toh duplicates hamesha saath-saath honge. Har node se aage chalo jab tak value same hai, phir seedha pehle alag node se jodo.
+@solution
+`cur` pe khade raho. `nxt = cur.next` ko tab tak aage badhao jab tak `nxt.data == cur.data`. Phir `cur.next = nxt`, aur agar `nxt != null` toh `nxt.prev = cur`. Ab `cur = nxt`. Trap: `nxt.prev = cur` bhool jaana. Aage se list sahi dikhegi, peeche se hata hua node wapas aa jaayega.
+
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node prev, next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node removeDuplicates(Node head) {
+        Node cur = head;
+        while (cur != null) {
+            Node nxt = cur.next;
+            while (nxt != null && nxt.data == cur.data) nxt = nxt.next; // skip the whole run
+            cur.next = nxt;
+            if (nxt != null) nxt.prev = cur;
+            cur = nxt;
+        }
+        return head;
+    }
+
+    static Node fromArray(int... arr) {
+        Node head = null, tail = null;
+        for (int v : arr) {
+            Node node = new Node(v);
+            if (head == null) head = node;
+            else { tail.next = node; node.prev = tail; }
+            tail = node;
+        }
+        return head;
+    }
+
+    static String forward(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    static String backward(Node head) {
+        if (head == null) return "empty";
+        Node tail = head;
+        while (tail.next != null) tail = tail.next;
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = tail; cur != null; cur = cur.prev) {
+            if (sb.length() > 0) sb.append(" <-> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = removeDuplicates(fromArray(1, 1, 1, 2, 3, 3, 4));
+        System.out.println(forward(head));
+        System.out.println("Backward: " + backward(head));
+        System.out.println(forward(removeDuplicates(fromArray(5, 5))));
+        System.out.println(forward(removeDuplicates(fromArray(2, 6))));
+    }
+}
+```
+
+```output
+1 <-> 2 <-> 3 <-> 4
+Backward: 4 <-> 3 <-> 2 <-> 1
+5
+2 <-> 6
+```
+
+Time: O(n), har node ek baar dekha. Space: O(1).
+:::
+
+::: tutorial c-ll-add-one
+#### Problem (apne words mein)
+Ek number ke digits linked list mein rakhe hain, **most significant digit pehle** (head pe sabse bada place value). Number mein 1 jodo aur nayi list ka head return karo. Digits 0–9 hain, aur leading zero nahi hai (sirf number 0 khud `0` ho sakta hai).
+
+Example: `1 -> 5 -> 9` (159) → `1 -> 6 -> 0` (160). `9 -> 9 -> 9` → `1 -> 0 -> 0 -> 0`.
+
+#### Brute force
+List ko ek `long` number mein convert karo, 1 jodo, phir wapas list banao. Dikkat: list mein 100 digits bhi ho sakte hain, jo `long` (sirf ~19 digits) mein fit hi nahi honge. Overflow ho jaayega, answer galat.
+
+#### Optimal intuition
+Jodna hamesha **last digit** se shuru hota hai aur carry baayein jaata hai. Singly list mein peeche nahi ja sakte, toh do raaste hain:
+
+1. **Recursion**: recursion pehle list ke end tak jaata hai, aur wapas lautte waqt (unwinding) nodes ulte order mein milte hain, yaani last digit pehle. Base case (`null`) carry = 1 lautata hai (yahi woh "+1" hai). Har node `sum = data + carry` karta hai, `data = sum % 10` rakhta hai, aur `sum / 10` upar bhejta hai.
+2. **Reverse, add, reverse**: list ulti karo, aage se carry ke saath jodo, phir wapas ulti karo. Isme O(1) extra space lagta hai.
+
+Sabse upar tak carry 1 bacha (jaise 999 mein) toh naya node `1` head ke aage lagao.
+
+#### Dry run
+`1 -> 5 -> 9`, recursion unwind hote waqt:
+
+| Node | carry andar aaya | sum | naya data | carry upar gaya |
+|---|---|---|---|---|
+| null (base) | – | – | – | 1 |
+| 9 | 1 | 10 | 0 | 1 |
+| 5 | 1 | 6 | 6 | 0 |
+| 1 | 0 | 1 | 1 | 0 |
+
+Top pe carry 0 hai, toh head wahi rehta hai: `1 -> 6 -> 0`.
+
+#### Java code
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data) { this.data = data; }
+    }
+
+    // Returns the carry that comes out of this node after adding 1 at the end of the list.
+    static int addCarry(Node node) {
+        if (node == null) return 1;          // the "+1" enters at the very end
+        int sum = node.data + addCarry(node.next);
+        node.data = sum % 10;
+        return sum / 10;
+    }
+
+    static Node addOne(Node head) {
+        int carry = addCarry(head);
+        if (carry == 0) return head;
+        Node newHead = new Node(carry);      // e.g. 999 + 1 needs an extra digit
+        newHead.next = head;
+        return newHead;
+    }
+
+    static Node fromArray(int... arr) {
+        Node dummy = new Node(0), tail = dummy;
+        for (int v : arr) { tail.next = new Node(v); tail = tail.next; }
+        return dummy.next;
+    }
+
+    static String show(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(show(addOne(fromArray(1, 5, 9))));
+        System.out.println(show(addOne(fromArray(9, 9, 9))));
+        System.out.println(show(addOne(fromArray(4))));
+        System.out.println(show(addOne(fromArray(0))));
+    }
+}
+```
+
+```output
+1 -> 6 -> 0
+1 -> 0 -> 0 -> 0
+5
+1
+```
+
+#### Complexity
+Time: O(n), har node ek baar. Space: O(n) recursion stack. Reverse-add-reverse wala tareeka O(1) space mein karta hai, agar interviewer stack space pe sawaal kare toh woh batao.
+
+#### Common mistakes
+- Number ko `int`/`long` mein convert karna. 20+ digits pe overflow.
+- All-9 case (`9 -> 9 -> 9`) bhool jaana. Carry top tak aata hai aur naya head chahiye.
+- Base case mein 0 lautana. Tab +1 kabhi jud hi nahi paayega. "+1" ko base case ka carry maan ke chalo.
+- Reverse wale tareeke mein end mein list wapas reverse karna bhool jaana.
+:::
+
+::: tutorial c-ll-sort-012
+#### Problem (apne words mein)
+Ek singly linked list mein sirf 0, 1 aur 2 values hain. List ko sort karo, yaani pehle saare 0, phir 1, phir 2. Node ka `data` mat badlo, **links badal ke** sort karo, aur naya head return karo.
+
+Example: `1 -> 0 -> 2 -> 1 -> 0 -> 2 -> 1` → `0 -> 0 -> 1 -> 1 -> 1 -> 2 -> 2`.
+
+#### Brute force
+- Saari values ek array mein daalo, sort karo, phir wapas likho: O(n log n) time, O(n) space.
+- Counting: ek pass mein count0, count1, count2 gino, doosre pass mein data overwrite karo. O(n) time aur O(1) space hai, lekin isme data overwrite hota hai. Agar nodes mein aur bhi fields hon (jaise ek poora object) toh ye galat hai. Interviewer aksar "data mat badlo" bolta hai.
+
+#### Optimal intuition
+Pattern: **dummy heads / partition**. Teen alag chhoti lists banao: zeros, ones, twos. Har list ke liye ek dummy head aur ek tail pointer. Original list ek baar chalo aur har node ko uski value ke hisaab se sahi list ke tail pe jodo. End mein teeno ko joddo: zeros ka tail → ones ka pehla node (ones khaali hai toh twos ka pehla node), ones ka tail → twos ka pehla node, aur twos ke tail ka `next = null`.
+
+Dummy nodes ka fayda: kisi list ke khaali hone pe alag if-else nahi likhna padta.
+
+#### Dry run
+`1 -> 0 -> 2 -> 1 -> 0 -> 2 -> 1`
+
+| Node | Kis list mein gaya | zeros | ones | twos |
+|---|---|---|---|---|
+| 1 | ones | – | 1 | – |
+| 0 | zeros | 0 | 1 | – |
+| 2 | twos | 0 | 1 | 2 |
+| 1 | ones | 0 | 1, 1 | 2 |
+| 0 | zeros | 0, 0 | 1, 1 | 2 |
+| 2 | twos | 0, 0 | 1, 1 | 2, 2 |
+| 1 | ones | 0, 0 | 1, 1, 1 | 2, 2 |
+
+Jodne ke baad: `0 -> 0 -> 1 -> 1 -> 1 -> 2 -> 2`.
+
+#### Java code
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next;
+        Node(int data) { this.data = data; }
+    }
+
+    static Node sort012(Node head) {
+        Node zeroDummy = new Node(-1), oneDummy = new Node(-1), twoDummy = new Node(-1);
+        Node zero = zeroDummy, one = oneDummy, two = twoDummy;
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (cur.data == 0) { zero.next = cur; zero = cur; }
+            else if (cur.data == 1) { one.next = cur; one = cur; }
+            else { two.next = cur; two = cur; }
+        }
+        // Stitch: zeros -> ones (or twos if there are no ones) -> twos -> null
+        zero.next = (oneDummy.next != null) ? oneDummy.next : twoDummy.next;
+        one.next = twoDummy.next;
+        two.next = null; // the last node may still point into the old list
+        return zeroDummy.next;
+    }
+
+    static Node fromArray(int... arr) {
+        Node dummy = new Node(0), tail = dummy;
+        for (int v : arr) { tail.next = new Node(v); tail = tail.next; }
+        return dummy.next;
+    }
+
+    static String show(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.next) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.length() == 0 ? "empty" : sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(show(sort012(fromArray(1, 0, 2, 1, 0, 2, 1))));
+        System.out.println(show(sort012(fromArray(2, 2, 0))));
+        System.out.println(show(sort012(fromArray(1))));
+    }
+}
+```
+
+```output
+0 -> 0 -> 1 -> 1 -> 1 -> 2 -> 2
+0 -> 2 -> 2
+1
+```
+
+#### Complexity
+Time: O(n), ek pass + O(1) jodna. Space: O(1), sirf 3 dummy nodes aur 3 tail pointers.
+
+#### Common mistakes
+- `two.next = null` bhool jaana. Twos list ka last node purani list ke kisi node ko point kar sakta hai, aur cycle ban jaati hai.
+- Ones khaali hone pe `zero.next = oneDummy.next` likhna. Woh `null` hoga aur saare 2 kho jaayenge.
+- `zeroDummy` khud return kar dena, `zeroDummy.next` ki jagah.
+- Counting wala tareeka dena jab interviewer ne "links badlo, data nahi" bola ho.
+:::
+
+::: tutorial c-ll-flatten
+#### Problem (apne words mein)
+Ek khaas linked list hai jisme har node ke do pointer hain: `next` (agla column) aur `bottom` (isi column mein neeche). Har column (bottom se jude nodes) **sorted** hai, aur column ke heads bhi left se right sorted hain. Poori structure ko ek single sorted list mein flatten karo jo sirf `bottom` pointers se judi ho (sabka `next` null).
+
+Example:
+```text
+5 -> 10 -> 19 -> 28
+|     |     |     |
+7    20    22    35
+|           |     |
+8          50    40
+|                 |
+30               45
+```
+Output (bottom se): `5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 40 -> 45 -> 50`
+
+#### Brute force
+Saare nodes ki values ek list mein daalo, sort karo, aur ek nayi bottom-list banao. Time O(N log N), space O(N), jahan N total nodes hain. Ye nayi list banata hai, purane nodes reuse nahi karta, aur interviewer "column sorted hain" wali hint ka use dekhna chahta hai.
+
+#### Optimal intuition
+Har column ek sorted list hai, toh ye problem asal mein "k sorted lists merge karo" hai. Sabse seedha tareeka: **right se left merge karo**. Recursion se pehle `head.next` wala hissa flatten karwa lo (leap of faith: woh ek sorted bottom-list ban ke aayega), phir current column ko us result ke saath **merge two sorted lists** se jod do. Merge wahi purana dummy-node wala merge hai, bas `next` ki jagah `bottom` use karo, aur har node ka `next` null kar do.
+
+(Agar columns bahut zyada hon toh min-heap se k-way merge karo: O(N log k). Interview mein pehle simple wala bolo, phir heap ka follow-up.)
+
+#### Dry run
+Right se merge hote hue:
+
+| Step | Merge kya hua | Result |
+|---|---|---|
+| 1 | column 28 (aakhri, as is) | 28 -> 35 -> 40 -> 45 |
+| 2 | column 19 + step 1 | 19 -> 22 -> 28 -> 35 -> 40 -> 45 -> 50 |
+| 3 | column 10 + step 2 | 10 -> 19 -> 20 -> 22 -> 28 -> 35 -> 40 -> 45 -> 50 |
+| 4 | column 5 + step 3 | 5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 40 -> 45 -> 50 |
+
+#### Java code
+```java run
+public class Main {
+    static class Node {
+        int data;
+        Node next, bottom;
+        Node(int data) { this.data = data; }
+    }
+
+    // Merge two bottom-linked sorted lists; every node of the result has next = null.
+    static Node merge(Node a, Node b) {
+        Node dummy = new Node(-1), tail = dummy;
+        while (a != null && b != null) {
+            Node take;
+            if (a.data <= b.data) { take = a; a = a.bottom; }
+            else { take = b; b = b.bottom; }
+            take.next = null;
+            tail.bottom = take;
+            tail = take;
+        }
+        Node rest = (a != null) ? a : b;
+        for (Node cur = rest; cur != null; cur = cur.bottom) cur.next = null;
+        tail.bottom = rest;
+        return dummy.bottom;
+    }
+
+    static Node flatten(Node head) {
+        if (head == null || head.next == null) return head;
+        Node right = flatten(head.next); // everything to the right, already flat and sorted
+        return merge(head, right);
+    }
+
+    // Helper: builds one column linked through bottom and returns its top node.
+    static Node column(int... vals) {
+        Node top = new Node(vals[0]), cur = top;
+        for (int i = 1; i < vals.length; i++) { cur.bottom = new Node(vals[i]); cur = cur.bottom; }
+        return top;
+    }
+
+    static Node row(Node... tops) {
+        for (int i = 0; i + 1 < tops.length; i++) tops[i].next = tops[i + 1];
+        return tops[0];
+    }
+
+    static String show(Node head) {
+        StringBuilder sb = new StringBuilder();
+        for (Node cur = head; cur != null; cur = cur.bottom) {
+            if (sb.length() > 0) sb.append(" -> ");
+            sb.append(cur.data);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Node head = row(column(5, 7, 8, 30), column(10, 20), column(19, 22, 50), column(28, 35, 40, 45));
+        System.out.println(show(flatten(head)));
+        Node small = row(column(2, 9), column(4, 6), column(7));
+        System.out.println(show(flatten(small)));
+    }
+}
+```
+
+```output
+5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 40 -> 45 -> 50
+2 -> 4 -> 6 -> 7 -> 9
+```
+
+#### Complexity
+Time: O(N · k) worst case, jahan N total nodes aur k columns hain: har merge already-merged hisse ko dobara chalta hai. Space: O(k) recursion stack. Min-heap wala k-way merge O(N log k) time aur O(k) heap space leta hai.
+
+#### Common mistakes
+- Merge mein `next` ki jagah `bottom` use na karna, ya result mein `next` pointers chhod dena. Output mein sirf `bottom` chain honi chahiye, sab `next` null.
+- Merge ke baad bachi hui list (`rest`) ke nodes ka `next` null na karna. Ek column head ka `next` agle column pe point karta reh jaayega.
+- Left se right merge karna aur `head.next` pehle hi null kar dena. Baaki columns kho jaate hain. Pehle `head.next` ko recursion mein bhejo, phir merge karo.
+- Single column (`head.next == null`) wala base case bhool jaana.
+:::

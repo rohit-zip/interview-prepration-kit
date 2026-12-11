@@ -1857,3 +1857,441 @@ System.out.println(pq);
 @answer 2
 @explain maxFreq = 3 (A aur B dono), countMax = 2. Frame = (3 − 1) · (2 + 1) + 2 = 8, aur max(8, 7 tasks) = 8. Ek schedule: A B C A B idle A B.
 :::
+
+::: drill w-heap-implement-min
+@problem
+Java ki `PriorityQueue` use kiye bina khud ka **min-heap** banao. Heap ko ek `int[]` aur ek `size` variable mein store karo. Teen operations chahiye: `insert(x)`, `peek()` (sabse chhota element, bina hataye) aur `extractMin()` (sabse chhota element hatao aur return karo).
+
+| Operations | Output |
+|---|---|
+| insert 5, 3, 8, 1, 9, 2 → heap array | `[1, 3, 2, 5, 9, 8]` |
+| peek | `1` |
+| extractMin teen baar | `1 2 3` |
+| ab size aur peek | `3`, `5` |
+@hint
+Index `i` ka parent `(i - 1) / 2` hai, children `2i + 1` aur `2i + 2`. Insert ke baad naya element upar chadhao (sift up), extract ke baad last element ko root pe rakh ke neeche utaaro (sift down).
+@solution
+**Insert:** element ko array ke end mein daalo, phir jab tak woh apne parent se chhota hai, swap karke upar le jao. **ExtractMin:** root answer hai. Last element ko root pe copy karo, size ghatao, phir root ko neeche le jao: dono children mein jo **chhota** hai uske saath swap, jab tak parent dono children se chhota na ho jaaye. Trap: sift down mein sirf left child se compare karna. Hamesha dono children mein se smaller chuno, warna heap property toot jaati hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static class MinHeap {
+        private final int[] a;
+        private int size;
+
+        MinHeap(int capacity) { a = new int[capacity]; }
+
+        int size() { return size; }
+
+        void insert(int x) {
+            if (size == a.length) throw new IllegalStateException("heap is full");
+            a[size] = x;
+            int i = size++;
+            while (i > 0 && a[(i - 1) / 2] > a[i]) { // parent bigger: move the new value up
+                swap(i, (i - 1) / 2);
+                i = (i - 1) / 2;
+            }
+        }
+
+        int peek() {
+            if (size == 0) throw new IllegalStateException("heap is empty");
+            return a[0];
+        }
+
+        int extractMin() {
+            int min = peek();
+            a[0] = a[--size]; // last element goes to the root
+            siftDown(0);
+            return min;
+        }
+
+        private void siftDown(int i) {
+            while (true) {
+                int l = 2 * i + 1, r = 2 * i + 2, smallest = i;
+                if (l < size && a[l] < a[smallest]) smallest = l;
+                if (r < size && a[r] < a[smallest]) smallest = r;
+                if (smallest == i) return; // both children are bigger: heap property holds
+                swap(i, smallest);
+                i = smallest;
+            }
+        }
+
+        private void swap(int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+
+        int[] snapshot() { return Arrays.copyOf(a, size); }
+    }
+
+    public static void main(String[] args) {
+        MinHeap h = new MinHeap(10);
+        for (int x : new int[]{5, 3, 8, 1, 9, 2}) h.insert(x);
+        System.out.println("heap array = " + Arrays.toString(h.snapshot()));
+        System.out.println("peek = " + h.peek());
+        System.out.println("extracted: " + h.extractMin() + " " + h.extractMin() + " " + h.extractMin());
+        System.out.println("size = " + h.size() + ", peek = " + h.peek());
+    }
+}
+```
+
+```output
+heap array = [1, 3, 2, 5, 9, 8]
+peek = 1
+extracted: 1 2 3
+size = 3, peek = 5
+```
+
+Time: insert aur extractMin O(log n), kyunki element tree ki height tak hi chalta hai. peek O(1). Space: O(n) array.
+:::
+
+::: drill w-heap-check-array
+@problem
+Ek array diya hai. Batao ki woh ek valid **min-heap** hai ya nahi, yaani har index `i` ki value apne dono children (`2i + 1`, `2i + 2`, agar exist karte hain) se chhoti ya barabar hai.
+
+| Input | Output |
+|---|---|
+| `[1, 3, 2, 5, 9, 8]` | `true` |
+| `[10, 15, 14, 25, 30]` | `true` |
+| `[1, 3, 2, 0]` | `false` (index 3 ka 0 apne parent 3 se chhota hai) |
+@hint
+Sirf un indices ko check karo jinke children hain: `0` se `n/2 - 1` tak.
+@solution
+Har internal node `i` (0 se `n/2 - 1`) ke liye left aur right child se compare karo. Koi bhi child parent se chhota mila toh `false`. Trap: right child ka index `n` se bahar ho sakta hai, uska bounds check bhool jaana `ArrayIndexOutOfBoundsException` deta hai.
+
+```java run
+public class Main {
+    static boolean isMinHeap(int[] a) {
+        int n = a.length;
+        for (int i = 0; i <= n / 2 - 1; i++) {
+            int l = 2 * i + 1, r = 2 * i + 2;
+            if (l < n && a[l] < a[i]) return false;
+            if (r < n && a[r] < a[i]) return false;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isMinHeap(new int[]{1, 3, 2, 5, 9, 8}));
+        System.out.println(isMinHeap(new int[]{10, 15, 14, 25, 30}));
+        System.out.println(isMinHeap(new int[]{1, 3, 2, 0}));
+    }
+}
+```
+
+```output
+true
+true
+false
+```
+
+Time: O(n), har internal node ek baar. Space: O(1).
+:::
+
+::: drill w-heap-min-to-max
+@problem
+Ek array diya hai jo min-heap hai. Use **in place** max-heap mein badlo aur array print karo. (Ye tarika kisi bhi array ko max-heap banata hai, input ka min-heap hona zaroori nahi.)
+
+| Input | Output |
+|---|---|
+| `[1, 3, 2, 5, 9, 8]` | `[9, 5, 8, 1, 3, 2]` |
+| `[2, 4, 3, 7, 5]` | `[7, 5, 3, 4, 2]` |
+@hint
+Bottom-up heapify: last internal node (`n/2 - 1`) se index 0 tak, har node pe max-heap wala sift down chalao.
+@solution
+Leaves already apne aap mein valid heap hain, isliye kaam sirf internal nodes pe hai. Peeche se aage chalo: har node `i` ko uske bade child ke saath swap karte hue neeche bhejo jab tak woh dono children se bada na ho. Jab `i` pe pahunchte ho, uske dono subtrees pehle se max-heap hain, toh ek sift down kaafi hai. Trap: aage se (index 0 se) heapify karna. Tab neeche ke subtrees abhi heap nahi hote aur result galat aata hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void toMaxHeap(int[] a) {
+        for (int i = a.length / 2 - 1; i >= 0; i--) siftDownMax(a, i, a.length);
+    }
+
+    static void siftDownMax(int[] a, int i, int n) {
+        while (true) {
+            int l = 2 * i + 1, r = 2 * i + 2, largest = i;
+            if (l < n && a[l] > a[largest]) largest = l;
+            if (r < n && a[r] > a[largest]) largest = r;
+            if (largest == i) return;
+            int t = a[i]; a[i] = a[largest]; a[largest] = t;
+            i = largest;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {1, 3, 2, 5, 9, 8};
+        toMaxHeap(a);
+        System.out.println(Arrays.toString(a));
+        int[] b = {2, 4, 3, 7, 5};
+        toMaxHeap(b);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```output
+[9, 5, 8, 1, 3, 2]
+[7, 5, 3, 4, 2]
+```
+
+Time: O(n). Haan, n log n nahi: zyaadatar nodes neeche hain aur unka sift down chhota hota hai, total kaam n ke order ka aata hai. Space: O(1).
+:::
+
+::: drill w-heap-sort
+@problem
+Ek integer array ko **heap sort** se ascending order mein sort karo, in place (koi extra array nahi).
+
+| Input | Output |
+|---|---|
+| `[4, 10, 3, 5, 1]` | `[1, 3, 4, 5, 10]` |
+| `[5, -2, 5, 0]` | `[-2, 0, 5, 5]` |
+@hint
+Pehle poore array ko **max**-heap banao. Phir root (sabse bada) ko last position pe swap karo aur bache hue hisse ko heapify karo.
+@solution
+Do phase. (1) Bottom-up heapify se max-heap banao. (2) `end = n - 1` se `1` tak: `a[0]` (current max) ko `a[end]` se swap karo, ab woh apni final jagah pe hai. Heap ka size `end` maan ke root ko sift down karo. Trap: sift down mein heap size `n` hi pass karte rehna. Tab sorted hissa phir se heap mein ghus jaata hai. Ascending sort ke liye **max**-heap chahiye, min-heap nahi.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void heapSort(int[] a) {
+        int n = a.length;
+        for (int i = n / 2 - 1; i >= 0; i--) siftDown(a, i, n);
+        for (int end = n - 1; end > 0; end--) {
+            int t = a[0]; a[0] = a[end]; a[end] = t; // max goes to its final place
+            siftDown(a, 0, end);                     // heap is now a[0 .. end-1]
+        }
+    }
+
+    static void siftDown(int[] a, int i, int n) {
+        while (true) {
+            int l = 2 * i + 1, r = 2 * i + 2, largest = i;
+            if (l < n && a[l] > a[largest]) largest = l;
+            if (r < n && a[r] > a[largest]) largest = r;
+            if (largest == i) return;
+            int t = a[i]; a[i] = a[largest]; a[largest] = t;
+            i = largest;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {4, 10, 3, 5, 1};
+        heapSort(a);
+        System.out.println(Arrays.toString(a));
+        int[] b = {5, -2, 5, 0};
+        heapSort(b);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```output
+[1, 3, 4, 5, 10]
+[-2, 0, 5, 5]
+```
+
+Time: O(n log n) har case mein. Space: O(1). Heap sort stable nahi hai.
+:::
+
+::: drill w-heap-k-largest
+@problem
+Ek array aur `k` diya hai. Array ke `k` sabse bade elements **descending order** mein return karo. Duplicates alag-alag gine jaate hain.
+
+| Input | Output |
+|---|---|
+| `[3, 1, 9, 7, 5, 9, 2]`, k = 3 | `[9, 9, 7]` |
+| `[10, 4]`, k = 1 | `[10]` |
+| `[5, 5, 5, 1]`, k = 2 | `[5, 5]` |
+@hint
+Size `k` ka **min**-heap rakho. Heap ka top "abhi tak ke k bado mein sabse chhota" hai.
+@solution
+Har element heap mein daalo. Size `k` se zyada hua toh top (sabse chhota) nikaal do. End mein heap mein exactly k sabse bade bache. Unhe poll karo (ascending aayenge) aur list ko reverse karo. Trap: max-heap mein saare n elements daal ke k baar poll karna bhi chalta hai, par woh O(n) space aur O(n + k log n) hai. Size-k min-heap O(k) space mein kaam karta hai, jo stream ke liye zaroori hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> kLargest(int[] nums, int k) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>(); // min-heap
+        for (int x : nums) {
+            pq.offer(x);
+            if (pq.size() > k) pq.poll(); // drop the smallest of the k + 1
+        }
+        List<Integer> res = new ArrayList<>();
+        while (!pq.isEmpty()) res.add(pq.poll());
+        Collections.reverse(res);
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(kLargest(new int[]{3, 1, 9, 7, 5, 9, 2}, 3));
+        System.out.println(kLargest(new int[]{10, 4}, 1));
+        System.out.println(kLargest(new int[]{5, 5, 5, 1}, 2));
+    }
+}
+```
+
+```output
+[9, 9, 7]
+[10]
+[5, 5]
+```
+
+Time: O(n log k). Space: O(k).
+:::
+
+::: tutorial c-merge-k-sorted-arrays
+#### Problem (apne words mein)
+K arrays diye hain, har ek ascending order mein sorted hai (lengths alag ho sakti hain, koi array khaali bhi ho sakta hai). Saare elements ko milake ek sorted array banao.
+
+Example: `[[1, 4, 9], [2, 3, 8], [0, 10]]` → `[0, 1, 2, 3, 4, 8, 9, 10]`.
+
+#### Brute force
+- Saare elements ek list mein daalo aur sort karo: O(N log N), jahan N = total elements. Sorted hone ki jaankari waste ho gayi.
+- Arrays ko ek-ek karke merge karo (pehle do, phir result + teesra...): har merge mein poora result dobara copy hota hai, O(N · k).
+
+#### Optimal intuition
+Pattern: **K-way merge with a min-heap**. Do sorted arrays merge karte waqt hum dono ke "front" compare karte hain. K arrays ke liye K fronts hain, aur unmein se minimum chahiye har step pe. "K cheezon mein se baar-baar minimum" = min-heap of size K.
+
+Heap mein `{value, row, col}` rakho. Shuru mein har non-empty array ka pehla element daalo. Har step: heap se minimum nikaalo, output mein daalo, aur **usi row** ka agla element (`col + 1`) heap mein daalo agar hai. Heap kabhi K se bada nahi hota.
+
+#### Dry run
+`[[1, 4, 9], [2, 3, 8], [0, 10]]`, heap entries ko value (row) likha hai.
+
+| Step | Pop | Push (same row ka next) | Heap ke baad | Output |
+|---|---|---|---|---|
+| start | | 1 (r0), 2 (r1), 0 (r2) | {0, 1, 2} | [] |
+| 1 | 0 (r2) | 10 (r2) | {1, 2, 10} | [0] |
+| 2 | 1 (r0) | 4 (r0) | {2, 4, 10} | [0, 1] |
+| 3 | 2 (r1) | 3 (r1) | {3, 4, 10} | [0, 1, 2] |
+| 4 | 3 (r1) | 8 (r1) | {4, 8, 10} | [.., 3] |
+| 5 | 4 (r0) | 9 (r0) | {8, 9, 10} | [.., 4] |
+| 6 | 8 (r1) | row 1 khatam | {9, 10} | [.., 8] |
+| 7 | 9 (r0) | row 0 khatam | {10} | [.., 9] |
+| 8 | 10 (r2) | row 2 khatam | {} | [.., 10] |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] mergeKSorted(int[][] arrays) {
+        // heap entry: {value, row, col}, smallest value on top
+        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) -> Integer.compare(x[0], y[0]));
+        int total = 0;
+        for (int r = 0; r < arrays.length; r++) {
+            total += arrays[r].length;
+            if (arrays[r].length > 0) pq.offer(new int[]{arrays[r][0], r, 0});
+        }
+        int[] out = new int[total];
+        int k = 0;
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            out[k++] = top[0];
+            int r = top[1], c = top[2] + 1;
+            if (c < arrays[r].length) pq.offer(new int[]{arrays[r][c], r, c}); // next from the same row
+        }
+        return out;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(mergeKSorted(new int[][]{{1, 4, 9}, {2, 3, 8}, {0, 10}})));
+        System.out.println(Arrays.toString(mergeKSorted(new int[][]{{5}, {}, {1, 5}})));
+    }
+}
+```
+
+```output
+[0, 1, 2, 3, 4, 8, 9, 10]
+[1, 5, 5]
+```
+
+#### Complexity
+Time: O(N log k), har element ek baar heap mein jaata aur nikalta hai, heap ka size max k. Space: O(k) heap ke liye (output array alag).
+
+#### Common mistakes
+- Saare N elements ek saath heap mein daal dena. Kaam karega, par woh O(N log N) aur O(N) space hai, yaani sort hi kar diya.
+- Pop ke baad "kisi bhi" row se next daal dena. Next element **usi row** se aana chahiye jahan se pop hua, isliye row aur col heap entry mein rakhne padte hain.
+- Khaali arrays ka check bhoolna: `arrays[r][0]` pe exception.
+- Comparator mein `x[0] - y[0]` likhna. Bade positive aur negative values pe overflow ho sakta hai, `Integer.compare` safe hai.
+:::
+
+::: tutorial c-max-sum-combinations
+#### Problem (apne words mein)
+Do arrays `A` aur `B` diye hain, dono size n ke. Har pair `(i, j)` ka sum `A[i] + B[j]` banta hai (kul n² pairs). Inmein se **K sabse bade sums** descending order mein return karo. Alag `(i, j)` pairs alag gine jaate hain, chahe sum same ho.
+
+Example: `A = [1, 4, 2, 3]`, `B = [2, 5, 1, 6]`, K = 4 → `[10, 9, 9, 8]` (4+6, 4+5, 3+6, 3+5).
+
+#### Brute force
+Saare n² sums ek list mein banao, descending sort karo, pehle K lo. Time O(n² log n), space O(n²). n = 10⁵ pe n² = 10¹⁰, bilkul nahi chalega.
+
+#### Optimal intuition
+Pattern: **max-heap on a sorted grid + visited set**. Dono arrays descending sort karo. Ab sum ko ek grid ki tarah socho: `sum(i, j) = A[i] + B[j]`. Har row aur har column mein values aage badhne pe chhoti hoti hain. Sabse bada sum pakka `(0, 0)` hai.
+
+Agar `(i, j)` answer mein liya, toh agle candidates sirf uske "neeche" `(i + 1, j)` aur "right" `(i, j + 1)` hain. Isliye: max-heap mein `(0, 0)` se shuru karo, K baar pop karo, har pop pe do neighbours push karo. Ek hi pair do raaste se aa sakta hai (`(1, 1)` ko `(0, 1)` aur `(1, 0)` dono push karenge), isliye **visited set** zaroori hai.
+
+Ties: same sum pe pehle chhota `i`, phir chhota `j` pop hoga (comparator mein likha hai), taaki dry run fix rahe.
+
+#### Dry run
+Sorted: `A = [4, 3, 2, 1]`, `B = [6, 5, 2, 1]`, K = 4.
+
+| Step | Pop (sum, i, j) | Push | Heap ke baad | Answer |
+|---|---|---|---|---|
+| start | | (10, 0, 0) | {10} | [] |
+| 1 | (10, 0, 0) | (9, 1, 0), (9, 0, 1) | {9, 9} | [10] |
+| 2 | (9, 0, 1) | (8, 1, 1), (6, 0, 2) | {9, 8, 6} | [10, 9] |
+| 3 | (9, 1, 0) | (8, 2, 0); (1, 1) already visited | {8, 8, 6} | [10, 9, 9] |
+| 4 | (8, 1, 1) | K poore | | [10, 9, 9, 8] |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> maxSumCombinations(int[] a, int[] b, int k) {
+        int n = a.length;
+        Integer[] A = Arrays.stream(a).boxed().toArray(Integer[]::new);
+        Integer[] B = Arrays.stream(b).boxed().toArray(Integer[]::new);
+        Arrays.sort(A, Collections.reverseOrder());
+        Arrays.sort(B, Collections.reverseOrder());
+
+        // entry: {sum, i, j}; bigger sum first, ties by smaller i, then smaller j
+        PriorityQueue<int[]> pq = new PriorityQueue<>((x, y) ->
+            x[0] != y[0] ? Integer.compare(y[0], x[0]) : x[1] != y[1] ? Integer.compare(x[1], y[1]) : Integer.compare(x[2], y[2]));
+        Set<Long> seen = new HashSet<>();
+        pq.offer(new int[]{A[0] + B[0], 0, 0});
+        seen.add(0L);
+
+        List<Integer> res = new ArrayList<>();
+        while (res.size() < k && !pq.isEmpty()) {
+            int[] top = pq.poll();
+            res.add(top[0]);
+            int i = top[1], j = top[2];
+            if (i + 1 < n && seen.add((long) (i + 1) * n + j)) pq.offer(new int[]{A[i + 1] + B[j], i + 1, j});
+            if (j + 1 < n && seen.add((long) i * n + j + 1)) pq.offer(new int[]{A[i] + B[j + 1], i, j + 1});
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(maxSumCombinations(new int[]{1, 4, 2, 3}, new int[]{2, 5, 1, 6}, 4));
+        System.out.println(maxSumCombinations(new int[]{3, 2}, new int[]{1, 4}, 2));
+    }
+}
+```
+
+```output
+[10, 9, 9, 8]
+[7, 6]
+```
+
+#### Complexity
+Time: O(n log n + K log K), sort ke baad K pops, har pop pe max 2 push, heap ka size O(K). Space: O(K) heap + visited set (plus sorted copies).
+
+#### Common mistakes
+- Visited set bhoolna. `(1, 1)` do baar heap mein aayega aur answer mein duplicate sum aa jaayega.
+- Pair ko key banate waqt `i * n + j` ko `int` mein rakhna. n = 10⁵ pe overflow, `long` use karo.
+- Arrays sort karna bhool jaana. Tab `(0, 0)` sabse bada nahi rehta aur neighbour wala logic toot jaata hai.
+- Sirf ek direction push karna (sirf `(i + 1, j)`). Tab `(0, 1)` jaise candidates kabhi heap mein aate hi nahi.
+:::

@@ -901,3 +901,326 @@ System.out.println(a == b);
 @answer 2
 @explain Jab lo aur hi dono ~10^9 ke paas hon toh `lo + hi` `Integer.MAX_VALUE` cross kar jaata hai. `hi - lo` kabhi overflow nahi karta, isliye `lo + (hi - lo) / 2` safe hai.
 :::
+
+::: drill w-java-stringbuilder-reverse
+@problem
+Ek string `s` ko reverse karke return karo, do tareekon se: (1) `StringBuilder.reverse()` se, (2) khud loop likh ke, `StringBuilder` mein end se characters append karke. Dono ka answer same hona chahiye. Output mein string ko `[ ]` mein print karo taaki empty string bhi dikhe.
+
+| Input | Output |
+|---|---|
+| "hello" | [olleh] [olleh] |
+| "Java DSA" | [ASD avaJ] [ASD avaJ] |
+| "" | [] [] |
+@hint
+Java mein `String` immutable hai. Loop mein `res = res + ch` mat karo, `StringBuilder` lo.
+@solution
+`new StringBuilder(s).reverse().toString()` ek line ka kaam hai. Manual version mein `i = s.length() - 1` se 0 tak `sb.append(s.charAt(i))`. Ye drill asli mein yeh sikhata hai ki **String immutable hai**: loop mein `res += ch` har baar naya String object banata hai aur poora purana content copy karta hai, toh n characters ke liye O(n²) ho jaata hai. `StringBuilder` andar ek resizable char array rakhta hai, toh append amortized O(1) hai. Interview mein string banana ho toh hamesha StringBuilder.
+
+```java run
+public class Main {
+    static String reverseBuiltIn(String s) {
+        return new StringBuilder(s).reverse().toString();
+    }
+
+    static String reverseManual(String s) {
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = s.length() - 1; i >= 0; i--) {
+            sb.append(s.charAt(i)); // amortized O(1), unlike String concatenation
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        for (String s : new String[]{"hello", "Java DSA", ""}) {
+            System.out.println("[" + reverseBuiltIn(s) + "] [" + reverseManual(s) + "]");
+        }
+    }
+}
+```
+
+```output
+[olleh] [olleh]
+[ASD avaJ] [ASD avaJ]
+[] []
+```
+
+Time: O(n) dono tareekon mein. Space: O(n) — naya builder/string.
+:::
+
+::: drill w-java-sort-desc
+@problem
+Ek `int[]` ko **descending order** mein sort karke naya `int[]` return karo. Values poori `int` range mein ho sakti hain, `Integer.MIN_VALUE` aur `Integer.MAX_VALUE` bhi.
+
+| Input | Output |
+|---|---|
+| [5, 2, 9, 1] | [9, 5, 2, 1] |
+| [3, -1, 3] | [3, 3, -1] |
+| [2147483647, -2147483648, 0] | [2147483647, 0, -2147483648] |
+@hint
+`Arrays.sort(int[])` Comparator nahi leta. Comparator sirf objects (`Integer[]`) pe chalta hai.
+@solution
+Do raaste: (1) `int[]` ko `Integer[]` mein box karo, `Arrays.sort(boxed, Collections.reverseOrder())`, phir wapas `int[]`. (2) Primitive array ko ascending sort karo aur phir two pointers se reverse kar do. Ye bina boxing ke hai, isliye fast hai. Trap: comparator `(a, b) -> b - a` likhna. `b - a` overflow kar sakta hai (jaise `2147483647 - (-2147483648)`), aur tab order ulta-pulta ho jaata hai. Hamesha `Integer.compare(b, a)` ya `Collections.reverseOrder()` use karo.
+
+```java run
+import java.util.Arrays;
+import java.util.Collections;
+
+public class Main {
+    // Way 1: box, sort with a comparator, unbox
+    static int[] sortDescBoxed(int[] a) {
+        Integer[] boxed = Arrays.stream(a).boxed().toArray(Integer[]::new);
+        Arrays.sort(boxed, Collections.reverseOrder()); // never (x, y) -> y - x: it can overflow
+        return Arrays.stream(boxed).mapToInt(Integer::intValue).toArray();
+    }
+
+    // Way 2: sort primitives ascending, then reverse in place (no boxing)
+    static int[] sortDescPrimitive(int[] a) {
+        int[] r = a.clone();
+        Arrays.sort(r);
+        for (int i = 0, j = r.length - 1; i < j; i++, j--) {
+            int t = r[i]; r[i] = r[j]; r[j] = t;
+        }
+        return r;
+    }
+
+    public static void main(String[] args) {
+        int[][] tests = {{5, 2, 9, 1}, {3, -1, 3}, {Integer.MAX_VALUE, Integer.MIN_VALUE, 0}};
+        for (int[] t : tests) {
+            System.out.println(Arrays.toString(sortDescBoxed(t)) + " " + Arrays.toString(sortDescPrimitive(t)));
+        }
+    }
+}
+```
+
+```output
+[9, 5, 2, 1] [9, 5, 2, 1]
+[3, 3, -1] [3, 3, -1]
+[2147483647, 0, -2147483648] [2147483647, 0, -2147483648]
+```
+
+Time: O(n log n). Space: O(n) — boxed array / copy.
+:::
+
+::: drill w-java-sort-pairs
+@problem
+Pairs ka ek `int[][]` diya hai (har pair `[first, second]`). Do order mein sort karke print karo:
+- **Order A**: `first` ascending, tie ho toh `second` ascending.
+- **Order B**: `first` ascending, tie ho toh `second` **descending**.
+
+| Input | Order A | Order B |
+|---|---|---|
+| [[3,1],[1,2],[3,0],[1,1]] | [[1,1],[1,2],[3,0],[3,1]] | [[1,2],[1,1],[3,1],[3,0]] |
+| [[2,5],[2,5],[0,9]] | [[0,9],[2,5],[2,5]] | [[0,9],[2,5],[2,5]] |
+@hint
+`Arrays.sort(pairs, comparator)` chalega, kyunki `int[]` khud ek object hai. Comparator mein pehle `first` compare karo, equal ho tabhi `second`.
+@solution
+Intervals, events, (value, index) pairs: DSA mein ye bahut aata hai. Comparator do style mein likh sakte ho: lambda `(a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1])`, ya chained `Comparator.comparingInt((int[] p) -> p[0]).thenComparingInt(p -> p[1])`. Descending ke liye arguments ulte karo: `Integer.compare(b[1], a[1])`. Trap: `a[0] - b[0]` likhna (bade numbers pe overflow). Aur chained version mein pehle lambda ka type `(int[] p)` likhna padta hai, warna Java type infer nahi kar paata.
+
+```java run
+import java.util.Arrays;
+import java.util.Comparator;
+
+public class Main {
+    static int[][] orderA(int[][] pairs) {
+        int[][] p = pairs.clone();
+        Arrays.sort(p, Comparator.comparingInt((int[] x) -> x[0]).thenComparingInt(x -> x[1]));
+        return p;
+    }
+
+    static int[][] orderB(int[][] pairs) {
+        int[][] p = pairs.clone();
+        Arrays.sort(p, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
+        return p;
+    }
+
+    public static void main(String[] args) {
+        int[][][] tests = {{{3, 1}, {1, 2}, {3, 0}, {1, 1}}, {{2, 5}, {2, 5}, {0, 9}}};
+        for (int[][] t : tests) {
+            System.out.println(Arrays.deepToString(orderA(t)));
+            System.out.println(Arrays.deepToString(orderB(t)));
+        }
+    }
+}
+```
+
+```output
+[[1, 1], [1, 2], [3, 0], [3, 1]]
+[[1, 2], [1, 1], [3, 1], [3, 0]]
+[[0, 9], [2, 5], [2, 5]]
+[[0, 9], [2, 5], [2, 5]]
+```
+
+Time: O(n log n). Space: O(n) — copy of the outer array (inner pairs shared).
+:::
+
+::: drill w-java-word-count
+@problem
+Ek sentence diya hai (lowercase words, beech mein ek ya zyada spaces, shuru/end mein bhi spaces ho sakte hain). Har word ka count nikaalo aur words ke **alphabetical order** mein print karo. Saath mein sabse zyada aane wala word bhi batao (tie ho toh alphabetically chhota).
+
+| Input | Output |
+|---|---|
+| "the cat and the hat" | {and=1, cat=1, hat=1, the=2} top=the |
+| "a a a b" | {a=3, b=1} top=a |
+| "  to be  or not to be " | {be=2, not=1, or=1, to=2} top=be |
+@hint
+`s.trim().split("\\s+")` extra spaces sambhal leta hai. Count ke liye `map.merge(word, 1, Integer::sum)`.
+@solution
+`merge(key, 1, Integer::sum)` ka matlab: key nahi hai toh 1 daalo, hai toh purani value + 1. Ye `getOrDefault` wale pattern ka chhota version hai. Sorted print ke liye seedha `TreeMap` use karo (keys sorted rehti hain). Top word ke liye entries pe loop karo, aur TreeMap mein keys already sorted hain, toh strictly bada count milne pe hi update karne se tie mein alphabetically chhota word apne aap bach jaata hai. Trap: `split(" ")`. Multiple spaces pe ye empty strings deta hai, aur `""` bhi ek "word" gina jaayega.
+
+```java run
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    static void wordCount(String s) {
+        Map<String, Integer> cnt = new TreeMap<>(); // keys stay sorted
+        for (String w : s.trim().split("\\s+")) {   // "\\s+" handles runs of spaces
+            cnt.merge(w, 1, Integer::sum);
+        }
+        String top = null;
+        int best = 0;
+        for (Map.Entry<String, Integer> e : cnt.entrySet()) {
+            if (e.getValue() > best) {              // strict >: on a tie the earlier (smaller) word stays
+                best = e.getValue();
+                top = e.getKey();
+            }
+        }
+        System.out.println(cnt + " top=" + top);
+    }
+
+    public static void main(String[] args) {
+        wordCount("the cat and the hat");
+        wordCount("a a a b");
+        wordCount("  to be  or not to be ");
+    }
+}
+```
+
+```output
+{and=1, cat=1, hat=1, the=2} top=the
+{a=3, b=1} top=a
+{be=2, not=1, or=1, to=2} top=be
+```
+
+Time: O(W log W), W = words (TreeMap insert O(log W)). Space: O(W).
+:::
+
+::: drill w-java-deque
+@problem
+Ek int array diya hai. `ArrayDeque` ko do tarah use karo:
+1. **Stack** (LIFO): saare elements push karo, phir pop karte jao jab tak khaali na ho. Pop ka order print karo.
+2. **Queue** (FIFO): saare elements offer karo, phir poll karte jao. Poll ka order print karo.
+
+| Input | Output |
+|---|---|
+| [1, 2, 3, 4] | stack: [4, 3, 2, 1] queue: [1, 2, 3, 4] |
+| [5, 9] | stack: [9, 5] queue: [5, 9] |
+| [] | stack: [] queue: [] |
+@hint
+Stack ke liye `push` / `pop` / `peek`, queue ke liye `offer` / `poll` / `peek`. Dono ek hi class ke methods hain.
+@solution
+`ArrayDeque` dono ends pe O(1) add/remove deta hai. **Stack**: `push(x)` = addFirst, `pop()` = removeFirst, toh jo last mein gaya woh pehle nikla. **Queue**: `offer(x)` = addLast, `poll()` = removeFirst, toh jo pehle gaya woh pehle nikla. Java ki purani `Stack` class synchronized aur legacy hai, aur `LinkedList` ka har node alag object hai. Interview mein `Deque<Integer> st = new ArrayDeque<>()` hi likho. Traps: ek hi deque pe `push` aur `offer` mix karna (dono alag ends pe daalte hain), aur khaali deque pe `pop()` (exception) vs `poll()` (null) ka fark bhoolna. ArrayDeque mein `null` daal bhi nahi sakte.
+
+```java run
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+public class Main {
+    static List<Integer> asStack(int[] arr) {
+        Deque<Integer> st = new ArrayDeque<>();
+        for (int x : arr) st.push(x);           // addFirst
+        List<Integer> out = new ArrayList<>();
+        while (!st.isEmpty()) out.add(st.pop()); // removeFirst: last in, first out
+        return out;
+    }
+
+    static List<Integer> asQueue(int[] arr) {
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int x : arr) q.offer(x);            // addLast
+        List<Integer> out = new ArrayList<>();
+        while (!q.isEmpty()) out.add(q.poll());  // removeFirst: first in, first out
+        return out;
+    }
+
+    public static void main(String[] args) {
+        int[][] tests = {{1, 2, 3, 4}, {5, 9}, {}};
+        for (int[] t : tests) {
+            System.out.println("stack: " + asStack(t) + " queue: " + asQueue(t));
+        }
+    }
+}
+```
+
+```output
+stack: [4, 3, 2, 1] queue: [1, 2, 3, 4]
+stack: [9, 5] queue: [5, 9]
+stack: [] queue: []
+```
+
+Time: O(n) — har operation O(1). Space: O(n).
+:::
+
+::: drill w-java-convert-collections
+@problem
+Ek `int[]` diya hai. Teen helper methods likho aur unhe chain karo:
+1. `int[]` → `Integer[]`
+2. `Integer[]` → `List<Integer>` (aisi list jisme baad mein add/sort kar sako)
+3. List ko descending sort karo, phir `List<Integer>` → `int[]`
+
+Har step ka result print karo. Saath mein dikhao ki `Arrays.asList(intArray)` ka size kya aata hai.
+
+| Input | Output |
+|---|---|
+| [3, 1, 2] | [3, 1, 2] → [3, 1, 2] → [3, 2, 1], asList size = 1 |
+| [] | [] → [] → [], asList size = 1 |
+@hint
+Streams: `Arrays.stream(a).boxed()` box karta hai, `list.stream().mapToInt(Integer::intValue)` unbox karta hai.
+@solution
+Java generics primitives ke saath kaam nahi karte (`List<int>` nahi hota), isliye ye conversions DSA code mein baar-baar aate hain. `Arrays.stream(a).boxed().toArray(Integer[]::new)` box karta hai. `new ArrayList<>(Arrays.asList(boxed))` ek modifiable list deta hai. Sirf `Arrays.asList(boxed)` fixed-size hota hai, us pe `add` karoge toh `UnsupportedOperationException`. Wapas: `list.stream().mapToInt(Integer::intValue).toArray()`. Bada trap: `Arrays.asList(intArray)` ek `List<int[]>` banata hai jisme **ek hi element** hai (poora array), isliye uska size hamesha 1 aata hai.
+
+```java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    static Integer[] toBoxed(int[] a) {
+        return Arrays.stream(a).boxed().toArray(Integer[]::new);
+    }
+
+    static List<Integer> toList(Integer[] boxed) {
+        return new ArrayList<>(Arrays.asList(boxed)); // modifiable copy; plain asList is fixed-size
+    }
+
+    static int[] toIntArray(List<Integer> list) {
+        return list.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    public static void main(String[] args) {
+        int[][] tests = {{3, 1, 2}, {}};
+        for (int[] a : tests) {
+            Integer[] boxed = toBoxed(a);
+            List<Integer> list = toList(boxed);
+            System.out.println(Arrays.toString(boxed) + " -> " + list);
+            list.sort(Collections.reverseOrder());
+            System.out.println(Arrays.toString(toIntArray(list)));
+            System.out.println("Arrays.asList(int[]) size = " + Arrays.asList(a).size()); // a List<int[]> with one element
+        }
+    }
+}
+```
+
+```output
+[3, 1, 2] -> [3, 1, 2]
+[3, 2, 1]
+Arrays.asList(int[]) size = 1
+[] -> []
+[]
+Arrays.asList(int[]) size = 1
+```
+
+Time: O(n) har conversion, sort O(n log n). Space: O(n).
+:::

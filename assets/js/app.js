@@ -140,6 +140,7 @@
   const CALLOUT_TITLES = { tip: 'Tip', note: 'Note', warn: 'Watch out', interview: 'Interview angle' };
   const FIELD_KEYS = {
     practice: ['hint', 'approach'],
+    drill: ['problem', 'hint', 'solution'],
     quiz: ['q', 'options', 'answer', 'explain'],
     card: ['q', 'a'],
     sql: ['schema', 'prompt', 'hint', 'solution', 'ordered', 'title'],
@@ -163,7 +164,7 @@
 
   function parseTopic(text, topicId) {
     const lines = text.replace(/\r\n/g, '\n').split('\n');
-    const out = { title: null, body: '', callouts: [], tutorials: {}, practice: {}, quizzes: [], cards: [], sql: {} };
+    const out = { title: null, body: '', callouts: [], tutorials: {}, practice: {}, drills: {}, quizzes: [], cards: [], sql: {} };
     const body = [];
     let fence = null, cur = null;
     const finish = b => {
@@ -172,6 +173,7 @@
       switch (b.type) {
         case 'tutorial': if (b.id) out.tutorials[b.id] = textBody; break;
         case 'practice': if (b.id) out.practice[b.id] = f; break;
+        case 'drill': if (b.id) out.drills[b.id] = f; break;
         case 'sql': if (b.id) out.sql[b.id] = f; break;
         case 'quiz': {
           const opts = (f.options || '').split('\n').filter(l => /^\s*[-*]\s+/.test(l)).map(l => l.replace(/^\s*[-*]\s+/, ''));
@@ -240,6 +242,10 @@
         box.textContent = 'Diagram load ho raha hai…';
         code.parentElement.replaceWith(box);
         return;
+      }
+      if (lang === 'output' || lang === 'input') {
+        code.parentElement.classList.add('io-block');
+        code.parentElement.dataset.label = lang === 'output' ? 'Output' : 'Input (stdin)';
       }
       if (window.hljs && lang && window.hljs.getLanguage(lang)) {
         try { window.hljs.highlightElement(code); } catch (e) { /* ignore */ }
@@ -550,7 +556,19 @@
     ${RATE_OPTS.map(([v, t, s, c]) => `<button class="opt" data-pop="${v}"><span class="o-dot" style="background:${c}"></span>
       <span><div class="o-title">${t}</div><div class="o-sub">${s} · review in ${FIRST_GAP[v]} days</div></span></button>`).join('')}`;
 
+  // Warm-up drills are quick checks: one click marks them done, and they stay out of the revision queue.
+  function toggleDrill(id, after) {
+    if (isSolved(id)) { unmarkSolved(id); toast('Marked as not done'); }
+    else {
+      const e = qState(id);
+      e.s = 'solved'; e.at = today(); delete e.rating;
+      if (e.timer) stopTimer(id);
+      bump(); save(); toast('Drill done');
+    }
+    after && after();
+  }
   function askSolve(anchor, id, after) {
+    if (QS[id]?.q.kind === 'drill') return toggleDrill(id, after);
     if (!isSolved(id)) return askRating(anchor, id, after);
     const e = S.q[id];
     const r = S.rev[id];
@@ -712,6 +730,7 @@
       </div></div>`;
   }
   function revInfo(id) {
+    if (QS[id]?.q.kind === 'drill') return isSolved(id) ? `Done ${fmtDate(S.q[id].at)} · drills skip the revision queue` : 'Not done yet.';
     if (!isSolved(id)) return 'Not solved yet.';
     const e = S.q[id], r = S.rev[id];
     return `Solved ${fmtDate(e.at)} · ${RATING_LABEL[e.rating] || ''}${r ? `<br>Next review <b>${fmtDate(r.due)}</b> (every ${r.interval} days)` : ''}`;
@@ -727,7 +746,11 @@
     let html = '';
     if (c.recapReveal) html += `<div class="notice info" data-reveal-box="${esc(id)}">${icon('info')}<div class="n-body">Pehle 2–3 minute mein pattern pehchano, phir check karo. <button class="link-btn" data-action="reveal" data-id="${esc(id)}">Reveal pattern and topic</button></div></div>`;
     else if (c.tutorial && q.pattern) html += `<div class="q-pattern">Pattern: <b>${esc(q.pattern)}</b></div>`;
-    if (c.tutorial) html += '<div class="prose" data-md="tutorial"></div>';
+    if (c.drill) {
+      html += `<div class="prose drill-problem" data-md="problem"></div>
+        <details class="disclosure"><summary>${icon('chevron', 'sm')} Hint <span class="d-sub">— a small nudge</span></summary><div class="prose" data-md="hint"></div></details>
+        <details class="disclosure"><summary>${icon('chevron', 'sm')} Solution <span class="d-sub">— approach, runnable Java, output</span></summary><div class="prose" data-md="solution"></div></details>`;
+    } else if (c.tutorial) html += '<div class="prose" data-md="tutorial"></div>';
     else if (c.sql) html += '<div data-sqlex></div>';
     else if (c.practice) {
       html += `<details class="disclosure"><summary>${icon('chevron', 'sm')} Hint <span class="d-sub">— a small nudge</span></summary><div class="prose" data-md="hint"></div></details>
@@ -738,6 +761,11 @@
     html += trackerHTML(id);
     body.innerHTML = html;
     if (c.tutorial) renderMd($('[data-md="tutorial"]', body), c.tutorial);
+    if (c.drill) {
+      renderMd($('[data-md="problem"]', body), c.drill.problem || '');
+      renderMd($('[data-md="hint"]', body), c.drill.hint || '_No hint._');
+      renderMd($('[data-md="solution"]', body), c.drill.solution || '');
+    }
     if (c.practice) {
       renderMd($('[data-md="hint"]', body), c.practice.hint || '_No hint._');
       const ap = $('[data-md="approach"]', body);
@@ -1041,7 +1069,7 @@
     let title, meta, href, cta;
     if (n.q) {
       title = n.q.name;
-      meta = [esc(n.topic.title), n.q.diff ? `<span class="diff ${n.q.diff}">${DIFF[n.q.diff]}</span>` : '', n.q.kind === 'tutorial' ? 'Tutorial question' : 'Practice'].filter(Boolean).join('<span class="faint">·</span>');
+      meta = [esc(n.topic.title), n.q.diff ? `<span class="diff ${n.q.diff}">${DIFF[n.q.diff]}</span>` : '', n.q.kind === 'tutorial' ? 'Tutorial question' : n.q.kind === 'drill' ? 'Warm-up drill' : 'Practice'].filter(Boolean).join('<span class="faint">·</span>');
       href = `#/topic/${n.topic.id}?q=${encodeURIComponent(n.q.id)}`;
       cta = 'Open question';
     } else {
@@ -1231,8 +1259,9 @@
     pageQ = {};
     qFilter = 'all';
     const qs = t.questions || [];
+    const drills = qs.filter(q => q.kind === 'drill');
     const tuts = qs.filter(q => q.kind === 'tutorial');
-    const rest = qs.filter(q => q.kind !== 'tutorial');
+    const rest = qs.filter(q => q.kind !== 'tutorial' && q.kind !== 'drill');
     const prev = prevTopic(t);
     const pending = pendingCount(prev);
     const ack = S.topics[t.id]?.ack;
@@ -1247,13 +1276,14 @@
     if (qs.length) {
       metaBits.push(plural(qs.length, isSql && !isLc50 ? 'exercise' : 'question'));
       if (s.core) metaBits.push(`${s.core} core`);
+      if (drills.length) metaBits.push(plural(drills.length, 'warm-up drill'));
       if (tuts.length) metaBits.push(`${tuts.length} with full walkthroughs`);
     }
     if (parsed && parsed.body) metaBits.push(`about ${Math.max(1, Math.round(parsed.body.split(/\s+/).length / 200))} min read`);
     if (parsed && parsed.cards.length) metaBits.push(plural(parsed.cards.length, 'flashcard'));
 
     let html = `<div class="page-head">
-        <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${t.type === 'design' ? 'Design problem' : `Topic ${t.n} of ${real.length}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
+        <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${t.type === 'design' ? 'Design problem' : t.n === 0 ? 'Start here' : `Topic ${t.n} of ${Math.max(...real.map(x => x.n || 0))}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
         <h1>${esc(parsed?.title || t.title)}</h1>
         ${metaBits.length ? `<p class="lede">${metaBits.join(' · ')}</p>` : ''}
         ${s.isQ ? `<div class="head-progress" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>` : ''}
@@ -1270,6 +1300,7 @@
     // Section tabs
     const tabs = [];
     if (parsed && parsed.body) tabs.push(['learn', 'Concept', '']);
+    if (drills.length) tabs.push(['drills', 'Warm-up', drills.length]);
     if (tuts.length) tabs.push(['tutorials', 'Tutorial questions', tuts.length]);
     if (rest.length) tabs.push(['practice', isSql && !isLc50 ? 'Exercises' : 'Practice', rest.length]);
     if (parsed && parsed.quizzes.length) tabs.push(['quiz', 'Quiz', parsed.quizzes.length]);
@@ -1283,6 +1314,13 @@
       html += `<div class="card"><h3>This chapter arrives in a later build</h3>
         <p class="muted" style="margin:8px 0 0">Content roadmap order mein add ho raha hai, tumhari speed se thoda aage. Tab tak is track ke ready chapters padho, kisi aur track pe switch karo, ya <a href="#/revision">revision queue</a> clear karo.</p>
         ${nxt ? `<p class="small muted" style="margin:12px 0 0">Next in this track: <a href="#/topic/${nxt.id}">${esc(nxt.title)}</a></p>` : ''}</div>`;
+    }
+    if (drills.length) {
+      const groups = [...new Set(drills.map(q => q.group || ''))];
+      const list = qs2 => `<div class="q-list">${qs2.map(q => qRowHTML(q, { showNum: false })).join('')}</div>`;
+      html += `<section class="section" id="drills"><div class="section-head"><h2>Warm-up drills</h2><span class="count">${drills.length}</span>
+        <span class="desc">Chhote, seedhe sawaal: question yahin hai, solution bhi yahin. IntelliJ mein khud likho, run karo, output match karo, phir solution dekho.</span></div>
+        ${groups.length > 1 ? groups.map((g, i) => `<h3 class="${i ? 'mt-24' : ''}" style="margin-bottom:10px">${esc(g)}</h3>${list(drills.filter(q => (q.group || '') === g))}`).join('') : list(drills)}</section>`;
     }
     if (tuts.length) {
       html += `<section class="section" id="tutorials"><div class="section-head"><h2>Tutorial questions</h2><span class="count">${tuts.length}</span>
@@ -1325,7 +1363,8 @@
       }
     }
     for (const q of qs) {
-      if (parsed?.tutorials[q.id]) pageQ[q.id] = { tutorial: parsed.tutorials[q.id] };
+      if (parsed?.drills[q.id]) pageQ[q.id] = { drill: parsed.drills[q.id] };
+      else if (parsed?.tutorials[q.id]) pageQ[q.id] = { tutorial: parsed.tutorials[q.id] };
       else if (parsed?.sql[q.id]) pageQ[q.id] = { sql: parsed.sql[q.id] };
       else if (parsed?.practice[q.id]) pageQ[q.id] = { practice: parsed.practice[q.id] };
       else pageQ[q.id] = { noContentNote: !!parsed && isSql };
@@ -1372,7 +1411,7 @@
   // ---------- Recap ----------
   function genRecap(t) {
     const rand = rng(Date.now() ^ (Math.random() * 1e9));
-    const pool = ids => ids.flatMap(id => TOPICS[id].topic.questions || []);
+    const pool = ids => ids.flatMap(id => (TOPICS[id].topic.questions || []).filter(q => q.lc));
     const focus = pool(t.focus);
     const older = pool(t.covers.filter(c => !t.focus.includes(c)));
     const pick = (list, n) => {
@@ -1465,7 +1504,7 @@
       const lastIdx = started.length ? Math.max(...started.map(t => TOPICS[t.id].idx)) : TOPICS['dsa-02'].idx;
       topics = topics.filter(t => TOPICS[t.id].idx <= lastIdx);
     }
-    let cands = topics.flatMap(t => t.questions || []).filter(q => !S.q[q.id] && !S.rev[q.id]);
+    let cands = topics.flatMap(t => t.questions || []).filter(q => q.lc && !S.q[q.id] && !S.rev[q.id]);
     if (diff !== 'any') cands = cands.filter(q => q.diff === diff);
     return cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
   }
@@ -1654,7 +1693,7 @@
         for (const q of t.questions || []) {
           idx.push({ g: 'Questions', title: q.name, href: `#/topic/${t.id}?q=${encodeURIComponent(q.id)}`, icon: isSolved(q.id) ? 'check' : 'circle',
             sub: `${track.title} · ${t.title}${q.diff ? ` · ${DIFF[q.diff]}` : ''}`,
-            hay: `${q.name} ${q.pattern || ''} ${t.title} ${q.num || ''} ${q.lc || ''}`.toLowerCase(), num: q.num });
+            hay: `${q.name} ${q.pattern || ''} ${q.group || ''} ${q.kind === 'drill' ? 'drill warm-up' : ''} ${t.title} ${q.num || ''} ${q.lc || ''}`.toLowerCase(), num: q.num });
         }
       }
     }

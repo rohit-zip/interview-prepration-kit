@@ -1876,3 +1876,819 @@ while (lo < hi) {
 @answer 2
 @explain `[1, 1, 1, 0, 1, 1, 1]` jaise input mein `nums[lo] == nums[mid] == nums[hi]` hota hai aur koi comparison nahi batata ki drop kis taraf hai. Hum ends ko ek-ek karke hataate hain, toh worst case O(n). Aur koi bhi algorithm isse better nahi kar sakta, kyunki akela alag element kahin bhi chhupa ho sakta hai.
 :::
+
+::: drill w-bs-iterative-recursive
+@problem
+Ek sorted (increasing) array `arr` aur ek `target` diya hai. Target ka index return karo, aur agar woh array mein nahi hai toh `-1`. Do version likhne hain: ek `while` loop wala (iterative) aur ek recursive. Dono ka answer same aana chahiye.
+
+`arr = [3, 7, 11, 15, 22, 30]`
+
+| target | Output (iterative, recursive) |
+|---|---|
+| 15 | 3 3 |
+| 4 | -1 -1 |
+| 30 | 5 5 |
+@hint
+Range `[lo, hi]` rakho. `mid` pe value target se badi hai toh right half bekaar hai, chhoti hai toh left half bekaar hai. Recursive version mein `lo` aur `hi` parameters ban jaate hain.
+@solution
+Har step mein search space aadha hota hai. `mid = lo + (hi - lo) / 2` likho, `(lo + hi) / 2` nahi, warna bade indexes pe `int` overflow ho sakta hai. Loop `lo <= hi` tak chalta hai, kyunki single element wali range bhi check karni hai. Recursive version bilkul same logic hai: base case `lo > hi` matlab range khaali, return -1.
+
+```java run
+public class Main {
+    static int searchIterative(int[] arr, int target) {
+        int lo = 0, hi = arr.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;      // avoids int overflow of (lo + hi)
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) lo = mid + 1; // answer can only be on the right
+            else hi = mid - 1;                   // answer can only be on the left
+        }
+        return -1;
+    }
+
+    static int searchRecursive(int[] arr, int target, int lo, int hi) {
+        if (lo > hi) return -1;                  // empty range: not found
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) return searchRecursive(arr, target, mid + 1, hi);
+        return searchRecursive(arr, target, lo, mid - 1);
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {3, 7, 11, 15, 22, 30};
+        for (int target : new int[]{15, 4, 30}) {
+            System.out.println(searchIterative(arr, target) + " " + searchRecursive(arr, target, 0, arr.length - 1));
+        }
+    }
+}
+```
+
+```output
+3 3
+-1 -1
+5 5
+```
+
+Time: O(log n) — har step mein range aadhi. Space: O(1) iterative, O(log n) recursive (call stack ki depth).
+:::
+
+::: drill w-bs-lower-bound
+@problem
+Sorted array `arr` aur ek number `x` diya hai. **Lower bound** nikalo: sabse chhota index `i` jahan `arr[i] >= x`. Agar aisa koi index nahi hai (saare elements `x` se chhote hain), toh `n` (array ki length) return karo.
+
+`arr = [1, 2, 2, 3, 5, 8]`
+
+| x | Output |
+|---|---|
+| 2 | 1 |
+| 4 | 4 |
+| 9 | 6 |
+| 0 | 0 |
+@hint
+`arr[mid] >= x` hai toh `mid` ek possible answer hai, use note karo aur left mein aur chhota index dhoondho.
+@solution
+Answer variable `ans = n` se shuru karo. Jab bhi `arr[mid] >= x` mile, `ans = mid` karo aur `hi = mid - 1` (shayad left mein bhi koi `>= x` ho). Warna `lo = mid + 1`. Trap: duplicate mile toh ruk mat jaana, lower bound hamesha **pehla** valid index hai. Java mein `Arrays.binarySearch` duplicates ke saath koi bhi index de sakta hai, isliye interview mein lower bound khud likhna aana chahiye.
+
+```java run
+public class Main {
+    static int lowerBound(int[] arr, int x) {
+        int lo = 0, hi = arr.length - 1, ans = arr.length; // default: no element >= x
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] >= x) {
+                ans = mid;      // candidate, but look for a smaller index
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 2, 3, 5, 8};
+        for (int x : new int[]{2, 4, 9, 0}) System.out.println(lowerBound(arr, x));
+    }
+}
+```
+
+```output
+1
+4
+6
+0
+```
+
+Time: O(log n). Space: O(1).
+:::
+
+::: drill w-bs-upper-bound
+@problem
+Sorted array `arr` aur number `x` diya hai. **Upper bound** nikalo: sabse chhota index `i` jahan `arr[i] > x` (strictly bada). Aisa index na ho toh `n` return karo.
+
+`arr = [1, 2, 2, 3, 5, 8]`
+
+| x | Output |
+|---|---|
+| 2 | 3 |
+| 5 | 5 |
+| 8 | 6 |
+| 0 | 0 |
+@hint
+Lower bound wala code hi hai, bas condition `>=` ki jagah `>` ho jaati hai.
+@solution
+Lower bound se sirf ek character ka farak: `arr[mid] > x` pe answer note karo aur left jao. Upper bound ka matlab hai "x ke saare copies ke just baad wala index". Yaad rakhne ka trick: `upperBound(x) - lowerBound(x)` = x kitni baar aaya.
+
+```java run
+public class Main {
+    static int upperBound(int[] arr, int x) {
+        int lo = 0, hi = arr.length - 1, ans = arr.length;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] > x) {   // strictly greater: the only change from lower bound
+                ans = mid;
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 2, 3, 5, 8};
+        for (int x : new int[]{2, 5, 8, 0}) System.out.println(upperBound(arr, x));
+    }
+}
+```
+
+```output
+3
+5
+6
+0
+```
+
+Time: O(log n). Space: O(1).
+:::
+
+::: drill w-bs-floor-ceil
+@problem
+Sorted array `arr` aur number `x` diya hai. Do cheezein nikalo:
+- **Floor**: array ka sabse bada element jo `<= x` ho.
+- **Ceil**: array ka sabse chhota element jo `>= x` ho.
+
+Jo exist na kare uske liye `-1` print karo.
+
+`arr = [10, 20, 30, 40, 50]`
+
+| x | Output |
+|---|---|
+| 25 | floor=20 ceil=30 |
+| 30 | floor=30 ceil=30 |
+| 5 | floor=-1 ceil=10 |
+| 55 | floor=50 ceil=-1 |
+@hint
+Do alag binary search. Floor ke liye `arr[mid] <= x` mile toh answer note karo aur right jao (bada chahiye). Ceil ke liye ulta.
+@solution
+Floor: `arr[mid] <= x` hai toh `mid` wali value ek candidate hai, lekin shayad right mein isse bada bhi `<= x` mil jaaye, toh `lo = mid + 1`. Ceil: `arr[mid] >= x` pe candidate note karo aur `hi = mid - 1`. Dhyaan do: ceil basically lower bound wali value hai. Trap: answer variable ko `-1` se initialise karna mat bhoolna, warna "exist nahi karta" wala case galat print hoga.
+
+```java run
+public class Main {
+    static int floor(int[] arr, int x) {
+        int lo = 0, hi = arr.length - 1, ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] <= x) {
+                ans = arr[mid];   // candidate; try to find a bigger one on the right
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return ans;
+    }
+
+    static int ceil(int[] arr, int x) {
+        int lo = 0, hi = arr.length - 1, ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] >= x) {
+                ans = arr[mid];   // candidate; try to find a smaller one on the left
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {10, 20, 30, 40, 50};
+        for (int x : new int[]{25, 30, 5, 55}) {
+            System.out.println("floor=" + floor(arr, x) + " ceil=" + ceil(arr, x));
+        }
+    }
+}
+```
+
+```output
+floor=20 ceil=30
+floor=30 ceil=30
+floor=-1 ceil=10
+floor=50 ceil=-1
+```
+
+Time: O(log n) har query. Space: O(1).
+:::
+
+::: drill w-bs-count-occurrences
+@problem
+Sorted array `arr` aur number `x` diya hai. Batao `x` array mein kitni baar aata hai. Linear scan nahi, O(log n) chahiye.
+
+`arr = [1, 2, 2, 2, 3, 4, 4, 7]`
+
+| x | Output |
+|---|---|
+| 2 | 3 |
+| 4 | 2 |
+| 5 | 0 |
+@hint
+Sorted array mein saare `x` ek saath baithe hote hain. Pehla `x` kahan se shuru hota hai aur `x` ke baad wala element kahan se?
+@solution
+Count = `upperBound(x) - lowerBound(x)`. Lower bound pehle `x` ka index deta hai (ya jahan `x` hona chahiye tha), upper bound `x` ke block ke just baad ka. `x` na ho toh dono same index denge aur farak 0. Trap: pehle `x` dhoondh ke phir left-right linear chalna, woh worst case O(n) ho jaata hai (jab poora array `x` hi ho).
+
+```java run
+public class Main {
+    // first index with arr[i] >= x (or n)
+    static int lowerBound(int[] arr, int x) {
+        int lo = 0, hi = arr.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] >= x) hi = mid; else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    // first index with arr[i] > x (or n)
+    static int upperBound(int[] arr, int x) {
+        int lo = 0, hi = arr.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] > x) hi = mid; else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    static int countOccurrences(int[] arr, int x) {
+        return upperBound(arr, x) - lowerBound(arr, x);
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 2, 2, 3, 4, 4, 7};
+        for (int x : new int[]{2, 4, 5}) System.out.println(countOccurrences(arr, x));
+    }
+}
+```
+
+```output
+3
+2
+0
+```
+
+Time: O(log n) — do binary search. Space: O(1).
+
+Note: yahan bounds ko `lo < hi` + `hi = mid` style mein likha hai (half-open range `[lo, hi)`). Pichle drills ka `ans` variable style aur ye style dono sahi hain, ek pakka kar lo.
+:::
+
+::: drill w-bs-rotation-count
+@problem
+Ek sorted array (saare elements distinct) ko kuch baar right rotate kiya gaya hai. Batao kitni baar rotate hua. Example: `[2, 3, 6, 12, 15, 18]` ko 2 baar right rotate karo toh `[15, 18, 2, 3, 6, 12]` banta hai.
+
+| Input | Output |
+|---|---|
+| [15, 18, 2, 3, 6, 12] | 2 |
+| [3, 4, 5, 1, 2] | 3 |
+| [1, 2, 3, 4] | 0 |
+@hint
+Rotation count = sabse chhote element ka index. Minimum kis half mein hai, yeh `arr[mid]` aur `arr[hi]` compare karke pata chalta hai.
+@solution
+Original array ka pehla element (minimum) rotate hoke index `k` pe pahunch jaata hai, toh answer = minimum ka index. Agar `arr[mid] > arr[hi]` hai, toh beech mein kahin "drop" hai jo mid ke right mein hai, isliye `lo = mid + 1`. Warna `mid` se `hi` tak sorted hai aur minimum `mid` ya uske left mein hai, `hi = mid`. Trap: `arr[mid]` ko `arr[lo]` se compare karna, woh bina rotation wale array pe galat side le jaata hai.
+
+```java run
+public class Main {
+    static int rotationCount(int[] arr) {
+        int lo = 0, hi = arr.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (arr[mid] > arr[hi]) lo = mid + 1; // the drop (minimum) is right of mid
+            else hi = mid;                         // mid..hi is sorted, minimum is at mid or left
+        }
+        return lo; // index of the minimum = number of right rotations
+    }
+
+    public static void main(String[] args) {
+        System.out.println(rotationCount(new int[]{15, 18, 2, 3, 6, 12}));
+        System.out.println(rotationCount(new int[]{3, 4, 5, 1, 2}));
+        System.out.println(rotationCount(new int[]{1, 2, 3, 4}));
+    }
+}
+```
+
+```output
+2
+3
+0
+```
+
+Time: O(log n). Space: O(1).
+:::
+
+::: drill w-bs-nth-root
+@problem
+Do positive integers `n` aur `m` diye hain. Aisa integer `r` dhoondho jiske liye `r^n == m` ho. Agar koi integer root exist nahi karta toh `-1` return karo. (`m` 10^9 tak ho sakta hai.)
+
+| n, m | Output |
+|---|---|
+| 3, 27 | 3 |
+| 4, 69 | -1 |
+| 2, 16 | 4 |
+| 5, 1 | 1 |
+@hint
+Answer `1` se `m` ke beech hai, aur `r^n` r badhne pe badhta hi hai. Yeh "binary search on answer" hai. Power nikaalte waqt overflow se bacho.
+@solution
+`lo = 1`, `hi = m`. `mid^n` nikalo: barabar hai toh mil gaya, chhota hai toh right jao, bada hai toh left. Trap: `mid^n` seedha `Math.pow` ya `long` mein bhi overflow kar sakta hai (`mid = 10^9`, `n = 3`). Isliye power loop mein multiply karte jao aur jaise hi value `m` se badi ho, wahin ruk ke "bada hai" bata do.
+
+```java run
+public class Main {
+    // returns 0 if mid^n < m, 1 if mid^n == m, 2 if mid^n > m (stops early, so no overflow)
+    static int compare(long mid, int n, int m) {
+        long result = 1;
+        for (int i = 0; i < n; i++) {
+            result *= mid;
+            if (result > m) return 2;
+        }
+        return result == m ? 1 : 0;
+    }
+
+    static int nthRoot(int n, int m) {
+        long lo = 1, hi = m;
+        while (lo <= hi) {
+            long mid = lo + (hi - lo) / 2;
+            int c = compare(mid, n, m);
+            if (c == 1) return (int) mid;
+            if (c == 0) lo = mid + 1; // mid^n too small
+            else hi = mid - 1;        // mid^n too big
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(nthRoot(3, 27));
+        System.out.println(nthRoot(4, 69));
+        System.out.println(nthRoot(2, 16));
+        System.out.println(nthRoot(5, 1));
+    }
+}
+```
+
+```output
+3
+-1
+4
+1
+```
+
+Time: O(n log m) — log m steps, har step mein n multiplications. Space: O(1).
+:::
+
+::: drill w-bs-row-max-ones
+@problem
+Ek binary matrix di hai jiski har row sorted hai (pehle saare 0, phir saare 1). Woh row ka index batao jismein sabse zyada 1 hain. Tie ho toh chhota index. Kisi row mein ek bhi 1 na ho toh `-1`.
+
+| Matrix | Output |
+|---|---|
+| [[0,0,1,1], [0,1,1,1], [0,0,0,1]] | 1 |
+| [[0,0], [0,0]] | -1 |
+| [[0,1], [1,1]] | 1 |
+@hint
+Sorted row mein pehla 1 kahan hai, yeh lower bound of 1 hai. Us row mein 1 ki ginti = `cols - firstOneIndex`.
+@solution
+Har row pe lower bound of `1` lagao, count = `m - index`. Jo row strictly zyada count de, wahi answer (strictly isliye taaki tie pe pehli row bani rahe). Trap: best count ko `0` se shuru karo aur answer `-1` se, taaki all-zero matrix pe `-1` hi aaye. (Bonus: top-right corner se staircase walk O(n + m) mein bhi hota hai.)
+
+```java run
+public class Main {
+    // first index with row[i] >= 1, i.e. where the 1s start
+    static int firstOne(int[] row) {
+        int lo = 0, hi = row.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (row[mid] >= 1) hi = mid; else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    static int rowWithMaxOnes(int[][] mat) {
+        int best = 0, ansRow = -1;
+        for (int i = 0; i < mat.length; i++) {
+            int ones = mat[i].length - firstOne(mat[i]);
+            if (ones > best) { // strictly greater keeps the smaller index on ties
+                best = ones;
+                ansRow = i;
+            }
+        }
+        return ansRow;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(rowWithMaxOnes(new int[][]{{0, 0, 1, 1}, {0, 1, 1, 1}, {0, 0, 0, 1}}));
+        System.out.println(rowWithMaxOnes(new int[][]{{0, 0}, {0, 0}}));
+        System.out.println(rowWithMaxOnes(new int[][]{{0, 1}, {1, 1}}));
+    }
+}
+```
+
+```output
+1
+-1
+1
+```
+
+Time: O(n log m) — n rows, har row pe binary search. Space: O(1).
+:::
+
+::: tutorial c-aggressive-cows
+#### Problem (apne words mein)
+Ek line mein `n` stalls hain, unki positions array `stalls` mein di hain (sorted nahi hain). `k` gaayein (cows) rakhni hain, har stall mein max ek. Gaayein aapas mein ladti hain, isliye unhe aise rakho ki **kinhi bhi do gaayon ke beech ki minimum distance jitni ho sake utni badi** ho. Woh maximum possible minimum distance return karo.
+
+Example: `stalls = [0, 3, 4, 7, 10, 9]`, `k = 4` → `3` (positions 0, 3, 7, 10 pe rakho, sabse chhota gap 3 hai).
+
+#### Brute force
+Distance `d = 1, 2, 3, ...` ek-ek karke try karo aur har `d` ke liye check karo ki `k` gaayein us gap ke saath fit hoti hain ya nahi. Jo last `d` fit hua, wahi answer. Check O(n) ka hai, aur `d` max (max - min) tak jaata hai, toh O(n × range). Range 10^9 ho toh bahut slow.
+
+#### Optimal intuition
+Pattern: **Binary search on answer (max of min)**. Do observations:
+1. Agar distance `d` ke saath `k` gaayein fit ho jaati hain, toh har chhote `d` ke saath bhi fit hongi. Yaani answer space monotonic hai: `true true true ... true false false`. Humein last `true` chahiye.
+2. Ek `d` fix ho toh check greedy hai: stalls sort karo, pehli gaay pehle stall pe, phir har agla stall jo last gaay se `>= d` door ho, wahan agli gaay. Jitna jaldi rakhoge utni jagah baaki stalls ke liye bachegi.
+
+Toh `d` pe binary search lagao: `lo = 1`, `hi = max - min`. `canPlace(mid)` true hai toh answer note karo aur bada try karo, warna chhota.
+
+#### Dry run
+Sorted stalls: `[0, 3, 4, 7, 9, 10]`, `k = 4`, `lo = 1`, `hi = 10`.
+
+| lo | hi | mid | Greedy placement | Cows | Result |
+|---|---|---|---|---|---|
+| 1 | 10 | 5 | 0, 7 | 2 | fail → hi = 4 |
+| 1 | 4 | 2 | 0, 3, 7, 9 | 4 | ok → ans = 2, lo = 3 |
+| 3 | 4 | 3 | 0, 3, 7, 10 | 4 | ok → ans = 3, lo = 4 |
+| 4 | 4 | 4 | 0, 4, 9 | 3 | fail → hi = 3 |
+
+`lo > hi`, ruk jao. Answer: 3.
+
+#### Java code
+```java run
+import java.util.Arrays;
+
+public class Main {
+    // Can we place k cows so that every two neighbours are at least dist apart?
+    static boolean canPlace(int[] stalls, int k, int dist) {
+        int placed = 1, last = stalls[0]; // first cow always goes in the first stall
+        for (int i = 1; i < stalls.length; i++) {
+            if (stalls[i] - last >= dist) {
+                placed++;
+                last = stalls[i];
+                if (placed == k) return true;
+            }
+        }
+        return placed >= k;
+    }
+
+    static int aggressiveCows(int[] stalls, int k) {
+        Arrays.sort(stalls);
+        int lo = 1, hi = stalls[stalls.length - 1] - stalls[0], ans = 0;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canPlace(stalls, k, mid)) {
+                ans = mid;      // feasible, try a bigger minimum distance
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;   // too greedy, shrink the distance
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(aggressiveCows(new int[]{0, 3, 4, 7, 10, 9}, 4));
+        System.out.println(aggressiveCows(new int[]{4, 2, 1, 3, 6}, 2));
+        System.out.println(aggressiveCows(new int[]{1, 2, 4, 8, 9}, 3));
+    }
+}
+```
+
+```output
+3
+5
+3
+```
+
+#### Complexity
+Time: O(n log n + n log R) — sort, phir R = (max - min) range pe binary search, har step mein O(n) greedy check. Space: O(1) extra (sort ke alawa).
+
+#### Common mistakes
+- Stalls ko sort karna bhool jaana. Greedy check sirf sorted positions pe sahi hai.
+- `lo = 0` se shuru karna. Distance 0 ka matlab do gaayein ek hi stall mein, jo allowed nahi; `lo = 1` rakho.
+- Max-of-min question mein galat direction: feasible mila toh **bada** try karna hai (`lo = mid + 1`), chhota nahi.
+- Greedy mein pehli gaay ko pehle stall pe na rakhna. Pehle stall pe rakhne se kabhi nuksaan nahi hota.
+:::
+
+::: tutorial c-allocate-books
+#### Problem (apne words mein)
+`n` books hain, `pages[i]` = i-th book ke pages. `m` students mein books baatni hain. Rules: har student ko **lagatar (contiguous)** books milengi, har student ko kam se kam ek book, aur har book kisi na kisi ko milegi. Kisi ek student ko mile **maximum pages** ko minimum karna hai. Woh minimum value return karo. `m > n` ho toh baatna possible nahi, `-1` do.
+
+Example: `pages = [12, 34, 67, 90]`, `m = 2` → `113` (Student 1: 12 + 34 + 67 = 113, Student 2: 90).
+
+Yahi pattern **Painter's Partition** (boards ko k painters mein baatna, sabse lamba kaam minimum) aur LeetCode ka **Split Array Largest Sum** hai. Ek samajh liya toh teeno ho gaye.
+
+#### Brute force
+Har possible limit `L = max(pages)` se `sum(pages)` tak try karo, aur check karo ki kya `m` ya kam students mein har ek ko `<= L` pages dekar baat sakte hain. Pehla `L` jo kaam kare wahi answer. O(n × sum), sum bada ho toh bahut slow.
+
+#### Optimal intuition
+Pattern: **Binary search on answer (min of max)**.
+- Limit `L` ke saath baatna possible hai toh usse badi har limit ke saath bhi possible hai. Monotonic: `false false ... true true`. Humein pehla `true` chahiye.
+- Range: `lo = max(pages)` (sabse moti book kisi ek ko poori milegi hi), `hi = sum(pages)` (ek student sab le le).
+- Check greedy hai: books left se right do, current student ke pages mein jodte jao; agli book jodne se `L` cross ho toh naya student. Students ki ginti `<= m` hai toh `L` feasible.
+
+Kyun `<= m` chalega, `== m` nahi? Agar kam students mein ho gaya, toh kisi ka ek-aadh book alag karke extra students ko de sakte ho, max badhega nahi (kyunki `m <= n`).
+
+#### Dry run
+`pages = [12, 34, 67, 90]`, `m = 2`, `lo = 90`, `hi = 203`.
+
+| lo | hi | mid | Greedy split | Students | Result |
+|---|---|---|---|---|---|
+| 90 | 203 | 146 | [12, 34, 67] [90] | 2 | ok → ans = 146, hi = 145 |
+| 90 | 145 | 117 | [12, 34, 67] [90] | 2 | ok → ans = 117, hi = 116 |
+| 90 | 116 | 103 | [12, 34] [67] [90] | 3 | fail → lo = 104 |
+| 104 | 116 | 110 | [12, 34] [67] [90] | 3 | fail → lo = 111 |
+| 111 | 116 | 113 | [12, 34, 67] [90] | 2 | ok → ans = 113, hi = 112 |
+| 111 | 112 | 111 | [12, 34] [67] [90] | 3 | fail → lo = 112 |
+| 112 | 112 | 112 | [12, 34] [67] [90] | 3 | fail → lo = 113 |
+
+`lo > hi`. Answer: 113.
+
+#### Java code
+```java run
+public class Main {
+    // How many students are needed if nobody may get more than limit pages?
+    static int studentsNeeded(int[] pages, int limit) {
+        int students = 1;
+        long current = 0;
+        for (int p : pages) {
+            if (current + p > limit) { // this book goes to a new student
+                students++;
+                current = p;
+            } else {
+                current += p;
+            }
+        }
+        return students;
+    }
+
+    static int allocateBooks(int[] pages, int m) {
+        if (m > pages.length) return -1; // every student needs at least one book
+        int lo = 0, hi = 0;
+        for (int p : pages) {
+            lo = Math.max(lo, p); // the biggest book must fit in one student's share
+            hi += p;              // one student takes everything
+        }
+        int ans = hi;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (studentsNeeded(pages, mid) <= m) {
+                ans = mid;      // feasible, try a smaller maximum
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;   // too many students needed, allow more pages each
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(allocateBooks(new int[]{12, 34, 67, 90}, 2));
+        System.out.println(allocateBooks(new int[]{25, 46, 28, 49, 24}, 4));
+        System.out.println(allocateBooks(new int[]{10, 20}, 3));
+    }
+}
+```
+
+```output
+113
+71
+-1
+```
+
+#### Complexity
+Time: O(n log S) — S = sum of pages, har binary search step pe O(n) greedy. Space: O(1).
+
+#### Common mistakes
+- `lo = 0` ya `lo = min(pages)` rakhna. Limit sabse moti book se chhoti ho toh woh book kisi ko de hi nahi sakte; greedy galat count deta hai. `lo = max(pages)` rakho.
+- `m > n` ka case check na karna.
+- Feasibility mein `== m` likhna. Kam students mein ho gaya matlab `m` mein bhi ho jaayega, `<= m` sahi hai.
+- Books ko sort kar dena. Yahan order fixed hai (contiguous allocation), sort karna problem badal deta hai.
+:::
+
+::: tutorial c-kth-element-two-sorted
+#### Problem (apne words mein)
+Do sorted arrays `a` (size n) aur `b` (size m) diye hain. Agar dono ko merge karke ek sorted array banayein, toh uska `k`-th element (1-indexed) kya hoga? Merge kiye bina, log time mein batao.
+
+Example: `a = [2, 3, 6, 7, 9]`, `b = [1, 4, 8, 10]`, `k = 5` → merged `[1, 2, 3, 4, 6, 7, 8, 9, 10]`, 5th element `6`.
+
+#### Brute force
+Do pointers se merge karo (ya sirf k steps tak merge simulate karo) aur k-th element utha lo. O(k) time, O(1) space agar sirf count karo. Theek hai, lekin interviewer log time maangta hai.
+
+#### Optimal intuition
+Pattern: **Binary search on partition** (Median of Two Sorted Arrays wala hi trick). Merged array ke pehle `k` elements mein `a` ke kuch elements (`cut1`) aur `b` ke baaki (`cut2 = k - cut1`) honge. Sahi `cut1` woh hai jahan:
+- `l1 = a[cut1 - 1]`, `l2 = b[cut2 - 1]` (left side ke last elements)
+- `r1 = a[cut1]`, `r2 = b[cut2]` (right side ke first elements)
+- aur `l1 <= r2` aur `l2 <= r1`. Tab answer `max(l1, l2)`.
+
+Agar `l1 > r2` toh `a` se zyada le liye, `cut1` chhota karo. Agar `l2 > r1` toh `a` se kam liye, bada karo. Yeh monotonic hai, toh `cut1` pe binary search.
+
+Range dhyaan se: `cut1` kam se kam `max(0, k - m)` (b mein itne hi elements hain) aur zyada se zyada `min(k, n)`. Binary search hamesha **chhote array** pe karo, taaki O(log min(n, m)) aaye aur index bounds simple rahein. Khaali side ke liye `Integer.MIN_VALUE` / `MAX_VALUE` sentinel use karo.
+
+#### Dry run
+`a = [7, 8, 9]` (chhota, n = 3), `b = [1, 2, 3, 4, 5, 6]` (m = 6), `k = 5`. Merged: `[1, 2, 3, 4, 5, 6, 7, 8, 9]` → answer 5.
+
+`lo = max(0, 5 - 6) = 0`, `hi = min(5, 3) = 3`.
+
+| lo | hi | cut1 | cut2 | l1 | r1 | l2 | r2 | Check | Action |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 3 | 1 | 4 | 7 | 8 | 4 | 5 | l1 = 7 > r2 = 5 | hi = 0 |
+| 0 | 0 | 0 | 5 | -inf | 7 | 5 | 6 | l1 <= r2, l2 <= r1 | answer max(-inf, 5) = 5 |
+
+#### Java code
+```java run
+public class Main {
+    static int kthElement(int[] a, int[] b, int k) {
+        if (a.length > b.length) return kthElement(b, a, k); // binary search on the smaller array
+        int n = a.length, m = b.length;
+        int lo = Math.max(0, k - m), hi = Math.min(k, n);
+        while (lo <= hi) {
+            int cut1 = lo + (hi - lo) / 2; // elements taken from a
+            int cut2 = k - cut1;           // elements taken from b
+            int l1 = cut1 == 0 ? Integer.MIN_VALUE : a[cut1 - 1];
+            int l2 = cut2 == 0 ? Integer.MIN_VALUE : b[cut2 - 1];
+            int r1 = cut1 == n ? Integer.MAX_VALUE : a[cut1];
+            int r2 = cut2 == m ? Integer.MAX_VALUE : b[cut2];
+            if (l1 <= r2 && l2 <= r1) return Math.max(l1, l2); // valid partition
+            if (l1 > r2) hi = cut1 - 1; // took too many from a
+            else lo = cut1 + 1;         // took too few from a
+        }
+        return -1; // unreachable for 1 <= k <= n + m
+    }
+
+    public static void main(String[] args) {
+        int[] a = {2, 3, 6, 7, 9};
+        int[] b = {1, 4, 8, 10};
+        System.out.println(kthElement(a, b, 5));
+        System.out.println(kthElement(a, b, 1));
+        System.out.println(kthElement(a, b, 9));
+        System.out.println(kthElement(new int[]{7, 8, 9}, new int[]{1, 2, 3, 4, 5, 6}, 5));
+    }
+}
+```
+
+```output
+6
+1
+10
+5
+```
+
+#### Complexity
+Time: O(log min(n, m)) — sirf chhote array ke cut pe binary search. Space: O(1) (swap wali recursion sirf ek level ki hai).
+
+#### Common mistakes
+- `lo = 0`, `hi = n` rakh dena. Agar `k > m` hai toh `a` se kam se kam `k - m` lene hi padenge, warna `cut2 > m` hoke index out of bounds.
+- Bade array pe binary search karna. Bounds ka hisaab bigadta hai aur complexity bhi log(max) ho jaati hai.
+- Answer `max(l1, l2)` ki jagah `min(r1, r2)` lena. k-th element left half ka **sabse bada** element hai.
+- Khaali side ke liye sentinel bhoolna (`cut1 == 0` ya `cut1 == n`), seedha `ArrayIndexOutOfBounds`.
+:::
+
+::: tutorial c-median-row-sorted-matrix
+#### Problem (apne words mein)
+`n × m` matrix di hai jiski **har row sorted** hai (columns sorted hone ki guarantee nahi). Total cells `n × m` odd hain. Saare elements ka median batao, yaani sort karne pe beech wala element. Poori matrix ko flatten karke sort karna allowed nahi (extra space nahi chahiye).
+
+Example: `[[1, 3, 5], [2, 6, 9], [3, 6, 9]]` → sorted `1 2 3 3 5 6 6 9 9` → median `5`.
+
+#### Brute force
+Saare elements ek array mein daalo, sort karo, `arr[(n*m)/2]` return karo. Time O(nm log(nm)), space O(nm).
+
+#### Optimal intuition
+Pattern: **Binary search on value + counting with upper bound**. Median ka matlab: woh sabse chhota value `x` jiske liye "matrix mein `<= x` wale elements" ki ginti `(n*m)/2` se **zyada** ho. (9 elements mein median 5th hai, yaani `<= median` count kam se kam 5 = 9/2 + 1.)
+
+- Count of `<= x` x badhne pe badhta hai → monotonic → `x` pe binary search.
+- Range: `lo` = pehle column ka minimum, `hi` = last column ka maximum (rows sorted hain, toh yahi global min/max).
+- Ek row mein `<= x` kitne hain = us row ka upper bound of `x`. Saari rows ka jod lo: O(n log m).
+
+`count(mid) <= need` (need = nm/2) hai toh median `mid` se bada hai: `lo = mid + 1`. Warna `hi = mid - 1`. End mein `lo` hi answer hai, aur woh hamesha matrix ki koi actual value hoti hai (sabse chhota x jiska count need se zyada hai).
+
+#### Dry run
+Matrix `[[1, 3, 5], [2, 6, 9], [3, 6, 9]]`, `need = 9 / 2 = 4`, `lo = 1`, `hi = 9`.
+
+| lo | hi | mid | Count `<= mid` per row | Total | Action |
+|---|---|---|---|---|---|
+| 1 | 9 | 5 | 3, 1, 1 | 5 | 5 > 4 → hi = 4 |
+| 1 | 4 | 2 | 1, 1, 0 | 2 | 2 <= 4 → lo = 3 |
+| 3 | 4 | 3 | 2, 1, 1 | 4 | 4 <= 4 → lo = 4 |
+| 4 | 4 | 4 | 2, 1, 1 | 4 | 4 <= 4 → lo = 5 |
+
+`lo = 5 > hi = 4`. Answer: 5.
+
+#### Java code
+```java run
+public class Main {
+    // number of elements <= x in a sorted row
+    static int upperBound(int[] row, int x) {
+        int lo = 0, hi = row.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (row[mid] > x) hi = mid; else lo = mid + 1;
+        }
+        return lo;
+    }
+
+    static int matrixMedian(int[][] mat) {
+        int n = mat.length, m = mat[0].length;
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int[] row : mat) {
+            lo = Math.min(lo, row[0]);     // smallest value overall
+            hi = Math.max(hi, row[m - 1]); // largest value overall
+        }
+        int need = (n * m) / 2; // the median has more than this many elements <= it
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            int count = 0;
+            for (int[] row : mat) count += upperBound(row, mid);
+            if (count <= need) lo = mid + 1; // median is bigger than mid
+            else hi = mid - 1;               // mid could be the median, look left
+        }
+        return lo;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(matrixMedian(new int[][]{{1, 3, 5}, {2, 6, 9}, {3, 6, 9}}));
+        System.out.println(matrixMedian(new int[][]{{1, 3, 8}, {2, 3, 4}, {1, 2, 5}}));
+        System.out.println(matrixMedian(new int[][]{{1}, {2}, {3}}));
+    }
+}
+```
+
+```output
+5
+3
+2
+```
+
+#### Complexity
+Time: O(n log m × log R) — R = value range (max - min); har binary search step pe n rows ka upper bound. Space: O(1).
+
+#### Common mistakes
+- Index pe binary search sochna. Matrix poori sorted nahi hai, isliye search **values** pe hota hai, indexes pe nahi.
+- Lower bound use karna (count of `< x`). Duplicates (jaise do 3, do 6) pe ginti galat ho jaati hai; `<= x` chahiye, yaani upper bound.
+- Condition `count < need` likhna. Median ke liye `<= mid` count `need + 1` ya zyada hona chahiye, toh `count <= need` pe right jaana hai.
+- `lo`/`hi` ko `0` aur `Integer.MAX_VALUE` rakhna. Chalega, lekin negative values pe fail aur steps zyada; actual min/max lo.
+:::
+
+::: practice find-a-peak-element-ii
+@hint
+Ek column chuno (beech wala), us column ka maximum element dhoondho. Ab sirf uske left aur right neighbour se compare karna kaafi hai. Kisi taraf bada neighbour hai toh peak usi taraf ke columns mein pakka hai.
+@approach
+Columns pe binary search. `mid` column mein maximum value wali row `r` nikalo (O(m)). Ab `mat[r][mid]` apne upar-neeche walon se bada hai hi (column max hai). Agar left aur right dono se bhi bada hai toh yahi peak. Agar left neighbour bada hai, toh left half mein peak exist karta hai (us bade value se "chadhte raho", border pe -1 hai toh kahin rukna padega), toh `hi = mid - 1`; warna `lo = mid + 1`. Adjacent cells equal nahi hote, isliye yeh hamesha kaam karta hai.
+
+Time O(m log n), Space O(1). Rows kam hain toh rows pe binary search karke O(n log m) bhi kar sakte ho.
+
+```java
+class Solution {
+    public int[] findPeakGrid(int[][] mat) {
+        int m = mat.length, n = mat[0].length;
+        int lo = 0, hi = n - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            int row = 0;
+            for (int i = 1; i < m; i++) {
+                if (mat[i][mid] > mat[row][mid]) row = i; // max of this column
+            }
+            int left = mid > 0 ? mat[row][mid - 1] : -1;
+            int right = mid < n - 1 ? mat[row][mid + 1] : -1;
+            if (mat[row][mid] > left && mat[row][mid] > right) return new int[]{row, mid};
+            if (left > mat[row][mid]) hi = mid - 1; // a peak exists on the left
+            else lo = mid + 1;                      // a peak exists on the right
+        }
+        return new int[]{-1, -1};
+    }
+}
+```
+:::

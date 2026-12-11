@@ -470,6 +470,14 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
 .prose pre { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; font-size: 13.2px; line-height: 1.6; }
 .prose pre code { display: block; padding: 14px 16px; background: transparent !important; color: var(--text); }
 .prose.full { max-width: none; }
+/* stdin / stdout boxes under runnable drill code */
+.prose pre.io-block { background: var(--surface); border-style: dashed; padding-top: 22px; }
+.prose pre.io-block::before {
+  content: attr(data-label); position: absolute; top: 6px; left: 16px; font-family: var(--font);
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint);
+}
+.prose pre.io-block code { padding-top: 4px; }
+.drill-problem { margin-bottom: 12px; }
 .copy-btn {
   position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity .15s; height: 26px; padding: 0 9px;
   font-family: var(--font); font-size: 12px; font-weight: 550; border-radius: 6px; border: 1px solid var(--border-strong);

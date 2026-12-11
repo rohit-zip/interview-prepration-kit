@@ -2811,3 +2811,1307 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-bt-build-level-order
+@problem
+Tree ko array mein likhne ka standard tareeka hai **level-order with nulls**: upar se neeche, left se right, aur jahan child nahi hai wahan `null`. Aisa ek `Integer[]` diya hai. Isse actual `TreeNode` wala tree banao, phir check karne ke liye uska preorder aur inorder print karo. Array khali ho (ya pehla element `null` ho) toh `empty tree` print karo.
+
+Convention LeetCode wala hai: `null` node ke children array mein **nahi** likhe jaate, sirf real nodes ke children aate hain.
+
+```text
+[1, 2, 3, null, 5, 6]        1
+                           /   \
+                          2     3
+                           \   /
+                            5 6
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, null, 5, 6]` | `preorder: [1, 2, 5, 3, 6] \| inorder: [2, 5, 1, 6, 3]` |
+| `[4, null, 7, null, 9]` | `preorder: [4, 7, 9] \| inorder: [4, 7, 9]` |
+| `[]` | `empty tree` |
+@hint
+Ek queue mein "parents jinke children abhi assign karne hain" rakho. Array se do-do values uthao: pehli left child, doosri right child.
+@solution
+Root banao aur queue mein daalo. Phir har baar queue se ek parent nikalo aur array ke agle **do** slots padho: pehla uska left, doosra uska right. Jo slot `null` nahi hai uska node banao aur use bhi queue mein daalo, kyunki aage uske children aayenge. Trap: `null` slot ke liye bhi index aage badhana hai (`i++` dono case mein), warna saari values ek jagah khisak jaati hain. Ye `build` helper aage ke saare tree drills mein copy hoga.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    // Level-order array -> tree. null means "no child in this slot".
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) {
+                p.left = new TreeNode(a[i]);
+                parents.add(p.left);
+            }
+            i++; // move on even when the slot was null
+            if (i < a.length && a[i] != null) {
+                p.right = new TreeNode(a[i]);
+                parents.add(p.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static void preorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        out.add(node.val);
+        preorder(node.left, out);
+        preorder(node.right, out);
+    }
+
+    static void inorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        inorder(node.left, out);
+        out.add(node.val);
+        inorder(node.right, out);
+    }
+
+    static void show(Integer[] a) {
+        TreeNode root = build(a);
+        if (root == null) {
+            System.out.println("empty tree");
+            return;
+        }
+        List<Integer> pre = new ArrayList<>(), in = new ArrayList<>();
+        preorder(root, pre);
+        inorder(root, in);
+        System.out.println("preorder: " + pre + " | inorder: " + in);
+    }
+
+    public static void main(String[] args) {
+        show(new Integer[]{1, 2, 3, null, 5, 6});
+        show(new Integer[]{4, null, 7, null, 9});
+        show(new Integer[]{});
+    }
+}
+```
+
+```output
+preorder: [1, 2, 5, 3, 6] | inorder: [2, 5, 1, 6, 3]
+preorder: [4, 7, 9] | inorder: [4, 7, 9]
+empty tree
+```
+
+Time: O(n), har array slot ek baar padha. Space: O(n), queue mein ek level tak ke nodes.
+:::
+
+::: drill w-bt-traversals
+@problem
+Binary tree diya hai (level-order array ke roop mein). Uske teeno DFS traversals recursion se nikalo aur print karo:
+- **Preorder**: root, left, right
+- **Inorder**: left, root, right
+- **Postorder**: left, right, root
+
+```text
+[1, 2, 3, 4, 5, null, 6]        1
+                              /   \
+                             2     3
+                            / \     \
+                           4   5     6
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `pre=[1, 2, 4, 5, 3, 6] in=[4, 2, 5, 1, 3, 6] post=[4, 5, 2, 6, 3, 1]` |
+| `[10, 20, null, 30]` | `pre=[10, 20, 30] in=[30, 20, 10] post=[30, 20, 10]` |
+@hint
+Teeno functions same hain, bas `out.add(node.val)` ki line ki jagah badalti hai: do recursive calls se pehle, beech mein, ya baad mein.
+@solution
+Naam hi bata deta hai ki root kab likhna hai: **pre** = pehle, **in** = beech mein, **post** = end mein. Left hamesha right se pehle jaata hai. Base case: `node == null` pe kuch mat karo. Trap: inorder ko "sorted order" samajhna. Woh sirf BST mein sorted hota hai, normal binary tree mein nahi (dekho example 1: `4 2 5 1 3 6`).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void preorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        out.add(node.val);          // root first
+        preorder(node.left, out);
+        preorder(node.right, out);
+    }
+
+    static void inorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        inorder(node.left, out);
+        out.add(node.val);          // root in the middle
+        inorder(node.right, out);
+    }
+
+    static void postorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        postorder(node.left, out);
+        postorder(node.right, out);
+        out.add(node.val);          // root last
+    }
+
+    static void show(Integer[] a) {
+        TreeNode root = build(a);
+        List<Integer> pre = new ArrayList<>(), in = new ArrayList<>(), post = new ArrayList<>();
+        preorder(root, pre);
+        inorder(root, in);
+        postorder(root, post);
+        System.out.println("pre=" + pre + " in=" + in + " post=" + post);
+    }
+
+    public static void main(String[] args) {
+        show(new Integer[]{1, 2, 3, 4, 5, null, 6});
+        show(new Integer[]{10, 20, null, 30});
+    }
+}
+```
+
+```output
+pre=[1, 2, 4, 5, 3, 6] in=[4, 2, 5, 1, 3, 6] post=[4, 5, 2, 6, 3, 1]
+pre=[10, 20, 30] in=[30, 20, 10] post=[30, 20, 10]
+```
+
+Time: O(n) har traversal, har node ek baar. Space: O(h) recursion stack, h = height (skewed tree mein O(n)).
+:::
+
+::: drill w-bt-count-height
+@problem
+Binary tree ke liye teen cheezein nikalo:
+1. Total nodes kitne hain
+2. Leaves kitni hain (leaf = jiska na left child hai na right)
+3. Height: root se sabse door wali leaf tak ke path mein **nodes** kitne hain (khali tree ki height 0, sirf root wale tree ki 1)
+
+```text
+[1, 2, null, 3, null, 4]      1
+                             /
+                            2
+                           /
+                          3
+                         /
+                        4
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `nodes=6 leaves=3 height=3` |
+| `[1, 2, null, 3, null, 4]` | `nodes=4 leaves=1 height=4` |
+| `[]` | `nodes=0 leaves=0 height=0` |
+@hint
+Teeno ka answer "left subtree ka answer + right subtree ka answer + is node ka hissa" se banta hai. Height mein `+` nahi, `max` lagta hai.
+@solution
+Ye **postorder thinking** hai: pehle dono subtrees se answer lo, phir apna jodo.
+- `count(node) = 1 + count(left) + count(right)`
+- `leaves(node) = 1` agar node leaf hai, warna `leaves(left) + leaves(right)`
+- `height(node) = 1 + max(height(left), height(right))`
+
+Teeno mein base case `null → 0`. Trap: height ki definition. Kuch jagah height **edges** mein gini jaati hai (tab root-only tree ki height 0 hoti hai). Interview mein pehle pooch lo, aur code mein bas `-1` ka farak hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static int countNodes(TreeNode node) {
+        if (node == null) return 0;
+        return 1 + countNodes(node.left) + countNodes(node.right);
+    }
+
+    static int countLeaves(TreeNode node) {
+        if (node == null) return 0;
+        if (node.left == null && node.right == null) return 1;
+        return countLeaves(node.left) + countLeaves(node.right);
+    }
+
+    // Height counted in nodes: empty tree = 0, single node = 1.
+    static int height(TreeNode node) {
+        if (node == null) return 0;
+        return 1 + Math.max(height(node.left), height(node.right));
+    }
+
+    public static void main(String[] args) {
+        Integer[][] trees = {
+            {1, 2, 3, 4, 5, null, 6},
+            {1, 2, null, 3, null, 4},
+            {}
+        };
+        for (Integer[] a : trees) {
+            TreeNode root = build(a);
+            System.out.println("nodes=" + countNodes(root) + " leaves=" + countLeaves(root) + " height=" + height(root));
+        }
+    }
+}
+```
+
+```output
+nodes=6 leaves=3 height=3
+nodes=4 leaves=1 height=4
+nodes=0 leaves=0 height=0
+```
+
+Time: O(n) har function. Space: O(h) recursion stack.
+:::
+
+::: drill w-bt-sum-max
+@problem
+Binary tree ke saare nodes ka **sum** aur sabse bada value (**max**) nikalo. Values negative bhi ho sakti hain. Khali tree ke liye `sum=0 max=none` print karo.
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `sum=21 max=6` |
+| `[-5, -2, -9]` | `sum=-16 max=-2` |
+| `[]` | `sum=0 max=none` |
+@hint
+Sum mein `null` ka contribution 0 hai. Max mein `null` ka contribution kya hona chahiye taaki woh kabhi jeete nahi?
+@solution
+Dono same recursion hain: `sum(node) = node.val + sum(left) + sum(right)` aur `max(node) = max(node.val, max(left), max(right))`. Trap: max ke base case mein `0` return karna. Example 2 mein saari values negative hain, toh `0` jeet jaata aur galat answer `0` aata. `null` ke liye `Integer.MIN_VALUE` return karo, jo kisi bhi real value se haar jaata hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static long sum(TreeNode node) {
+        if (node == null) return 0;
+        return node.val + sum(node.left) + sum(node.right);
+    }
+
+    static int max(TreeNode node) {
+        if (node == null) return Integer.MIN_VALUE; // loses to every real value
+        return Math.max(node.val, Math.max(max(node.left), max(node.right)));
+    }
+
+    public static void main(String[] args) {
+        Integer[][] trees = {
+            {1, 2, 3, 4, 5, null, 6},
+            {-5, -2, -9},
+            {}
+        };
+        for (Integer[] a : trees) {
+            TreeNode root = build(a);
+            String m = root == null ? "none" : String.valueOf(max(root));
+            System.out.println("sum=" + sum(root) + " max=" + m);
+        }
+    }
+}
+```
+
+```output
+sum=21 max=6
+sum=-16 max=-2
+sum=0 max=none
+```
+
+Time: O(n). Space: O(h) recursion stack.
+:::
+
+::: drill w-bt-level-by-line
+@problem
+Tree ko level-by-level print karo: har level ek alag line mein, values space se alag, left se right.
+
+```text
+[7, null, 8, 9]      7
+                      \
+                       8
+                      /
+                     9
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `1` / `2 3` / `4 5 6` (teen lines) |
+| `[7, null, 8, 9]` | `7` / `8` / `9` (teen lines) |
+@hint
+BFS ke loop mein, kuch bhi nikaalne se pehle `queue.size()` note kar lo. Itne hi nodes is level ke hain.
+@solution
+Simple BFS mein saare levels ek hi stream mein mil jaate hain. Line todne ke liye har round ki shuruaat mein `int size = q.size()` lo: abhi queue mein jo hai, sirf wahi is level ka hai. Ab exactly `size` nodes nikalo, unke children daalte jao (woh agle round ke hain), aur round ke end mein line print kar do. Trap: loop condition mein seedha `q.size()` likhna (`for (i = 0; i < q.size(); i++)`). Children add hote hi size badal jaata hai aur levels mix ho jaate hain.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void printLevels(TreeNode root) {
+        if (root == null) return;
+        Queue<TreeNode> q = new ArrayDeque<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            int size = q.size(); // freeze the size: exactly this many nodes are on the current level
+            StringBuilder line = new StringBuilder();
+            for (int k = 0; k < size; k++) {
+                TreeNode node = q.poll();
+                if (k > 0) line.append(' ');
+                line.append(node.val);
+                if (node.left != null) q.add(node.left);
+                if (node.right != null) q.add(node.right);
+            }
+            System.out.println(line);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("Tree 1:");
+        printLevels(build(new Integer[]{1, 2, 3, 4, 5, null, 6}));
+        System.out.println("Tree 2:");
+        printLevels(build(new Integer[]{7, null, 8, 9}));
+    }
+}
+```
+
+```output
+Tree 1:
+1
+2 3
+4 5 6
+Tree 2:
+7
+8
+9
+```
+
+Time: O(n), har node ek baar queue mein. Space: O(w), w = sabse chauda level (worst case ~n/2).
+:::
+
+::: drill w-bt-all-traversals-one-pass
+@problem
+Preorder, inorder aur postorder teeno **ek hi traversal mein**, bina recursion, ek hi stack se nikalo.
+
+```text
+[1, null, 2, 3]      1
+                      \
+                       2
+                      /
+                     3
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `pre=[1, 2, 4, 5, 3, 6] in=[4, 2, 5, 1, 3, 6] post=[4, 5, 2, 6, 3, 1]` |
+| `[1, null, 2, 3]` | `pre=[1, 2, 3] in=[1, 3, 2] post=[3, 2, 1]` |
+@hint
+Recursion mein har node teen baar "chhua" jaata hai: aane pe, left se lautne pe, right se lautne pe. Stack mein node ke saath ek counter `state` (1, 2, 3) rakho.
+@solution
+Stack mein `(node, state)` rakho, shuruaat `(root, 1)` se:
+- **state 1**: node ko preorder mein daalo, state 2 karo, left child ho toh `(left, 1)` push karo.
+- **state 2**: node ko inorder mein daalo, state 3 karo, right child ho toh `(right, 1)` push karo.
+- **state 3**: node ko postorder mein daalo aur pop kar do.
+
+Ye exactly recursion ka simulation hai: state batata hai ki function ke andar hum kis line pe the. Trap: state 1 pe node ko pop kar dena. Node tab tak stack pe rehna chahiye jab tak state 3 na ho jaaye, isliye `peek` karo, `pop` sirf state 3 pe.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static class Frame {
+        TreeNode node;
+        int state = 1; // 1 = just arrived, 2 = left side done, 3 = right side done
+        Frame(TreeNode node) { this.node = node; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void allThree(TreeNode root) {
+        List<Integer> pre = new ArrayList<>(), in = new ArrayList<>(), post = new ArrayList<>();
+        Deque<Frame> st = new ArrayDeque<>();
+        if (root != null) st.push(new Frame(root));
+        while (!st.isEmpty()) {
+            Frame f = st.peek(); // peek, not pop: the node stays until state 3
+            if (f.state == 1) {
+                pre.add(f.node.val);
+                f.state = 2;
+                if (f.node.left != null) st.push(new Frame(f.node.left));
+            } else if (f.state == 2) {
+                in.add(f.node.val);
+                f.state = 3;
+                if (f.node.right != null) st.push(new Frame(f.node.right));
+            } else {
+                post.add(f.node.val);
+                st.pop();
+            }
+        }
+        System.out.println("pre=" + pre + " in=" + in + " post=" + post);
+    }
+
+    public static void main(String[] args) {
+        allThree(build(new Integer[]{1, 2, 3, 4, 5, null, 6}));
+        allThree(build(new Integer[]{1, null, 2, 3}));
+    }
+}
+```
+
+```output
+pre=[1, 2, 4, 5, 3, 6] in=[4, 2, 5, 1, 3, 6] post=[4, 5, 2, 6, 3, 1]
+pre=[1, 2, 3] in=[1, 3, 2] post=[3, 2, 1]
+```
+
+Time: O(n), har node 3 baar stack ke top pe aata hai. Space: O(h) stack.
+:::
+
+::: drill w-bt-left-view
+@problem
+Tree ko **left side** se dekho: har level pe sabse pehla (sabse left wala) node dikhega. Un nodes ki list upar se neeche return karo.
+
+```text
+[1, 2, 3, null, 5, 6, null, null, 7]        1
+                                          /   \
+                                         2     3
+                                          \   /
+                                           5 6
+                                            \
+                                             7
+```
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3, 4, 5, null, 6]` | `[1, 2, 4]` |
+| `[1, 2, 3, null, 5, 6, null, null, 7]` | `[1, 2, 5, 7]` |
+@hint
+DFS karo, left ko right se pehle visit karo, aur depth saath le ke chalo. Kisi depth pe pehli baar pahunche ho? Wahi node left view mein hai.
+@solution
+Preorder DFS with `depth` (pehle left, phir right). Ek list `view` rakho jismein index = depth. Agar `depth == view.size()`, matlab is level pe hum pehli baar aaye hain, aur left-first order ki wajah se ye is level ka sabse left node hai: add kar do. Trap: "left view = bas `left` pointers follow karo" samajhna. Example 2 mein level 2 ka sabse left node `5` hai, jo `2` ka **right** child hai. (BFS se bhi hota hai: har level ka pehla node.)
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void dfs(TreeNode node, int depth, List<Integer> view) {
+        if (node == null) return;
+        if (depth == view.size()) view.add(node.val); // first visit to this depth
+        dfs(node.left, depth + 1, view);              // left first, so it wins the level
+        dfs(node.right, depth + 1, view);
+    }
+
+    static List<Integer> leftView(TreeNode root) {
+        List<Integer> view = new ArrayList<>();
+        dfs(root, 0, view);
+        return view;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(leftView(build(new Integer[]{1, 2, 3, 4, 5, null, 6})));
+        System.out.println(leftView(build(new Integer[]{1, 2, 3, null, 5, 6, null, null, 7})));
+    }
+}
+```
+
+```output
+[1, 2, 4]
+[1, 2, 5, 7]
+```
+
+Time: O(n). Space: O(h) recursion stack. Right view ke liye bas right ko left se pehle visit karo.
+:::
+
+::: drill w-bt-root-to-node-path
+@problem
+Binary tree aur ek `target` value di hai (saari values unique hain). Root se `target` tak ka path (values ki list) print karo. Target tree mein nahi hai toh `not found`.
+
+| Input | Output |
+|---|---|
+| tree `[1, 2, 3, 4, 5, null, 6]`, target `5` | `path to 5: [1, 2, 5]` |
+| same tree, target `6` | `path to 6: [1, 3, 6]` |
+| same tree, target `9` | `path to 9: not found` |
+@hint
+Node ko path mein daalo, phir dono taraf dhoondo. Kahin nahi mila toh use path se wapas nikaal do (backtrack).
+@solution
+Function `boolean find(node, target, path)`: node ko `path` mein add karo. Agar yahi target hai, ya left ya right subtree mein mil gaya, toh `true` (path bana rehne do). Warna is node ko path se **remove** karo aur `false` return karo, kyunki ye galat raste ka hissa tha. Trap: `path.remove(node.val)` likhna. `List<Integer>` pe `remove(int)` index se hatata hai aur `remove(Object)` value se, toh confusion hota hai. Hamesha last element hatao: `path.remove(path.size() - 1)`.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static boolean find(TreeNode node, int target, List<Integer> path) {
+        if (node == null) return false;
+        path.add(node.val);
+        if (node.val == target) return true;
+        if (find(node.left, target, path) || find(node.right, target, path)) return true;
+        path.remove(path.size() - 1); // wrong branch: undo the choice
+        return false;
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = build(new Integer[]{1, 2, 3, 4, 5, null, 6});
+        for (int target : new int[]{5, 6, 9}) {
+            List<Integer> path = new ArrayList<>();
+            boolean ok = find(root, target, path);
+            System.out.println("path to " + target + ": " + (ok ? path.toString() : "not found"));
+        }
+    }
+}
+```
+
+```output
+path to 5: [1, 2, 5]
+path to 6: [1, 3, 6]
+path to 9: not found
+```
+
+Time: O(n), worst case poora tree dekhna padta hai. Space: O(h), path aur recursion stack dono height tak.
+:::
+
+::: tutorial c-bt-top-view
+#### Problem (apne words mein)
+Tree ko **upar se** dekho. Har vertical line (column) pe sirf sabse upar wala node dikhega, neeche wale chhup jaayenge. Column = **horizontal distance (hd)**: root ka hd 0, left child ka `hd - 1`, right child ka `hd + 1`. Top view ko sabse left column se sabse right column tak return karo.
+
+```text
+[1, 2, 3, null, 4, 5, 6]          1          hd:  2 = -1, 1 = 0, 4 = 0
+                                /   \             5 = 0, 3 = +1, 6 = +2
+                               2     3
+                                \   / \
+                                 4 5   6
+```
+
+Example: upar wala tree → `[2, 1, 3, 6]`. Column 0 mein `1`, `4`, `5` teeno hain, upar se sirf `1` dikhta hai.
+
+#### Brute force
+Har node ka `(hd, depth)` nikaalo (koi bhi traversal), list mein daalo, phir har hd ke liye sabse kam depth wala node chuno. Ek pass DFS + ek sort: O(n log n). Kaam karta hai, lekin depth ka hisaab alag se rakhna padta hai aur same depth pe tie ka rule bhi likhna padta hai.
+
+#### Optimal intuition
+Pattern: **BFS with horizontal distance**. BFS level by level chalta hai, toh kisi column mein jo node **sabse pehle** milta hai woh automatically sabse upar wala hai. Bas `TreeMap<hd, value>` mein `putIfAbsent` karo: pehla aaya, wahi rahega. TreeMap ki keys sorted hain, toh end mein `values()` seedha left se right order deta hai.
+
+**DFS kyun nahi?** DFS gehraai mein pehle jaata hai, toh kisi column ka deep node, upar wale node se pehle visit ho sakta hai. Example 2 (`[1, 2, 3, null, 4, null, null, null, 5]`) dekho: `2 → 4 → 5` wala raasta right ki taraf mudta hai aur `5` column +1 mein pahunchta hai (depth 3). Preorder DFS `5` ko `3` (column +1, depth 1) se **pehle** visit karta hai, toh "pehla wala jeete" rule galat answer `[2, 1, 5]` deta. DFS se karna hai toh depth bhi store karke compare karna padega. BFS mein ye free mein milta hai.
+
+#### Dry run
+Tree 1. Queue mein `(node, hd)`:
+
+| Pop | hd | Map mein pehle se? | Map ke baad |
+|---|---|---|---|
+| 1 | 0 | nahi | {0:1} |
+| 2 | -1 | nahi | {-1:2, 0:1} |
+| 3 | +1 | nahi | {-1:2, 0:1, 1:3} |
+| 4 | 0 | haan (1) | same |
+| 5 | 0 | haan (1) | same |
+| 6 | +2 | nahi | {-1:2, 0:1, 1:3, 2:6} |
+
+TreeMap values left se right: `[2, 1, 3, 6]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static List<Integer> topView(TreeNode root) {
+        if (root == null) return new ArrayList<>();
+        TreeMap<Integer, Integer> firstAtHd = new TreeMap<>(); // sorted by column
+        Queue<TreeNode> nodes = new ArrayDeque<>();
+        Queue<Integer> hds = new ArrayDeque<>();
+        nodes.add(root);
+        hds.add(0);
+        while (!nodes.isEmpty()) {
+            TreeNode node = nodes.poll();
+            int hd = hds.poll();
+            firstAtHd.putIfAbsent(hd, node.val); // BFS: the first one seen in a column is the highest
+            if (node.left != null) { nodes.add(node.left); hds.add(hd - 1); }
+            if (node.right != null) { nodes.add(node.right); hds.add(hd + 1); }
+        }
+        return new ArrayList<>(firstAtHd.values());
+    }
+
+    public static void main(String[] args) {
+        System.out.println(topView(build(new Integer[]{1, 2, 3, null, 4, 5, 6})));
+        System.out.println(topView(build(new Integer[]{1, 2, 3, null, 4, null, null, null, 5})));
+    }
+}
+```
+
+```output
+[2, 1, 3, 6]
+[2, 1, 3]
+```
+
+#### Complexity
+Time: O(n log n), har node ek baar BFS mein aur TreeMap operation O(log w), w = columns ki ginti. HashMap + min/max hd track karke O(n) bhi ho sakta hai. Space: O(n) queue aur map.
+
+#### Common mistakes
+- Plain DFS + `putIfAbsent`: deep node pehle aa sakta hai, upar ka example 2 dekho.
+- `HashMap` use karke `values()` print karna. Order random hoga; `TreeMap` lo ya min/max hd se loop chalao.
+- Node aur hd ko alag queues mein daalke ek mein push bhool jaana. Dono hamesha saath push/pop karo (ya ek `Pair` class banao).
+:::
+
+::: tutorial c-bt-bottom-view
+#### Problem (apne words mein)
+Ab tree ko **neeche se** dekho. Har column (horizontal distance, top view jaisa hi) mein sabse neeche wala node dikhega. Agar ek column mein do nodes **same depth** pe hain, toh jo level-order mein baad mein aata hai (right wala) woh dikhega. Left column se right column tak list return karo.
+
+```text
+[1, 2, 3, null, 4, 5, 6]          1
+                                /   \
+                               2     3
+                                \   / \
+                                 4 5   6
+```
+
+Example: upar wala tree → `[2, 5, 3, 6]`. Column 0 mein `1` (depth 0), `4` aur `5` (dono depth 2) hain; tie mein `5` jeeta kyunki level-order mein woh `4` ke baad aata hai.
+
+#### Brute force
+Har node ka `(hd, depth, levelOrderIndex)` nikaalo, sort karo, har hd ka last wala lo. O(n log n) aur bahut saara bookkeeping.
+
+#### Optimal intuition
+Pattern: **BFS with horizontal distance**, top view ka ulta. Top view mein "pehla jeetta hai" (`putIfAbsent`), bottom view mein "**aakhri jeetta hai**" (`put`, overwrite). BFS mein nodes depth ke order mein aate hain, aur same depth pe left se right. Toh kisi column mein jo node sabse aakhir mein aata hai woh sabse neeche hai, aur tie mein right wala. Problem ka tie rule BFS order se apne aap satisfy ho jaata hai.
+
+Yahan bhi DFS seedha kaam nahi karta: DFS mein visit order depth ke hisaab se nahi hota, toh "last wins" kisi upar wale node ko bhi jita sakta hai. DFS se karna ho toh har column ke liye depth store karo aur `>=` se compare karo.
+
+#### Dry run
+Tree 1, queue mein `(node, hd)`:
+
+| Pop | hd | Map ke baad |
+|---|---|---|
+| 1 | 0 | {0:1} |
+| 2 | -1 | {-1:2, 0:1} |
+| 3 | +1 | {-1:2, 0:1, 1:3} |
+| 4 | 0 | {-1:2, 0:**4**, 1:3} |
+| 5 | 0 | {-1:2, 0:**5**, 1:3} |
+| 6 | +2 | {-1:2, 0:5, 1:3, 2:6} |
+
+Answer `[2, 5, 3, 6]`. Example 2 `[1, 2, 3, null, 4, null, null, null, 5]` mein column 0 ka last `4` aur column +1 ka last `5` hai, toh `[2, 4, 5]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static List<Integer> bottomView(TreeNode root) {
+        if (root == null) return new ArrayList<>();
+        TreeMap<Integer, Integer> lastAtHd = new TreeMap<>();
+        Queue<TreeNode> nodes = new ArrayDeque<>();
+        Queue<Integer> hds = new ArrayDeque<>();
+        nodes.add(root);
+        hds.add(0);
+        while (!nodes.isEmpty()) {
+            TreeNode node = nodes.poll();
+            int hd = hds.poll();
+            lastAtHd.put(hd, node.val); // overwrite: a later BFS node is lower (or to the right at the same depth)
+            if (node.left != null) { nodes.add(node.left); hds.add(hd - 1); }
+            if (node.right != null) { nodes.add(node.right); hds.add(hd + 1); }
+        }
+        return new ArrayList<>(lastAtHd.values());
+    }
+
+    public static void main(String[] args) {
+        System.out.println(bottomView(build(new Integer[]{1, 2, 3, null, 4, 5, 6})));
+        System.out.println(bottomView(build(new Integer[]{1, 2, 3, null, 4, null, null, null, 5})));
+    }
+}
+```
+
+```output
+[2, 5, 3, 6]
+[2, 4, 5]
+```
+
+#### Complexity
+Time: O(n log n) TreeMap ki wajah se (min/max hd + HashMap se O(n)). Space: O(n).
+
+#### Common mistakes
+- Top view ka code copy karke `putIfAbsent` hi chhod dena. Bottom view mein overwrite chahiye.
+- Left child ko right se pehle queue mein na daalna. Tab same depth ke tie mein galat node jeetega.
+- DFS + overwrite: upar wala node baad mein visit hoke neeche wale ko overwrite kar sakta hai.
+:::
+
+::: tutorial c-bt-boundary
+#### Problem (apne words mein)
+Tree ki **boundary** ko anticlockwise order mein print karo, bina kisi node ko do baar likhe:
+1. Root
+2. **Left boundary**: root ke left child se neeche jaate hue left edge ke nodes (leaves chhod ke)
+3. **Saari leaves**, left se right
+4. **Right boundary**: root ke right child se neeche ka right edge, leaves chhod ke, **ulte order** mein (neeche se upar)
+
+```text
+[1, 2, 3, 4, 5, 6, null, null, null, 7, 8, null, 9]
+
+            1
+          /   \
+         2     3
+        / \   /
+       4   5 6
+          / \  \
+         7   8  9
+```
+
+Example: upar wala tree → `[1, 2, 4, 7, 8, 9, 6, 3]`. Root 1, left boundary 2, leaves 4 7 8 9, right boundary (3, 6) ulta karke 6 3.
+
+#### Brute force
+Teen alag lists (left edge, leaves, right edge) banake end mein jodo, aur duplicates (jaise left edge ki aakhri leaf jo leaves mein bhi hai) ko HashSet se hatao. Ye O(n) hi hai, lekin set se duplicates hatana ek hack hai: same value wale do alag nodes ho toh galat ho jaata hai. Sahi tareeka: har hisse ki definition mein hi leaves ko bahar rakho.
+
+#### Optimal intuition
+Pattern: **left edge + leaves + right edge**. Teen chhote, saaf kaam:
+- **Left boundary**: `cur = root.left` se shuru. Har step pe agar `cur` leaf nahi hai toh add karo. Aage `cur.left` pe jao; left nahi hai toh `cur.right` pe (edge right mud sakta hai). Leaf pe ruk jao.
+- **Leaves**: koi bhi DFS jo left ko right se pehle visit kare, aur sirf leaves add kare.
+- **Right boundary**: `cur = root.right` se, mirror image (pehle right, nahi toh left), non-leaf nodes ek stack mein daalo, end mein stack khaali karo, toh order ulta ho jaata hai.
+
+Root ko alag se tabhi add karo jab woh **leaf nahi** hai. Root-only tree mein root leaf hai, toh woh leaves wale step mein ek hi baar aayega. Aur left boundary `root.left` se hi shuru hoti hai: `root.left == null` ho toh left boundary khaali hai. Right-skewed tree mein right edge ko left boundary maan lena sabse common bug hai.
+
+#### Dry run
+Upar wala tree:
+
+| Step | Kya kiya | List |
+|---|---|---|
+| Root | 1 leaf nahi hai, add | [1] |
+| Left boundary | cur = 2 (non-leaf, add) → cur = 4 (leaf, stop) | [1, 2] |
+| Leaves | DFS: 4, 7, 8, 9 | [1, 2, 4, 7, 8, 9] |
+| Right boundary | cur = 3 (push) → right null, cur = 6 (push) → cur = 9 (leaf, stop); stack pop: 6, 3 | [1, 2, 4, 7, 8, 9, 6, 3] |
+
+Edge cases jo code mein chalaye hain: `[1]` → `[1]`; left-skewed `[1, 2, null, 3, null, 4]` → `[1, 2, 3, 4]`; right-skewed `[1, null, 2, null, 3]` → `[1, 3, 2]` (left boundary khaali, leaf 3, phir right boundary 2 neeche se upar).
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static boolean isLeaf(TreeNode n) {
+        return n.left == null && n.right == null;
+    }
+
+    static List<Integer> boundary(TreeNode root) {
+        List<Integer> res = new ArrayList<>();
+        if (root == null) return res;
+        if (!isLeaf(root)) res.add(root.val); // a lone root is added once, as a leaf
+        addLeftBoundary(root, res);
+        addLeaves(root, res);
+        addRightBoundary(root, res);
+        return res;
+    }
+
+    static void addLeftBoundary(TreeNode root, List<Integer> res) {
+        TreeNode cur = root.left;
+        while (cur != null) {
+            if (!isLeaf(cur)) res.add(cur.val);
+            cur = (cur.left != null) ? cur.left : cur.right;
+        }
+    }
+
+    static void addLeaves(TreeNode node, List<Integer> res) {
+        if (node == null) return;
+        if (isLeaf(node)) {
+            res.add(node.val);
+            return;
+        }
+        addLeaves(node.left, res);
+        addLeaves(node.right, res);
+    }
+
+    static void addRightBoundary(TreeNode root, List<Integer> res) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        TreeNode cur = root.right;
+        while (cur != null) {
+            if (!isLeaf(cur)) stack.push(cur.val);
+            cur = (cur.right != null) ? cur.right : cur.left;
+        }
+        while (!stack.isEmpty()) res.add(stack.pop()); // bottom-up order
+    }
+
+    public static void main(String[] args) {
+        System.out.println(boundary(build(new Integer[]{1, 2, 3, 4, 5, 6, null, null, null, 7, 8, null, 9})));
+        System.out.println(boundary(build(new Integer[]{1})));
+        System.out.println(boundary(build(new Integer[]{1, 2, null, 3, null, 4})));
+        System.out.println(boundary(build(new Integer[]{1, null, 2, null, 3})));
+    }
+}
+```
+
+```output
+[1, 2, 4, 7, 8, 9, 6, 3]
+[1]
+[1, 2, 3, 4]
+[1, 3, 2]
+```
+
+#### Complexity
+Time: O(n), leaves wala DFS poora tree dekhta hai, dono edges O(h). Space: O(h) recursion aur stack.
+
+#### Common mistakes
+- Root ko hamesha add karna: root-only tree mein `[1, 1]` aa jaayega.
+- Left boundary ko `root` se shuru karna (`root.left` se nahi). Right-skewed tree mein poora right edge left boundary ban jaata hai aur nodes double ho jaate hain.
+- Boundary walk mein leaves bhi add kar dena, phir leaves step mein dobara. Edge walk sirf non-leaf nodes add karta hai.
+- Right boundary ko ulta karna bhool jaana. Anticlockwise mein woh neeche se upar aati hai.
+:::
+
+::: tutorial c-bt-children-sum
+#### Problem (apne words mein)
+Binary tree ki values badlo taaki **har non-leaf node ki value = uske children ki values ka sum** ho jaaye (ek hi child ho toh bas uski value). Rule: kisi bhi node ki value sirf **badhaa** sakte ho, kabhi ghataa nahi sakte, aur ye kitni bhi baar kar sakte ho. Values positive hain. Badla hua tree print karo.
+
+```text
+before                      after
+          2                           90
+       /     \                     /      \
+     35       10                 70        20
+    /  \     /  \               /  \      /  \
+   2    3   5    2            35    35  10    10
+```
+
+Example: `[2, 35, 10, 2, 3, 5, 2]` → `[90, 70, 20, 35, 35, 10, 10]` (level order). Check: 70 = 35 + 35, 20 = 10 + 10, 90 = 70 + 20.
+
+#### Brute force
+Bottom-up: har node ko uske children ka sum bana do. Lekin agar children ka sum node se **chhota** hai (jaise 35 ke children 2 + 3 = 5), toh node ko 5 karna padega, matlab ghataana, jo allowed nahi. Toh kisi child ko badhaana padega, phir uske neeche ki property toot jaayegi, phir wahan fix, phir upar ka sum badla... Ye baar-baar fix karne wala approach O(n²) tak ja sakta hai aur code messy hota hai.
+
+#### Optimal intuition
+Pattern: **push down, fix up**, ek hi DFS mein:
+1. **Neeche jaate hue (push down)**: node ke children ka current sum `childSum` dekho.
+   - `childSum >= node.val`: node ko `childSum` bana do (badha rahe hain, allowed).
+   - `childSum < node.val`: har existing child ko `node.val` bana do. Har child pehle `childSum` se chhota ya barabar tha, jo `node.val` se chhota hai, toh ye bhi badhana hi hai.
+2. Dono children pe recurse karo.
+3. **Upar aate hue (fix up)**: ab children apne subtrees ke hisaab se final ho chuke hain. Agar node ke children hain toh `node.val = left + right`.
+
+Step 1 ka pura point ye hai ki neeche jaate waqt children ko kam se kam `node.val` jitna bada kar do. Tab upar lautte waqt jo sum aayega woh `node.val` se chhota nahi hoga, toh fix up mein node ko kabhi ghataana nahi padega.
+
+#### Dry run
+Tree `[2, 35, 10, 2, 3, 5, 2]`:
+
+| Node | childSum | Push down | Fix up (children ka sum) |
+|---|---|---|---|
+| 2 (root) | 35 + 10 = 45 | 45 ≥ 2 → root = 45 | baad mein |
+| 35 | 2 + 3 = 5 | 5 < 35 → children = 35, 35 | 35 + 35 = **70** |
+| 35, 35 (leaves) | 0 | kuch nahi | leaf, skip |
+| 10 | 5 + 2 = 7 | 7 < 10 → children = 10, 10 | 10 + 10 = **20** |
+| root | | | 70 + 20 = **90** |
+
+Har value sirf badhi hai: 2→90, 35→70, 10→20, 2→35, 3→35, 5→10, 2→10.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static void changeTree(TreeNode node) {
+        if (node == null) return;
+        int childSum = 0;
+        if (node.left != null) childSum += node.left.val;
+        if (node.right != null) childSum += node.right.val;
+
+        // Push down: make sure the children are at least node.val, or lift node to childSum.
+        if (childSum >= node.val) {
+            node.val = childSum;
+        } else {
+            if (node.left != null) node.left.val = node.val;
+            if (node.right != null) node.right.val = node.val;
+        }
+
+        changeTree(node.left);
+        changeTree(node.right);
+
+        // Fix up: children are final now, so the node becomes their sum.
+        if (node.left != null || node.right != null) {
+            int total = 0;
+            if (node.left != null) total += node.left.val;
+            if (node.right != null) total += node.right.val;
+            node.val = total;
+        }
+    }
+
+    static boolean holds(TreeNode node) {
+        if (node == null || (node.left == null && node.right == null)) return true;
+        int sum = (node.left == null ? 0 : node.left.val) + (node.right == null ? 0 : node.right.val);
+        return node.val == sum && holds(node.left) && holds(node.right);
+    }
+
+    static List<Integer> levelOrder(TreeNode root) {
+        List<Integer> out = new ArrayList<>();
+        Queue<TreeNode> q = new ArrayDeque<>();
+        if (root != null) q.add(root);
+        while (!q.isEmpty()) {
+            TreeNode n = q.poll();
+            out.add(n.val);
+            if (n.left != null) q.add(n.left);
+            if (n.right != null) q.add(n.right);
+        }
+        return out;
+    }
+
+    public static void main(String[] args) {
+        Integer[][] trees = {
+            {2, 35, 10, 2, 3, 5, 2},
+            {50, 7, 2, 3, 5, 1, 30},
+            {5, 3}
+        };
+        for (Integer[] a : trees) {
+            TreeNode root = build(a);
+            System.out.println("before: " + levelOrder(root));
+            changeTree(root);
+            System.out.println("after:  " + levelOrder(root) + " valid=" + holds(root));
+        }
+    }
+}
+```
+
+```output
+before: [2, 35, 10, 2, 3, 5, 2]
+after:  [90, 70, 20, 35, 35, 10, 10] valid=true
+before: [50, 7, 2, 3, 5, 1, 30]
+after:  [200, 100, 100, 50, 50, 50, 50] valid=true
+before: [5, 3]
+after:  [5, 5] valid=true
+```
+
+#### Complexity
+Time: O(n), har node pe constant kaam, ek DFS. Space: O(h) recursion stack.
+
+#### Common mistakes
+- Push down step skip karke sirf bottom-up sum lena: kisi node ko ghataana padega, jo rule todta hai.
+- Leaf ki value fix up mein 0 kar dena. Fix up sirf un nodes pe karo jinka kam se kam ek child hai.
+- Ek child wale node ko na sambhalna (null child ki `.val` padhna → NullPointerException).
+- Ye maan lena ki answer unique hai. Kai valid trees ban sakte hain. Interview mein property check (`holds`) se verify karna better hai, exact values match karne se nahi.
+:::
+
+::: tutorial c-bt-morris-inorder
+#### Problem (apne words mein)
+Binary tree ka inorder traversal karo **O(1) extra space** mein: na recursion (stack frames), na explicit stack. Tree ko traversal ke beech temporarily badal sakte ho, lekin end mein woh bilkul pehle jaisa hona chahiye.
+
+Example: `[1, 2, 3, 4, 5, null, 6]` → inorder `[4, 2, 5, 1, 3, 6]`, aur traversal ke baad preorder phir se `[1, 2, 4, 5, 3, 6]` (tree restore ho gaya).
+
+#### Brute force
+Recursive inorder ya stack wala iterative inorder: dono O(n) time, lekin O(h) space (skewed tree mein O(n)). Stack isliye chahiye kyunki left subtree khatam hone ke baad "wapas parent pe" jaane ka raasta yaad rakhna padta hai.
+
+#### Optimal intuition
+Pattern: **threaded binary tree**. Wapas aane ka raasta stack mein yaad rakhne ki jagah, tree ke andar hi likh do. Inorder mein `cur` ke just pehle jo node aata hai (uska **inorder predecessor**) woh `cur.left` subtree ka sabse right node hai, aur uska `right` pointer `null` hota hai. Us khaali pointer ko temporarily `cur` pe point kara do (ek "thread"). Left subtree khatam hote hi wahi thread tumhe `cur` pe wapas le aayega.
+
+`cur` pe teen case:
+1. `cur.left == null`: left mein kuch nahi, toh `cur` print karo aur `cur = cur.right` (ye real child bhi ho sakta hai ya thread).
+2. Left hai, aur predecessor ka `right == null`: pehli baar aaye ho. Thread banao (`pred.right = cur`) aur left mein jao.
+3. Left hai, aur predecessor ka `right == cur`: thread mil gaya, matlab left subtree poora ho chuka. Thread hatao (tree restore), `cur` print karo, right mein jao.
+
+Predecessor dhoondhte waqt loop ki condition `pred.right != null && pred.right != cur` hai. Doosra hissa zaroori hai, warna banaya hua thread follow karke `cur` pe wapas pahunch jaoge aur infinite loop ho jaayega.
+
+#### Dry run
+Tree `[1, 2, 3, 4, 5, null, 6]`:
+
+| cur | Case | Action | Output |
+|---|---|---|---|
+| 1 | left hai, pred = 5, 5.right null | thread 5→1, cur = 2 | |
+| 2 | left hai, pred = 4, 4.right null | thread 4→2, cur = 4 | |
+| 4 | left null | print, cur = 4.right = 2 (thread) | 4 |
+| 2 | pred = 4, 4.right == 2 | thread hatao, print, cur = 5 | 4 2 |
+| 5 | left null | print, cur = 5.right = 1 (thread) | 4 2 5 |
+| 1 | pred = 5, 5.right == 1 | thread hatao, print, cur = 3 | 4 2 5 1 |
+| 3 | left null | print, cur = 6 | 4 2 5 1 3 |
+| 6 | left null | print, cur = null | 4 2 5 1 3 6 |
+
+Saare threads hat gaye, tree original hai.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static List<Integer> morrisInorder(TreeNode root) {
+        List<Integer> res = new ArrayList<>();
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.left == null) {
+                res.add(cur.val);
+                cur = cur.right;               // real right child or a thread back up
+            } else {
+                TreeNode pred = cur.left;      // inorder predecessor = rightmost node of the left subtree
+                while (pred.right != null && pred.right != cur) pred = pred.right;
+                if (pred.right == null) {
+                    pred.right = cur;          // first visit: leave a thread to come back
+                    cur = cur.left;
+                } else {
+                    pred.right = null;         // second visit: left side done, remove the thread
+                    res.add(cur.val);
+                    cur = cur.right;
+                }
+            }
+        }
+        return res;
+    }
+
+    static void preorder(TreeNode node, List<Integer> out) {
+        if (node == null) return;
+        out.add(node.val);
+        preorder(node.left, out);
+        preorder(node.right, out);
+    }
+
+    public static void main(String[] args) {
+        for (Integer[] a : new Integer[][]{{1, 2, 3, 4, 5, null, 6}, {1, null, 2, 3}}) {
+            TreeNode root = build(a);
+            List<Integer> in = morrisInorder(root);
+            List<Integer> pre = new ArrayList<>();
+            preorder(root, pre); // proves the tree was restored
+            System.out.println("inorder: " + in + " | preorder after: " + pre);
+        }
+    }
+}
+```
+
+```output
+inorder: [4, 2, 5, 1, 3, 6] | preorder after: [1, 2, 4, 5, 3, 6]
+inorder: [1, 3, 2] | preorder after: [1, 2, 3]
+```
+
+#### Complexity
+Time: O(n). Predecessor dhoondhne ke loops milake har edge zyada se zyada do baar chalta hai (thread banate waqt aur hatate waqt). Space: O(1) extra.
+
+#### Common mistakes
+- Predecessor loop mein `pred.right != cur` bhool jaana: thread follow karke infinite loop.
+- Case 3 mein thread hatana bhool jaana: traversal sahi output de dega lekin tree corrupt reh jaayega (cycles).
+- Case 2 mein print kar dena: woh preorder ban jaata hai. Morris preorder mein print case 2 mein hota hai, inorder mein case 3 mein. Ye ek line ka farak yaad rakho.
+:::

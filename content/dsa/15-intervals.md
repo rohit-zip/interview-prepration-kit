@@ -1169,3 +1169,234 @@ Arrays.sort(points, /* comparator */);
 @answer 2
 @explain Prefix sum mein `diff[l]` ka +w l se aage har index tak pahunchta hai. Use r ke **baad** rokna hai, kyunki r bhi andar hai, toh −w `r + 1` pe. `diff[r] -= w` half-open `[l, r)` ke liye hai (Car Pooling, Population Year). Array ka size bhi `maxCoord + 2` rakho.
 :::
+
+::: drill w-int-overlap-two
+@problem
+Do closed intervals `[a, b]` aur `[c, d]` diye hain (`a <= b`, `c <= d`). Batao ki ye overlap karte hain ya nahi. Agar karte hain toh common hissa bhi print karo. Sirf ek point pe touch karna (jaise `[1, 3]` aur `[3, 6]`) bhi overlap hai, kyunki dono closed hain.
+
+| Input | Output |
+|---|---|
+| `[1, 5]`, `[4, 8]` | `overlap [4, 5]` |
+| `[1, 3]`, `[3, 6]` | `overlap [3, 3]` |
+| `[1, 2]`, `[5, 7]` | `no overlap` |
+@hint
+Common hissa `[max(a, c), min(b, d)]` hota hai. Woh valid kab hai?
+@solution
+Dono intervals ka common hissa start = dono starts ka max, end = dono ends ka min. Agar `start <= end` hai toh overlap hai, warna nahi. Isse saare cases (ek doosre ke andar, partial, touch, alag) ek line mein cover ho jaate hain. Trap: chaar-paanch alag `if` likh ke cases ginna. Koi na koi case chhoot jaata hai (jaise ek interval doosre ke poora andar).
+
+```java run
+public class Main {
+    static String overlap(int a, int b, int c, int d) {
+        int start = Math.max(a, c), end = Math.min(b, d);
+        return start <= end ? "overlap [" + start + ", " + end + "]" : "no overlap";
+    }
+
+    public static void main(String[] args) {
+        System.out.println(overlap(1, 5, 4, 8));
+        System.out.println(overlap(1, 3, 3, 6));
+        System.out.println(overlap(1, 2, 5, 7));
+    }
+}
+```
+
+```output
+overlap [4, 5]
+overlap [3, 3]
+no overlap
+```
+
+Time: O(1). Space: O(1). Half-open intervals `[a, b)` ke liye condition `start < end` ho jaati hai.
+:::
+
+::: drill w-int-point-count
+@problem
+Closed intervals ki list aur kuch query points diye hain. Har point ke liye batao kitne intervals use contain karte hain (`start <= p <= end`).
+
+| Input | Output |
+|---|---|
+| intervals `[1, 4], [2, 6], [5, 8]`, points `[0, 2, 5, 8, 9]` | `[0, 2, 2, 1, 0]` |
+| intervals `[3, 3]`, points `[3, 4]` | `[1, 0]` |
+@hint
+Point `p` ko contain karne wale = (jinka start `<= p` hai) minus (jo `p` se pehle hi khatam ho gaye, yaani end `< p`).
+@solution
+Brute force har point pe saare intervals check karta hai: O(n · q). Better: starts aur ends ko alag-alag sort karo, jaise sweep line mein events sort hote hain. Point `p` pe: `count(start <= p) - count(end < p)`. Dono counts binary search se O(log n) mein. Trap: end wale count mein `<= p` le lena. Jo interval exactly `p` pe khatam hota hai, woh closed hai, toh use abhi bhi ginna hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    // number of values in sorted arr that are < x
+    static int countLess(int[] arr, int x) {
+        int lo = 0, hi = arr.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (arr[mid] < x) lo = mid + 1; else hi = mid;
+        }
+        return lo;
+    }
+
+    static int[] pointCounts(int[][] intervals, int[] points) {
+        int n = intervals.length;
+        int[] starts = new int[n], ends = new int[n];
+        for (int i = 0; i < n; i++) { starts[i] = intervals[i][0]; ends[i] = intervals[i][1]; }
+        Arrays.sort(starts);
+        Arrays.sort(ends);
+        int[] res = new int[points.length];
+        for (int k = 0; k < points.length; k++) {
+            int p = points[k];
+            int started = countLess(starts, p + 1); // start <= p
+            int finished = countLess(ends, p);      // end < p
+            res[k] = started - finished;
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(pointCounts(new int[][]{{1, 4}, {2, 6}, {5, 8}}, new int[]{0, 2, 5, 8, 9})));
+        System.out.println(Arrays.toString(pointCounts(new int[][]{{3, 3}}, new int[]{3, 4})));
+    }
+}
+```
+
+```output
+[0, 2, 2, 1, 0]
+[1, 0]
+```
+
+Time: O((n + q) log n). Space: O(n) sorted copies. (`p + 1` tab overflow karega jab `p = Integer.MAX_VALUE` ho; aise inputs mein `long` use karo.)
+:::
+
+::: drill w-int-covered-length
+@problem
+Number line pe intervals `[l, r]` diye hain, har ek ki length `r - l` hai. Intervals overlap kar sakte hain. Sab milake number line ka **kitna hissa** cover hota hai? Overlapping hissa ek hi baar gino.
+
+| Input | Output |
+|---|---|
+| `[1, 4], [2, 6], [8, 10]` | `7` (`[1, 6]` = 5, `[8, 10]` = 2) |
+| `[5, 7], [1, 2], [2, 3]` | `4` (`[1, 3]` = 2, `[5, 7]` = 2) |
+| `[0, 10], [2, 3]` | `10` |
+@hint
+Start ke hisaab se sort karo aur Merge Intervals ki tarah ek "current block" chalao.
+@solution
+Start se sort karo. Ek current block `[curL, curR]` rakho. Naya interval `curR` se pehle ya usi pe shuru hota hai toh block badhao (`curR = max(curR, r)`), warna current block ki length total mein jodo aur naya block shuru karo. End mein aakhri block jodna mat bhoolna. Trap: lengths seedha add karke overlap ghataane ki koshish. Teen-chaar intervals overlap hon toh ye hisaab bahut ulajh jaata hai, merge karna simple hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static long coveredLength(int[][] intervals) {
+        int[][] a = intervals.clone();
+        Arrays.sort(a, (x, y) -> Integer.compare(x[0], y[0]));
+        long total = 0;
+        int curL = a[0][0], curR = a[0][1];
+        for (int i = 1; i < a.length; i++) {
+            if (a[i][0] <= curR) {
+                curR = Math.max(curR, a[i][1]);      // extends (or sits inside) the current block
+            } else {
+                total += curR - curL;                // gap: close the current block
+                curL = a[i][0];
+                curR = a[i][1];
+            }
+        }
+        return total + (curR - curL);                // the last block
+    }
+
+    public static void main(String[] args) {
+        System.out.println(coveredLength(new int[][]{{1, 4}, {2, 6}, {8, 10}}));
+        System.out.println(coveredLength(new int[][]{{5, 7}, {1, 2}, {2, 3}}));
+        System.out.println(coveredLength(new int[][]{{0, 10}, {2, 3}}));
+    }
+}
+```
+
+```output
+7
+4
+10
+```
+
+Time: O(n log n) sort ki wajah se. Space: O(n) sorted copy (ya O(1) agar input sort karna allowed ho).
+:::
+
+::: tutorial c-minimum-platforms
+#### Problem (apne words mein)
+Ek station pe n trains aati hain. Har train ka arrival aur departure time diya hai (24-hour format, `HHMM` jaise `1015`). Ek platform pe ek waqt mein ek hi train ruk sakti hai. **Kam se kam kitne platforms** chahiye taaki kisi train ko wait na karna pade?
+
+Rule jo hum poore sawaal mein follow karenge: agar ek train time `t` pe nikal rahi hai aur doosri `t` pe hi aa rahi hai, toh **dono ko alag platform chahiye**. Yaani departure time tak platform occupied maana jaata hai (arrival `<=` departure ho toh overlap).
+
+Example: arrivals `[1000, 1015, 1020, 1200, 1210]`, departures `[1020, 1100, 1045, 1230, 1215]` → `3` (1020 pe teen trains station pe hain: pehli nikal rahi hai, doosri ruki hai, teesri aa rahi hai).
+
+#### Brute force
+Har train `i` ke liye gino kitni trains uske saath overlap karti hain (`arr[j] <= dep[i]` aur `arr[i] <= dep[j]`). Maximum count answer. Time O(n²).
+
+#### Optimal intuition
+Pattern: **sweep line with two sorted arrays**. Kaun si train kaun si hai, isse farak nahi padta. Bas itna chahiye ki time ke saath station pe trains ki ginti kaise badalti hai. Arrival = +1, departure = −1. Is ginti ka maximum = answer.
+
+Arrivals aur departures **alag-alag** sort karo. Do pointers `i` (arrivals) aur `j` (departures). Agar `arr[i] <= dep[j]` hai toh agla event arrival hai: count++ (tie mein bhi arrival pehle, kyunki humare rule mein nikalti train ka platform abhi free nahi hai). Warna departure: count−−. Har step pe max update karo.
+
+Agar question kehta ki nikalti train ka platform usi minute free ho jaata hai, toh condition `arr[i] < dep[j]` ho jaati. Interview mein ye tie rule pehle hi clear kar lo.
+
+#### Dry run
+Sorted arr = `[1000, 1015, 1020, 1200, 1210]`, sorted dep = `[1020, 1045, 1100, 1215, 1230]`.
+
+| arr[i] | dep[j] | Event | count | max |
+|---|---|---|---|---|
+| 1000 | 1020 | arrival (1000 <= 1020) | 1 | 1 |
+| 1015 | 1020 | arrival | 2 | 2 |
+| 1020 | 1020 | arrival (tie, arrival first) | 3 | 3 |
+| 1200 | 1020 | departure | 2 | 3 |
+| 1200 | 1045 | departure | 1 | 3 |
+| 1200 | 1100 | departure | 0 | 3 |
+| 1200 | 1215 | arrival | 1 | 3 |
+| 1210 | 1215 | arrival | 2 | 3 |
+
+Saari arrivals ho gayi, loop khatam. Answer 3.
+
+#### Java code
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static int minPlatforms(int[] arrival, int[] departure) {
+        int[] arr = arrival.clone(), dep = departure.clone();
+        Arrays.sort(arr);
+        Arrays.sort(dep);
+        int i = 0, j = 0, count = 0, best = 0;
+        while (i < arr.length) {
+            if (arr[i] <= dep[j]) { // arrival first; on a tie the leaving train still holds its platform
+                count++;
+                i++;
+                best = Math.max(best, count);
+            } else {
+                count--;
+                j++;
+            }
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(minPlatforms(new int[]{1000, 1015, 1020, 1200, 1210}, new int[]{1020, 1100, 1045, 1230, 1215}));
+        System.out.println(minPlatforms(new int[]{900, 1100}, new int[]{1000, 1130}));
+        System.out.println(minPlatforms(new int[]{800, 900}, new int[]{900, 1000}));
+    }
+}
+```
+
+```output
+3
+1
+2
+```
+
+Teesra example tie rule dikhata hai: 900 pe pehli train nikal rahi hai aur doosri aa rahi hai, isliye 2 platforms.
+
+#### Complexity
+Time: O(n log n), do sorts, phir ek linear sweep. Space: O(n) sorted copies (input sort karna allowed ho toh O(1)).
+
+#### Common mistakes
+- Arrivals aur departures ko pairs mein rakh ke sirf arrival se sort karna aur pairs ke saath chalna. Yahan pairing ki zaroorat hi nahi, dono alag sort karne se hi sweep sahi banta hai.
+- Tie rule galat lagana: `<` aur `<=` ka farak answer badal deta hai. Question ka rule pehle confirm karo.
+- `j` ko bounds check ke bina badhana. Fikr nahi: jab tak arrivals bachi hain, utni departures bhi bachi hoti hain jitni trains station pe hain, isliye `j` kabhi bahar nahi jaata. Loop condition sirf `i` pe rakho.
+- Midnight cross karne wali trains (2350 se 0010). Ye simple version unhe handle nahi karta. Aise case mein minutes mein convert karke departure mein 24 × 60 jodo.
+:::

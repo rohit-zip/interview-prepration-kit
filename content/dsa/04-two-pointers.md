@@ -1455,3 +1455,247 @@ while (l < r) {
 @answer 2
 @explain `a[l]` ko `l + 1 .. r` ke kisi bhi element ke saath jodo, sum `a[l] + a[r]` se zyada nahi hoga (sorted hai). Woh `r − l` pairs hain. Phir `l++`, kyunki `a[l]` ke saare valid partners gin liye.
 :::
+
+::: drill w-tp-palindrome-string
+@problem
+Ek string `s` di hai. Batao ki woh aage se aur peeche se same padhi jaati hai ya nahi. Characters exactly compare karo (case bhi matter karta hai). Nayi string mat banao, do pointers se check karo.
+
+| Input | Output |
+|---|---|
+| "racecar" | true |
+| "abba" | true |
+| "abca" | false |
+| "a" | true |
+@hint
+Ek pointer shuru pe, ek end pe. Jab tak dono milte nahi, characters compare karo aur andar ki taraf badho.
+@solution
+`l = 0`, `r = n - 1`. Jab tak `l < r`: `s.charAt(l) != s.charAt(r)` mila toh turant false, warna `l++`, `r--`. Loop bina mismatch ke khatam hua toh palindrome hai. Odd length mein beech wala character akela bachta hai, use compare karne ki zaroorat nahi, isliye `l < r` (na ki `l <= r`) kaafi hai. Trap: reverse karke nayi string banana kaam karta hai, lekin O(n) extra space leta hai.
+
+```java run
+public class Main {
+    static boolean isPalindrome(String s) {
+        int l = 0, r = s.length() - 1;
+        while (l < r) {
+            if (s.charAt(l) != s.charAt(r)) return false;
+            l++;
+            r--;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isPalindrome("racecar"));
+        System.out.println(isPalindrome("abba"));
+        System.out.println(isPalindrome("abca"));
+        System.out.println(isPalindrome("a"));
+    }
+}
+```
+
+```output
+true
+true
+false
+true
+```
+
+Time: O(n), har character zyada se zyada ek baar. Space: O(1).
+:::
+
+::: drill w-tp-pair-sum-sorted
+@problem
+Ek **sorted** (ascending) integer array aur target `k` diya hai. Do alag indices `i < j` dhoondo jinka `arr[i] + arr[j] = k` ho, aur `[i, j]` print karo. Aisa pair na ho toh `[-1, -1]`. Agar ek se zyada pair hon, toh jo neeche wala algorithm pehle pakde woh chalega.
+
+`arr = [1, 2, 4, 7, 11, 15]`
+
+| k | Output |
+|---|---|
+| 15 | [2, 4] (4 + 11) |
+| 9 | [1, 3] (2 + 7) |
+| 10 | [-1, -1] |
+@hint
+Sabse chhota + sabse bada se shuru karo. Sum zyada hai toh kaunsa pointer hilana chahiye taaki sum ghate?
+@solution
+`l = 0`, `r = n - 1`. Sum `== k` toh mil gaya. Sum `< k` toh sum badhana hai: `l++` (bada element aayega). Sum `> k` toh `r--`. Kyun safe hai: jab sum `> k` hai, toh `arr[r]` ka kisi bhi bache hue `l` ke saath sum aur bada hi hoga, isliye `arr[r]` ko hamesha ke liye chhod sakte ho. Trap: unsorted array pe ye logic galat hai, wahan HashSet chahiye.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] pairWithSum(int[] arr, int k) {
+        int l = 0, r = arr.length - 1;
+        while (l < r) {
+            int sum = arr[l] + arr[r];
+            if (sum == k) return new int[]{l, r};
+            if (sum < k) l++;   // need a bigger sum
+            else r--;           // need a smaller sum
+        }
+        return new int[]{-1, -1};
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 2, 4, 7, 11, 15};
+        System.out.println(Arrays.toString(pairWithSum(arr, 15)));
+        System.out.println(Arrays.toString(pairWithSum(arr, 9)));
+        System.out.println(Arrays.toString(pairWithSum(arr, 10)));
+    }
+}
+```
+
+```output
+[2, 4]
+[1, 3]
+[-1, -1]
+```
+
+Time: O(n), har step mein ek pointer andar aata hai. Space: O(1).
+:::
+
+::: drill w-tp-merge-sorted
+@problem
+Do sorted arrays `a` aur `b` diye hain. Ek naya sorted array banao jismein dono ke saare elements hon (duplicates bhi rakhne hain). `Arrays.sort` use mat karo.
+
+| Input | Output |
+|---|---|
+| a = [1, 3, 5, 7], b = [2, 3, 6] | [1, 2, 3, 3, 5, 6, 7] |
+| a = [], b = [4, 5] | [4, 5] |
+| a = [1, 1], b = [1] | [1, 1, 1] |
+@hint
+Dono arrays ke front pe ek-ek pointer. Jo chhota hai woh result mein jaata hai aur uska pointer aage badhta hai.
+@solution
+`i` array `a` pe, `j` array `b` pe, `k` result pe. Jab tak dono mein elements bache hain, `a[i] <= b[j]` ho toh `a[i]` lo warna `b[j]`. Ek array khatam hone ke baad doosre ka bacha hua hissa seedha copy karo. Ye merge sort ka "merge" step hai. Trap: bache hue elements copy karna bhool jaana (output chhota aata hai).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] merge(int[] a, int[] b) {
+        int[] res = new int[a.length + b.length];
+        int i = 0, j = 0, k = 0;
+        while (i < a.length && j < b.length) {
+            if (a[i] <= b[j]) res[k++] = a[i++];
+            else res[k++] = b[j++];
+        }
+        while (i < a.length) res[k++] = a[i++]; // leftovers of a
+        while (j < b.length) res[k++] = b[j++]; // leftovers of b
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(merge(new int[]{1, 3, 5, 7}, new int[]{2, 3, 6})));
+        System.out.println(Arrays.toString(merge(new int[]{}, new int[]{4, 5})));
+        System.out.println(Arrays.toString(merge(new int[]{1, 1}, new int[]{1})));
+    }
+}
+```
+
+```output
+[1, 2, 3, 3, 5, 6, 7]
+[4, 5]
+[1, 1, 1]
+```
+
+Time: O(n + m). Space: O(n + m) result array ke liye.
+:::
+
+::: drill w-tp-segregate-01
+@problem
+Ek array mein sirf 0 aur 1 hain. Saare 0 left mein aur saare 1 right mein le aao, **in-place**, ek hi pass mein. Count karke dobara bharna mat (two pointers se karo).
+
+| Input | Output |
+|---|---|
+| [0, 1, 0, 1, 1, 0] | [0, 0, 0, 1, 1, 1] |
+| [1, 1, 0] | [0, 1, 1] |
+| [0, 0] | [0, 0] |
+@hint
+Left pointer pehla galat-jagah wala 1 dhoondhta hai, right pointer aakhri galat-jagah wala 0. Dono mil gaye toh swap.
+@solution
+`l = 0`, `r = n - 1`. Agar `arr[l] == 0` toh woh sahi jagah pe hai, `l++`. Agar `arr[r] == 1` toh woh bhi sahi jagah pe hai, `r--`. Dono galat hain (`arr[l] = 1`, `arr[r] = 0`) toh swap karo aur dono andar badhao. Ye partition ka sabse simple roop hai (quick sort ka partition aur Dutch flag isi ka bada bhai hai).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void segregate(int[] arr) {
+        int l = 0, r = arr.length - 1;
+        while (l < r) {
+            if (arr[l] == 0) l++;
+            else if (arr[r] == 1) r--;
+            else {                 // arr[l] == 1 and arr[r] == 0: both misplaced
+                arr[l] = 0;
+                arr[r] = 1;
+                l++;
+                r--;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[][] tests = {{0, 1, 0, 1, 1, 0}, {1, 1, 0}, {0, 0}};
+        for (int[] t : tests) {
+            segregate(t);
+            System.out.println(Arrays.toString(t));
+        }
+    }
+}
+```
+
+```output
+[0, 0, 0, 1, 1, 1]
+[0, 1, 1]
+[0, 0]
+```
+
+Time: O(n), ek pass. Space: O(1).
+:::
+
+::: drill w-tp-count-pairs-less
+@problem
+Ek integer array (unsorted) aur number `k` diya hai. Kitne pairs `(i, j)` with `i < j` hain jinka `arr[i] + arr[j] < k` (strictly kam) hai? Count print karo.
+
+| Input | Output |
+|---|---|
+| [1, 5, 3, 2, 4], k = 6 | 4 |
+| [-1, 1, 2, 3, 1], k = 2 | 3 |
+| [5, 5, 5], k = 3 | 0 |
+@hint
+Pehle sort karo. Agar `arr[l] + arr[r] < k` hai, toh `arr[l]` ke saath aur kaun kaun se elements bhi chalenge?
+@solution
+Sort ke baad `l = 0`, `r = n - 1`. Agar `arr[l] + arr[r] < k`: `arr[l]` ko `l + 1 .. r` mein se kisi ke bhi saath jodo, sum aur chhota ya barabar hoga, toh ek saath `r - l` pairs gin lo aur `l++`. Warna sum bada hai, `r--`. Pairs indices ke hain, isliye sort karne se count nahi badalta. Trap: `<` ki jagah `<=` likhna, ya har valid pair pe sirf `count++` karna (tab bahut pairs chhoot jaate hain).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static long countPairsLess(int[] arr, int k) {
+        int[] a = arr.clone();
+        Arrays.sort(a);
+        int l = 0, r = a.length - 1;
+        long count = 0;
+        while (l < r) {
+            if (a[l] + a[r] < k) {
+                count += r - l; // a[l] pairs with every index in l+1..r
+                l++;
+            } else {
+                r--;
+            }
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countPairsLess(new int[]{1, 5, 3, 2, 4}, 6));
+        System.out.println(countPairsLess(new int[]{-1, 1, 2, 3, 1}, 2));
+        System.out.println(countPairsLess(new int[]{5, 5, 5}, 3));
+    }
+}
+```
+
+```output
+4
+3
+0
+```
+
+Time: O(n log n) sort ki wajah se, two-pointer pass O(n). Space: O(n) clone ke liye (original array badalna allowed ho toh O(1) extra).
+:::

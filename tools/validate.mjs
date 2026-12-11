@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Content validator. Run from the repo root:   node tools/validate.mjs [--no-java] [--no-sql] [path ...]
 // Checks: syllabus ids, directive syntax, every tutorial/practice/sql question of a ready topic has content,
-// quiz/card fields, SQL solutions run on their schema, Java blocks compile, no Devanagari text.
+// quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
+// ```output block, no Devanagari text.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -34,9 +35,10 @@ const rel = p => path.relative(ROOT, p);
 
 // ---------- directive parser (mirrors assets/js/app.js parseTopic) ----------
 const CALLOUTS = ['tip', 'note', 'warn', 'interview'];
-const TYPES = [...CALLOUTS, 'tutorial', 'practice', 'quiz', 'card', 'sql'];
+const TYPES = [...CALLOUTS, 'tutorial', 'practice', 'drill', 'quiz', 'card', 'sql'];
 const FIELDS = {
   practice: ['hint', 'approach'],
+  drill: ['problem', 'hint', 'solution'],
   quiz: ['q', 'options', 'answer', 'explain'],
   card: ['q', 'a'],
   sql: ['schema', 'prompt', 'hint', 'solution', 'ordered', 'title'],
@@ -165,10 +167,21 @@ const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f =>
 function checkCommon(file, text) {
   const deva = text.match(/[ऀ-ॿ]+/);
   if (deva) err(rel(file), `Devanagari text found ("${deva[0]}"). Use Roman-script Hinglish.`);
-  for (const b of codeBlocks(text)) {
+  const cbs = codeBlocks(text);
+  cbs.forEach((b, i) => {
     const lang = b.info.split(/\s+/)[0];
-    if (lang === 'java' && !/\bnocheck\b/.test(b.info)) javaJobs.push({ file, line: b.line, code: b.code });
-  }
+    if (lang !== 'java' || /\bnocheck\b/.test(b.info)) return;
+    const job = { file, line: b.line, code: b.code };
+    if (/\brun\b/.test(b.info)) {
+      // Expected stdout: the next fence must be ```output, optionally preceded by ```input (fed to System.in).
+      let k = i + 1, input = '';
+      if (cbs[k] && cbs[k].info.trim() === 'input') { input = cbs[k].code + '\n'; k++; }
+      if (!cbs[k] || cbs[k].info.trim() !== 'output') err(`${rel(file)}:${b.line}`, '`java run` block must be followed by an ```output block (optionally ```input first)');
+      else if (!/\bclass\s+Main\b/.test(b.code) || !/public\s+static\s+void\s+main\s*\(/.test(b.code)) err(`${rel(file)}:${b.line}`, '`java run` block needs `class Main` with `public static void main(String[] args)`');
+      else job.run = { input, expected: cbs[k].code };
+    }
+    javaJobs.push(job);
+  });
 }
 
 function checkTopic(track, topic, partFile = null) {
@@ -181,12 +194,13 @@ function checkTopic(track, topic, partFile = null) {
   const { blocks, problems } = parseDirectives(text);
   problems.forEach(p => err(where, p));
   const inTopic = new Map((topic.questions || []).map(q => [q.id, q]));
-  const seen = { tutorial: new Set(), practice: new Set(), sql: new Set() };
+  const seen = { tutorial: new Set(), practice: new Set(), drill: new Set(), sql: new Set() };
   for (const b of blocks) {
     const at = `${where}:${b.line}`;
-    if (['tutorial', 'practice', 'sql'].includes(b.type)) {
+    if (['tutorial', 'practice', 'drill', 'sql'].includes(b.type)) {
       if (!b.id) { err(at, `${b.type} block needs an id`); continue; }
       if (!inTopic.has(b.id)) { err(at, `${b.type} id "${b.id}" is not a question of ${topic.id}`); continue; }
+      if ((b.type === 'drill') !== (inTopic.get(b.id).kind === 'drill')) err(at, `${b.type} block for ${b.id}, but its syllabus kind is "${inTopic.get(b.id).kind}"`);
       if (seen[b.type].has(b.id)) err(at, `duplicate ${b.type} block for ${b.id}`);
       seen[b.type].add(b.id);
     }
@@ -205,6 +219,12 @@ function checkTopic(track, topic, partFile = null) {
         if (!ok) err(at, `${b.type} ${b.id}: no Java block uses LeetCode's signature (class ${cls}, methods ${methods.join(', ')})`);
       }
     }
+    const hasRun = src => codeBlocks(src).some(c => c.info.split(/\s+/)[0] === 'java' && /\brun\b/.test(c.info));
+    if (b.type === 'drill') {
+      for (const f of FIELDS.drill) if (!b.fields[f]) err(at, `drill ${b.id} missing @${f}`);
+      if (b.fields.solution && !hasRun(b.fields.solution)) err(at, `drill ${b.id}: @solution needs a runnable \`\`\`java run block (class Main) + \`\`\`output block`);
+    }
+    if (b.type === 'tutorial' && !inTopic.get(b.id).lc && !hasRun(b.text)) err(at, `tutorial ${b.id} has no LeetCode link, so its Java code must be a \`\`\`java run block (class Main) + \`\`\`output block`);
     if (b.type === 'practice') {
       if (!b.fields.hint) err(at, `practice ${b.id} missing @hint`);
       if (!b.fields.approach) err(at, `practice ${b.id} missing @approach`);
@@ -230,6 +250,7 @@ function checkTopic(track, topic, partFile = null) {
   for (const q of topic.questions || []) {
     if (q.kind === 'tutorial' && !seen.tutorial.has(q.id)) err(where, `missing tutorial block for ${q.id}`);
     if (q.kind === 'practice' && track.id === 'dsa' && !seen.practice.has(q.id)) err(where, `missing practice block for ${q.id}`);
+    if (q.kind === 'drill' && !seen.drill.has(q.id)) err(where, `missing drill block for ${q.id}`);
     if (q.kind === 'sql' && !seen.sql.has(q.id)) err(where, `missing sql block for ${q.id}`);
   }
   const quizzes = blocks.filter(b => b.type === 'quiz').length;
@@ -313,6 +334,7 @@ if (!NO_JAVA && javaJobs.length) {
       fs.mkdirSync(dir);
       fs.writeFileSync(path.join(dir, 'Snippet.java'), src);
       fs.writeFileSync(path.join(dir, 'opts.txt'), opts);
+      if (j.run) fs.writeFileSync(path.join(dir, 'stdin.txt'), j.run.input);
     });
     jobs.push({ ...j, hasDecl, variants: variants.length, idx: i });
   });
@@ -321,22 +343,41 @@ if (!NO_JAVA && javaJobs.length) {
     out = execFileSync('java', [path.join(ROOT, 'tools/JavaCheck.java'), tmp], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   } catch (e) { out = (e.stdout || '') + (e.stderr || ''); }
   const results = {};
-  let curDir = null;
+  let cur = null;
   for (const line of out.split('\n')) {
-    const m = line.match(/^(OK|FAIL) (b\d+_\d)$/);
-    if (m) { curDir = m[2]; results[curDir] = { ok: m[1] === 'OK', msg: '' }; }
-    else if (curDir && line.trim()) results[curDir].msg += line.trim() + '\n';
+    const m = line.match(/^(OK|FAIL|RUNOK|RUNFAIL) (b\d+_\d)$/);
+    if (m && m[1].startsWith('RUN')) { cur = results[m[2]].run = { ok: m[1] === 'RUNOK', msg: '' }; }
+    else if (m) { cur = results[m[2]] = { ok: m[1] === 'OK', msg: '' }; }
+    else if (cur && line.trim()) cur.msg += line.trim() + '\n';
   }
-  let compiled = 0;
+  const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+  let compiled = 0, ran = 0, runs = 0;
   for (const j of jobs) {
     const keys = Array.from({ length: j.variants }, (_, v) => `b${String(j.idx).padStart(4, '0')}_${v}`);
     const ok = keys.some(k => results[k]?.ok);
+    if (ok && j.run) {
+      runs++;
+      const r = results[keys[0]].run;
+      const where = `${rel(j.file)}:${j.line}`;
+      if (!r) err(where, 'Java run produced no result');
+      else if (!r.ok) err(where, `Java run failed: ${r.msg.split('\n').slice(0, 3).join(' | ')}`);
+      else {
+        const actual = norm(fs.readFileSync(path.join(tmp, keys[0], 'actual.txt'), 'utf8'));
+        const expected = norm(j.run.expected);
+        if (actual === expected) ran++;
+        else {
+          const a = actual.split('\n'), e = expected.split('\n');
+          let d = 0; while (d < Math.max(a.length, e.length) && a[d] === e[d]) d++;
+          err(where, `output differs from the \`\`\`output block at line ${d + 1}: expected ${JSON.stringify(e[d] ?? '<end>')}, got ${JSON.stringify(a[d] ?? '<end>')}`);
+        }
+      }
+    }
     if (ok) { compiled++; continue; }
     const msg = (results[keys[0]]?.msg || 'no result').split('\n').slice(0, 4).join(' | ');
     if (j.hasDecl) err(`${rel(j.file)}:${j.line}`, `Java does not compile: ${msg}`);
     else warn(`${rel(j.file)}:${j.line}`, `Java snippet does not compile (add "nocheck" if partial on purpose): ${msg}`);
   }
-  console.log(`compiled ${compiled}/${jobs.length} Java blocks`);
+  console.log(`compiled ${compiled}/${jobs.length} Java blocks; ran ${runs} \`java run\` blocks, ${ran} matched their output`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 

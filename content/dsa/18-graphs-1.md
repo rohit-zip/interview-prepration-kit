@@ -2469,3 +2469,658 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-g-adjacency
+@problem
+Ek graph diya hai: `V` vertices (0 se V-1 tak) aur ek `edges` list, jismein har edge `{u, v}` hai. Ek flag `directed` bhi hai. Graph ko do tarah store karke print karo:
+
+1. **Adjacency list**: har node ke neighbours, usi order mein jismein edges list mein aaye.
+2. **Adjacency matrix**: `V x V` grid, `mat[u][v] = 1` agar `u → v` edge hai, warna 0.
+
+Undirected graph mein har edge dono taraf jaati hai (`u → v` aur `v → u`).
+
+| Input | Output (list) |
+|---|---|
+| V = 4, edges = {0,1}, {0,2}, {1,2}, {2,3}, undirected | 0 → [1, 2], 1 → [0, 2], 2 → [0, 1, 3], 3 → [2] |
+| V = 3, edges = {0,1}, {1,2}, {2,0}, directed | 0 → [1], 1 → [2], 2 → [0] |
+
+```text
+Example 1:   0 --- 1
+              \   /
+               \ /
+                2 --- 3
+```
+@hint
+`List<List<Integer>>` banao jismein V khaali lists hon. Har edge pe `adj.get(u).add(v)`, aur undirected ho toh `adj.get(v).add(u)` bhi.
+@solution
+Adjacency list mein sirf woh edges store hoti hain jo exist karti hain, isliye space O(V + E) hai. Interviews mein yahi default hai. Matrix O(V²) space leta hai, lekin "kya u aur v jude hain?" ka jawab O(1) mein deta hai, toh dense graph ya bahut saari edge queries ke liye kaam ka hai. Trap: undirected graph mein reverse edge add karna mat bhoolo, warna BFS/DFS aadha graph hi dekhenge.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> buildList(int V, int[][] edges, boolean directed) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            if (!directed) adj.get(e[1]).add(e[0]); // undirected: the edge works both ways
+        }
+        return adj;
+    }
+
+    static int[][] buildMatrix(int V, int[][] edges, boolean directed) {
+        int[][] mat = new int[V][V];
+        for (int[] e : edges) {
+            mat[e[0]][e[1]] = 1;
+            if (!directed) mat[e[1]][e[0]] = 1;
+        }
+        return mat;
+    }
+
+    static void show(int V, int[][] edges, boolean directed) {
+        List<List<Integer>> adj = buildList(V, edges, directed);
+        for (int u = 0; u < V; u++) System.out.println(u + " -> " + adj.get(u));
+        for (int[] row : buildMatrix(V, edges, directed)) {
+            StringBuilder sb = new StringBuilder();
+            for (int x : row) sb.append(x).append(' ');
+            System.out.println(sb.toString().trim());
+        }
+    }
+
+    public static void main(String[] args) {
+        show(4, new int[][]{{0, 1}, {0, 2}, {1, 2}, {2, 3}}, false);
+        System.out.println("---");
+        show(3, new int[][]{{0, 1}, {1, 2}, {2, 0}}, true);
+    }
+}
+```
+
+```output
+0 -> [1, 2]
+1 -> [0, 2]
+2 -> [0, 1, 3]
+3 -> [2]
+0 1 1 0
+1 0 1 0
+1 1 0 1
+0 0 1 0
+---
+0 -> [1]
+1 -> [2]
+2 -> [0]
+0 1 0
+0 0 1
+1 0 0
+```
+
+Time: O(V + E) list ke liye, O(V² + E) matrix ke liye. Space: O(V + E) list, O(V²) matrix.
+:::
+
+::: drill w-g-bfs
+@problem
+Undirected graph diya hai (`V` vertices, `edges` list) aur ek source node `src`. Source se **BFS** karo aur nodes ko usi order mein return karo jismein woh visit hue. Neighbours usi order mein dekho jismein edges list mein aaye (taaki answer fixed rahe). Jo nodes source se pahunch mein nahi hain, woh answer mein nahi aayenge.
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {0,2}, {1,3}, {2,4}, {3,5}, {4,5}, src = 0 | [0, 1, 2, 3, 4, 5] |
+| V = 5, edges = {0,1}, {2,3}, {3,4}, src = 2 | [2, 3, 4] |
+
+```text
+Example 1:   0 --- 1 --- 3
+             |           |
+             2 --- 4 --- 5
+```
+@hint
+Queue lo. Node ko visited **queue mein daalte waqt** mark karo, nikaalte waqt nahi.
+@solution
+BFS level by level failta hai: pehle source, phir uske saare neighbours (distance 1), phir unke neighbours (distance 2). Queue FIFO hai, isliye jo pehle discover hua woh pehle process hota hai. Trap: agar visited ko poll karte waqt mark karoge, toh ek hi node queue mein kai baar ghus sakta hai (do neighbours dono usse add kar denge), aur answer mein duplicates aa jaayenge.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> bfs(int V, int[][] edges, int src) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        boolean[] visited = new boolean[V];
+        List<Integer> order = new ArrayList<>();
+        Deque<Integer> queue = new ArrayDeque<>();
+        queue.offer(src);
+        visited[src] = true; // mark on push, so no node enters the queue twice
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);
+            for (int v : adj.get(u)) {
+                if (!visited[v]) {
+                    visited[v] = true;
+                    queue.offer(v);
+                }
+            }
+        }
+        return order;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(bfs(6, new int[][]{{0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}}, 0));
+        System.out.println(bfs(5, new int[][]{{0, 1}, {2, 3}, {3, 4}}, 2));
+    }
+}
+```
+
+```output
+[0, 1, 2, 3, 4, 5]
+[2, 3, 4]
+```
+
+Time: O(V + E), har node ek baar queue mein aata hai aur har edge do baar dekhi jaati hai. Space: O(V), visited + queue.
+:::
+
+::: drill w-g-dfs
+@problem
+Undirected graph (`V`, `edges`) aur source `src` diya hai. Source se **DFS** (recursive) karo aur visit order return karo. Neighbours edges ke order mein dekho. Rule: ek neighbour mila toh pehle usi mein jitna gehra ja sako jao, wapas aake hi agla neighbour dekho.
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {0,2}, {1,3}, {2,4}, {3,5}, {4,5}, src = 0 | [0, 1, 3, 5, 4, 2] |
+| V = 5, edges = {0,1}, {0,2}, {0,3}, {2,4}, src = 0 | [0, 1, 2, 4, 3] |
+
+```text
+Example 1 (same graph as the BFS drill):
+             0 --- 1 --- 3
+             |           |
+             2 --- 4 --- 5
+```
+@hint
+`dfs(u)`: u ko visited mark karo, order mein daalo, phir har unvisited neighbour pe `dfs(v)` call karo.
+@solution
+Example 1 ko dekho: 0 se 1, 1 se 3, 3 se 5, 5 se 4, 4 se 2. DFS ek raasta khatam hone tak chalta hai, isliye 2 (jo 0 ka direct neighbour hai) sabse last mein aaya. BFS ne wahi 2 doosre number pe diya tha. Yahi dono ka farak hai. Trap: visited mark karna recursion call se **pehle** hona chahiye, warna cycle wale graph mein infinite recursion ho jaayega.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> dfsOrder(int V, int[][] edges, int src) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        List<Integer> order = new ArrayList<>();
+        dfs(src, adj, new boolean[V], order);
+        return order;
+    }
+
+    static void dfs(int u, List<List<Integer>> adj, boolean[] visited, List<Integer> order) {
+        visited[u] = true; // mark before going deeper, otherwise a cycle loops forever
+        order.add(u);
+        for (int v : adj.get(u)) {
+            if (!visited[v]) dfs(v, adj, visited, order);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(dfsOrder(6, new int[][]{{0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}}, 0));
+        System.out.println(dfsOrder(5, new int[][]{{0, 1}, {0, 2}, {0, 3}, {2, 4}}, 0));
+    }
+}
+```
+
+```output
+[0, 1, 3, 5, 4, 2]
+[0, 1, 2, 4, 3]
+```
+
+Time: O(V + E). Space: O(V), visited array + recursion stack (line jaisa graph ho toh depth V tak ja sakti hai).
+:::
+
+::: drill w-g-components
+@problem
+Undirected graph (`V`, `edges`) diya hai jo shayad poora juda hua nahi hai. **Connected components** ginti karo: aise groups jinke andar har node doosre tak pahunch sakta hai, lekin do alag groups ke beech koi raasta nahi. Count ke saath har component ke nodes bhi print karo (har component DFS visit order mein, components chhote starting node ke order mein).
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {1,2}, {3,4} | 3 [[0, 1, 2], [3, 4], [5]] |
+| V = 4, edges = (koi nahi) | 4 [[0], [1], [2], [3]] |
+| V = 3, edges = {0,1}, {1,2} | 1 [[0, 1, 2]] |
+
+Akela node (jaise example 1 mein 5) bhi apna ek component hai.
+@hint
+0 se V-1 tak loop chalao. Jo node abhi tak unvisited hai, wahan se ek naya DFS shuru karo. Jitni baar naya DFS shuru hua, utne components.
+@solution
+Ek DFS (ya BFS) apne poore component ko visited kar deta hai, aur usse bahar nahi ja sakta. Isliye outer loop mein har "naya DFS start" ek naya component hai. Yahi trick "Number of Provinces" aur "Number of Islands" ki bhi jadd hai. Trap: sirf node 0 se ek DFS karke ruk jaana. Disconnected graph mein baaki components chhoot jaayenge, aur akele nodes (jinki koi edge nahi) bhi gine jaane chahiye.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> components(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        boolean[] visited = new boolean[V];
+        List<List<Integer>> comps = new ArrayList<>();
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {               // every fresh start is a new component
+                List<Integer> comp = new ArrayList<>();
+                dfs(i, adj, visited, comp);
+                comps.add(comp);
+            }
+        }
+        return comps;
+    }
+
+    static void dfs(int u, List<List<Integer>> adj, boolean[] visited, List<Integer> comp) {
+        visited[u] = true;
+        comp.add(u);
+        for (int v : adj.get(u)) if (!visited[v]) dfs(v, adj, visited, comp);
+    }
+
+    static void show(int V, int[][] edges) {
+        List<List<Integer>> comps = components(V, edges);
+        System.out.println(comps.size() + " " + comps);
+    }
+
+    public static void main(String[] args) {
+        show(6, new int[][]{{0, 1}, {1, 2}, {3, 4}});
+        show(4, new int[][]{});
+        show(3, new int[][]{{0, 1}, {1, 2}});
+    }
+}
+```
+
+```output
+3 [[0, 1, 2], [3, 4], [5]]
+4 [[0], [1], [2], [3]]
+1 [[0, 1, 2]]
+```
+
+Time: O(V + E), har node aur edge ek hi baar. Space: O(V).
+:::
+
+::: drill w-g-unit-shortest-path
+@problem
+Undirected graph jismein har edge ki length 1 hai (`V`, `edges`) aur source `src` diya hai. Har node ki source se **minimum distance** (kitni edges) nikaalo. Jo node pahunch mein nahi hai uske liye `-1`. Bonus: ek `target` node tak ka ek shortest path bhi print karo.
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {0,2}, {1,3}, {2,4}, {3,5}, {4,5}, src = 0, target = 5 | dist = [0, 1, 1, 2, 2, 3], path = [0, 1, 3, 5] |
+| V = 5, edges = {0,1}, {1,2}, {3,4}, src = 0, target = 2 | dist = [0, 1, 2, -1, -1], path = [0, 1, 2] |
+@hint
+BFS level by level chalta hai, toh jab kisi node ko **pehli baar** discover karte ho, wahi uski shortest distance hai: `dist[v] = dist[u] + 1`. Path ke liye `parent[v] = u` yaad rakho.
+@solution
+Unweighted graph mein shortest path = BFS. Pehle distance 0 wale nodes, phir saare distance 1 wale, phir distance 2 wale nikalte hain. Isliye jis level pe koi node pehli baar mila, usse chhota raasta ho hi nahi sakta. `dist` array ko -1 se bharo, toh woh visited ka kaam bhi kar dega. Path ke liye target se `parent` follow karke source tak jao, phir list ulti kar do. Trap: weighted graph pe yeh BFS mat lagana. Wahan Dijkstra chahiye (Graphs II).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] dist;
+    static int[] parent;
+
+    static void bfs(int V, int[][] edges, int src) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        dist = new int[V];
+        parent = new int[V];
+        Arrays.fill(dist, -1);   // -1 also means "not visited yet"
+        Arrays.fill(parent, -1);
+        Deque<Integer> queue = new ArrayDeque<>();
+        dist[src] = 0;
+        queue.offer(src);
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            for (int v : adj.get(u)) {
+                if (dist[v] == -1) {           // first discovery = shortest distance
+                    dist[v] = dist[u] + 1;
+                    parent[v] = u;
+                    queue.offer(v);
+                }
+            }
+        }
+    }
+
+    static List<Integer> path(int target) {
+        List<Integer> p = new ArrayList<>();
+        if (dist[target] == -1) return p;      // unreachable: empty path
+        for (int v = target; v != -1; v = parent[v]) p.add(v);
+        Collections.reverse(p);
+        return p;
+    }
+
+    public static void main(String[] args) {
+        bfs(6, new int[][]{{0, 1}, {0, 2}, {1, 3}, {2, 4}, {3, 5}, {4, 5}}, 0);
+        System.out.println("dist = " + Arrays.toString(dist) + ", path = " + path(5));
+        bfs(5, new int[][]{{0, 1}, {1, 2}, {3, 4}}, 0);
+        System.out.println("dist = " + Arrays.toString(dist) + ", path = " + path(2));
+    }
+}
+```
+
+```output
+dist = [0, 1, 1, 2, 2, 3], path = [0, 1, 3, 5]
+dist = [0, 1, 2, -1, -1], path = [0, 1, 2]
+```
+
+Time: O(V + E). Space: O(V), dist + parent + queue.
+:::
+
+::: drill w-g-grid-distance
+@problem
+Ek grid diya hai jismein `.` khaali cell hai aur `#` deewaar. Top-left cell `(0, 0)` se shuru karke, sirf upar/neeche/left/right chal ke (deewaar ke andar nahi), har cell ki **minimum steps** wali distance nikaalo. Deewaar aur pahunch se bahar cells ke liye `-1`. Start cell khud khaali hai, maan ke chalo.
+
+| Input | Output |
+|---|---|
+| `...#`, `##.#`, `....` | `0 1 2 -1` / `-1 -1 3 -1` / `6 5 4 5` |
+| `.#`, `#.` | `0 -1` / `-1 -1` |
+
+Example 2 mein `(1, 1)` khaali hai, lekin dono raaste deewaar se band hain, isliye -1.
+@hint
+Grid bhi ek graph hai: har cell ek node, aur uske 4 neighbours edges. Unit weight hai, toh BFS. Direction arrays `dr = {-1, 1, 0, 0}`, `dc = {0, 0, -1, 1}` use karo.
+@solution
+Graph alag se banane ki zaroorat nahi. Queue mein `{row, col}` daalo aur har baar 4 directions check karo: cell grid ke andar ho, deewaar na ho, aur abhi tak unvisited ho (`dist == -1`). Yahi template Rotting Oranges, 01 Matrix aur Shortest Path in Binary Matrix mein chalta hai. Trap: bounds check (`r >= 0 && r < rows && ...`) ko grid access se **pehle** likho, warna ArrayIndexOutOfBounds aayega.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[][] distances(String[] grid) {
+        int rows = grid.length, cols = grid[0].length();
+        int[][] dist = new int[rows][cols];
+        for (int[] row : dist) Arrays.fill(row, -1);
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        Deque<int[]> queue = new ArrayDeque<>();
+        dist[0][0] = 0;
+        queue.offer(new int[]{0, 0});
+        while (!queue.isEmpty()) {
+            int[] cell = queue.poll();
+            for (int d = 0; d < 4; d++) {
+                int r = cell[0] + dr[d], c = cell[1] + dc[d];
+                // bounds first, then wall, then visited
+                if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+                if (grid[r].charAt(c) == '#' || dist[r][c] != -1) continue;
+                dist[r][c] = dist[cell[0]][cell[1]] + 1;
+                queue.offer(new int[]{r, c});
+            }
+        }
+        return dist;
+    }
+
+    static void show(String[] grid) {
+        for (int[] row : distances(grid)) {
+            StringBuilder sb = new StringBuilder();
+            for (int x : row) sb.append(x).append(' ');
+            System.out.println(sb.toString().trim());
+        }
+    }
+
+    public static void main(String[] args) {
+        show(new String[]{"...#", "##.#", "...."});
+        System.out.println("---");
+        show(new String[]{".#", "#."});
+    }
+}
+```
+
+```output
+0 1 2 -1
+-1 -1 3 -1
+6 5 4 5
+---
+0 -1
+-1 -1
+```
+
+Time: O(R x C), har cell ek baar queue mein. Space: O(R x C), dist grid + queue.
+:::
+
+::: tutorial c-g-cycle-undirected
+#### Problem (apne words mein)
+Ek undirected graph diya hai (`V` vertices, `edges` list). Graph disconnected bhi ho sakta hai. Batao ki **kahin bhi koi cycle hai ya nahi**: koi aisa raasta jo kisi node se shuru hoke, kisi edge ko dobara use kiye bina, wapas usi node pe aa jaaye. Maan lo self-loop aur duplicate edges nahi hain.
+
+| Input | Output |
+|---|---|
+| V = 5, edges = {0,1}, {1,2}, {2,0}, {3,4} | true (0-1-2-0) |
+| V = 5, edges = {0,1}, {1,2}, {3,4} | false (ye ek forest hai) |
+| V = 6, edges = {0,1}, {2,3}, {3,4}, {4,2} | true (cycle doosre component mein hai) |
+
+#### Brute force
+Har edge ko ek-ek karke hatao aur check karo ki uske dono end abhi bhi jude hain ya nahi (BFS se). Agar haan, toh woh edge kisi cycle ka hissa thi. E edges × O(V + E) BFS = **O(E·(V + E))**. Ek aur shortcut: connected graph mein `E >= V` ho toh cycle pakka hai, lekin disconnected graph mein ye rule seedha nahi lagta, aur yeh cycle dikhata bhi nahi.
+
+#### Optimal intuition
+Pattern: **BFS/DFS with parent**. Traversal karte waqt agar koi neighbour **already visited** mila, toh do possibilities hain:
+
+1. Woh neighbour hamara **parent** hai, yaani jis node se hum aaye. Undirected graph mein har edge dono taraf hoti hai, toh `u - p` edge pe wapas `p` dikhega hi. Ye cycle nahi hai, ise ignore karo.
+2. Woh neighbour parent nahi hai, phir bhi visited hai. Matlab us tak pahunchne ka **koi doosra raasta** pehle se hai. Do alag raaste = **cycle**.
+
+BFS mein queue mein `{node, parent}` daalo. DFS mein `dfs(u, parent)` pass karo. Disconnected graph ke liye outer loop chalao aur har unvisited node se naya traversal shuru karo. Cycle kisi bhi component mein ho sakti hai (example 3).
+
+#### Dry run
+Example 1, BFS, adjacency: `0: [1, 2]`, `1: [0, 2]`, `2: [1, 0]`, `3: [4]`, `4: [3]`.
+
+| Step | Poll (node, parent) | Neighbour | Visited? | Parent? | Action |
+|---|---|---|---|---|---|
+| 1 | (0, -1) | 1 | nahi | - | visit, push (1, 0) |
+| 2 | (0, -1) | 2 | nahi | - | visit, push (2, 0) |
+| 3 | (1, 0) | 0 | haan | haan | ignore |
+| 4 | (1, 0) | 2 | haan | **nahi** | **cycle mili → true** |
+
+Node 2 tak do raaste hain: `0 → 2` seedha aur `0 → 1 → 2`. Yahi cycle 0-1-2-0 hai.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> build(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            adj.get(e[1]).add(e[0]);
+        }
+        return adj;
+    }
+
+    // ---------- BFS with parent ----------
+    static boolean hasCycleBfs(int V, int[][] edges) {
+        List<List<Integer>> adj = build(V, edges);
+        boolean[] visited = new boolean[V];
+        for (int start = 0; start < V; start++) {          // every component
+            if (visited[start]) continue;
+            Deque<int[]> queue = new ArrayDeque<>();
+            queue.offer(new int[]{start, -1});
+            visited[start] = true;
+            while (!queue.isEmpty()) {
+                int[] cur = queue.poll();
+                int u = cur[0], parent = cur[1];
+                for (int v : adj.get(u)) {
+                    if (!visited[v]) {
+                        visited[v] = true;
+                        queue.offer(new int[]{v, u});
+                    } else if (v != parent) {
+                        return true;                        // visited by another path
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // ---------- DFS with parent ----------
+    static boolean hasCycleDfs(int V, int[][] edges) {
+        List<List<Integer>> adj = build(V, edges);
+        boolean[] visited = new boolean[V];
+        for (int start = 0; start < V; start++) {
+            if (!visited[start] && dfs(start, -1, adj, visited)) return true;
+        }
+        return false;
+    }
+
+    static boolean dfs(int u, int parent, List<List<Integer>> adj, boolean[] visited) {
+        visited[u] = true;
+        for (int v : adj.get(u)) {
+            if (!visited[v]) {
+                if (dfs(v, u, adj, visited)) return true;
+            } else if (v != parent) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        int[][][] tests = {
+            {{0, 1}, {1, 2}, {2, 0}, {3, 4}},
+            {{0, 1}, {1, 2}, {3, 4}},
+            {{0, 1}, {2, 3}, {3, 4}, {4, 2}},
+        };
+        int[] vs = {5, 5, 6};
+        for (int i = 0; i < tests.length; i++) {
+            System.out.println(hasCycleBfs(vs[i], tests[i]) + " " + hasCycleDfs(vs[i], tests[i]));
+        }
+    }
+}
+```
+
+```output
+true true
+false false
+true true
+```
+
+#### Complexity
+Time: O(V + E), dono versions mein har node aur har edge ek baar. Space: O(V), visited + queue (BFS) ya recursion stack (DFS).
+
+#### Common mistakes
+- Parent check bhool jaana. Tab har undirected edge `u - v` wapas aate waqt "cycle" dikhegi, aur har graph ka answer true aayega.
+- Sirf node 0 se traversal karna. Example 3 mein cycle doosre component mein hai, wahan tak pahunchoge hi nahi.
+- Yahi logic **directed** graph pe lagana. Directed mein parent trick kaam nahi karti (diamond `0→1, 0→2, 1→3, 2→3` cycle nahi hai, phir bhi 3 do baar milega). Wahan "path-visited" DFS ya Kahn's algorithm chahiye (Graphs II).
+- Duplicate edges ya self-loop wale input mein parent check galat ho jaata hai: `u - v` do baar ho toh woh asal mein cycle hai, lekin parent rule use ignore kar dega. Aise input mein parent ki jagah edge id compare karo.
+:::
+
+::: tutorial c-g-distinct-islands
+#### Problem (apne words mein)
+0/1 ka grid diya hai. 1 = zameen, 0 = paani. Upar/neeche/left/right se jude 1s milke ek **island** banate hain. Batao kitne **alag shape** ke islands hain. Do islands same shape ke tab maane jaate hain jab ek ko sirf **khiska ke** (translate karke, bina ghumaaye ya mirror kiye) doosre ke upar exactly fit kar sako.
+
+Example 1 (answer **2**): do khade 2-cell islands same shape ke hain, aur ek akela cell alag shape hai.
+```text
+1 0 1
+1 0 1
+0 0 0
+0 1 0
+```
+
+Example 2 (answer **3**): ek hi L-shape do jagah hai (top-left aur bottom-left), toh woh ek gina jaayega. Baaki do shapes ek doosre ke mirror hain. Mirror allowed nahi hai, isliye woh alag gine jaate hain.
+```text
+1 1 0 0 1
+0 1 0 1 1
+0 0 0 0 0
+1 1 0 1 0
+0 1 0 1 1
+```
+
+(Ye LeetCode 694 ka idea hai, jo sirf Premium mein hai, isliye yahan apne examples ke saath poora solve kar rahe hain.)
+
+#### Brute force
+Har island ki saari cells ki list nikaalo. Phir har naye island ko pichhle har distinct island se compare karo: dono ko unke top-left cell pe align karo aur cell-by-cell match karo. k islands hon toh O(k²) comparisons, aur har comparison island ke size jitna. Bade grid mein slow hai, aur code bhi lamba hai.
+
+#### Optimal intuition
+Pattern: **DFS + shape signature**. Har island ko ek **string signature** mein badlo jo sirf uske shape pe depend kare, position pe nahi. Phir saare signatures ek `HashSet` mein daal do. Set ka size hi answer hai.
+
+Position hataane ka tareeka: island ki **pehli cell** `(r0, c0)` (row-major scan mein jo pehle mili) ko origin maano, aur har cell ko relative coordinates `(r - r0, c - c0)` se likho. Same shape ke do islands ke relative coordinates bilkul same honge, chahe grid mein kahin bhi hon.
+
+Order bhi same rehna chahiye. DFS hamesha same starting point (shape ka top-left-most cell) se aur same direction order (neeche, upar, right, left) mein chalta hai, toh same shape pe DFS cells ko bhi same order mein visit karega. Isliye cells ko visit order mein jod ke string banana safe hai.
+
+#### Dry run
+Example 2, row-major scan:
+
+| Island | Start (r0, c0) | Cells (visit order) | Signature (relative) | Naya? |
+|---|---|---|---|---|
+| A | (0, 0) | (0,0), (0,1), (1,1) | 0,0; 0,1; 1,1 | haan |
+| B | (0, 4) | (0,4), (1,4), (1,3) | 0,0; 1,0; 1,-1 | haan |
+| C | (3, 0) | (3,0), (3,1), (4,1) | 0,0; 0,1; 1,1 | **nahi** (A jaisa) |
+| D | (3, 3) | (3,3), (4,3), (4,4) | 0,0; 1,0; 1,1 | haan |
+
+Set mein 3 signatures → answer 3. B aur D ek doosre ke mirror hain, phir bhi unke signatures alag hain.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static final int[] DR = {1, -1, 0, 0};
+    static final int[] DC = {0, 0, 1, -1};
+
+    static int numDistinctIslands(int[][] grid) {
+        int rows = grid.length, cols = grid[0].length;
+        boolean[][] seen = new boolean[rows][cols];
+        Set<String> shapes = new HashSet<>();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (grid[r][c] == 1 && !seen[r][c]) {
+                    StringBuilder sig = new StringBuilder();
+                    dfs(grid, seen, r, c, r, c, sig);
+                    shapes.add(sig.toString());
+                }
+            }
+        }
+        return shapes.size();
+    }
+
+    // (r0, c0) is the island's first cell; every cell is recorded relative to it
+    static void dfs(int[][] grid, boolean[][] seen, int r, int c, int r0, int c0, StringBuilder sig) {
+        if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length) return;
+        if (grid[r][c] == 0 || seen[r][c]) return;
+        seen[r][c] = true;
+        sig.append(r - r0).append(',').append(c - c0).append(';');
+        for (int d = 0; d < 4; d++) dfs(grid, seen, r + DR[d], c + DC[d], r0, c0, sig);
+    }
+
+    public static void main(String[] args) {
+        int[][] g1 = {
+            {1, 0, 1},
+            {1, 0, 1},
+            {0, 0, 0},
+            {0, 1, 0},
+        };
+        int[][] g2 = {
+            {1, 1, 0, 0, 1},
+            {0, 1, 0, 1, 1},
+            {0, 0, 0, 0, 0},
+            {1, 1, 0, 1, 0},
+            {0, 1, 0, 1, 1},
+        };
+        System.out.println(numDistinctIslands(g1));
+        System.out.println(numDistinctIslands(g2));
+    }
+}
+```
+
+```output
+2
+3
+```
+
+#### Complexity
+Time: O(R × C), har cell ek baar visit hoti hai, aur signature ki total length bhi cells ke proportional hai. Space: O(R × C), seen grid + signatures + recursion stack.
+
+#### Common mistakes
+- Absolute coordinates `(r, c)` signature mein daalna. Tab do same shapes alag dikhenge, kyunki unki positions alag hain.
+- Bina separator ke numbers jodna: `"1" + "12"` aur `"11" + "2"` dono `"112"` ban jaate hain. Har number ke baad `,` ya `;` lagao.
+- Cells ko unke HashSet/HashMap iteration order mein likhna. Order fixed nahi hota, toh same shape ke alag signatures ban sakte hain. Ya DFS ka fixed order use karo, ya coordinates sort karke string banao.
+- Rotation/mirror ko same maan lena. Is question mein sirf translation allowed hai. Rotation wala variant (LeetCode 711) mein har shape ke 8 transforms normalize karne padte hain.
+:::

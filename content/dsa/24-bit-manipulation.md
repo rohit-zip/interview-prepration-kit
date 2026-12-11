@@ -899,3 +899,442 @@ ans[i] = ans[i >> 1] + i & 1;
 @answer 3
 @explain Har bit position pe ek pass mein c (set bits wale numbers) gino, aur us bit ka contribution `c · (n − c)` hai. 32 positions × n numbers = O(n). Har pair ka alag `bitCount(x ^ y)` O(n²) hota.
 :::
+
+::: drill w-bit-check-ith
+@problem
+Ek non-negative integer `n` aur ek bit position `i` di hai. Bits **right se 0-indexed** hain (sabse right wala bit = bit 0). Batao ki bit `i` set (1) hai ya nahi.
+
+| n (binary) | i | Output |
+|---|---|---|
+| 13 (1101) | 2 | true |
+| 13 (1101) | 1 | false |
+| 5 (101) | 0 | true |
+@hint
+Ya toh `1` ko `i` jagah left shift karke `n` se AND karo, ya `n` ko `i` jagah right shift karke `& 1` dekho.
+@solution
+`1 << i` ek mask hai jismein sirf bit `i` on hai. `n & mask` non-zero hai toh woh bit set hai. Doosra tareeka: `(n >> i) & 1` bit `i` ko sabse right pe le aata hai. Trap: `(n & (1 << i)) == 1` mat likhna. AND ka result `1 << i` hota hai (jaise 4), 1 nahi, toh hamesha `!= 0` se compare karo.
+
+```java run
+public class Main {
+    static boolean isSet(int n, int i) {
+        return (n & (1 << i)) != 0; // not "== 1": the result is 1 << i
+    }
+
+    static boolean isSetByShift(int n, int i) {
+        return ((n >> i) & 1) == 1;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isSet(13, 2));
+        System.out.println(isSet(13, 1));
+        System.out.println(isSet(5, 0));
+        System.out.println(isSetByShift(13, 2) + " " + isSetByShift(13, 1) + " " + isSetByShift(5, 0));
+    }
+}
+```
+
+```output
+true
+false
+true
+true false true
+```
+
+Time: O(1). Space: O(1).
+:::
+
+::: drill w-bit-set-clear-toggle
+@problem
+Integer `n` aur bit position `i` (right se 0-indexed) di hai. Teen naye numbers batao:
+- **set**: bit `i` ko 1 kar do,
+- **clear**: bit `i` ko 0 kar do,
+- **toggle**: bit `i` ko ulta kar do.
+
+| n (binary) | i | set | clear | toggle |
+|---|---|---|---|---|
+| 9 (1001) | 2 | 13 (1101) | 9 (1001) | 13 (1101) |
+| 9 (1001) | 3 | 9 (1001) | 1 (0001) | 1 (0001) |
+| 10 (1010) | 1 | 10 (1010) | 8 (1000) | 8 (1000) |
+@hint
+Teeno mein mask `1 << i` hi hai. Set ke liye OR, clear ke liye AND with NOT mask, toggle ke liye XOR.
+@solution
+- set: `n | (1 << i)`: OR ek bit ko 1 bana deta hai, baaki ko chhoota nahi.
+- clear: `n & ~(1 << i)`: `~mask` mein sirf bit `i` zero hai, AND usko zero kar deta hai.
+- toggle: `n ^ (1 << i)`: XOR with 1 bit palat deta hai, XOR with 0 kuch nahi karta.
+
+Trap: clear ke liye `n & (1 << i)` (bina `~`) likhna. Woh baaki saare bits mita dega aur sirf bit `i` bachayega.
+
+```java run
+public class Main {
+    static int setBit(int n, int i) { return n | (1 << i); }
+    static int clearBit(int n, int i) { return n & ~(1 << i); }
+    static int toggleBit(int n, int i) { return n ^ (1 << i); }
+
+    public static void main(String[] args) {
+        int[][] cases = {{9, 2}, {9, 3}, {10, 1}};
+        for (int[] c : cases) {
+            int n = c[0], i = c[1];
+            System.out.println("n=" + n + " i=" + i + " -> set " + setBit(n, i)
+                    + ", clear " + clearBit(n, i) + ", toggle " + toggleBit(n, i));
+        }
+    }
+}
+```
+
+```output
+n=9 i=2 -> set 13, clear 9, toggle 13
+n=9 i=3 -> set 9, clear 1, toggle 1
+n=10 i=1 -> set 10, clear 8, toggle 8
+```
+
+Time: O(1). Space: O(1).
+:::
+
+::: drill w-bit-odd-even
+@problem
+Integer `n` diya hai (negative bhi ho sakta hai). `%` use kiye bina batao ki woh `Even` hai ya `Odd`.
+
+| n | binary ka last bit | Output |
+|---|---|---|
+| 6 | ...110 → 0 | Even |
+| 7 | ...111 → 1 | Odd |
+| -3 | ...101 → 1 | Odd |
+| 0 | 0 | Even |
+@hint
+Binary mein odd number ka last bit hamesha 1 hota hai. Usse `& 1` se nikaalo.
+@solution
+Har bit ki value 2 ki power hai; bit 0 ke alawa saare bits even values (2, 4, 8, ...) dete hain. Toh number odd tabhi hai jab bit 0 set ho: `(n & 1) == 1`. Negative numbers two's complement mein store hote hain, aur wahan bhi odd ka last bit 1 hi hota hai (-3 = ...11111101), toh ye trick negatives pe bhi sahi hai. Compare karo `n % 2 == 1` se: woh -3 pe `-1` deta hai aur fail ho jaata hai.
+
+```java run
+public class Main {
+    static String parity(int n) {
+        return (n & 1) == 0 ? "Even" : "Odd";
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{6, 7, -3, 0}) {
+            System.out.println(n + " -> " + parity(n));
+        }
+        System.out.println("-3 % 2 = " + (-3 % 2) + " (that is why n % 2 == 1 fails for negatives)");
+    }
+}
+```
+
+```output
+6 -> Even
+7 -> Odd
+-3 -> Odd
+0 -> Even
+-3 % 2 = -1 (that is why n % 2 == 1 fails for negatives)
+```
+
+Time: O(1). Space: O(1).
+:::
+
+::: drill w-bit-remove-last-set
+@problem
+Ek positive integer `n` diya hai. Uska **sabse right wala set bit** (lowest 1) hata do aur naya number batao. Isi trick se ye bhi batao ki `n` 2 ki power hai ya nahi.
+
+| n (binary) | Last set bit hatane ke baad | Power of 2? |
+|---|---|---|
+| 12 (1100) | 8 (1000) | false |
+| 7 (0111) | 6 (0110) | false |
+| 16 (10000) | 0 | true |
+@hint
+`n - 1` likh ke dekho: lowest set bit 0 ban jaata hai aur uske right ke saare 0 bits 1 ban jaate hain. Ab `n & (n - 1)` socho.
+@solution
+`n - 1` karne pe lowest set bit tak ke saare bits palat jaate hain (1100 → 1011). Toh `n & (n - 1)` mein woh lowest 1 gayab ho jaata hai aur baaki bits same rehte hain (1100 & 1011 = 1000). Power of 2 mein sirf ek hi set bit hota hai, toh use hatane ke baad 0 bachega: `n > 0 && (n & (n - 1)) == 0`. Trap: `n > 0` check bhoolna. `0 & -1 = 0`, toh bina check ke 0 bhi "power of 2" ban jaayega.
+
+```java run
+public class Main {
+    static int removeLastSetBit(int n) {
+        return n & (n - 1);
+    }
+
+    static boolean isPowerOfTwo(int n) {
+        return n > 0 && (n & (n - 1)) == 0; // n > 0 rules out 0 and negatives
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{12, 7, 16}) {
+            System.out.println(n + " -> " + removeLastSetBit(n) + ", power of two: " + isPowerOfTwo(n));
+        }
+        System.out.println("0 -> power of two: " + isPowerOfTwo(0));
+    }
+}
+```
+
+```output
+12 -> 8, power of two: false
+7 -> 6, power of two: false
+16 -> 0, power of two: true
+0 -> power of two: false
+```
+
+Time: O(1). Space: O(1).
+:::
+
+::: drill w-bit-count-set
+@problem
+Integer `n` mein kitne bits set (1) hain? Ise popcount bhi kehte hain. Java ke `Integer.bitCount` ke bina karo. Negative number ke liye uske 32-bit two's complement form ke bits gino.
+
+| n (binary) | Output |
+|---|---|
+| 13 (1101) | 3 |
+| 1024 (10000000000) | 1 |
+| 0 | 0 |
+| -1 (32 ones) | 32 |
+@hint
+Pichhli drill wali trick: `n & (n - 1)` har baar ek set bit hata deta hai. Kitni baar laga sakte ho jab tak `n` 0 na ho jaaye?
+@solution
+Simple tareeka: 32 baar `n & 1` check karo aur `n >>>= 1`. Brian Kernighan ka tareeka aur tez hai: loop utni hi baar chalta hai jitne set bits hain, kyunki `n &= n - 1` har iteration mein ek 1 mita deta hai. Loop condition `n != 0` rakho, `n > 0` nahi: negative number ka sign bit bhi gina jaana chahiye, aur `n > 0` pe -1 ke liye loop chalega hi nahi.
+
+```java run
+public class Main {
+    static int countSetBits(int n) {
+        int count = 0;
+        while (n != 0) {   // "!= 0", not "> 0", so negatives work too
+            n &= n - 1;    // drop the lowest set bit
+            count++;
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{13, 1024, 0, -1}) {
+            System.out.println(n + " -> " + countSetBits(n));
+        }
+    }
+}
+```
+
+```output
+13 -> 3
+1024 -> 1
+0 -> 0
+-1 -> 32
+```
+
+Time: O(number of set bits), worst case O(32). Space: O(1).
+:::
+
+::: drill w-bit-swap-xor
+@problem
+Do integer variables `a` aur `b` ki values swap karo, **bina teesra variable** liye, XOR se. Phir yahi trick ek array ke do indexes pe lagao, aur dhyaan rakho ki dono index same ho sakte hain.
+
+| Input | Output |
+|---|---|
+| a = 5, b = 9 | a = 9, b = 5 |
+| arr = [1, 2, 3], swap(0, 2) | [3, 2, 1] |
+| arr = [3, 2, 1], swap(1, 1) | [3, 2, 1] (kuch nahi badla) |
+@hint
+XOR ki do properties: `x ^ x = 0` aur `x ^ 0 = x`. Teen XOR steps: `a ^= b; b ^= a; a ^= b;`
+@solution
+Step 1 ke baad `a = a ^ b`. Step 2: `b = b ^ (a ^ b) = a` (original a). Step 3: `a = (a ^ b) ^ a = b` (original b). Trap: agar dono "variables" ek hi memory location hain (array mein `i == j`), toh pehle hi step mein `x ^ x = 0` ho jaata hai aur value mit jaati hai. Isliye `i == j` pe kuch mat karo. Interview mein ye trick poochhte hain, lekin real code mein temp variable zyada readable hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void swapInArray(int[] arr, int i, int j) {
+        if (i == j) return; // x ^ x would wipe the value to 0
+        arr[i] ^= arr[j];
+        arr[j] ^= arr[i];
+        arr[i] ^= arr[j];
+    }
+
+    public static void main(String[] args) {
+        int a = 5, b = 9;
+        a ^= b; // a = 5 ^ 9
+        b ^= a; // b = 9 ^ (5 ^ 9) = 5
+        a ^= b; // a = (5 ^ 9) ^ 5 = 9
+        System.out.println("a = " + a + ", b = " + b);
+
+        int[] arr = {1, 2, 3};
+        swapInArray(arr, 0, 2);
+        System.out.println(Arrays.toString(arr));
+        swapInArray(arr, 1, 1);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+```
+
+```output
+a = 9, b = 5
+[3, 2, 1]
+[3, 2, 1]
+```
+
+Time: O(1). Space: O(1).
+:::
+
+::: drill w-bit-print-binary
+@problem
+Ek non-negative integer `n` ka binary representation string mein banao, `Integer.toBinaryString` ke bina. Leading zeros nahi chahiye, aur 0 ka answer "0" hai.
+
+| n | Output |
+|---|---|
+| 13 | 1101 |
+| 10 | 1010 |
+| 255 | 11111111 |
+| 0 | 0 |
+@hint
+`n & 1` sabse right wala bit deta hai, `n >>= 1` use hata deta hai. Bits ulte order mein milenge, toh end mein reverse karo.
+@solution
+Loop mein last bit `n & 1` StringBuilder mein append karo aur `n >>= 1` karo jab tak `n > 0` hai. Bits right se left aate hain (13 → 1, 0, 1, 1), isliye end mein `reverse()`. Ye wahi "repeated division by 2" hai, bas `% 2` ki jagah `& 1` aur `/ 2` ki jagah `>> 1`. Trap: `n = 0` pe loop ek baar bhi nahi chalta aur empty string aati hai, toh use alag handle karo.
+
+```java run
+public class Main {
+    static String toBinary(int n) {
+        if (n == 0) return "0"; // the loop below would return ""
+        StringBuilder sb = new StringBuilder();
+        while (n > 0) {
+            sb.append(n & 1); // lowest bit first
+            n >>= 1;
+        }
+        return sb.reverse().toString();
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{13, 10, 255, 0}) {
+            System.out.println(n + " -> " + toBinary(n));
+        }
+    }
+}
+```
+
+```output
+13 -> 1101
+10 -> 1010
+255 -> 11111111
+0 -> 0
+```
+
+Time: O(log n), har bit ek baar. Space: O(log n) string ke liye.
+:::
+
+::: drill w-bit-power-set
+@problem
+Distinct integers ka array diya hai. Uske **saare subsets** (power set) print karo, recursion ke bina, bitmask se. n elements ke `2^n` subsets hote hain.
+
+Input: `[1, 2, 3]` → Output (mask 0 se 7 ke order mein):
+
+| mask (binary) | Subset |
+|---|---|
+| 000 | [] |
+| 001 | [1] |
+| 010 | [2] |
+| 011 | [1, 2] |
+| 100 | [3] |
+| 101 | [1, 3] |
+| 110 | [2, 3] |
+| 111 | [1, 2, 3] |
+@hint
+0 se `2^n − 1` tak har number ek subset hai: mask ka bit `j` set hai toh `arr[j]` subset mein hai.
+@solution
+n bits wala har mask "kaun sa element lena hai" ka ek unique choice hai, aur 0 se `(1 << n) − 1` tak saare choices cover ho jaate hain. Har mask ke liye j = 0..n−1 pe check karo `(mask >> j) & 1`, set hai toh `arr[j]` add karo. Trap: loop `mask <= (1 << n)` tak chala diya toh ek extra garbage subset aayega; sahi limit `mask < (1 << n)` hai. Aur ye sirf n ≤ ~20 tak practical hai (2^20 ≈ 10^6 subsets).
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<List<Integer>> powerSet(int[] arr) {
+        int n = arr.length;
+        List<List<Integer>> result = new ArrayList<>();
+        for (int mask = 0; mask < (1 << n); mask++) {
+            List<Integer> subset = new ArrayList<>();
+            for (int j = 0; j < n; j++) {
+                if (((mask >> j) & 1) == 1) subset.add(arr[j]); // bit j on -> take arr[j]
+            }
+            result.add(subset);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        for (List<Integer> s : powerSet(new int[]{1, 2, 3})) {
+            System.out.println(s);
+        }
+    }
+}
+```
+
+```output
+[]
+[1]
+[2]
+[1, 2]
+[3]
+[1, 3]
+[2, 3]
+[1, 2, 3]
+```
+
+Time: O(n · 2^n), har mask pe n bits check. Space: O(n · 2^n) saare subsets store karne ke liye.
+:::
+
+::: drill w-bit-xor-range
+@problem
+Do kaam karo, dono O(1) mein:
+1. `1 ^ 2 ^ 3 ^ ... ^ N` nikaalo.
+2. `L ^ (L+1) ^ ... ^ R` nikaalo.
+
+| Query | Output |
+|---|---|
+| xor(1..5) | 1 |
+| xor(1..6) | 7 |
+| xor(1..7) | 0 |
+| xor(1..8) | 8 |
+| xor(3..6) | 4 |
+| xor(4..8) | 8 |
+@hint
+1 se N tak ka XOR chhote N ke liye haath se likho (1, 3, 0, 4, 1, 7, 0, 8, ...). `N % 4` ke hisaab se pattern dikhega. Range ke liye prefix sums wala idea: f(R) ^ f(L − 1).
+@solution
+f(N) = 1 ^ 2 ^ ... ^ N ka pattern har 4 pe repeat hota hai:
+
+| N % 4 | f(N) |
+|---|---|
+| 0 | N |
+| 1 | 1 |
+| 2 | N + 1 |
+| 3 | 0 |
+
+Range ke liye: f(R) mein 1..R hai aur f(L − 1) mein 1..L−1. XOR karne pe common part `x ^ x = 0` se cancel ho jaata hai, sirf L..R bachta hai. Bilkul prefix sum jaisa, bas minus ki jagah XOR. Trap: `f(L)` likh dena, `f(L − 1)` ki jagah: tab L khud bhi cancel ho jaayega.
+
+```java run
+public class Main {
+    static int xorUpTo(int n) {
+        switch (n % 4) {
+            case 0: return n;
+            case 1: return 1;
+            case 2: return n + 1;
+            default: return 0;
+        }
+    }
+
+    static int xorRange(int l, int r) {
+        return xorUpTo(r) ^ xorUpTo(l - 1); // 1..l-1 cancels out
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{5, 6, 7, 8}) {
+            System.out.println("xor(1.." + n + ") = " + xorUpTo(n));
+        }
+        System.out.println("xor(3..6) = " + xorRange(3, 6));
+        System.out.println("xor(4..8) = " + xorRange(4, 8));
+    }
+}
+```
+
+```output
+xor(1..5) = 1
+xor(1..6) = 7
+xor(1..7) = 0
+xor(1..8) = 8
+xor(3..6) = 4
+xor(4..8) = 8
+```
+
+Time: O(1). Space: O(1).
+:::

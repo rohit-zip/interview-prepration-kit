@@ -833,3 +833,329 @@ long r = /* ? */;
 @answer 2
 @explain Double aur angle mein precision, `-0.0` vs `0.0` aur vertical line ki dikkat hai. Bina reduce kiye `(2, 4)` aur `(1, 2)` alag keys ban jaayenge, aur bina sign normalise kiye `(1, 2)` aur `(−1, −2)` bhi. Reduced + normalised fraction exact hai.
 :::
+
+::: drill w-math-sieve
+@problem
+Ek number `n` diya hai. 2 se `n` tak ke saare prime numbers ki list banao, Sieve of Eratosthenes se. `n < 2` ho toh list khaali.
+
+| n | Output |
+|---|---|
+| 30 | [2, 3, 5, 7, 11, 13, 17, 19, 23, 29] |
+| 10 | [2, 3, 5, 7] |
+| 1 | [] |
+@hint
+Har number pe trial division mat karo. Ek `boolean[] composite` rakho; har prime `p` ke multiples ko cross kar do, **`p * p` se shuru** karke.
+@solution
+Shuru mein sab "prime" maano. `p` = 2, 3, 4, ... jab tak `p * p <= n`: agar `p` abhi tak cross nahi hua toh woh prime hai, aur uske multiples `p*p, p*p + p, ...` composite. `p * p` se isliye ki `2p, 3p, ..., (p−1)p` ko chhote primes pehle hi cross kar chuke. Trap: `p * p` int mein overflow kar sakta hai jab n ~ 10^9 ke paas ho; loop condition `(long) p * p <= n` ya `p <= n / p` likhna safe hai.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<Integer> primesUpTo(int n) {
+        List<Integer> primes = new ArrayList<>();
+        if (n < 2) return primes;
+        boolean[] composite = new boolean[n + 1];
+        for (int p = 2; (long) p * p <= n; p++) {
+            if (composite[p]) continue;
+            for (int m = p * p; m <= n; m += p) composite[m] = true; // smaller multiples already crossed
+        }
+        for (int i = 2; i <= n; i++) if (!composite[i]) primes.add(i);
+        return primes;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(primesUpTo(30));
+        System.out.println(primesUpTo(10));
+        System.out.println(primesUpTo(1));
+    }
+}
+```
+
+```output
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+[2, 3, 5, 7]
+[]
+```
+
+Time: O(n log log n). Space: O(n) boolean array.
+:::
+
+::: drill w-math-prime-factors
+@problem
+Ek positive integer `n` ke prime factors **multiplicity ke saath** chhote se bade order mein nikaalo (jaise 60 = 2 · 2 · 3 · 5). `n = 1` ka koi prime factor nahi.
+
+| n | Output |
+|---|---|
+| 60 | [2, 2, 3, 5] |
+| 360 | [2, 2, 2, 3, 3, 5] |
+| 97 | [97] |
+| 1 | [] |
+@hint
+`i = 2` se shuru karo; jab tak `i` divide kare, use list mein daalo aur `n /= i`. Loop sirf `i * i <= n` tak. Loop ke baad `n > 1` bacha toh woh khud prime hai.
+@solution
+Har `i` ko poora "nichod" do: `while (n % i == 0)` mein add karo aur divide karo. Isse ek composite `i` (jaise 4) kabhi divide nahi karega, kyunki uske prime factors (2) pehle hi nikal chuke. `i * i <= n` tak isliye ki agar `n` mein `sqrt(n)` se bada factor hai toh woh ek hi ho sakta hai aur woh prime hoga. Trap: loop ke baad bacha hua `n > 1` add karna bhoolna: 97 ya 2 · 97 jaise cases mein bada prime chhoot jaayega.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<Integer> primeFactors(int n) {
+        List<Integer> factors = new ArrayList<>();
+        for (int i = 2; (long) i * i <= n; i++) {
+            while (n % i == 0) { // squeeze out every copy of i
+                factors.add(i);
+                n /= i;
+            }
+        }
+        if (n > 1) factors.add(n); // leftover is a prime bigger than sqrt(original n)
+        return factors;
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{60, 360, 97, 1}) {
+            System.out.println(n + " -> " + primeFactors(n));
+        }
+    }
+}
+```
+
+```output
+60 -> [2, 2, 3, 5]
+360 -> [2, 2, 2, 3, 3, 5]
+97 -> [97]
+1 -> []
+```
+
+Time: O(sqrt(n)). Space: O(log n) factors (har factor kam se kam 2 hai).
+:::
+
+::: drill w-math-spf
+@problem
+Bahut saari queries aayengi, har query ek number `x` (≤ 100) hai, aur har ek ka prime factorization chahiye. Har query pe `sqrt(x)` tak trial division slow hai jab queries lakhon mein hon. Ek baar precompute karke har query O(log x) mein answer karo.
+
+| Query x | Output |
+|---|---|
+| 12 | [2, 2, 3] |
+| 45 | [3, 3, 5] |
+| 97 | [97] |
+| 64 | [2, 2, 2, 2, 2, 2] |
+@hint
+Sieve ko thoda badlo: boolean ki jagah har number ka **smallest prime factor (SPF)** store karo. Phir `x` ko baar-baar `spf[x]` se divide karo.
+@solution
+`spf[i] = i` se shuru karo. Har prime `p` (jiska `spf[p] == p`) ke liye uske multiples `m` (p*p se) pe agar `spf[m]` abhi bhi `m` hai toh `spf[m] = p` set karo. Pehla prime jo `m` ko touch karta hai wahi uska smallest prime factor hai. Query: `while (x > 1) { add spf[x]; x /= spf[x]; }`. Har step mein x kam se kam aadha hota hai, isliye O(log x). Trap: `spf[m]` ko bina check ke overwrite karna: tab bada prime chhote wale ko replace kar dega (jaise 12 ka SPF 3 ho jaayega).
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static int[] buildSpf(int max) {
+        int[] spf = new int[max + 1];
+        for (int i = 0; i <= max; i++) spf[i] = i;
+        for (int p = 2; p * p <= max; p++) {
+            if (spf[p] != p) continue; // p is not prime
+            for (int m = p * p; m <= max; m += p) {
+                if (spf[m] == m) spf[m] = p; // keep the smallest prime only
+            }
+        }
+        return spf;
+    }
+
+    static List<Integer> factorize(int x, int[] spf) {
+        List<Integer> factors = new ArrayList<>();
+        while (x > 1) {
+            factors.add(spf[x]);
+            x /= spf[x];
+        }
+        return factors;
+    }
+
+    public static void main(String[] args) {
+        int[] spf = buildSpf(100);
+        for (int x : new int[]{12, 45, 97, 64}) {
+            System.out.println(x + " -> " + factorize(x, spf));
+        }
+    }
+}
+```
+
+```output
+12 -> [2, 2, 3]
+45 -> [3, 3, 5]
+97 -> [97]
+64 -> [2, 2, 2, 2, 2, 2]
+```
+
+Time: precompute O(N log log N), har query O(log x). Space: O(N) SPF array.
+:::
+
+::: drill w-math-mod-pow
+@problem
+`a^b mod m` nikaalo, jahan `b` 10^9 jitna bada ho sakta hai. b baar multiply karna bahut slow hai, aur seedha `Math.pow` overflow aur precision dono kharab karta hai.
+
+| a, b, m | Output |
+|---|---|
+| 2, 10, 1000000007 | 1024 |
+| 2, 30, 1000000007 | 73741817 |
+| 2, 1000000006, 1000000007 | 1 |
+| 5, 3, 13 | 8 |
+| 7, 0, 1 | 0 |
+@hint
+Binary exponentiation: `b` ko binary mein dekho. Har step mein base ko square karo, aur jab `b` ka current bit 1 ho tab result mein multiply karo. Sab kuch `long` mein, har multiply ke baad `% m`.
+@solution
+`a^13 = a^8 · a^4 · a^1` (13 = 1101). Toh loop mein: `b & 1` ho toh `result = result * base % m`; phir `base = base * base % m` aur `b >>= 1`. O(log b) steps. Do traps: (1) `result * base` do int-size numbers ka product hai jo int mein overflow karta hai, isliye `long` use karo (m < 2^31 ho toh long mein fit ho jaata hai). (2) `result = 1` se shuru mat karo, `1 % m` se karo, warna `m = 1` pe answer 1 aayega jabki sahi answer 0 hai. Teesri line Fermat ka little theorem dikhati hai: prime p ke liye `a^(p−1) mod p = 1`.
+
+```java run
+public class Main {
+    static long modPow(long a, long b, long m) {
+        long result = 1 % m; // handles m == 1
+        long base = a % m;
+        while (b > 0) {
+            if ((b & 1) == 1) result = result * base % m; // this bit of b is on
+            base = base * base % m;
+            b >>= 1;
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        final long MOD = 1_000_000_007L;
+        System.out.println(modPow(2, 10, MOD));
+        System.out.println(modPow(2, 30, MOD));
+        System.out.println(modPow(2, MOD - 1, MOD)); // Fermat: a^(p-1) = 1 mod p
+        System.out.println(modPow(5, 3, 13));
+        System.out.println(modPow(7, 0, 1));
+    }
+}
+```
+
+```output
+1024
+73741817
+1
+8
+0
+```
+
+Time: O(log b). Space: O(1).
+:::
+
+::: drill w-math-ncr-mod
+@problem
+`nCr mod p` nikaalo, jahan `p = 1_000_000_007` (prime) aur `n` 10^5 tak ho sakta hai, queries bahut saari. `r > n` ya `r < 0` ho toh answer 0.
+
+| n, r | Output |
+|---|---|
+| 5, 2 | 10 |
+| 10, 3 | 120 |
+| 6, 0 | 1 |
+| 4, 6 | 0 |
+| 100, 50 | 538992043 |
+| 1000, 500 | 159835829 |
+@hint
+`nCr = n! / (r! · (n−r)!)`. Factorials mod p precompute kar lo. Modulo mein divide nahi kar sakte, lekin p prime hai toh `x` ka inverse `x^(p−2) mod p` hai (Fermat).
+@solution
+`fact[i] = fact[i−1] · i mod p` precompute. Inverse factorials bhi precompute: `invFact[N] = fact[N]^(p−2)`, phir peeche ki taraf `invFact[i−1] = invFact[i] · i`. Ab har query `fact[n] · invFact[r] · invFact[n−r]` (har multiply ke baad `% p`), yaani O(1). Trap: `fact[n] / (fact[r] * fact[n-r]) % p` likhna. Modulo ke baad normal division galat hai (jaise 10 mod 7 = 3, 3 / 2 kya hoga?). Isliye modular inverse chahiye, aur woh tabhi exist karta hai jab p prime ho aur n < p.
+
+```java run
+public class Main {
+    static final long MOD = 1_000_000_007L;
+    static long[] fact, invFact;
+
+    static long modPow(long a, long b) {
+        long result = 1, base = a % MOD;
+        while (b > 0) {
+            if ((b & 1) == 1) result = result * base % MOD;
+            base = base * base % MOD;
+            b >>= 1;
+        }
+        return result;
+    }
+
+    static void precompute(int max) {
+        fact = new long[max + 1];
+        invFact = new long[max + 1];
+        fact[0] = 1;
+        for (int i = 1; i <= max; i++) fact[i] = fact[i - 1] * i % MOD;
+        invFact[max] = modPow(fact[max], MOD - 2); // Fermat inverse
+        for (int i = max; i > 0; i--) invFact[i - 1] = invFact[i] * i % MOD;
+    }
+
+    static long nCr(int n, int r) {
+        if (r < 0 || r > n) return 0;
+        return fact[n] * invFact[r] % MOD * invFact[n - r] % MOD;
+    }
+
+    public static void main(String[] args) {
+        precompute(100_000);
+        System.out.println(nCr(5, 2));
+        System.out.println(nCr(10, 3));
+        System.out.println(nCr(6, 0));
+        System.out.println(nCr(4, 6));
+        System.out.println(nCr(100, 50));
+        System.out.println(nCr(1000, 500));
+    }
+}
+```
+
+```output
+10
+120
+1
+0
+538992043
+159835829
+```
+
+Time: precompute O(N + log p), har query O(1). Space: O(N) do arrays.
+:::
+
+::: drill w-math-divisor-count-sum
+@problem
+Positive integer `n` ke kitne divisors hain, aur un sabka sum kya hai? `n` 10^9 tak ho sakta hai, toh 1 se n tak loop nahi chalega.
+
+| n | Divisors | Count | Sum |
+|---|---|---|---|
+| 12 | 1, 2, 3, 4, 6, 12 | 6 | 28 |
+| 36 | 1, 2, 3, 4, 6, 9, 12, 18, 36 | 9 | 91 |
+| 13 | 1, 13 | 2 | 14 |
+| 1 | 1 | 1 | 1 |
+@hint
+Divisors jodiyon mein aate hain: `i` divide kare toh `n / i` bhi divisor hai. Isliye `i * i <= n` tak chalo. Perfect square pe dhyaan.
+@solution
+`i` = 1 se `sqrt(n)` tak: agar `n % i == 0` toh `i` aur `n / i` dono divisors. Count mein 2 jodo aur sum mein `i + n / i`. Trap: jab `i == n / i` (perfect square, jaise 36 mein 6), toh woh ek hi divisor hai; use do baar mat gino. Sum `long` mein rakho: n ~ 10^9 ke divisors ka sum int se bada ho sakta hai.
+
+```java run
+public class Main {
+    static long[] countAndSum(int n) {
+        long count = 0, sum = 0;
+        for (long i = 1; i * i <= n; i++) {
+            if (n % i != 0) continue;
+            long j = n / i;
+            if (i == j) { count += 1; sum += i; }   // perfect square: count once
+            else { count += 2; sum += i + j; }
+        }
+        return new long[]{count, sum};
+    }
+
+    public static void main(String[] args) {
+        for (int n : new int[]{12, 36, 13, 1}) {
+            long[] r = countAndSum(n);
+            System.out.println(n + " -> count " + r[0] + ", sum " + r[1]);
+        }
+    }
+}
+```
+
+```output
+12 -> count 6, sum 28
+36 -> count 9, sum 91
+13 -> count 2, sum 14
+1 -> count 1, sum 1
+```
+
+Time: O(sqrt(n)). Space: O(1).
+:::

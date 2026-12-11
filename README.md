@@ -11,7 +11,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 
 | Track | What's inside |
 |---|---|
-| 🧩 DSA | 27 topics, **691 LeetCode questions** (326 ⭐ core, 161 tutorial walkthroughs), 8 recap checkpoints |
+| 🧩 DSA | 28 topics (starts at **00 Programming Foundations**), **972 questions**: 229 warm-up drills with our own statement + runnable solution, 692 LeetCode questions, 51 non-LeetCode classics; 212 tutorial walkthroughs, 8 recap checkpoints |
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, ~150 graded queries planned + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, 18 patterns, 20 machine-coding problems |
@@ -63,6 +63,7 @@ node tools/validate.mjs <file.md>  # one file
 ```
 
 It checks question ids against the syllabus, required tutorial sections, hint/approach for every practice question,
+that every warm-up drill / non-LeetCode classic has a runnable `class Main` whose stdout matches its ```` ```output ```` block,
 quiz/card fields, that every SQL solution runs on its schema, that every Java block compiles (DSA code at
 `--release 21`, like LeetCode), that DSA solutions use LeetCode's exact class/method names, LeetCode slugs, and
 that no Devanagari slipped in. `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
@@ -112,3 +113,12 @@ copied — every question links out to LeetCode.
   only, sorting traps; 16 graded queries).
 - Next in Phase 3: HLD 14–17 (CAP/PACELC, quorum and Raft, 2PC vs Saga, idempotency and IDs), SQL DML and theory
   chapters, first LLD machine-coding problems, Spring Boot.
+- **DSA foundations build:** new topic **DSA 00 Programming Foundations** (Striver A2Z "Step 1" equivalent: Java
+  basics & logic building, 22 patterns, basic maths, basic recursion, basic hashing, easy arrays, basic sorts — 84
+  drills + concept tutorial + quizzes), **warm-up drills** at the start of every DSA topic 01–27 (145 more), and **51
+  interview classics that are not on LeetCode** as full tutorials (Aggressive Cows, Allocate Books, K-th element of two
+  sorted arrays, Tower of Hanoi, Infix→Postfix, Celebrity, Count Inversions, Top/Bottom/Boundary views, Morris,
+  Largest BST, Minimum Platforms, N Meetings, Job Sequencing, Fractional Knapsack, Rat in a Maze, M-Coloring,
+  Bellman-Ford, Floyd-Warshall, Kosaraju, Articulation Points, Alien Dictionary, 0/1 & Unbounded Knapsack, Subset Sum,
+  MCM, Frog Jump, Print LCS, tries with counts, Hit Counter, …) plus Find a Peak Element II. New `drill` directive;
+  the validator now **runs** every `java run` block and diffs its stdout (280 programs). Drills skip the revision queue.

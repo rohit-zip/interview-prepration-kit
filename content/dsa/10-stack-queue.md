@@ -1764,3 +1764,738 @@ System.out.println(dq.poll() + " " + dq.peekLast());
 @answer 1
 @explain Previous smaller ke liye apne se bade ya barabar sab pop karo; jo bacha top hai woh left mein sabse paas wala strictly chhota hai. Doosra option next **greater** deta hai. Sort karne se positions (left/right) ka order hi kho jaata hai.
 :::
+
+::: drill w-sq-stack-array
+@problem
+Fixed capacity wala ek stack khud likho, andar ek `int[]` array use karke (Java ka `Stack`/`ArrayDeque` nahi). Operations: `push(x)` (bhar gaya ho toh `false` lautao), `pop()` aur `peek()` (khaali ho toh `-1` lautao), `size()`, `isEmpty()`.
+
+| Operations (capacity 3) | Output |
+|---|---|
+| push 10, 20, 30, 40 | true, true, true, false |
+| peek, pop, pop | 30, 30, 20 |
+| size, pop, isEmpty, pop | 1, 10, true, -1 |
+@hint
+Ek `top` index rakho jo last bhare hue slot pe ho. Khaali stack mein `top = -1`.
+@solution
+`top` shuru mein -1. Push: `top + 1 == capacity` toh full, warna `arr[++top] = x`. Pop: empty hai toh -1, warna `arr[top--]`. Peek: `arr[top]`. Size: `top + 1`. Trap: `++top` aur `top++` ka farak. Push mein pehle badhao phir likho, pop mein pehle padho phir ghatao. (Asli code mein -1 lautane ki jagah exception phenkna better hai, kyunki -1 khud ek valid value ho sakti hai.)
+
+```java run
+public class Main {
+    static class ArrayStack {
+        private final int[] arr;
+        private int top = -1; // index of the top element, -1 when empty
+
+        ArrayStack(int capacity) { arr = new int[capacity]; }
+
+        boolean push(int x) {
+            if (top + 1 == arr.length) return false; // overflow
+            arr[++top] = x;
+            return true;
+        }
+
+        int pop() {
+            if (top == -1) return -1;                // underflow
+            return arr[top--];
+        }
+
+        int peek() { return top == -1 ? -1 : arr[top]; }
+        int size() { return top + 1; }
+        boolean isEmpty() { return top == -1; }
+    }
+
+    public static void main(String[] args) {
+        ArrayStack s = new ArrayStack(3);
+        for (int x : new int[]{10, 20, 30, 40}) System.out.println("push " + x + ": " + s.push(x));
+        System.out.println("peek: " + s.peek());
+        System.out.println("pop: " + s.pop());
+        System.out.println("pop: " + s.pop());
+        System.out.println("size: " + s.size());
+        System.out.println("pop: " + s.pop());
+        System.out.println("isEmpty: " + s.isEmpty());
+        System.out.println("pop on empty: " + s.pop());
+    }
+}
+```
+
+```output
+push 10: true
+push 20: true
+push 30: true
+push 40: false
+peek: 30
+pop: 30
+pop: 20
+size: 1
+pop: 10
+isEmpty: true
+pop on empty: -1
+```
+
+Time: har operation O(1). Space: O(capacity).
+:::
+
+::: drill w-sq-queue-array
+@problem
+Fixed capacity wali queue ek `int[]` array pe banao, **circular** tareeke se, taaki aage se nikle hue slots dobara use ho sakein. Operations: `enqueue(x)` (full ho toh `false`), `dequeue()` aur `front()` (khaali ho toh `-1`), `isEmpty()`.
+
+| Operations (capacity 3) | Output |
+|---|---|
+| enqueue 1, 2, 3, 4 | true, true, true, false |
+| dequeue, enqueue 4, front | 1, true, 2 |
+| dequeue × 3, isEmpty, dequeue | 2, 3, 4, true, -1 |
+@hint
+`front` index aur `size` rakho. Agla khaali slot `(front + size) % capacity` hai. `%` hi "circle" banata hai.
+@solution
+Enqueue: `size == capacity` toh full; warna `arr[(front + size) % cap] = x; size++`. Dequeue: `x = arr[front]; front = (front + 1) % cap; size--`. Trap: `% cap` bhool jaana. Tab index array ke bahar chala jaata hai, ya simple (non-circular) queue mein aage ke khaali slots hamesha ke liye waste ho jaate hain. `size` alag rakhne se "full vs empty" ka confusion bhi khatam (dono mein front == rear hota hai).
+
+```java run
+public class Main {
+    static class CircularQueue {
+        private final int[] arr;
+        private int front = 0, size = 0;
+
+        CircularQueue(int capacity) { arr = new int[capacity]; }
+
+        boolean enqueue(int x) {
+            if (size == arr.length) return false;
+            arr[(front + size) % arr.length] = x; // next free slot, wrapping around
+            size++;
+            return true;
+        }
+
+        int dequeue() {
+            if (size == 0) return -1;
+            int x = arr[front];
+            front = (front + 1) % arr.length;
+            size--;
+            return x;
+        }
+
+        int front() { return size == 0 ? -1 : arr[front]; }
+        boolean isEmpty() { return size == 0; }
+    }
+
+    public static void main(String[] args) {
+        CircularQueue q = new CircularQueue(3);
+        for (int x : new int[]{1, 2, 3, 4}) System.out.println("enqueue " + x + ": " + q.enqueue(x));
+        System.out.println("dequeue: " + q.dequeue());
+        System.out.println("enqueue 4: " + q.enqueue(4)); // reuses the freed slot 0
+        System.out.println("front: " + q.front());
+        for (int i = 0; i < 3; i++) System.out.println("dequeue: " + q.dequeue());
+        System.out.println("isEmpty: " + q.isEmpty());
+        System.out.println("dequeue on empty: " + q.dequeue());
+    }
+}
+```
+
+```output
+enqueue 1: true
+enqueue 2: true
+enqueue 3: true
+enqueue 4: false
+dequeue: 1
+enqueue 4: true
+front: 2
+dequeue: 2
+dequeue: 3
+dequeue: 4
+isEmpty: true
+dequeue on empty: -1
+```
+
+Time: har operation O(1). Space: O(capacity).
+:::
+
+::: drill w-sq-stack-linked-list
+@problem
+Linked list se ek stack banao jiski koi fixed capacity na ho. Operations: `push(x)`, `pop()` aur `peek()` (khaali ho toh `-1`), `size()`, `isEmpty()`.
+
+| Operations | Output |
+|---|---|
+| push 1, 2, 3, peek | 3 |
+| pop, pop, size, isEmpty | 3, 2, 1, false |
+| pop, isEmpty, pop | 1, true, -1 |
+@hint
+Stack ka top = list ka head. Head pe insert aur head se delete dono O(1) hain.
+@solution
+Push: `head = new Node(x, head)`. Pop: `x = head.data; head = head.next`. Ek `size` counter saath rakho. Trap: top ko tail pe rakhna. Tab pop ke liye second-last node dhoondhna padega, jo O(n) hai.
+
+```java run
+public class Main {
+    static class LinkedStack {
+        private static class Node {
+            int data;
+            Node next;
+            Node(int data, Node next) { this.data = data; this.next = next; }
+        }
+
+        private Node head; // top of the stack
+        private int size;
+
+        void push(int x) { head = new Node(x, head); size++; }
+
+        int pop() {
+            if (head == null) return -1;
+            int x = head.data;
+            head = head.next;
+            size--;
+            return x;
+        }
+
+        int peek() { return head == null ? -1 : head.data; }
+        int size() { return size; }
+        boolean isEmpty() { return head == null; }
+    }
+
+    public static void main(String[] args) {
+        LinkedStack s = new LinkedStack();
+        s.push(1);
+        s.push(2);
+        s.push(3);
+        System.out.println("peek: " + s.peek());
+        System.out.println("pop: " + s.pop());
+        System.out.println("pop: " + s.pop());
+        System.out.println("size: " + s.size());
+        System.out.println("isEmpty: " + s.isEmpty());
+        System.out.println("pop: " + s.pop());
+        System.out.println("isEmpty: " + s.isEmpty());
+        System.out.println("pop on empty: " + s.pop());
+    }
+}
+```
+
+```output
+peek: 3
+pop: 3
+pop: 2
+size: 1
+isEmpty: false
+pop: 1
+isEmpty: true
+pop on empty: -1
+```
+
+Time: har operation O(1). Space: O(n) nodes.
+:::
+
+::: drill w-sq-queue-linked-list
+@problem
+Linked list se ek queue banao (FIFO). Operations: `enqueue(x)`, `dequeue()` aur `front()` (khaali ho toh `-1`), `isEmpty()`. Khaali hone ke baad dobara enqueue bhi sahi chalna chahiye.
+
+| Operations | Output |
+|---|---|
+| enqueue 10, 20, 30, front, dequeue | 10, 10 |
+| enqueue 40, dequeue × 3 | 20, 30, 40 |
+| isEmpty, dequeue, enqueue 50, front | true, -1, 50 |
+@hint
+Do pointer rakho: `head` (yahan se nikalo) aur `tail` (yahan jodo). Dono O(1).
+@solution
+Enqueue: naya node; queue khaali hai toh `head = tail = node`, warna `tail.next = node; tail = node`. Dequeue: `x = head.data; head = head.next`, aur agar `head` null ho gaya toh `tail = null` bhi karo. Trap: last element nikalne ke baad `tail` purane node pe atka reh jaata hai. Agla enqueue us mare hue node ke peeche judta hai aur queue ko kabhi dikhta hi nahi.
+
+```java run
+public class Main {
+    static class LinkedQueue {
+        private static class Node {
+            int data;
+            Node next;
+            Node(int data) { this.data = data; }
+        }
+
+        private Node head, tail; // remove at head, add at tail
+
+        void enqueue(int x) {
+            Node node = new Node(x);
+            if (tail == null) head = tail = node;
+            else { tail.next = node; tail = node; }
+        }
+
+        int dequeue() {
+            if (head == null) return -1;
+            int x = head.data;
+            head = head.next;
+            if (head == null) tail = null; // queue became empty
+            return x;
+        }
+
+        int front() { return head == null ? -1 : head.data; }
+        boolean isEmpty() { return head == null; }
+    }
+
+    public static void main(String[] args) {
+        LinkedQueue q = new LinkedQueue();
+        q.enqueue(10);
+        q.enqueue(20);
+        q.enqueue(30);
+        System.out.println("front: " + q.front());
+        System.out.println("dequeue: " + q.dequeue());
+        q.enqueue(40);
+        for (int i = 0; i < 3; i++) System.out.println("dequeue: " + q.dequeue());
+        System.out.println("isEmpty: " + q.isEmpty());
+        System.out.println("dequeue on empty: " + q.dequeue());
+        q.enqueue(50);
+        System.out.println("front: " + q.front());
+    }
+}
+```
+
+```output
+front: 10
+dequeue: 10
+dequeue: 20
+dequeue: 30
+dequeue: 40
+isEmpty: true
+dequeue on empty: -1
+front: 50
+```
+
+Time: har operation O(1). Space: O(n) nodes.
+:::
+
+::: drill w-sq-next-smaller
+@problem
+Ek array diya hai. Har element ke liye uske **right** mein sabse paas wala element dhoondho jo usse **strictly chhota** ho. Aisa koi nahi hai toh `-1`. Answer array return karo.
+
+| Input | Output |
+|---|---|
+| [4, 8, 5, 2, 25] | [2, 5, 2, -1, -1] |
+| [13, 7, 6, 12] | [7, 6, -1, -1] |
+@hint
+Right se left chalo aur ek stack rakho. Current element se bade ya barabar sab pop kar do. Jo top bacha, wahi answer hai.
+@solution
+Pattern: **monotonic stack** (next greater ka ulta). Right se left chalo. Har `x` ke liye stack se woh sab pop karo jo `>= x` hain, kyunki woh kisi bhi left element ke liye `x` se behtar candidate nahi ho sakte (x unse chhota bhi hai aur paas bhi). Stack khaali toh -1, warna top. Phir `x` push karo. Trap: `>` se pop karna (`>=` ki jagah). Tab equal element answer ban jaayega, jabki chahiye strictly chhota.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] nextSmaller(int[] arr) {
+        int n = arr.length;
+        int[] ans = new int[n];
+        Deque<Integer> stack = new ArrayDeque<>(); // values, increasing from bottom to top
+        for (int i = n - 1; i >= 0; i--) {
+            while (!stack.isEmpty() && stack.peek() >= arr[i]) stack.pop();
+            ans[i] = stack.isEmpty() ? -1 : stack.peek();
+            stack.push(arr[i]);
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(nextSmaller(new int[]{4, 8, 5, 2, 25})));
+        System.out.println(Arrays.toString(nextSmaller(new int[]{13, 7, 6, 12})));
+    }
+}
+```
+
+```output
+[2, 5, 2, -1, -1]
+[7, 6, -1, -1]
+```
+
+Time: O(n), har element ek baar push aur zyada se zyada ek baar pop. Space: O(n) stack.
+:::
+
+::: drill w-sq-prev-smaller
+@problem
+Ek array diya hai. Har element ke liye uske **left** mein sabse paas wala element dhoondho jo usse **strictly chhota** ho; nahi hai toh `-1`.
+
+| Input | Output |
+|---|---|
+| [4, 5, 2, 10, 8] | [-1, 4, -1, 2, 2] |
+| [3, 1, 2] | [-1, -1, 1] |
+| [2, 2, 1] | [-1, -1, -1] |
+@hint
+Next smaller jaisa hi, bas left se right chalo.
+@solution
+Left se right chalo. Har `x` ke liye stack se `>= x` wale pop karo; bacha hua top (ya -1) answer hai; phir `x` push karo. Stack hamesha bottom se top tak increasing rehta hai. Ye pattern Largest Rectangle in Histogram aur Sum of Subarray Minimums ki neev hai, wahan values ki jagah **indices** push karte hain. Trap: equal elements. `[2, 2, 1]` mein doosre 2 ka answer -1 hai, 2 nahi, kyunki strictly chhota chahiye.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] prevSmaller(int[] arr) {
+        int[] ans = new int[arr.length];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < arr.length; i++) {
+            while (!stack.isEmpty() && stack.peek() >= arr[i]) stack.pop();
+            ans[i] = stack.isEmpty() ? -1 : stack.peek();
+            stack.push(arr[i]);
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(prevSmaller(new int[]{4, 5, 2, 10, 8})));
+        System.out.println(Arrays.toString(prevSmaller(new int[]{3, 1, 2})));
+        System.out.println(Arrays.toString(prevSmaller(new int[]{2, 2, 1})));
+    }
+}
+```
+
+```output
+[-1, 4, -1, 2, 2]
+[-1, -1, 1]
+[-1, -1, -1]
+```
+
+Time: O(n). Space: O(n).
+:::
+
+::: drill w-sq-reverse-stack
+@problem
+Ek stack ko ulta karo, **sirf recursion** use karke. Koi doosra stack, queue ya array nahi. Sirf `push`, `pop`, `peek`, `isEmpty` allowed hain.
+
+| Stack (top → bottom) | Output (top → bottom) |
+|---|---|
+| 4 3 2 1 | 1 2 3 4 |
+| 9 | 9 |
+@hint
+Do functions: `reverse(stack)` aur `insertAtBottom(stack, x)`. Top nikaalo, baaki ko reverse karo, phir nikala hua element sabse neeche daalo.
+@solution
+`reverse`: stack khaali hai toh return. Warna `top = pop()`, `reverse(stack)` (baaki ulta ho gaya, leap of faith), phir `insertAtBottom(stack, top)`. `insertAtBottom`: khaali hai toh `push(x)`. Warna `t = pop()`, `insertAtBottom(stack, x)`, `push(t)`. Recursion ka call stack hi chhupa hua extra storage hai. Trap: `reverse` ke andar seedha `push(top)` kar dena. Wapas wahi stack ban jaayega, isliye bottom pe daalna zaroori hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void insertAtBottom(Deque<Integer> stack, int x) {
+        if (stack.isEmpty()) { stack.push(x); return; }
+        int t = stack.pop();
+        insertAtBottom(stack, x);
+        stack.push(t);
+    }
+
+    static void reverse(Deque<Integer> stack) {
+        if (stack.isEmpty()) return;
+        int top = stack.pop();
+        reverse(stack);              // the rest is now reversed
+        insertAtBottom(stack, top);  // old top goes to the bottom
+    }
+
+    static String show(Deque<Integer> stack) {
+        StringBuilder sb = new StringBuilder();
+        for (int x : stack) sb.append(sb.length() > 0 ? " " : "").append(x); // ArrayDeque iterates top -> bottom
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Deque<Integer> s = new ArrayDeque<>();
+        for (int x = 1; x <= 4; x++) s.push(x);
+        System.out.println("Before: " + show(s));
+        reverse(s);
+        System.out.println("After:  " + show(s));
+        Deque<Integer> one = new ArrayDeque<>(List.of(9));
+        reverse(one);
+        System.out.println("Single: " + show(one));
+    }
+}
+```
+
+```output
+Before: 4 3 2 1
+After:  1 2 3 4
+Single: 9
+```
+
+Time: O(n²), har element ke liye `insertAtBottom` O(n) chalta hai. Space: O(n) recursion depth.
+:::
+
+::: drill w-sq-sort-stack
+@problem
+Ek stack ko sort karo taaki **sabse bada element top pe** ho, sirf recursion use karke (koi extra stack ya array nahi).
+
+| Stack (top → bottom) | Output (top → bottom) |
+|---|---|
+| 41 3 32 2 11 | 41 32 11 3 2 |
+| 2 1 3 | 3 2 1 |
+@hint
+Reverse wale jaisa hi structure: top nikaalo, baaki ko sort karo, phir nikala hua element **sahi jagah** daalo (`sortedInsert`).
+@solution
+`sort`: khaali hai toh return. `x = pop()`, `sort(stack)`, `sortedInsert(stack, x)`. `sortedInsert`: stack khaali hai ya `peek() <= x` toh `push(x)` (x sabse bada hai, top pe ja sakta hai). Warna `t = pop()`, `sortedInsert(stack, x)`, `push(t)`. Ye insertion sort hi hai, bas recursion ke andar. Trap: comparison ulta likhna (`>=`). Tab sabse chhota top pe aayega.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void sortedInsert(Deque<Integer> stack, int x) {
+        if (stack.isEmpty() || stack.peek() <= x) { stack.push(x); return; }
+        int t = stack.pop();   // t is bigger than x, keep it above x
+        sortedInsert(stack, x);
+        stack.push(t);
+    }
+
+    static void sort(Deque<Integer> stack) {
+        if (stack.isEmpty()) return;
+        int x = stack.pop();
+        sort(stack);
+        sortedInsert(stack, x);
+    }
+
+    static Deque<Integer> stackOf(int... pushes) {
+        Deque<Integer> s = new ArrayDeque<>();
+        for (int x : pushes) s.push(x);
+        return s;
+    }
+
+    static String show(Deque<Integer> stack) {
+        StringBuilder sb = new StringBuilder();
+        for (int x : stack) sb.append(sb.length() > 0 ? " " : "").append(x); // top -> bottom
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        Deque<Integer> s = stackOf(11, 2, 32, 3, 41); // pushed in this order, so 41 is on top
+        System.out.println("Before: " + show(s));
+        sort(s);
+        System.out.println("After:  " + show(s));
+        Deque<Integer> t = stackOf(3, 1, 2);
+        sort(t);
+        System.out.println("Second: " + show(t));
+    }
+}
+```
+
+```output
+Before: 41 3 32 2 11
+After:  41 32 11 3 2
+Second: 3 2 1
+```
+
+Time: O(n²). Space: O(n) recursion depth.
+:::
+
+::: drill w-sq-to-infix
+@problem
+Expressions mein operands single letters hain aur operators `+ - * / ^` hain.
+1. Ek **postfix** expression (operator baad mein, jaise `ab*c+`) ko fully parenthesised **infix** mein badlo.
+2. Ek **prefix** expression (operator pehle, jaise `*+ab-cd`) ko bhi infix mein badlo.
+
+| Input | Output |
+|---|---|
+| postfix `ab*c+` | ((a*b)+c) |
+| postfix `abc*+` | (a+(b*c)) |
+| prefix `*+ab-cd` | ((a+b)*(c-d)) |
+| prefix `+a*bc` | (a+(b*c)) |
+@hint
+Strings ka stack. Operand mila toh push. Operator mila toh do pop karo aur `"(" + left + op + right + ")"` push karo. Prefix ko **right se left** padho.
+@solution
+Postfix: left se right. Operator pe pehla pop **right** operand hai, doosra pop **left** (kyunki left pehle push hua tha). Prefix: right se left padho. Operator pe pehla pop **left** operand hai, doosra **right**. End mein stack mein ek hi string bachegi, wahi answer. Trap: pop order ulta kar dena. `+` aur `*` mein pata nahi chalta, lekin `-`, `/`, `^` mein answer galat ho jaata hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static String postfixToInfix(String exp) {
+        Deque<String> st = new ArrayDeque<>();
+        for (char c : exp.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) st.push(String.valueOf(c));
+            else {
+                String right = st.pop(), left = st.pop(); // left was pushed first
+                st.push("(" + left + c + right + ")");
+            }
+        }
+        return st.pop();
+    }
+
+    static String prefixToInfix(String exp) {
+        Deque<String> st = new ArrayDeque<>();
+        for (int i = exp.length() - 1; i >= 0; i--) {   // read right to left
+            char c = exp.charAt(i);
+            if (Character.isLetterOrDigit(c)) st.push(String.valueOf(c));
+            else {
+                String left = st.pop(), right = st.pop(); // order flips compared to postfix
+                st.push("(" + left + c + right + ")");
+            }
+        }
+        return st.pop();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(postfixToInfix("ab*c+"));
+        System.out.println(postfixToInfix("abc*+"));
+        System.out.println(prefixToInfix("*+ab-cd"));
+        System.out.println(prefixToInfix("+a*bc"));
+    }
+}
+```
+
+```output
+((a*b)+c)
+(a+(b*c))
+((a+b)*(c-d))
+(a+(b*c))
+```
+
+Time: O(n²) worst case, kyunki string concatenation har step pe nayi string banata hai (characters count karo toh). Space: O(n). Same idea se postfix → prefix bhi hota hai: push `op + left + right`.
+:::
+
+::: tutorial c-infix-to-postfix
+#### Problem (apne words mein)
+Ek infix expression diya hai (jaise hum likhte hain: `a+b*c`). Operands single letters hain, operators `+ - * / ^` hain, aur parentheses ho sakte hain. Isko **postfix** (Reverse Polish) mein badlo, jahan operator apne dono operands ke baad aata hai. Precedence: `^` sabse upar, phir `* /`, phir `+ -`. `^` right-associative hai (`a^b^c` = `a^(b^c)`), baaki sab left-associative.
+
+Examples: `a+b*c` → `abc*+`. `(a+b)*c` → `ab+c*`. `a^b^c` → `abc^^`.
+
+#### Brute force
+Expression ka poora parse tree banao (recursive descent parser) aur phir uska postorder traversal karo. Sahi hai, lekin interview mein zyada code hai aur parser likhna alag skill hai. Ek aur galat-shortcut: "operators ko end mein chipka do". Ye precedence aur brackets dono tod deta hai.
+
+#### Optimal intuition
+Pattern: **operator stack (Dijkstra ka shunting-yard)**. Operands seedha output mein jaate hain, kyunki postfix mein operands ka order same rehta hai. Operators ek stack mein intezaar karte hain jab tak unke right operand poore nahi ho jaate.
+
+Naya operator `c` aaye toh stack se woh operators pop karke output mein daalo jo **pehle evaluate hone chahiye**: jinki precedence `c` se zyada hai, ya barabar hai aur `c` left-associative hai. `^` ke liye barabar wale pop nahi hote (right-assoc). Phir `c` push karo.
+- `(` aaye: push karo, ye ek "deewar" hai.
+- `)` aaye: `(` milne tak sab pop karke output mein daalo, phir `(` hata do.
+- End mein: stack mein jo bacha sab pop karke output mein daal do.
+
+#### Dry run
+`a+b*(c-d)/e`
+
+| Char | Kya hua | Stack (bottom → top) | Output |
+|---|---|---|---|
+| a | operand | – | a |
+| + | push | + | a |
+| b | operand | + | ab |
+| * | top `+` chhota hai, push | + * | ab |
+| ( | push | + * ( | ab |
+| c | operand | + * ( | abc |
+| - | top `(` hai, push | + * ( - | abc |
+| d | operand | + * ( - | abcd |
+| ) | `(` tak pop | + * | abcd- |
+| / | top `*` barabar (left-assoc) → pop; `+` chhota → push | + / | abcd-* |
+| e | operand | + / | abcd-*e |
+| end | sab pop | – | abcd-*e/+ |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static int prec(char op) {
+        switch (op) {
+            case '^': return 3;
+            case '*': case '/': return 2;
+            case '+': case '-': return 1;
+            default: return -1; // '(' never gets popped by an operator
+        }
+    }
+
+    static String infixToPostfix(String exp) {
+        StringBuilder out = new StringBuilder();
+        Deque<Character> ops = new ArrayDeque<>();
+        for (char c : exp.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) {
+                out.append(c);
+            } else if (c == '(') {
+                ops.push(c);
+            } else if (c == ')') {
+                while (ops.peek() != '(') out.append(ops.pop());
+                ops.pop(); // drop '('
+            } else {
+                // Pop operators that must be applied before c.
+                while (!ops.isEmpty() && ops.peek() != '('
+                        && (prec(ops.peek()) > prec(c) || (prec(ops.peek()) == prec(c) && c != '^'))) {
+                    out.append(ops.pop());
+                }
+                ops.push(c);
+            }
+        }
+        while (!ops.isEmpty()) out.append(ops.pop());
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(infixToPostfix("a+b*c"));
+        System.out.println(infixToPostfix("(a+b)*c"));
+        System.out.println(infixToPostfix("a^b^c"));
+        System.out.println(infixToPostfix("a+b*(c-d)/e"));
+        System.out.println(infixToPostfix("a+b*(c^d-e)^(f+g*h)-i"));
+    }
+}
+```
+
+```output
+abc*+
+ab+c*
+abc^^
+abcd-*e/+
+abcd^e-fgh*+^*+i-
+```
+
+#### Complexity
+Time: O(n), har character ek baar push aur ek baar pop. Space: O(n) stack aur output.
+
+#### Common mistakes
+- `^` ko left-associative maan lena. `a^b^c` ka answer `ab^c^` aa jaayega, jo `(a^b)^c` hai.
+- Barabar precedence pe pop na karna (`+ -` ya `* /`). `a-b+c` ka answer `abc+-` aa jaata hai, jo `a-(b+c)` hai, galat.
+- `(` ko bhi precedence comparison mein pop kar dena. `(` sirf `)` se hatna chahiye.
+- End mein bache hue operators output mein daalna bhool jaana.
+:::
+
+::: tutorial c-celebrity
+#### Problem (apne words mein)
+Ek party mein `n` log hain (0 se n-1). Ek `n × n` matrix `knows` diya hai: `knows[i][j] == 1` matlab i, j ko jaanta hai. **Celebrity** woh hai jo kisi ko nahi jaanta, aur jise baaki sab jaante hain. Celebrity ka index return karo, koi nahi hai toh `-1`. (Zyada se zyada ek hi celebrity ho sakta hai. Socho kyun.)
+
+Example: `knows = [[0,1,0],[0,0,0],[0,1,0]]` → `1` (person 1 kisi ko nahi jaanta, 0 aur 2 dono 1 ko jaante hain).
+
+#### Brute force
+Har person `c` ke liye check karo: row `c` poori 0 ho aur column `c` mein (diagonal chhod ke) sab 1 hon. Har candidate ke liye O(n) check, total O(n²). Chhote n pe theek hai, lekin interviewer O(n) maangega.
+
+#### Optimal intuition
+Pattern: **elimination**. Ek hi sawaal `knows[a][b]` se do mein se ek person pakka bahar ho jaata hai:
+- `knows[a][b] == 1` → a kisi ko jaanta hai, toh a celebrity nahi ho sakta.
+- `knows[a][b] == 0` → b ko a nahi jaanta, toh b celebrity nahi ho sakta (celebrity ko sab jaante hain).
+
+Do pointers lo, `a = 0` aur `b = n - 1`. Har step mein ek ko eliminate karo, jab tak `a == b` na ho jaaye. Bacha hua person sirf **candidate** hai, pakka celebrity nahi. Isliye end mein ek verify pass chalao (uski row aur column check). Stack se bhi ye ho sakta hai (do pop karo, ek wapas push karo), lekin do pointers mein O(1) space lagta hai.
+
+#### Dry run
+`knows = [[0,0,1,0],[0,0,1,0],[0,0,0,0],[0,0,1,0]]`
+
+| a | b | knows[a][b] | Kaun bahar | Naya (a, b) |
+|---|---|---|---|---|
+| 0 | 3 | 0 | 3 (0 usse nahi jaanta) | (0, 2) |
+| 0 | 2 | 1 | 0 (0 kisi ko jaanta hai) | (1, 2) |
+| 1 | 2 | 1 | 1 | (2, 2) |
+
+Candidate = 2. Verify: row 2 = [0,0,0,0], aur `knows[0][2] = knows[1][2] = knows[3][2] = 1`. Answer 2.
+
+#### Java code
+```java run
+public class Main {
+    static int findCelebrity(int[][] knows) {
+        int n = knows.length;
+        int a = 0, b = n - 1;
+        while (a < b) {
+            if (knows[a][b] == 1) a++; // a knows someone, so a is out
+            else b--;                  // nobody-knows-b evidence: b is out
+        }
+        int c = a; // the only possible candidate
+        for (int i = 0; i < n; i++) {
+            if (i == c) continue;
+            if (knows[c][i] == 1 || knows[i][c] == 0) return -1;
+        }
+        return c;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(findCelebrity(new int[][]{{0, 1, 0}, {0, 0, 0}, {0, 1, 0}}));
+        System.out.println(findCelebrity(new int[][]{{0, 1}, {1, 0}}));
+        System.out.println(findCelebrity(new int[][]{{0, 0, 1, 0}, {0, 0, 1, 0}, {0, 0, 0, 0}, {0, 0, 1, 0}}));
+    }
+}
+```
+
+```output
+1
+-1
+2
+```
+
+#### Complexity
+Time: O(n). Elimination mein n-1 sawaal, verify mein 2(n-1). Space: O(1).
+
+#### Common mistakes
+- Verify pass skip karna. Elimination sirf candidate deta hai. `[[0,1],[1,0]]` mein candidate 1 aata hai, par woh celebrity nahi hai.
+- Verify mein `i == c` (diagonal) ko bhi check kar lena. `knows[c][c]` ka matlab kuch nahi hai.
+- Galat elimination logic: `knows[a][b] == 1` pe b ko hata dena. Ulta hai: jo jaanta hai (a) woh bahar.
+- "Do celebrity ho sakte hain" maan lena. Do celebrity A aur B hote toh A ko B ko jaanna padta (sab B ko jaante hain), lekin celebrity kisi ko nahi jaanta. Contradiction.
+:::

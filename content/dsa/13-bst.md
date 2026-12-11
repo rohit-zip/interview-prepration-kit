@@ -1348,3 +1348,595 @@ int k = map.floorKey(5);
 @answer 3
 @explain 5 se chhoti ya barabar koi key nahi, toh `floorKey(5)` null return karta hai. Null ko `int` mein auto-unbox karne pe NullPointerException. Result ko `Integer` mein lo aur null check karo.
 :::
+
+::: drill w-bst-build
+@problem
+Keys ka ek array diya hai. Khaali BST se shuru karke unhe **diye gaye order mein** ek-ek karke insert karo. Duplicate key aaye toh ignore karo. Phir tree ka inorder, preorder aur height (nodes mein) print karo.
+
+```text
+keys [50, 30, 70, 20, 40, 60, 80]          50
+                                         /    \
+                                       30      70
+                                      /  \    /  \
+                                     20  40  60   80
+```
+
+| Input | Output |
+|---|---|
+| `[50, 30, 70, 20, 40, 60, 80]` | `inorder=[20, 30, 40, 50, 60, 70, 80] preorder=[50, 30, 20, 40, 70, 60, 80] height=3` |
+| `[1, 2, 3, 4]` | `inorder=[1, 2, 3, 4] preorder=[1, 2, 3, 4] height=4` |
+| `[8, 3, 8, 10, 3]` | `inorder=[3, 8, 10] preorder=[8, 3, 10] height=2` |
+@hint
+Root se chalo: key chhoti hai toh left, badi hai toh right. Jahan `null` mile wahi naya node lagao.
+@solution
+Insert = search jo `null` pe khatam hoti hai. `cur` ko root se chalao: `key < cur.val` toh left, `key > cur.val` toh right, barabar toh duplicate hai, ruk jao. Jis taraf child `null` hai wahan naya node laga do. Inorder hamesha sorted aata hai, ye BST ka sabse useful test hai. Trap: example 2 dekho. Sorted keys insert karne se tree ek line (skewed) ban jaata hai, height 4 = n, aur har operation O(n) ho jaata hai. Isliye real libraries (TreeMap) balanced trees (Red-Black) use karti hain.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        TreeNode node = new TreeNode(key);
+        if (root == null) return node;
+        TreeNode cur = root;
+        while (true) {
+            if (key < cur.val) {
+                if (cur.left == null) { cur.left = node; break; }
+                cur = cur.left;
+            } else if (key > cur.val) {
+                if (cur.right == null) { cur.right = node; break; }
+                cur = cur.right;
+            } else {
+                break; // duplicate: ignore
+            }
+        }
+        return root;
+    }
+
+    static void inorder(TreeNode n, List<Integer> out) {
+        if (n == null) return;
+        inorder(n.left, out);
+        out.add(n.val);
+        inorder(n.right, out);
+    }
+
+    static void preorder(TreeNode n, List<Integer> out) {
+        if (n == null) return;
+        out.add(n.val);
+        preorder(n.left, out);
+        preorder(n.right, out);
+    }
+
+    static int height(TreeNode n) {
+        return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right));
+    }
+
+    public static void main(String[] args) {
+        int[][] inputs = {{50, 30, 70, 20, 40, 60, 80}, {1, 2, 3, 4}, {8, 3, 8, 10, 3}};
+        for (int[] keys : inputs) {
+            TreeNode root = null;
+            for (int k : keys) root = insert(root, k);
+            List<Integer> in = new ArrayList<>(), pre = new ArrayList<>();
+            inorder(root, in);
+            preorder(root, pre);
+            System.out.println("inorder=" + in + " preorder=" + pre + " height=" + height(root));
+        }
+    }
+}
+```
+
+```output
+inorder=[20, 30, 40, 50, 60, 70, 80] preorder=[50, 30, 20, 40, 70, 60, 80] height=3
+inorder=[1, 2, 3, 4] preorder=[1, 2, 3, 4] height=4
+inorder=[3, 8, 10] preorder=[8, 3, 10] height=2
+```
+
+Time: O(h) ek insert, n inserts mein O(n·h): balanced pe O(n log n), skewed pe O(n²). Space: O(1) insert ke liye (iterative).
+:::
+
+::: drill w-bst-min-max
+@problem
+BST mein sabse chhoti aur sabse badi key nikalo, poora tree dekhe bina. Tree khaali nahi hai.
+
+```text
+keys [15, 10, 12, 11]        15
+                            /
+                          10
+                            \
+                             12
+                            /
+                          11
+```
+
+| Input (insert order) | Output |
+|---|---|
+| `[50, 30, 70, 20, 40, 60, 80]` | `min=20 max=80` |
+| `[10]` | `min=10 max=10` |
+| `[15, 10, 12, 11]` | `min=10 max=15` |
+@hint
+BST mein chhoti values hamesha left mein hain. Toh minimum kahan milega?
+@solution
+Minimum = root se left-left-left chalte raho jab tak left `null` na ho jaaye. Maximum = right-right-right. Sirf ek raasta chalna hai, toh O(h). Trap: ye maan lena ki max hamesha koi leaf hogi. Example 3 mein root ka right child hi nahi hai, toh max khud root `15` hai. Isi tarah min wala node leaf ho zaroori nahi (uska right child ho sakta hai, jaise `10` ka hai).
+
+```java run
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        if (root == null) return new TreeNode(key);
+        if (key < root.val) root.left = insert(root.left, key);
+        else if (key > root.val) root.right = insert(root.right, key);
+        return root;
+    }
+
+    static int min(TreeNode root) {
+        TreeNode cur = root;
+        while (cur.left != null) cur = cur.left;
+        return cur.val;
+    }
+
+    static int max(TreeNode root) {
+        TreeNode cur = root;
+        while (cur.right != null) cur = cur.right;
+        return cur.val;
+    }
+
+    public static void main(String[] args) {
+        int[][] inputs = {{50, 30, 70, 20, 40, 60, 80}, {10}, {15, 10, 12, 11}};
+        for (int[] keys : inputs) {
+            TreeNode root = null;
+            for (int k : keys) root = insert(root, k);
+            System.out.println("min=" + min(root) + " max=" + max(root));
+        }
+    }
+}
+```
+
+```output
+min=20 max=80
+min=10 max=10
+min=10 max=15
+```
+
+Time: O(h). Space: O(1).
+:::
+
+::: drill w-bst-floor
+@problem
+BST aur ek number `x` diya hai. **Floor** nikalo: tree ki sabse badi key jo `x` se chhoti ya barabar ho. Aisi koi key nahi hai toh `-1`.
+
+BST keys (insert order): `[50, 30, 70, 20, 40, 60, 80]`
+
+| Input x | Output |
+|---|---|
+| 45 | `floor(45) = 40` |
+| 50 | `floor(50) = 50` |
+| 10 | `floor(10) = -1` |
+| 100 | `floor(100) = 80` |
+@hint
+Har node pe socho: ye value `x` se chhoti hai toh ye ek candidate hai, lekin isse behtar (bada) candidate kis taraf milega?
+@solution
+Root se chalo aur ek `ans = -1` rakho:
+- `cur.val == x`: isse behtar kuch nahi, seedha return `x`.
+- `cur.val < x`: ye valid candidate hai, `ans = cur.val`. Behtar (bada, phir bhi ≤ x) answer sirf **right** mein mil sakta hai.
+- `cur.val > x`: ye bahut bada hai, aur iska poora right subtree bhi. **Left** jao.
+
+Trap: candidate milte hi ruk jaana. `45` ke liye `30` bhi valid hai, lekin right mein `40` behtar hai, toh chalte rehna padta hai jab tak `null` na aa jaaye.
+
+```java run
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        if (root == null) return new TreeNode(key);
+        if (key < root.val) root.left = insert(root.left, key);
+        else if (key > root.val) root.right = insert(root.right, key);
+        return root;
+    }
+
+    static int floor(TreeNode root, int x) {
+        int ans = -1;
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.val == x) return x;
+            if (cur.val < x) {
+                ans = cur.val;    // valid candidate; a bigger one can only be on the right
+                cur = cur.right;
+            } else {
+                cur = cur.left;   // too big, so is everything to its right
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);
+        for (int x : new int[]{45, 50, 10, 100}) {
+            System.out.println("floor(" + x + ") = " + floor(root, x));
+        }
+    }
+}
+```
+
+```output
+floor(45) = 40
+floor(50) = 50
+floor(10) = -1
+floor(100) = 80
+```
+
+Time: O(h), ek hi raasta. Space: O(1).
+:::
+
+::: drill w-bst-ceil
+@problem
+BST aur ek number `x` diya hai. **Ceil** nikalo: tree ki sabse chhoti key jo `x` se badi ya barabar ho. Aisi koi key nahi hai toh `-1`.
+
+BST keys (insert order): `[50, 30, 70, 20, 40, 60, 80]`
+
+| Input x | Output |
+|---|---|
+| 45 | `ceil(45) = 50` |
+| 60 | `ceil(60) = 60` |
+| 85 | `ceil(85) = -1` |
+| 5 | `ceil(5) = 20` |
+@hint
+Floor ka mirror image. Ab kaun si values candidate hain, aur unse behtar answer kis taraf hoga?
+@solution
+Floor ka ulta. `ans = -1` se shuru karo:
+- `cur.val == x`: return `x`.
+- `cur.val > x`: candidate hai, `ans = cur.val`. Isse chhota (phir bhi ≥ x) answer sirf **left** mein ho sakta hai.
+- `cur.val < x`: bahut chhota, **right** jao.
+
+Trap: floor ka code copy karke sirf comparison palatna aur direction palatna bhool jaana. Rule yaad rakho: candidate mila toh us taraf jao jahan **x ke paas** wali values hain.
+
+```java run
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        if (root == null) return new TreeNode(key);
+        if (key < root.val) root.left = insert(root.left, key);
+        else if (key > root.val) root.right = insert(root.right, key);
+        return root;
+    }
+
+    static int ceil(TreeNode root, int x) {
+        int ans = -1;
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.val == x) return x;
+            if (cur.val > x) {
+                ans = cur.val;    // valid candidate; a smaller one can only be on the left
+                cur = cur.left;
+            } else {
+                cur = cur.right;  // too small
+            }
+        }
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);
+        for (int x : new int[]{45, 60, 85, 5}) {
+            System.out.println("ceil(" + x + ") = " + ceil(root, x));
+        }
+    }
+}
+```
+
+```output
+ceil(45) = 50
+ceil(60) = 60
+ceil(85) = -1
+ceil(5) = 20
+```
+
+Time: O(h). Space: O(1).
+:::
+
+::: drill w-bst-succ-pred
+@problem
+BST aur ek `key` di hai (key tree mein ho bhi sakti hai, nahi bhi). Nikalo:
+- **Inorder successor**: tree ki sabse chhoti key jo `key` se **strictly badi** ho
+- **Inorder predecessor**: tree ki sabse badi key jo `key` se **strictly chhoti** ho
+
+Na mile toh `-1`.
+
+BST keys (insert order): `[50, 30, 70, 20, 40, 60, 80]`
+
+| Input key | Output |
+|---|---|
+| 40 | `key=40 pred=30 succ=50` |
+| 50 | `key=50 pred=40 succ=60` |
+| 20 | `key=20 pred=-1 succ=30` |
+| 80 | `key=80 pred=70 succ=-1` |
+| 65 (tree mein nahi) | `key=65 pred=60 succ=70` |
+@hint
+Ye ceil aur floor jaisa hi hai, bas equal ko candidate mat maano. Inorder array banane ki zaroorat nahi.
+@solution
+Brute force: inorder list banao (sorted) aur key ke just pehle/baad wala lo, O(n). Better: ek walk, O(h).
+- **Successor**: `cur.val > key` toh candidate (`succ = cur.val`) aur left jao (chhota candidate dhoondo); warna (`<=`) right jao.
+- **Predecessor**: `cur.val < key` toh candidate aur right jao; warna (`>=`) left jao.
+
+Trap: equal ko candidate maan lena. `key=50` pe successor `50` nahi, `60` hai. Isliye comparison strict hai aur equal wale case mein bhi walk aage badhti hai. Ye approach tab bhi chalta hai jab key tree mein nahi hai (example 5).
+
+```java run
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        if (root == null) return new TreeNode(key);
+        if (key < root.val) root.left = insert(root.left, key);
+        else if (key > root.val) root.right = insert(root.right, key);
+        return root;
+    }
+
+    static int successor(TreeNode root, int key) {
+        int succ = -1;
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.val > key) {
+                succ = cur.val;   // strictly bigger: candidate, try smaller ones on the left
+                cur = cur.left;
+            } else {
+                cur = cur.right;  // equal or smaller: the answer is on the right
+            }
+        }
+        return succ;
+    }
+
+    static int predecessor(TreeNode root, int key) {
+        int pred = -1;
+        TreeNode cur = root;
+        while (cur != null) {
+            if (cur.val < key) {
+                pred = cur.val;   // strictly smaller: candidate, try bigger ones on the right
+                cur = cur.right;
+            } else {
+                cur = cur.left;
+            }
+        }
+        return pred;
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);
+        for (int key : new int[]{40, 50, 20, 80, 65}) {
+            System.out.println("key=" + key + " pred=" + predecessor(root, key) + " succ=" + successor(root, key));
+        }
+    }
+}
+```
+
+```output
+key=40 pred=30 succ=50
+key=50 pred=40 succ=60
+key=20 pred=-1 succ=30
+key=80 pred=70 succ=-1
+key=65 pred=60 succ=70
+```
+
+Time: O(h) dono ke liye. Space: O(1).
+:::
+
+::: drill w-bst-count-range
+@problem
+BST aur ek range `[lo, hi]` (dono inclusive) di hai. Kitni keys is range mein hain? Jo subtrees range se poore bahar hain unhe chhuna bhi nahi hai.
+
+BST keys (insert order): `[50, 30, 70, 20, 40, 60, 80]`
+
+| Input range | Output |
+|---|---|
+| [25, 65] | `[25, 65] -> 4` (30, 40, 50, 60) |
+| [10, 20] | `[10, 20] -> 1` |
+| [81, 90] | `[81, 90] -> 0` |
+| [0, 100] | `[0, 100] -> 7` |
+@hint
+Agar node ki value `lo` se chhoti hai, toh uske left subtree mein kya range ke andar kuch ho sakta hai?
+@solution
+Teen case:
+- `node.val < lo`: node aur uska **poora left subtree** range se chhote hain. Sirf right mein jao.
+- `node.val > hi`: node aur poora right subtree bade hain. Sirf left mein jao.
+- Warna node range mein hai: `1 + left ka count + right ka count`.
+
+Ye **pruning** hai: BST order ki wajah se poore subtrees skip ho jaate hain. Trap: har node pe dono taraf recurse karna (normal binary tree jaisa). Answer sahi aayega lekin O(n) lagega, aur interviewer yahi dekhna chahta hai ki tumne BST property use ki ya nahi.
+
+```java run
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    static TreeNode insert(TreeNode root, int key) {
+        if (root == null) return new TreeNode(key);
+        if (key < root.val) root.left = insert(root.left, key);
+        else if (key > root.val) root.right = insert(root.right, key);
+        return root;
+    }
+
+    static int countInRange(TreeNode node, int lo, int hi) {
+        if (node == null) return 0;
+        if (node.val < lo) return countInRange(node.right, lo, hi); // left side is even smaller
+        if (node.val > hi) return countInRange(node.left, lo, hi);  // right side is even bigger
+        return 1 + countInRange(node.left, lo, hi) + countInRange(node.right, lo, hi);
+    }
+
+    public static void main(String[] args) {
+        TreeNode root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);
+        int[][] ranges = {{25, 65}, {10, 20}, {81, 90}, {0, 100}};
+        for (int[] r : ranges) {
+            System.out.println("[" + r[0] + ", " + r[1] + "] -> " + countInRange(root, r[0], r[1]));
+        }
+    }
+}
+```
+
+```output
+[25, 65] -> 4
+[10, 20] -> 1
+[81, 90] -> 0
+[0, 100] -> 7
+```
+
+Time: O(h + k), k = range ke andar wali keys. Space: O(h) recursion stack.
+:::
+
+::: tutorial c-largest-bst
+#### Problem (apne words mein)
+Ek normal binary tree diya hai (BST nahi). Uska woh **subtree** dhoondho jo khud ek valid BST ho (strictly: left < node < right, poore subtree ke level pe) aur jismein sabse zyada nodes hon. Us subtree ka size return karo. Subtree = koi node + uske **saare** descendants.
+
+```text
+[50, 30, 60, 5, 20, 45, 70, null, null, null, null, null, null, 65, 80]
+
+            50
+          /    \
+        30      60
+       /  \    /  \
+      5   20  45   70
+                  /  \
+                 65   80
+```
+
+Example: upar wala tree → `5`. `60` wala subtree (45, 60, 65, 70, 80) valid BST hai. `30` wala nahi (20 right mein hai lekin 30 se chhota), isliye poora tree bhi nahi.
+
+LeetCode 1373 (Maximum Sum BST in Binary Tree) isi ka cousin hai: wahan BST subtree ka **sum** maximize karna hai, yahan **size**. Technique bilkul same hai, bas return mein size ki jagah sum.
+
+#### Brute force
+Har node ke liye check karo ki uska subtree BST hai ya nahi (range `(min, max)` pass karke validate), aur hai toh uske nodes gino. Har check O(n), n nodes → **O(n²)**. Problem ye hai ki ek hi subtree baar-baar validate hota hai.
+
+#### Optimal intuition
+Pattern: **postorder with (min, max, size)**. Kisi node pe BST decide karne ke liye neeche se bas teen cheezein chahiye:
+- left subtree BST hai, aur uski **max** < `node.val`
+- right subtree BST hai, aur uski **min** > `node.val`
+
+Toh har subtree upar ek `Info(min, max, size)` bheje. Do chaalaak tricks:
+- **null** ke liye `(min = +∞, max = -∞, size = 0)`. Isse `left.max < node.val < right.min` khaali child ke saath hamesha true hota hai, alag se null check nahi chahiye.
+- Agar subtree BST **nahi** hai, toh `(min = -∞, max = +∞, size = max(left.size, right.size))` bhejo. Ye range kisi bhi parent ki condition fail kar degi, toh upar koi BST nahi banega. Aur `size` mein ab tak ka best answer upar jaata rehta hai.
+
+Valid case mein: `min = min(node.val, left.min)`, `max = max(node.val, right.max)`, `size = left.size + right.size + 1`. Root ka `size` hi answer hai.
+
+#### Dry run
+Upar wala tree, postorder:
+
+| Node | left (min, max, size) | right (min, max, size) | BST? | Return |
+|---|---|---|---|---|
+| 5 | null | null | haan | (5, 5, 1) |
+| 20 | null | null | haan | (20, 20, 1) |
+| 30 | (5, 5, 1) | (20, 20, 1) | 5 < 30 haan, 30 < 20 **nahi** | (-∞, +∞, 1) |
+| 45 | null | null | haan | (45, 45, 1) |
+| 65 | null | null | haan | (65, 65, 1) |
+| 80 | null | null | haan | (80, 80, 1) |
+| 70 | (65, 65, 1) | (80, 80, 1) | 65 < 70 < 80 | (65, 80, 3) |
+| 60 | (45, 45, 1) | (65, 80, 3) | 45 < 60 < 65 | (45, 80, 5) |
+| 50 | (-∞, +∞, 1) | (45, 80, 5) | +∞ < 50 nahi | (-∞, +∞, **5**) |
+
+Answer 5.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    // What a subtree reports to its parent.
+    static class Info {
+        long min, max;
+        int size; // if the subtree is a BST: its size; otherwise: the largest BST size found inside it
+        Info(long min, long max, int size) { this.min = min; this.max = max; this.size = size; }
+    }
+
+    static TreeNode build(Integer[] a) {
+        if (a.length == 0 || a[0] == null) return null;
+        TreeNode root = new TreeNode(a[0]);
+        Queue<TreeNode> parents = new ArrayDeque<>();
+        parents.add(root);
+        int i = 1;
+        while (!parents.isEmpty() && i < a.length) {
+            TreeNode p = parents.poll();
+            if (i < a.length && a[i] != null) { p.left = new TreeNode(a[i]); parents.add(p.left); }
+            i++;
+            if (i < a.length && a[i] != null) { p.right = new TreeNode(a[i]); parents.add(p.right); }
+            i++;
+        }
+        return root;
+    }
+
+    static Info solve(TreeNode node) {
+        if (node == null) return new Info(Long.MAX_VALUE, Long.MIN_VALUE, 0); // empty: fits under any parent
+        Info l = solve(node.left);
+        Info r = solve(node.right);
+        if (l.max < node.val && node.val < r.min) {
+            return new Info(Math.min(node.val, l.min), Math.max(node.val, r.max), l.size + r.size + 1);
+        }
+        // Not a BST: a range no parent can satisfy, and pass up the best size seen so far.
+        return new Info(Long.MIN_VALUE, Long.MAX_VALUE, Math.max(l.size, r.size));
+    }
+
+    static int largestBst(TreeNode root) {
+        return solve(root).size;
+    }
+
+    public static void main(String[] args) {
+        Integer[][] trees = {
+            {50, 30, 60, 5, 20, 45, 70, null, null, null, null, null, null, 65, 80},
+            {5, 2, 4, 1, 3},
+            {2, 1, 3},
+            {10, 5, 15, null, null, 6, 20}
+        };
+        for (Integer[] a : trees) System.out.println(largestBst(build(a)));
+    }
+}
+```
+
+```output
+5
+3
+3
+3
+```
+
+Example 2 `[5, 2, 4, 1, 3]`: `2` ka subtree (1, 2, 3) BST hai, lekin `5` ka right child `4` chhota hai, toh answer 3. Example 4 `[10, 5, 15, null, null, 6, 20]` sabse important hai: har node apne direct children ke saath sahi lagta hai, lekin `6` root `10` ke right subtree mein hai aur `10` se chhota hai. Toh poora tree BST nahi hai, answer `15` wala subtree (6, 15, 20) = 3.
+
+#### Complexity
+Time: O(n), har node ek baar, constant kaam. Space: O(h) recursion stack.
+
+#### Common mistakes
+- Sirf direct children compare karna (`left.val < node.val < right.val`). Example 4 isi galti ko pakadta hai: poore left subtree ka **max** aur poore right subtree ka **min** compare karna hota hai.
+- Invalid subtree ke liye size 0 bhej dena. Andar ka best BST size kho jaata hai, isliye `max(l.size, r.size)` upar bhejo.
+- Sentinels ke liye `int` ke `MIN_VALUE`/`MAX_VALUE` lena jab node values bhi wahi ho sakti hain. `long` sentinels safe hain.
+- Duplicates ko allowed maan lena (`<=`). Strict BST mein equal key left ya right mein nahi aa sakti; problem ka rule pehle confirm karo.
+:::

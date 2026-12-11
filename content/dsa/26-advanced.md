@@ -1552,3 +1552,405 @@ h = (h - left * pw % MOD) % MOD;   // drop the left char
 @answer 2
 @explain Values badi aur negative hain, toh compression se ranks 1..m do. Right se left chalte hue BIT mein ab tak right wale elements hain; `query(rank − 1)` unmein se strictly chhote gin deta hai. Loop O(n²) hai, values pe seedha array 2 × 10^9 ka banega, aur prefix sum updates ke saath nahi chalta.
 :::
+
+::: drill w-adv-segment-tree-sum
+@problem
+Ek integer array hai. Do tarah ki operations bahut baar aayengi:
+- `sum(l, r)`: index `l` se `r` tak (dono inclusive, 0-indexed) ka sum,
+- `update(i, value)`: `arr[i] = value` set karo.
+
+Dono O(log n) mein karne hain, toh segment tree banao.
+
+Array: `[1, 3, 5, 7, 9, 11]`
+
+| Operation | Output |
+|---|---|
+| sum(1, 3) | 15 |
+| update(1, 10) | |
+| sum(1, 3) | 22 |
+| sum(0, 5) | 43 |
+@hint
+Tree ko array `tree[4n]` mein rakho: node `idx` ke children `2*idx+1` aur `2*idx+2`. Har node ek range `[lo, hi]` ka sum rakhta hai. Query mein teen cases: koi overlap nahi, poora overlap, partial overlap.
+@solution
+Build: leaf pe `tree[idx] = arr[lo]`, warna dono halves build karke unka sum. Query `(l, r)` node `[lo, hi]` pe: range bahar hai toh 0; poori andar hai toh `tree[idx]`; warna dono children se pucho aur jodo. Update: leaf tak jao, value badlo, aur wapas aate waqt parents ka sum dobara banao. Trap: `tree` ka size `2n` rakhna. Ye recursive layout `4n` tak ke indexes use kar sakta hai, toh `2n` pe `ArrayIndexOutOfBoundsException` aayega.
+
+```java run
+public class Main {
+    static int n;
+    static int[] tree;
+
+    static void build(int[] arr, int idx, int lo, int hi) {
+        if (lo == hi) { tree[idx] = arr[lo]; return; }
+        int mid = (lo + hi) / 2;
+        build(arr, 2 * idx + 1, lo, mid);
+        build(arr, 2 * idx + 2, mid + 1, hi);
+        tree[idx] = tree[2 * idx + 1] + tree[2 * idx + 2];
+    }
+
+    static int query(int idx, int lo, int hi, int l, int r) {
+        if (r < lo || hi < l) return 0;              // no overlap
+        if (l <= lo && hi <= r) return tree[idx];    // full overlap
+        int mid = (lo + hi) / 2;                     // partial overlap
+        return query(2 * idx + 1, lo, mid, l, r) + query(2 * idx + 2, mid + 1, hi, l, r);
+    }
+
+    static void update(int idx, int lo, int hi, int pos, int value) {
+        if (lo == hi) { tree[idx] = value; return; }
+        int mid = (lo + hi) / 2;
+        if (pos <= mid) update(2 * idx + 1, lo, mid, pos, value);
+        else update(2 * idx + 2, mid + 1, hi, pos, value);
+        tree[idx] = tree[2 * idx + 1] + tree[2 * idx + 2]; // recompute on the way back
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 3, 5, 7, 9, 11};
+        n = arr.length;
+        tree = new int[4 * n];
+        build(arr, 0, 0, n - 1);
+        System.out.println(query(0, 0, n - 1, 1, 3));
+        update(0, 0, n - 1, 1, 10);
+        System.out.println(query(0, 0, n - 1, 1, 3));
+        System.out.println(query(0, 0, n - 1, 0, 5));
+    }
+}
+```
+
+```output
+15
+22
+43
+```
+
+Time: build O(n), query aur update O(log n). Space: O(4n) tree array.
+:::
+
+::: drill w-adv-segment-tree-min
+@problem
+Array diya hai. Queries: `min(l, r)` (0-indexed, inclusive range ka minimum) aur `update(i, value)`. Dono O(log n) mein.
+
+Array: `[5, 2, 8, 6, 3, 7]`
+
+| Operation | Output |
+|---|---|
+| min(0, 2) | 2 |
+| min(3, 5) | 3 |
+| min(2, 4) | 3 |
+| update(4, 9) | |
+| min(2, 4) | 6 |
+| min(0, 5) | 2 |
+@hint
+Sum wale segment tree jaisa hi, bas combine mein `+` ki jagah `Math.min`, aur "no overlap" pe 0 ki jagah `Integer.MAX_VALUE` lautao.
+@solution
+Segment tree ka structure same rehta hai; sirf do cheezein badalti hain: (1) parent = `min(left, right)`, (2) no-overlap ka "neutral" value. Sum ke liye neutral 0 tha kyunki `x + 0 = x`; min ke liye neutral `Integer.MAX_VALUE` hai kyunki `min(x, MAX) = x`. Trap: no-overlap pe 0 lautana. Tab har query ka answer 0 aa sakta hai jabki array mein 0 hai hi nahi.
+
+```java run
+public class Main {
+    static int n;
+    static int[] tree;
+
+    static void build(int[] arr, int idx, int lo, int hi) {
+        if (lo == hi) { tree[idx] = arr[lo]; return; }
+        int mid = (lo + hi) / 2;
+        build(arr, 2 * idx + 1, lo, mid);
+        build(arr, 2 * idx + 2, mid + 1, hi);
+        tree[idx] = Math.min(tree[2 * idx + 1], tree[2 * idx + 2]);
+    }
+
+    static int query(int idx, int lo, int hi, int l, int r) {
+        if (r < lo || hi < l) return Integer.MAX_VALUE; // neutral value for min
+        if (l <= lo && hi <= r) return tree[idx];
+        int mid = (lo + hi) / 2;
+        return Math.min(query(2 * idx + 1, lo, mid, l, r), query(2 * idx + 2, mid + 1, hi, l, r));
+    }
+
+    static void update(int idx, int lo, int hi, int pos, int value) {
+        if (lo == hi) { tree[idx] = value; return; }
+        int mid = (lo + hi) / 2;
+        if (pos <= mid) update(2 * idx + 1, lo, mid, pos, value);
+        else update(2 * idx + 2, mid + 1, hi, pos, value);
+        tree[idx] = Math.min(tree[2 * idx + 1], tree[2 * idx + 2]);
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {5, 2, 8, 6, 3, 7};
+        n = arr.length;
+        tree = new int[4 * n];
+        build(arr, 0, 0, n - 1);
+        System.out.println(query(0, 0, n - 1, 0, 2));
+        System.out.println(query(0, 0, n - 1, 3, 5));
+        System.out.println(query(0, 0, n - 1, 2, 4));
+        update(0, 0, n - 1, 4, 9);
+        System.out.println(query(0, 0, n - 1, 2, 4));
+        System.out.println(query(0, 0, n - 1, 0, 5));
+    }
+}
+```
+
+```output
+2
+3
+3
+6
+2
+```
+
+Time: build O(n), query aur update O(log n). Space: O(4n).
+:::
+
+::: drill w-adv-fenwick
+@problem
+Array diya hai (0-indexed). Operations:
+- `add(i, delta)`: `arr[i] += delta`,
+- `prefixSum(k)`: pehle `k` elements ka sum (index 0 se k−1),
+- `rangeSum(l, r)`: l se r tak (inclusive) ka sum.
+
+Fenwick tree (Binary Indexed Tree) se, har operation O(log n).
+
+Array: `[2, 1, 4, 3, 5]`
+
+| Operation | Output |
+|---|---|
+| prefixSum(3) | 7 |
+| rangeSum(1, 3) | 8 |
+| add(2, 6) | |
+| rangeSum(1, 3) | 14 |
+| prefixSum(5) | 21 |
+@hint
+Fenwick andar se **1-indexed** hota hai. Update mein `i += i & (-i)` se upar jao, query mein `i -= i & (-i)` se neeche. Range = prefix(r + 1) − prefix(l).
+@solution
+`bit[i]` ek chhote block ka sum rakhta hai, jiski length `i & (-i)` hai (i ka lowest set bit). Query: `i` se shuru karke `i -= i & -i` karte jao aur `bit[i]` jodte jao: har step ek block cover karta hai. Update: `i += i & -i` se un saare blocks ko update karo jo index i ko cover karte hain. Build ke liye har element pe `add` call kar do (O(n log n)). Trap: 0-indexed index seedha pass karna. `i = 0` pe `0 & -0 = 0` hai, toh update loop kabhi aage nahi badhega (infinite loop). Isliye andar `i + 1` karo.
+
+```java run
+public class Main {
+    static int[] bit; // 1-indexed internally
+
+    static void add(int i, int delta) {
+        for (int x = i + 1; x < bit.length; x += x & (-x)) bit[x] += delta; // 0-indexed -> 1-indexed
+    }
+
+    static int prefixSum(int k) { // sum of the first k elements
+        int s = 0;
+        for (int x = k; x > 0; x -= x & (-x)) s += bit[x];
+        return s;
+    }
+
+    static int rangeSum(int l, int r) {
+        return prefixSum(r + 1) - prefixSum(l);
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {2, 1, 4, 3, 5};
+        bit = new int[arr.length + 1];
+        for (int i = 0; i < arr.length; i++) add(i, arr[i]);
+        System.out.println(prefixSum(3));
+        System.out.println(rangeSum(1, 3));
+        add(2, 6);
+        System.out.println(rangeSum(1, 3));
+        System.out.println(prefixSum(5));
+    }
+}
+```
+
+```output
+7
+8
+14
+21
+```
+
+Time: add aur query O(log n), build O(n log n). Space: O(n).
+:::
+
+::: drill w-adv-kmp-lps
+@problem
+KMP ke do hisse banao:
+1. Pattern ka **LPS array**: `lps[i]` = `pattern[0..i]` ka sabse lamba proper prefix jo suffix bhi hai.
+2. LPS se text mein pattern ki **saari occurrences** ke starting indexes (overlapping bhi), O(n + m) mein.
+
+| Input | Output |
+|---|---|
+| LPS of "aabaaab" | [0, 1, 0, 1, 2, 2, 3] |
+| LPS of "aba" | [0, 0, 1] |
+| "aba" in "abababa" | [0, 2, 4] |
+| "aa" in "aaaa" | [0, 1, 2] |
+| "xyz" in "abc" | [] |
+@hint
+LPS: `len` = abhi tak ka matched prefix. Match hua toh `len++`. Mismatch pe `len > 0` ho toh `len = lps[len − 1]` (i mat badhao), warna `lps[i] = 0`. Search mein bhi same logic, aur poora match hone pe `j = lps[j − 1]`.
+@solution
+Mismatch pe naive search pattern ko ek step khiska ke dobara shuru karta hai (O(n · m)). KMP kehta hai: jo part match ho chuka, uska longest prefix-suffix pehle se pata hai (`lps`), toh pattern ko seedha wahan tak khiska do; text ka pointer kabhi peeche nahi jaata. Search mein `j` = pattern mein kitna match hua. `j == m` pe match mila at `i − m + 1`, aur overlapping matches ke liye `j = lps[j − 1]`. Trap: mismatch pe `len = lps[len − 1]` ke baad `i++` bhi kar dena. Fallback ke baad usi character ko dobara compare karna hai.
+
+```java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    static int[] buildLps(String p) {
+        int[] lps = new int[p.length()];
+        int len = 0, i = 1;
+        while (i < p.length()) {
+            if (p.charAt(i) == p.charAt(len)) {
+                lps[i++] = ++len;
+            } else if (len > 0) {
+                len = lps[len - 1]; // fall back, compare the same i again
+            } else {
+                lps[i++] = 0;
+            }
+        }
+        return lps;
+    }
+
+    static List<Integer> search(String text, String p) {
+        List<Integer> res = new ArrayList<>();
+        int[] lps = buildLps(p);
+        int j = 0; // characters of p matched so far
+        for (int i = 0; i < text.length(); i++) {
+            while (j > 0 && text.charAt(i) != p.charAt(j)) j = lps[j - 1];
+            if (text.charAt(i) == p.charAt(j)) j++;
+            if (j == p.length()) {
+                res.add(i - p.length() + 1);
+                j = lps[j - 1]; // keep going for overlapping matches
+            }
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(buildLps("aabaaab")));
+        System.out.println(Arrays.toString(buildLps("aba")));
+        System.out.println(search("abababa", "aba"));
+        System.out.println(search("aaaa", "aa"));
+        System.out.println(search("abc", "xyz"));
+    }
+}
+```
+
+```output
+[0, 1, 0, 1, 2, 2, 3]
+[0, 0, 1]
+[0, 2, 4]
+[0, 1, 2]
+[]
+```
+
+Time: O(n + m), LPS O(m) aur search O(n) (amortized; `j` jitna badhta hai usse zyada gir nahi sakta). Space: O(m) LPS.
+:::
+
+::: drill w-adv-z-function
+@problem
+String `s` ka **Z array** banao: `z[i]` = `s` aur `s[i..]` ka longest common prefix (convention: `z[0] = 0`). Phir Z array se text mein pattern ki saari occurrences dhoondo.
+
+| Input | Output |
+|---|---|
+| Z of "aabxaab" | [0, 1, 0, 0, 3, 1, 0] |
+| "ab" in "abcabab" | [0, 3, 5] |
+| "aa" in "aaaa" | [0, 1, 2] |
+@hint
+Ek "Z-box" `[l, r)` rakho: abhi tak ka sabse right tak jaane wala match. `i < r` ho toh `z[i]` kam se kam `min(r − i, z[i − l])` hai; phir aage manually badhao. Search ke liye `pattern + "$" + text` ka Z array banao.
+@solution
+Naive Z O(n²) hai. Z-box trick: agar `i` kisi pehle mile match `[l, r)` ke andar hai, toh `s[i..r)` = `s[i−l .. r−l)`, toh `z[i − l]` ki jaankari reuse kar sakte ho (bas `r − i` se aage nahi). Phir jitna aage match ho, badhao, aur `r` aage gaya toh box update. Search: `pattern + '$' + text` mein jis position pe `z == m`, wahan pattern match hua; text index = position − m − 1. Separator `$` aisa character ho jo pattern/text mein na aaye, taaki match pattern se aage na "leak" ho.
+
+```java run
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    static int[] zFunction(String s) {
+        int n = s.length();
+        int[] z = new int[n];
+        int l = 0, r = 0; // current Z-box is s[l..r)
+        for (int i = 1; i < n; i++) {
+            if (i < r) z[i] = Math.min(r - i, z[i - l]); // reuse what the box already knows
+            while (i + z[i] < n && s.charAt(z[i]) == s.charAt(i + z[i])) z[i]++;
+            if (i + z[i] > r) { l = i; r = i + z[i]; }
+        }
+        return z;
+    }
+
+    static List<Integer> search(String text, String p) {
+        String s = p + "$" + text; // '$' must not appear in p or text
+        int[] z = zFunction(s);
+        List<Integer> res = new ArrayList<>();
+        for (int i = p.length() + 1; i < s.length(); i++) {
+            if (z[i] == p.length()) res.add(i - p.length() - 1);
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(zFunction("aabxaab")));
+        System.out.println(search("abcabab", "ab"));
+        System.out.println(search("aaaa", "aa"));
+    }
+}
+```
+
+```output
+[0, 1, 0, 0, 3, 1, 0]
+[0, 3, 5]
+[0, 1, 2]
+```
+
+Time: O(n + m), har character pe `r` sirf aage badhta hai. Space: O(n + m) combined string aur Z array.
+:::
+
+::: drill w-adv-rabin-karp
+@problem
+Text mein pattern kitni baar aata hai (overlapping bhi gino) aur kin indexes pe? Rabin-Karp rolling hash se karo.
+
+| Text, pattern | Output |
+|---|---|
+| "ababcab", "ab" | 3 at [0, 2, 5] |
+| "aaaaa", "aaa" | 3 at [0, 1, 2] |
+| "abcabc", "xyz" | 0 at [] |
+@hint
+Pattern ka hash ek baar nikaalo. Text ki har window ka hash pichhli window se O(1) mein nikaalo: sabse left character ka contribution hatao, sab ko base se multiply karo, naya character jodo. Hash match ho toh characters se verify karo.
+@solution
+Hash = `(c0 · B^(m−1) + c1 · B^(m−2) + ... + c(m−1)) mod M`. Window ko ek step aage khiskane ke liye: `hash = (hash − s[i] · B^(m−1)) · B + s[i + m]`, sab mod M mein. `B^(m−1) mod M` ek baar precompute karo. Trap 1: Java mein `%` negative result de sakta hai jab subtract kiya, toh `+ M` karke phir `% M`. Trap 2: hash barabar hona match ki guarantee nahi (collision), toh `regionMatches` se verify karo; tabhi answer kabhi galat nahi hoga.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static final long MOD = 1_000_000_007L, BASE = 256;
+
+    static List<Integer> rabinKarp(String text, String p) {
+        List<Integer> res = new ArrayList<>();
+        int n = text.length(), m = p.length();
+        if (m == 0 || m > n) return res;
+        long high = 1; // BASE^(m-1) mod MOD
+        for (int i = 0; i < m - 1; i++) high = high * BASE % MOD;
+        long hp = 0, ht = 0;
+        for (int i = 0; i < m; i++) {
+            hp = (hp * BASE + p.charAt(i)) % MOD;
+            ht = (ht * BASE + text.charAt(i)) % MOD;
+        }
+        for (int i = 0; ; i++) {
+            if (hp == ht && text.regionMatches(i, p, 0, m)) res.add(i); // verify on a hash hit
+            if (i + m == n) break;
+            ht = (ht - text.charAt(i) * high % MOD + MOD) % MOD; // remove the left char, keep it non-negative
+            ht = (ht * BASE + text.charAt(i + m)) % MOD;         // add the new right char
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        String[][] cases = {{"ababcab", "ab"}, {"aaaaa", "aaa"}, {"abcabc", "xyz"}};
+        for (String[] c : cases) {
+            List<Integer> at = rabinKarp(c[0], c[1]);
+            System.out.println(at.size() + " at " + at);
+        }
+    }
+}
+```
+
+```output
+3 at [0, 2, 5]
+3 at [0, 1, 2]
+0 at []
+```
+
+Time: O(n + m) average; collisions bahut hon toh worst case O(n · m) verify ki wajah se. Space: O(1) extra (result list ke alawa).
+:::

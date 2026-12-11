@@ -72,13 +72,13 @@ SELECT first_name, last_name, salary FROM employees WHERE salary > 90000;
 ### Directive rules
 
 - A directive opens with a line `::: <type> [id]` and closes with a line that is exactly `:::`. No nesting.
-- Types: `tip`, `note`, `warn`, `interview` (callouts, rendered in place), `tutorial`, `practice`, `quiz`, `card`, `sql`.
-- `tutorial`, `practice` and `sql` take the **question id from `data/syllabus.json`**. Every id must exist there.
-- Inside `practice`, `quiz`, `card` and `sql`, fields start with a line `@field` (lowercase, at the start of the line).
+- Types: `tip`, `note`, `warn`, `interview` (callouts, rendered in place), `tutorial`, `practice`, `drill`, `quiz`, `card`, `sql`.
+- `tutorial`, `practice`, `drill` and `sql` take the **question id from `data/syllabus.json`**. Every id must exist there.
+- Inside `practice`, `drill`, `quiz`, `card` and `sql`, fields start with a line `@field` (lowercase, at the start of the line).
   The rest of that line and all following lines up to the next `@field` belong to the field. Field values are Markdown.
 - `tutorial` and callout bodies are plain Markdown (no fields).
-- Directive order in the file does not matter. The page always shows: concept → tutorial questions → practice set,
-  in the order the syllabus lists the questions.
+- Directive order in the file does not matter. The page always shows: concept → warm-up drills → tutorial questions →
+  practice set, in the order the syllabus lists the questions.
 
 ## 3. Tutorial question template (DSA)
 
@@ -112,6 +112,65 @@ Time: O(n) — reason. Space: O(n) — reason.
 #### Common mistakes
 - Bullet list of 2–4 real mistakes.
 ~~~~
+
+## 3a. Warm-up drills (DSA, our own questions)
+
+A drill is a small, basic question that a tutor would give in class before the LeetCode set: count digits, print a
+pattern, insert into a linked list, lower bound, build a min-heap. **The question and the solution both live on our
+site** (no external link). Syllabus entries have `"kind": "drill"`, no `lc`, and an optional `"group"` (DSA 00 uses
+groups to split the list under sub-headings).
+
+~~~~
+::: drill w-count-digits
+@problem
+2–6 lines in Hinglish: what is given, what to return or print. Then 2–3 examples as a Markdown table
+(Input | Output), plus constraints if they matter (e.g. n can be 0, n can be negative).
+@hint
+1–2 lines that nudge without giving the code away.
+@solution
+Approach in 2–6 lines of Hinglish (the idea, plus the one trap to avoid).
+
+```java run
+public class Main {
+    static int countDigits(int n) {
+        // ...
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countDigits(12345)); // run the examples from @problem
+        System.out.println(countDigits(0));
+    }
+}
+```
+
+```output
+5
+1
+```
+
+Time: O(...) — reason. Space: O(...) — reason.
+:::
+~~~~
+
+Rules:
+
+- `@problem`, `@hint` and `@solution` are all required.
+- The solution's code is a ```` ```java run ```` block: **one self-contained `public class Main`** with
+  `public static void main(String[] args)`, so the learner can paste it into IntelliJ and press Run. Put the logic in
+  a `static` method and call it from `main` on the examples of `@problem`. Helper types (`Node`, `TreeNode`, a heap
+  class...) are declared as `static class` **inside** `Main`.
+- Right after it comes an ```` ```output ```` block with the exact stdout. `tools/validate.mjs` compiles the class, runs
+  `main` and compares the output (trailing spaces at line ends are ignored, leading spaces are not). A program that
+  reads input can have an ```` ```input ```` block between the code and the output: it is fed to `System.in`.
+- No `System.exit`, no randomness, no timing, no `HashMap` iteration order in the printed output (use `TreeMap` /
+  `LinkedHashMap` or sort first), so the output is deterministic.
+
+## 3b. Classic questions that are not on LeetCode
+
+Some interview classics are not on LeetCode (0/1 Knapsack, Job Sequencing, Rat in a Maze, Kosaraju...). They are
+`"kind": "tutorial"` without `lc`, written with the full tutorial template of section 3. The problem statement is our
+own (`#### Problem (apne words mein)` with examples), and `#### Java code` must be a ```` ```java run ```` block +
+```` ```output ```` block as in drills, with the solution method called from `main` on the examples.
 
 ## 4. Java code rules
 

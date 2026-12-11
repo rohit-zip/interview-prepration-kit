@@ -1178,3 +1178,441 @@ class Solution {
 @answer 2
 @explain Same key dobara aane pe value override hoti hai: "apple" ab 5 hai, "app" 2. Total 7. Agar override pe raaste mein poori val (5) jod di toh 3 + 2 + 5 = 10 aata. Isiliye sirf difference `5 − 3 = 2` jodte hain.
 :::
+
+::: drill w-trie-count-prefix
+@problem
+Kuch lowercase words ek trie mein insert karo. Phir har query prefix ke liye batao ki **kitne inserted words** us prefix se shuru hote hain. Word khud bhi apna prefix hai, toh "app" query mein "app" word bhi ginega.
+
+Words: `apple, app, apply, bat, bath, ball`
+
+| Query prefix | Output |
+|---|---|
+| app | 3 |
+| ba | 3 |
+| bat | 2 |
+| cat | 0 |
+@hint
+Har node pe ek `prefixCount` rakho: insert karte waqt jis node se guzro, uska count `+1`. Query ka jawab = prefix ke aakhri node ka count.
+@solution
+Har baar poore subtree ke words ginna slow hai (O(subtree size) per query). Isliye insert ke time hi har node pe `prefixCount++` karte jao: ye node jitne words ke raaste mein aaya, utne words is prefix se shuru hote hain. Query mein bas prefix pe chalo; raasta toot gaya toh 0, warna aakhri node ka `prefixCount`. Trap: root ka count mat badhao aur mat padho, warna empty prefix wala case ulta-seedha ho jaata hai; count har **child** node pe update karo.
+
+```java run
+public class Main {
+    static class Node {
+        Node[] next = new Node[26];
+        int prefixCount; // how many inserted words pass through this node
+    }
+
+    static Node root = new Node();
+
+    static void insert(String word) {
+        Node cur = root;
+        for (char ch : word.toCharArray()) {
+            int i = ch - 'a';
+            if (cur.next[i] == null) cur.next[i] = new Node();
+            cur = cur.next[i];
+            cur.prefixCount++;
+        }
+    }
+
+    static int countPrefix(String prefix) {
+        Node cur = root;
+        for (char ch : prefix.toCharArray()) {
+            cur = cur.next[ch - 'a'];
+            if (cur == null) return 0; // path breaks: no word has this prefix
+        }
+        return cur.prefixCount;
+    }
+
+    public static void main(String[] args) {
+        for (String w : new String[]{"apple", "app", "apply", "bat", "bath", "ball"}) insert(w);
+        for (String q : new String[]{"app", "ba", "bat", "cat"}) {
+            System.out.println(q + " -> " + countPrefix(q));
+        }
+    }
+}
+```
+
+```output
+app -> 3
+ba -> 3
+bat -> 2
+cat -> 0
+```
+
+Time: insert O(L), query O(P), jahan L word ki length aur P prefix ki length. Space: O(total characters) nodes, har node 26 pointers + ek int.
+:::
+
+::: drill w-trie-print-sorted
+@problem
+Kuch lowercase words ek trie mein daalo aur phir saare distinct words **dictionary order** (lexicographic) mein print karo, bina `Collections.sort` ke. Ek line mein ek word.
+
+| Input words | Output (ek line mein ek) |
+|---|---|
+| dog, cat, car, do, cart | car, cart, cat, do, dog |
+| b, a | a, b |
+@hint
+DFS karo, children ko `a` se `z` order mein visit karo. Kisi node pe `isEnd` true ho toh **pehle** current word print karo, phir children mein jao.
+@solution
+Trie mein children array index `0..25` already alphabetical hai, toh DFS jo `a` se `z` jaata hai woh words ko apne aap sorted order mein milta hai. Ek `StringBuilder` mein raasta banao: child mein jaate waqt letter append, wapas aate waqt delete (backtracking). Trap: `isEnd` wala word children se **pehle** print karna hai, kyunki "car" dictionary mein "cart" se pehle aata hai. Baad mein print kiya toh order galat ho jaayega.
+
+```java run
+public class Main {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean isEnd;
+    }
+
+    static void insert(Node root, String word) {
+        Node cur = root;
+        for (char ch : word.toCharArray()) {
+            int i = ch - 'a';
+            if (cur.next[i] == null) cur.next[i] = new Node();
+            cur = cur.next[i];
+        }
+        cur.isEnd = true;
+    }
+
+    static void printSorted(Node node, StringBuilder path) {
+        if (node.isEnd) System.out.println(path); // a word comes before its extensions
+        for (int i = 0; i < 26; i++) {
+            if (node.next[i] == null) continue;
+            path.append((char) ('a' + i));
+            printSorted(node.next[i], path);
+            path.deleteCharAt(path.length() - 1); // backtrack
+        }
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node();
+        for (String w : new String[]{"dog", "cat", "car", "do", "cart"}) insert(root, w);
+        printSorted(root, new StringBuilder());
+
+        System.out.println("--");
+        Node root2 = new Node();
+        for (String w : new String[]{"b", "a"}) insert(root2, w);
+        printSorted(root2, new StringBuilder());
+    }
+}
+```
+
+```output
+car
+cart
+cat
+do
+dog
+--
+a
+b
+```
+
+Time: O(total characters) insert + O(nodes) DFS. Space: O(nodes) trie + O(max word length) recursion aur StringBuilder.
+:::
+
+::: tutorial c-trie-with-counts
+#### Problem (apne words mein)
+Ek trie banao jo duplicate words bhi sambhale. Chaar operations chahiye:
+- `insert(word)`: word ek aur baar add karo (same word do baar insert ho sakta hai).
+- `countWordsEqualTo(word)`: ye exact word kitni baar stored hai.
+- `countWordsStartingWith(prefix)`: kitne stored words (duplicates ginke) is prefix se shuru hote hain.
+- `erase(word)`: word ki **ek** copy hata do. Maan sakte ho ki erase sirf usi word pe call hoga jo abhi stored hai (phir bhi hum safety check rakhenge).
+
+Example: insert "apple", insert "apple", insert "app" → `countWordsEqualTo("apple")` = 2, `countWordsStartingWith("app")` = 3. Ab erase "apple" → equal = 1, startingWith("app") = 2.
+
+Note: LeetCode pe ye "Implement Trie II" (1804) hai, lekin woh premium-only hai, isliye yahan apna version solve karte hain.
+
+#### Brute force
+`HashMap<String, Integer>` mein word → count. `countWordsEqualTo` O(L), insert/erase O(L). Lekin `countWordsStartingWith` ke liye saari keys pe `startsWith` check karna padega: O(N · L) per query. Har prefix ka alag count map rakhoge toh insert O(L²) (har prefix substring banana) aur memory bhi utni.
+
+#### Optimal intuition
+Pattern: **trie with two counters per node**.
+- `endCount`: kitne words **exactly yahan khatam** hote hain. Ye `countWordsEqualTo` ka jawab hai.
+- `prefixCount`: kitne words **is node se guzarte** hain. Ye `countWordsStartingWith` ka jawab hai.
+
+insert: har child node pe `prefixCount++`, aakhri node pe `endCount++`. erase bilkul ulta: har node pe `prefixCount--`, aakhri pe `endCount--`. Isliye `isEnd` boolean ki jagah count chahiye: boolean duplicates nahi gin sakta.
+
+Erase se pehle check karo ki word sach mein stored hai (`countWordsEqualTo(word) > 0`), warna counts negative ho jaayenge aur trie corrupt.
+
+#### Dry run
+Operations: insert "apple", insert "apple", insert "app", phir erase "apple".
+
+| Step | Node "a" ... "app" (prefixCount) | Node "app" endCount | Node "apple" prefix / end |
+|---|---|---|---|
+| insert "apple" | 1 | 0 | 1 / 1 |
+| insert "apple" | 2 | 0 | 2 / 2 |
+| insert "app" | 3 | 1 | 2 / 2 |
+| query equal("apple") | | | **2** |
+| query startingWith("app") | **3** | | |
+| erase "apple" | 2 | 1 | 1 / 1 |
+| query equal("apple") | | | **1** |
+| query startingWith("app") | **2** | | |
+| erase "app" | 1 | 0 | 1 / 1 |
+| query startingWith("ap") | **1** | | |
+| query equal("app") | | **0** | |
+
+#### Java code
+```java run
+public class Main {
+    static class Trie {
+        private static class Node {
+            Node[] next = new Node[26];
+            int prefixCount; // words passing through this node
+            int endCount;    // words ending exactly at this node
+        }
+
+        private final Node root = new Node();
+
+        void insert(String word) {
+            Node cur = root;
+            for (char ch : word.toCharArray()) {
+                int i = ch - 'a';
+                if (cur.next[i] == null) cur.next[i] = new Node();
+                cur = cur.next[i];
+                cur.prefixCount++;
+            }
+            cur.endCount++;
+        }
+
+        int countWordsEqualTo(String word) {
+            Node node = find(word);
+            return node == null ? 0 : node.endCount;
+        }
+
+        int countWordsStartingWith(String prefix) {
+            Node node = find(prefix);
+            return node == null ? 0 : node.prefixCount;
+        }
+
+        void erase(String word) {
+            if (countWordsEqualTo(word) == 0) return; // not stored: erasing would make counts negative
+            Node cur = root;
+            for (char ch : word.toCharArray()) {
+                cur = cur.next[ch - 'a'];
+                cur.prefixCount--;
+            }
+            cur.endCount--;
+        }
+
+        private Node find(String s) {
+            Node cur = root;
+            for (char ch : s.toCharArray()) {
+                cur = cur.next[ch - 'a'];
+                if (cur == null) return null;
+            }
+            return cur;
+        }
+    }
+
+    public static void main(String[] args) {
+        Trie t = new Trie();
+        t.insert("apple");
+        t.insert("apple");
+        t.insert("app");
+        System.out.println(t.countWordsEqualTo("apple"));      // 2
+        System.out.println(t.countWordsStartingWith("app"));   // 3
+        t.erase("apple");
+        System.out.println(t.countWordsEqualTo("apple"));      // 1
+        System.out.println(t.countWordsStartingWith("app"));   // 2
+        t.erase("app");
+        System.out.println(t.countWordsStartingWith("ap"));    // 1
+        System.out.println(t.countWordsEqualTo("app"));        // 0
+        t.erase("banana");                                     // not stored: ignored
+        System.out.println(t.countWordsStartingWith("a"));     // 1
+    }
+}
+```
+
+```output
+2
+3
+1
+2
+1
+0
+1
+```
+
+#### Complexity
+Time: har operation O(L), L = word ya prefix ki length. Space: O(total characters inserted) nodes. Erase ke baad zero-count nodes hum delete nahi karte (simple rakha hai); chaaho toh jis node ka `prefixCount` 0 ho jaaye, parent se uska pointer null kar do.
+
+#### Common mistakes
+- `isEnd` boolean rakhna: duplicate "apple" do baar insert hua toh bhi `countWordsEqualTo` 1 dega.
+- `prefixCount` root pe bhi badhana aur phir child ki jagah root padhna: off-by-one jaisa galat count.
+- Erase bina existence check ke: jo word stored nahi tha uske raaste ke counts negative ho jaate hain, aur baaki queries galat.
+- Erase mein raasta null ho sakta hai, ye bhoolna (existence check isi se bachata hai).
+:::
+
+::: tutorial c-trie-longest-complete-word
+#### Problem (apne words mein)
+Words ki ek list hai. Aisa **sabse lamba** word dhoondo jiska **har prefix** bhi list mein maujood ho. Jaise "ninja" tabhi valid hai jab "n", "ni", "nin", "ninj" sab list mein hon. Agar same length ke kai valid words hain toh lexicographically sabse chhota lo. Koi valid word nahi hai toh `"None"` return karo.
+
+| Input | Output |
+|---|---|
+| n, ni, nin, ninj, ninja, ninga | ninja |
+| ab, bc | None |
+| a, b, ab, ba | ab |
+
+Pehle example mein "ninga" invalid hai kyunki "ning" list mein nahi hai. Doosre mein "ab" ke liye "a" chahiye, jo nahi hai.
+
+#### Brute force
+Saare words ek `HashSet` mein daalo. Har word ke liye uske saare prefixes `substring(0, k)` banake set mein check karo. Har word pe O(L) substrings, har substring banana O(L): total O(N · L²). Chalega, lekin har prefix ki nayi string ban rahi hai.
+
+#### Optimal intuition
+Pattern: **trie + end flags on the path**. Saare words trie mein insert karo. Ab kisi word ke saare prefixes list mein hain, iska matlab: trie mein us word ke raaste ka **har node `isEnd = true`** hona chahiye. Toh har word ke liye bas uske raaste pe chalo aur dekho ki har node pe `isEnd` true hai: O(L), koi substring nahi.
+
+Answer choose karna: valid word ki length zyada ho toh le lo; length barabar ho toh `compareTo` se chhota wala.
+
+#### Dry run
+Words: n, ni, nin, ninj, ninja, ninga.
+
+| Word | Raaste ke nodes ka isEnd | Valid? | Best ab tak |
+|---|---|---|---|
+| n | n: T | haan | n |
+| ni | n: T, ni: T | haan | ni |
+| nin | T, T, T | haan | nin |
+| ninj | T, T, T, T | haan | ninj |
+| ninja | T, T, T, T, T | haan | ninja |
+| ninga | n: T, ni: T, nin: T, ning: **F** | nahi | ninja |
+
+#### Java code
+```java run
+public class Main {
+    static class Node {
+        Node[] next = new Node[26];
+        boolean isEnd;
+    }
+
+    static String longestCompleteWord(String[] words) {
+        Node root = new Node();
+        for (String w : words) {
+            Node cur = root;
+            for (char ch : w.toCharArray()) {
+                int i = ch - 'a';
+                if (cur.next[i] == null) cur.next[i] = new Node();
+                cur = cur.next[i];
+            }
+            cur.isEnd = true;
+        }
+        String best = "";
+        for (String w : words) {
+            if (!allPrefixesPresent(root, w)) continue;
+            if (w.length() > best.length() || (w.length() == best.length() && w.compareTo(best) < 0)) best = w;
+        }
+        return best.isEmpty() ? "None" : best;
+    }
+
+    // Every node on the word's path must end some word, including the last one.
+    static boolean allPrefixesPresent(Node root, String w) {
+        Node cur = root;
+        for (char ch : w.toCharArray()) {
+            cur = cur.next[ch - 'a'];
+            if (cur == null || !cur.isEnd) return false;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(longestCompleteWord(new String[]{"n", "ni", "nin", "ninj", "ninja", "ninga"}));
+        System.out.println(longestCompleteWord(new String[]{"ab", "bc"}));
+        System.out.println(longestCompleteWord(new String[]{"a", "b", "ab", "ba"}));
+    }
+}
+```
+
+```output
+ninja
+None
+ab
+```
+
+#### Complexity
+Time: O(total characters), insert ek baar aur check ek baar. Space: O(total characters) trie nodes.
+
+#### Common mistakes
+- Sirf poore word ka `isEnd` check karna, beech ke prefixes ka nahi: tab "ninga" bhi valid lagega.
+- Tie-break bhool jaana: "ab" aur "ba" dono length 2 ke valid hain, answer "ab" hai.
+- Empty result pe `""` return kar dena jabki question `"None"` maangta hai.
+- Similar LeetCode problem: Longest Word in Dictionary (720), jo isi topic ke practice set mein hai. Wahan bhi yahi idea chalta hai.
+:::
+
+::: tutorial c-trie-distinct-substrings
+#### Problem (apne words mein)
+Ek lowercase string `s` di hai. Uske **distinct substrings** kitne hain? Is classic version mein **empty string bhi ek substring gina jaata hai**, toh answer = (distinct non-empty substrings) + 1.
+
+| Input | Distinct non-empty | Output (empty ke saath) |
+|---|---|---|
+| abab | a, b, ab, ba, aba, bab, abab = 7 | 8 |
+| aaa | a, aa, aaa = 3 | 4 |
+| abc | a, b, c, ab, bc, abc = 6 | 7 |
+
+Agar tumhare question mein empty string nahi ginna, toh bas `+ 1` hata do.
+
+#### Brute force
+Saare `i, j` pairs ke liye `s.substring(i, j)` banao aur `HashSet` mein daalo. Substrings O(n²) hain aur har ek banana/hash karna O(n): total O(n³) time aur O(n³) tak memory. n = 1000 pe ye bahut bhaari hai.
+
+#### Optimal intuition
+Pattern: **har suffix trie mein insert karo**. Har substring kisi na kisi suffix ka prefix hota hai (substring `s[i..j]` = suffix `s[i..]` ka prefix). Aur trie mein har node ek **unique prefix** hai. Toh saare suffixes insert karne ke baad trie ke nodes (root ke alawa) = distinct non-empty substrings.
+
+Alag se nodes ginne ki zaroorat nahi: insert karte waqt jab bhi **naya node banta hai**, counter `+1`. Jo node pehle se tha, woh substring pehle gin chuke. Aakhir mein empty string ke liye `+1`.
+
+#### Dry run
+`s = "abab"`, suffixes: abab, bab, ab, b.
+
+| Suffix | Walk | Naye nodes | Count |
+|---|---|---|---|
+| abab | a, ab, aba, abab sab naye | 4 | 4 |
+| bab | b, ba, bab sab naye | 3 | 7 |
+| ab | a, ab pehle se hain | 0 | 7 |
+| b | b pehle se hai | 0 | 7 |
+
+Non-empty = 7, empty ke saath answer = 8.
+
+#### Java code
+```java run
+public class Main {
+    static class Node {
+        Node[] next = new Node[26];
+    }
+
+    // Number of distinct substrings of s, counting the empty string too.
+    static int countDistinctSubstrings(String s) {
+        Node root = new Node();
+        int created = 0;
+        for (int start = 0; start < s.length(); start++) { // insert suffix s[start..]
+            Node cur = root;
+            for (int j = start; j < s.length(); j++) {
+                int i = s.charAt(j) - 'a';
+                if (cur.next[i] == null) {
+                    cur.next[i] = new Node();
+                    created++; // a brand-new node = a substring we have not seen before
+                }
+                cur = cur.next[i];
+            }
+        }
+        return created + 1; // + 1 for the empty substring
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countDistinctSubstrings("abab"));
+        System.out.println(countDistinctSubstrings("aaa"));
+        System.out.println(countDistinctSubstrings("abc"));
+    }
+}
+```
+
+```output
+8
+4
+7
+```
+
+#### Complexity
+Time: O(n²), n suffixes aur har suffix O(n) characters. Space: O(n²) nodes worst case (jab saare substrings distinct hon, jaise "abc..."), har node 26 pointers. Bade n ke liye suffix automaton / suffix array O(n) ya O(n log n) mein karte hain, lekin interview mein trie wala answer expected hai.
+
+#### Common mistakes
+- Empty string ka `+ 1` bhool jaana, ya ulta: jab question non-empty maange tab bhi `+ 1` kar dena. Question padh ke decide karo.
+- Sirf `s` ke prefixes insert karna, suffixes nahi: tab sirf prefixes ginenge, beech ke substrings chhoot jaayenge.
+- Nodes ki jagah inserts gin lena: har character pe `+1` karoge toh duplicates bhi gin jaayenge (answer O(n²) hamesha).
+- `HashSet<String>` wala brute force n = 1000 pe memory limit maar deta hai.
+:::

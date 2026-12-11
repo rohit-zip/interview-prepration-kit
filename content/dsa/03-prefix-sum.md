@@ -1185,3 +1185,358 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-prefix-range-queries
+@problem
+Ek integer array `arr` aur kuch queries `(l, r)` di hain. Har query ke liye `arr[l] + arr[l+1] + ... + arr[r]` (dono ends included) print karo. Queries bahut saari ho sakti hain, isliye har query ko loop chala ke mat nikaalo: pehle ek prefix array banao, phir har query O(1) mein.
+
+`arr = [3, 1, 4, 1, 5, 9]`
+
+| Query (l, r) | Output |
+|---|---|
+| (0, 2) | 8 |
+| (1, 4) | 11 |
+| (3, 5) | 15 |
+| (0, 5) | 23 |
+@hint
+`pre[i]` = pehle `i` elements ka sum (size n + 1, `pre[0] = 0`). Ab `sum(l, r)` ko do prefix values ke difference se likho.
+@solution
+`pre[i + 1] = pre[i] + arr[i]`. Range `l..r` ka sum = "pehle r + 1 elements" minus "pehle l elements" = `pre[r + 1] - pre[l]`. Size n + 1 wala array lene ka fayda: `l = 0` ke liye koi special case nahi, `pre[0] = 0` khud handle kar leta hai. Trap: `pre[r] - pre[l]` likhna (off-by-one, `arr[r]` chhoot jaata hai).
+
+```java run
+import java.util.*;
+
+public class Main {
+    static long[] buildPrefix(int[] arr) {
+        long[] pre = new long[arr.length + 1]; // pre[i] = sum of the first i elements
+        for (int i = 0; i < arr.length; i++) {
+            pre[i + 1] = pre[i] + arr[i];
+        }
+        return pre;
+    }
+
+    static long rangeSum(long[] pre, int l, int r) {
+        return pre[r + 1] - pre[l];
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {3, 1, 4, 1, 5, 9};
+        long[] pre = buildPrefix(arr);
+        int[][] queries = {{0, 2}, {1, 4}, {3, 5}, {0, 5}};
+        for (int[] q : queries) {
+            System.out.println(rangeSum(pre, q[0], q[1]));
+        }
+    }
+}
+```
+
+```output
+8
+11
+15
+23
+```
+
+Time: O(n) prefix banane mein, phir har query O(1). Space: O(n) prefix array ke liye.
+:::
+
+::: drill w-prefix-2d
+@problem
+Ek `R x C` integer matrix di hai aur queries `(r1, c1, r2, c2)`: top-left corner `(r1, c1)` se bottom-right `(r2, c2)` tak ke rectangle ke saare elements ka sum print karo. Har query O(1) mein chahiye.
+
+```text
+1 2 3
+4 5 6
+7 8 9
+```
+
+| Query (r1, c1, r2, c2) | Output |
+|---|---|
+| (0, 0, 1, 1) | 12 |
+| (1, 1, 2, 2) | 28 |
+| (0, 0, 2, 2) | 45 |
+| (2, 0, 2, 2) | 24 |
+@hint
+`pre[i][j]` = rows `0..i-1` aur cols `0..j-1` wale rectangle ka sum. Bada rectangle lo, upar wali patti aur left wali patti hatao, jo corner do baar hata woh wapas jodo.
+@solution
+Build: `pre[i+1][j+1] = mat[i][j] + pre[i][j+1] + pre[i+1][j] - pre[i][j]` (upar + left jodo, overlap corner ek baar ghatao). Query: `pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1]`. Ye inclusion-exclusion hai. Trap: last term `+ pre[r1][c1]` bhool jaana, kyunki woh corner do baar subtract hua tha.
+
+```java run
+public class Main {
+    static long[][] build(int[][] mat) {
+        int rows = mat.length, cols = mat[0].length;
+        long[][] pre = new long[rows + 1][cols + 1]; // extra row and column of zeros
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                pre[i + 1][j + 1] = mat[i][j] + pre[i][j + 1] + pre[i + 1][j] - pre[i][j];
+            }
+        }
+        return pre;
+    }
+
+    static long query(long[][] pre, int r1, int c1, int r2, int c2) {
+        return pre[r2 + 1][c2 + 1] - pre[r1][c2 + 1] - pre[r2 + 1][c1] + pre[r1][c1];
+    }
+
+    public static void main(String[] args) {
+        int[][] mat = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        long[][] pre = build(mat);
+        System.out.println(query(pre, 0, 0, 1, 1));
+        System.out.println(query(pre, 1, 1, 2, 2));
+        System.out.println(query(pre, 0, 0, 2, 2));
+        System.out.println(query(pre, 2, 0, 2, 2));
+    }
+}
+```
+
+```output
+12
+28
+45
+24
+```
+
+Time: O(R·C) build, O(1) per query. Space: O(R·C).
+:::
+
+::: drill w-prefix-difference-array
+@problem
+Size `n` ka array hai, shuru mein saare 0. Kuch updates aate hain `(l, r, val)`: index `l` se `r` tak (dono included) har element mein `val` jodo. Saare updates ke baad final array print karo. Updates bahut hain, toh har update ko loop se mat lagao.
+
+`n = 5`, updates: `(0, 2, +3)`, `(1, 4, +2)`, `(2, 3, -1)`
+
+| Input | Output |
+|---|---|
+| n = 5, upar wale 3 updates | [3, 5, 4, 1, 2] |
+| n = 3, update (0, 2, +7) | [7, 7, 7] |
+@hint
+Ek `diff` array rakho. Update ka asar sirf do jagah likho: kahan se shuru hota hai aur kahan khatam. End mein prefix sum lo.
+@solution
+Update `(l, r, val)`: `diff[l] += val` aur `diff[r + 1] -= val`. Matlab "index l se val chalu, r + 1 se band". Saare updates ke baad `diff` ka running sum hi final array hai. `diff` ko size `n + 1` lo taaki `r = n - 1` pe `r + 1` out of bounds na ho. Ye prefix sum ka ulta use hai: prefix sum range ka sum deta hai, difference array range mein add karta hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] applyUpdates(int n, int[][] updates) {
+        int[] diff = new int[n + 1]; // one extra slot so r + 1 never goes out of bounds
+        for (int[] u : updates) {
+            diff[u[0]] += u[2];     // effect starts at l
+            diff[u[1] + 1] -= u[2]; // and stops after r
+        }
+        int[] res = new int[n];
+        int running = 0;
+        for (int i = 0; i < n; i++) {
+            running += diff[i];
+            res[i] = running;
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(applyUpdates(5, new int[][]{{0, 2, 3}, {1, 4, 2}, {2, 3, -1}})));
+        System.out.println(Arrays.toString(applyUpdates(3, new int[][]{{0, 2, 7}})));
+    }
+}
+```
+
+```output
+[3, 5, 4, 1, 2]
+[7, 7, 7]
+```
+
+Time: O(n + q), q = updates. Space: O(n).
+:::
+
+::: drill w-prefix-zero-sum-subarray
+@problem
+Integer array diya hai (negative bhi ho sakte hain). Batao kya koi **contiguous** subarray (kam se kam ek element) hai jiska sum exactly 0 ho. `true` ya `false` print karo.
+
+| Input | Output |
+|---|---|
+| [4, 2, -3, 1, 6] | true (2, -3, 1) |
+| [1, 2, 3] | false |
+| [-3, 2, 1] | true (poora array) |
+@hint
+Agar same prefix sum do baar dikh jaaye, toh un dono positions ke beech ka hissa kya add kar raha hai?
+@solution
+Running sum chalao aur har sum ek HashSet mein daalo. Agar koi sum pehle bhi aa chuka hai, toh beech wale elements ka total 0 hai. Set ko shuru mein `0` se seed karo: warna jo subarray index 0 se shuru hota hai (jaise `[-3, 2, 1]`) woh miss ho jaayega. Ek element khud 0 ho toh bhi prefix repeat hota hai, woh bhi pakda jaata hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static boolean hasZeroSumSubarray(int[] arr) {
+        Set<Long> seen = new HashSet<>();
+        seen.add(0L); // empty prefix, catches subarrays starting at index 0
+        long sum = 0;
+        for (int x : arr) {
+            sum += x;
+            if (!seen.add(sum)) return true; // same prefix sum seen before
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(hasZeroSumSubarray(new int[]{4, 2, -3, 1, 6}));
+        System.out.println(hasZeroSumSubarray(new int[]{1, 2, 3}));
+        System.out.println(hasZeroSumSubarray(new int[]{-3, 2, 1}));
+    }
+}
+```
+
+```output
+true
+false
+true
+```
+
+Time: O(n) average (HashSet). Space: O(n).
+:::
+
+::: tutorial c-longest-subarray-sum-k
+#### Problem (apne words mein)
+Ek integer array diya hai jismein **positive, negative aur zero** teeno ho sakte hain, aur ek target `k`. Sabse lambe contiguous subarray ki length batao jiska sum exactly `k` ho. Aisa koi subarray na ho toh 0.
+
+Example: `[1, -1, 5, -2, 3]`, `k = 3` → `4` (`[1, -1, 5, -2]`). Aur `[2, 0, 0, 3]`, `k = 3` → `3` (`[0, 0, 3]`).
+
+#### Brute force
+Har start `i` se har end `j` tak running sum rakho, sum `k` mile toh `j - i + 1` se best update karo. Time O(n²), space O(1). n = 10^5 pe ye TLE dega.
+
+Sliding window yahan kaam **nahi** karta. Window tab chalti hai jab right badhane se sum sirf badhe aur left badhane se sirf ghate. Negative numbers ke saath ye monotonic rule toot jaata hai: sum `k` se bada hone pe left ko sikodna galat ho sakta hai, kyunki aage ek negative aake sum wapas `k` pe la sakta hai.
+
+#### Optimal intuition
+Pattern: **Prefix sum + HashMap (first index)**. `sum(i+1 .. j) = pre[j] - pre[i]`. Humein chahiye `pre[j] - pre[i] = k`, yaani `pre[i] = pre[j] - k`. Toh har index `j` pe poochho: "kya `sum - k` pehle kabhi prefix sum tha? Agar haan, toh kis index pe?"
+
+Length `j - i` tabhi maximum hogi jab `i` **sabse chhota** ho. Isliye map mein har prefix sum ka **pehla** index store karo, aur dobara wahi sum aaye toh overwrite mat karo (`putIfAbsent`). Zeros ki wajah se same prefix sum baar baar aata hai: `[2, 0, 0, 3]` mein prefix 2 teen baar aata hai (index 0, 1, 2). Agar last index (2) store kiya toh answer 1 aayega, jabki sahi answer 3 hai.
+
+Map ko `{0: -1}` se seed karo: "kuch nahi liya toh sum 0, index -1". Isse index 0 se shuru hone wale subarray bhi pakde jaate hain.
+
+#### Dry run
+`arr = [1, -1, 5, -2, 3]`, `k = 3`, map shuru mein `{0: -1}`
+
+| i | x | sum | sum - k | map mein mila? | length | best | map update |
+|---|---|---|---|---|---|---|---|
+| 0 | 1 | 1 | -2 | nahi | - | 0 | 1 → 0 |
+| 1 | -1 | 0 | -3 | nahi | - | 0 | 0 pehle se hai, skip |
+| 2 | 5 | 5 | 2 | nahi | - | 0 | 5 → 2 |
+| 3 | -2 | 3 | 0 | haan, index -1 | 3 - (-1) = 4 | 4 | 3 → 3 |
+| 4 | 3 | 6 | 3 | haan, index 3 | 1 | 4 | 6 → 4 |
+
+Answer: 4.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static int longestSubarraySumK(int[] arr, int k) {
+        Map<Long, Integer> firstIndex = new HashMap<>();
+        firstIndex.put(0L, -1); // empty prefix sits before index 0
+        long sum = 0;
+        int best = 0;
+        for (int i = 0; i < arr.length; i++) {
+            sum += arr[i];
+            Integer j = firstIndex.get(sum - k);
+            if (j != null) best = Math.max(best, i - j);
+            firstIndex.putIfAbsent(sum, i); // keep the EARLIEST index for the longest subarray
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(longestSubarraySumK(new int[]{1, -1, 5, -2, 3}, 3));
+        System.out.println(longestSubarraySumK(new int[]{-2, -1, 2, 1}, 1));
+        System.out.println(longestSubarraySumK(new int[]{2, 0, 0, 3}, 3));
+        System.out.println(longestSubarraySumK(new int[]{1, 2, 3}, 7));
+    }
+}
+```
+
+```output
+4
+2
+3
+0
+```
+
+#### Complexity
+Time: O(n) average, ek pass aur har step pe O(1) HashMap kaam. Space: O(n), worst case har prefix sum alag.
+
+#### Common mistakes
+- `put` use karna `putIfAbsent` ki jagah. Same prefix sum dobara aane pe index aage khisak jaata hai aur length chhoti ho jaati hai (zeros wale test pe fail).
+- `{0: -1}` seed bhoolna. Tab `[1, 2]`, `k = 3` jaisa case (poora array) miss hota hai.
+- Pehle `put` karna, phir `sum - k` dhoondhna. `k = 0` pe current index khud se match karke length 0 deta hai. Pehle lookup, phir insert.
+- Sirf positives wala variant ho toh sliding window O(1) space mein ho jaata hai (Sliding Window topic dekho), lekin negatives ke saath ye wala method hi chahiye.
+:::
+
+::: tutorial c-count-subarrays-xor-k
+#### Problem (apne words mein)
+Ek integer array aur ek number `k` diya hai. Kitne contiguous subarrays hain jinke saare elements ka XOR exactly `k` hai? Count return karo.
+
+Example: `[4, 2, 2, 6, 4]`, `k = 6` → `4`. Woh subarrays hain `[4, 2]`, `[4, 2, 2, 6, 4]`, `[2, 2, 6]` aur `[6]`.
+
+#### Brute force
+Har start `i` se end `j` tak running XOR rakho aur jab woh `k` ho toh count++. Time O(n²), space O(1).
+
+#### Optimal intuition
+Pattern: **Prefix XOR + HashMap (count)**. Ye bilkul "Subarray Sum Equals K" jaisa hai, bas `+` ki jagah XOR. Prefix XOR `px[j]` = index 0 se j tak sabka XOR. Subarray `i+1 .. j` ka XOR = `px[j] ^ px[i]` (common hissa XOR mein khud cancel ho jaata hai, kyunki `a ^ a = 0`).
+
+Humein chahiye `px[j] ^ px[i] = k`. Dono taraf `^ k` aur `^ px[i]` karo: `px[i] = px[j] ^ k`. Toh har index pe poochho: "ab tak kitne prefixes ka XOR `xr ^ k` tha?" Utne subarrays yahan khatam hote hain. Isliye map mein **count** rakho (first index nahi, kyunki yahan saare subarrays ginne hain).
+
+Seed `{0: 1}`: empty prefix ka XOR 0, ek baar. Isse woh subarrays bhi gine jaate hain jo index 0 se shuru hote hain.
+
+#### Dry run
+`arr = [4, 2, 2, 6, 4]`, `k = 6`, map `{0: 1}`
+
+| i | x | xr | need = xr ^ k | count[need] | total | map baad mein |
+|---|---|---|---|---|---|---|
+| 0 | 4 | 4 | 2 | 0 | 0 | {0:1, 4:1} |
+| 1 | 2 | 6 | 0 | 1 | 1 | {0:1, 4:1, 6:1} |
+| 2 | 2 | 4 | 2 | 0 | 1 | {0:1, 4:2, 6:1} |
+| 3 | 6 | 2 | 4 | 2 | 3 | {0:1, 4:2, 6:1, 2:1} |
+| 4 | 4 | 6 | 0 | 1 | 4 | {0:1, 4:2, 6:2, 2:1} |
+
+Answer: 4.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static long countSubarraysXorK(int[] arr, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        freq.put(0, 1); // empty prefix has XOR 0
+        int xr = 0;
+        long count = 0;
+        for (int x : arr) {
+            xr ^= x;
+            count += freq.getOrDefault(xr ^ k, 0); // earlier prefixes that pair with this one
+            freq.merge(xr, 1, Integer::sum);
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countSubarraysXorK(new int[]{4, 2, 2, 6, 4}, 6));
+        System.out.println(countSubarraysXorK(new int[]{5, 6, 7, 8, 9}, 5));
+        System.out.println(countSubarraysXorK(new int[]{1, 1, 1}, 0));
+    }
+}
+```
+
+```output
+4
+2
+2
+```
+
+#### Complexity
+Time: O(n) average, ek pass. Space: O(n), har distinct prefix XOR ke liye ek entry.
+
+#### Common mistakes
+- `{0: 1}` seed bhoolna. `[4, 2]` (index 0 se shuru) jaise subarrays miss ho jaate hain.
+- Lookup se pehle current `xr` ko map mein daal dena. `k = 0` pe current prefix khud se pair banake galat count deta hai.
+- `xr - k` likhna (sum wali aadat). XOR mein inverse XOR hi hai: `xr ^ k`.
+- Count ko `int` rakhna. n = 10^5 pe subarrays ~5 · 10^9 tak ho sakte hain, `long` lo.
+:::

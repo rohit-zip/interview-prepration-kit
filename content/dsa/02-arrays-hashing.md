@@ -2050,3 +2050,425 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-arr-pair-sum-exists
+@problem
+Ek array aur ek number `k` diya hai. Kya do **alag indices** wale elements hain jinka sum `k` hai? Pehle brute force likho, phir HashSet wala. Dono ka answer print karo.
+
+| Input | Output |
+|---|---|
+| [8, 7, 2, 5, 3, 1], k = 10 | brute=true hash=true |
+| [1, 2, 4], k = 8 | brute=false hash=false |
+| [5, 5], k = 10 | brute=true hash=true |
+@hint
+Har `x` ke liye sawaal hai: kya `k - x` pehle dikh chuka hai?
+@solution
+**Brute force**: har pair `(i, j)` with `i < j` check karo, O(n²). **HashSet**: left se chalo; har `x` pe pehle check karo ki `k - x` set mein hai ya nahi, phir `x` ko set mein daalo. Set mein sirf pichhle elements hain, isliye ek element khud se pair nahi banata. Example 2 mein 4 + 4 = 8 hai, par ek hi 4 hai, toh answer false. Example 3 mein do alag 5 hain, toh true. Trap: pehle poora set bhar ke phir check karna. Tab `[1, 2, 4], k = 8` pe 4 khud se match hoke galat true dega.
+
+```java run
+import java.util.HashSet;
+import java.util.Set;
+
+public class Main {
+    static boolean pairBrute(int[] a, int k) {
+        for (int i = 0; i < a.length; i++)
+            for (int j = i + 1; j < a.length; j++)
+                if (a[i] + a[j] == k) return true;
+        return false;
+    }
+
+    static boolean pairHash(int[] a, int k) {
+        Set<Integer> seen = new HashSet<>();
+        for (int x : a) {
+            if (seen.contains(k - x)) return true; // check first, so x never pairs with itself
+            seen.add(x);
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        int[][] arrs = {{8, 7, 2, 5, 3, 1}, {1, 2, 4}, {5, 5}};
+        int[] ks = {10, 8, 10};
+        for (int t = 0; t < arrs.length; t++) {
+            System.out.println("brute=" + pairBrute(arrs[t], ks[t]) + " hash=" + pairHash(arrs[t], ks[t]));
+        }
+    }
+}
+```
+
+```output
+brute=true hash=true
+brute=false hash=false
+brute=true hash=true
+```
+
+Time: brute O(n²), hash O(n) average. Space: brute O(1), hash O(n).
+:::
+
+::: drill w-arr-count-pairs-sum
+@problem
+Ek array aur `k` diya hai. Kitne index pairs `(i, j)` hain jinme `i < j` aur `a[i] + a[j] == k`? Same value alag indices pe ho toh alag pairs ginenge.
+
+| Input | Output |
+|---|---|
+| [1, 5, 7, -1, 5], k = 6 | 3 |
+| [1, 1, 1, 1], k = 2 | 6 |
+| [10, 12, 10, 15, -1], k = 125 | 0 |
+@hint
+Pichhle drill jaisa, par set ki jagah map rakho: `k - x` ab tak **kitni baar** aaya?
+@solution
+**HashMap complement count**: left se chalo. Har `x` pe `count += freq[k - x]`, kyunki pichhle jitne bhi `k - x` hain, sab `x` ke saath ek-ek pair banate hain. Phir `freq[x]++`. Example 1: pairs (1,5), (1,5 doosra wala), (7,-1) = 3. Example 2: chaar 1 mein se koi bhi do = 4C2 = 6. Trap: pehle `freq[x]++` karke phir count karna. Tab `k = 2x` hone pe x khud se pair ban jaata hai. Count bade arrays mein `int` se bahar ja sakta hai (n²/2), toh `long` lo.
+
+```java run
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    static long countPairs(int[] a, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        long count = 0;
+        for (int x : a) {
+            count += freq.getOrDefault(k - x, 0); // every earlier (k - x) pairs with this x
+            freq.merge(x, 1, Integer::sum);       // add x only after counting
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countPairs(new int[]{1, 5, 7, -1, 5}, 6));
+        System.out.println(countPairs(new int[]{1, 1, 1, 1}, 2));
+        System.out.println(countPairs(new int[]{10, 12, 10, 15, -1}, 125));
+    }
+}
+```
+
+```output
+3
+6
+0
+```
+
+Time: O(n) average. Space: O(n).
+:::
+
+::: drill w-matrix-transpose
+@problem
+Matrix ka **transpose** banao: row `i`, column `j` wala element row `j`, column `i` pe chala jaata hai.
+1. Kisi bhi `n × m` matrix ke liye naya `m × n` matrix return karo.
+2. Square `n × n` matrix ke liye **in place** karo.
+
+| Input | Output |
+|---|---|
+| [[1,2,3],[4,5,6]] (2×3, new matrix) | [[1,4],[2,5],[3,6]] |
+| [[1,2],[3,4]] (square, in place) | [[1,3],[2,4]] |
+| [[1,2,3],[4,5,6],[7,8,9]] (in place) | [[1,4,7],[2,5,8],[3,6,9]] |
+@hint
+In place mein sirf diagonal ke upar wale cells (`j > i`) ko unke mirror `(j, i)` se swap karo.
+@solution
+Naya matrix: `res[j][i] = mat[i][j]`, size `m × n`. Non-square ke liye in place possible nahi (shape hi badal jaata hai). Square in place: diagonal ek mirror hai. Har `i` ke liye `j = i + 1` se loop chala ke `mat[i][j]` ↔ `mat[j][i]` swap karo. Trap: inner loop `j = 0` se chalana. Tab har pair do baar swap hoga (ek baar `(i,j)` pe, ek baar `(j,i)` pe) aur matrix wapas original ban jaayega. Rotate Image (LeetCode 48) isi transpose + row reverse se banta hai.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static int[][] transpose(int[][] mat) {
+        int n = mat.length, m = mat[0].length;
+        int[][] res = new int[m][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++)
+                res[j][i] = mat[i][j];
+        return res;
+    }
+
+    static void transposeInPlace(int[][] mat) {
+        int n = mat.length;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) { // only above the diagonal, so each pair swaps once
+                int t = mat[i][j];
+                mat[i][j] = mat[j][i];
+                mat[j][i] = t;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Arrays.deepToString(transpose(new int[][]{{1, 2, 3}, {4, 5, 6}})));
+        int[][] sq = {{1, 2}, {3, 4}};
+        transposeInPlace(sq);
+        System.out.println(Arrays.deepToString(sq));
+        int[][] sq3 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        transposeInPlace(sq3);
+        System.out.println(Arrays.deepToString(sq3));
+    }
+}
+```
+
+```output
+[[1, 4], [2, 5], [3, 6]]
+[[1, 3], [2, 4]]
+[[1, 4, 7], [2, 5, 8], [3, 6, 9]]
+```
+
+Time: O(n·m). Space: O(n·m) new matrix ke liye, in place O(1).
+:::
+
+::: drill w-matrix-snake
+@problem
+Matrix ko **snake order** mein padho: row 0 left se right, row 1 right se left, row 2 phir left se right, aise hi. Saare elements ek list mein return karo.
+
+| Input | Output |
+|---|---|
+| [[1,2,3],[4,5,6],[7,8,9]] | [1, 2, 3, 6, 5, 4, 7, 8, 9] |
+| [[1,2],[3,4],[5,6]] | [1, 2, 4, 3, 5, 6] |
+| [[5]] | [5] |
+@hint
+Row number even hai toh normal loop, odd hai toh ulta loop.
+@solution
+**Alternate row direction**: har row `i` pe agar `i % 2 == 0` toh `j = 0 → m-1`, warna `j = m-1 → 0`. Bas itna. Ye 2D traversal ki basic practice hai, Spiral Matrix aur Diagonal Traverse isi soch ka bada version hain. Trap: rows aur columns ka size mix karna. Non-square matrix pe `mat.length` rows hain, `mat[0].length` columns.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<Integer> snake(int[][] mat) {
+        List<Integer> res = new ArrayList<>();
+        int m = mat[0].length;
+        for (int i = 0; i < mat.length; i++) {
+            if (i % 2 == 0) {
+                for (int j = 0; j < m; j++) res.add(mat[i][j]);      // left to right
+            } else {
+                for (int j = m - 1; j >= 0; j--) res.add(mat[i][j]); // right to left
+            }
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(snake(new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}));
+        System.out.println(snake(new int[][]{{1, 2}, {3, 4}, {5, 6}}));
+        System.out.println(snake(new int[][]{{5}}));
+    }
+}
+```
+
+```output
+[1, 2, 3, 6, 5, 4, 7, 8, 9]
+[1, 2, 4, 3, 5, 6]
+[5]
+```
+
+Time: O(n·m). Space: O(1) extra (output list ko chhod ke).
+:::
+
+::: drill w-arr-leaders
+@problem
+Array ka ek element **leader** hai agar woh apne right ke **saare** elements se strictly bada ho. Last element hamesha leader hota hai. Saare leaders unke original left-to-right order mein return karo.
+
+| Input | Output |
+|---|---|
+| [16, 17, 4, 3, 5, 2] | [17, 5, 2] |
+| [1, 2, 3] | [3] |
+| [5, 5, 3] | [5, 3] |
+@hint
+Left se har element ke liye right side dekhna O(n²) hai. Right se chalo aur "ab tak ka max" yaad rakho.
+@solution
+**Scan from the right**: `maxRight` rakho jo right side ka maximum hai. Right se chalte hue agar `a[i] > maxRight` toh `a[i]` leader hai, aur ab `maxRight = a[i]`. Leaders right-to-left order mein milte hain, isliye end mein list reverse karo. Example 3: right se 3 (leader), 5 > 3 (leader), pehla 5 > 5 nahi (strictly bada chahiye) → [5, 3]. Trap: `>=` likhna, tab equal values bhi leader ban jaayengi.
+
+```java run
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    static List<Integer> leaders(int[] a) {
+        List<Integer> res = new ArrayList<>();
+        int maxRight = Integer.MIN_VALUE;
+        for (int i = a.length - 1; i >= 0; i--) {
+            if (a[i] > maxRight) {       // strictly greater than everything to its right
+                res.add(a[i]);
+                maxRight = a[i];
+            }
+        }
+        Collections.reverse(res);        // collected right-to-left
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(leaders(new int[]{16, 17, 4, 3, 5, 2}));
+        System.out.println(leaders(new int[]{1, 2, 3}));
+        System.out.println(leaders(new int[]{5, 5, 3}));
+    }
+}
+```
+
+```output
+[17, 5, 2]
+[3]
+[5, 3]
+```
+
+Time: O(n). Space: O(1) extra (output ko chhod ke).
+:::
+
+::: drill w-arr-kadane-print
+@problem
+Maximum sum wala **contiguous subarray** dhoondo (kam se kam ek element), aur sum ke saath uska **start aur end index** (0-based) aur subarray bhi print karo. Ek se zyada answer hon toh jo algorithm pehle pakde woh chalega.
+
+| Input | Output |
+|---|---|
+| [-2, 1, -3, 4, -1, 2, 1, -5, 4] | sum=6 start=3 end=6 subarray=[4, -1, 2, 1] |
+| [5, -9, 6, -2, 3] | sum=7 start=2 end=4 subarray=[6, -2, 3] |
+| [-3, -1, -2] | sum=-1 start=1 end=1 subarray=[-1] |
+@hint
+Kadane: running sum negative ho jaaye toh use phenk do aur agle index se naya subarray shuru karo. Naya start kahan se hoga, woh ek variable mein yaad rakho.
+@solution
+**Kadane with indices**: `cur` running sum hai, aur `s` current subarray ka start. Har `i` pe `cur += a[i]`. Agar `cur > best` toh `best = cur`, `start = s`, `end = i`. Phir agar `cur < 0` toh negative prefix kisi bhi aage wale subarray ka sum sirf ghatayega, isliye `cur = 0` aur `s = i + 1`. `best` ko `Integer.MIN_VALUE` se shuru karo aur reset se **pehle** update karo, tabhi all-negative array (example 3) mein bhi sabse bada single element mil jaata hai. Trap: `best = 0` se shuru karna, tab all-negative pe galat answer 0 aayega.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void maxSubarray(int[] a) {
+        int best = Integer.MIN_VALUE, cur = 0;
+        int start = 0, end = 0, s = 0;
+        for (int i = 0; i < a.length; i++) {
+            cur += a[i];
+            if (cur > best) {        // update before the reset, so all-negative arrays work
+                best = cur;
+                start = s;
+                end = i;
+            }
+            if (cur < 0) {           // a negative prefix only hurts what comes next
+                cur = 0;
+                s = i + 1;
+            }
+        }
+        System.out.println("sum=" + best + " start=" + start + " end=" + end
+                + " subarray=" + Arrays.toString(Arrays.copyOfRange(a, start, end + 1)));
+    }
+
+    public static void main(String[] args) {
+        maxSubarray(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4});
+        maxSubarray(new int[]{5, -9, 6, -2, 3});
+        maxSubarray(new int[]{-3, -1, -2});
+    }
+}
+```
+
+```output
+sum=6 start=3 end=6 subarray=[4, -1, 2, 1]
+sum=7 start=2 end=4 subarray=[6, -2, 3]
+sum=-1 start=1 end=1 subarray=[-1]
+```
+
+Time: O(n). Space: O(1).
+:::
+
+::: tutorial c-merge-sorted-no-extra-space
+#### Problem (apne words mein)
+Do sorted arrays `a` (size n) aur `b` (size m) diye hain. Inhe aise rearrange karo ki saare n + m elements milake sorted ho jaayein: sabse chhote n elements `a` mein (sorted), aur baaki m elements `b` mein (sorted). Condition: koi teesra array nahi, sirf O(1) extra space.
+
+Example: `a = [1, 4, 8, 10]`, `b = [2, 3, 9]` → `a = [1, 2, 3, 4]`, `b = [8, 9, 10]`.
+
+#### Brute force
+Ek naya array `c` of size n + m lo, normal two-pointer merge karo, phir pehle n elements `a` mein aur baaki `b` mein copy karo. Time O(n + m), lekin space O(n + m). Yahi cheez question mana kar raha hai.
+
+**Better (swap then sort)**: `a` ka sabse bada element `a` ke end pe hai aur `b` ka sabse chhota `b` ke start pe. `i = n - 1`, `j = 0` lo. Jab tak `a[i] > b[j]` hai, dono swap karo, `i--`, `j++`. Jaise hi `a[i] <= b[j]` hua, ruk jao, kyunki ab `a` ke saare elements `b` ke saare elements se chhote ya barabar hain. Lekin swaps ke baad dono arrays andar se unsorted ho sakte hain, toh dono ko sort karo. Time O(min(n, m) + n log n + m log m), space O(1). Kaam karta hai, lekin sort ka cost aata hai.
+
+#### Optimal intuition
+Pattern: **gap method** (shell sort ka idea). Dono arrays ko ek virtual array maano jiski length `len = n + m` hai: index `k < n` matlab `a[k]`, warna `b[k - n]`. Ek `gap` lo, shuru mein `ceil(len / 2)`. Har pass mein left pointer `l = 0` aur right `r = l + gap` ko saath-saath aage badhao, aur jahan bhi `value(l) > value(r)` ho, swap kar do. Pass ke baad `gap = ceil(gap / 2)`. Jab `gap = 1` wala pass ho jaaye, ruk jao.
+
+Kyun kaam karta hai: bade gap pe door ke galat elements jaldi apni sahi taraf pahunch jaate hain. Gap ghatte-ghatte array "almost sorted" hota jaata hai, aur last `gap = 1` pass bubble sort ke ek pass jaisa hai jo bache hue adjacent galat pairs theek kar deta hai. Har pass O(n + m) hai aur gap har baar aadha hota hai, toh total O((n + m) log(n + m)), bina kisi extra array ke.
+
+#### Dry run
+`a = [1, 4, 8, 10]`, `b = [2, 3, 9]` → virtual array (index 0–3 = a, 4–6 = b): `[1, 4, 8, 10 | 2, 3, 9]`, len = 7.
+
+| gap | Compare (l, r) | Swap? | Virtual array after pass |
+|---|---|---|---|
+| ceil(7/2) = 4 | (0,4) 1 vs 2 ok · (1,5) 4 vs 3 swap · (2,6) 8 vs 9 ok | 1 | [1, 3, 8, 10 \| 2, 4, 9] |
+| ceil(4/2) = 2 | (0,2) ok · (1,3) ok · (2,4) 8 vs 2 swap · (3,5) 10 vs 4 swap · (4,6) 8 vs 9 ok | 2 | [1, 3, 2, 4 \| 8, 10, 9] |
+| ceil(2/2) = 1 | (1,2) 3 vs 2 swap · (5,6) 10 vs 9 swap · baaki ok | 2 | [1, 2, 3, 4 \| 8, 9, 10] |
+
+gap = 1 ho chuka, ruk jao. `a = [1, 2, 3, 4]`, `b = [8, 9, 10]`.
+
+#### Java code
+```java run
+import java.util.Arrays;
+
+public class Main {
+    // Treat a and b as one virtual array of length n + m.
+    static int get(int[] a, int[] b, int k) {
+        return k < a.length ? a[k] : b[k - a.length];
+    }
+
+    static void set(int[] a, int[] b, int k, int val) {
+        if (k < a.length) a[k] = val;
+        else b[k - a.length] = val;
+    }
+
+    static void mergeGap(int[] a, int[] b) {
+        int len = a.length + b.length;
+        int gap = (len + 1) / 2;                 // ceil(len / 2)
+        while (gap > 0) {
+            for (int l = 0, r = gap; r < len; l++, r++) {
+                int x = get(a, b, l), y = get(a, b, r);
+                if (x > y) {                     // out of order across the gap: swap
+                    set(a, b, l, y);
+                    set(a, b, r, x);
+                }
+            }
+            if (gap == 1) break;                 // the gap-1 pass was the last one
+            gap = (gap + 1) / 2;                 // ceil(gap / 2)
+        }
+    }
+
+    // The "better" approach: swap the big tail of a with the small head of b, then sort both.
+    static void mergeSwapSort(int[] a, int[] b) {
+        int i = a.length - 1, j = 0;
+        while (i >= 0 && j < b.length && a[i] > b[j]) {
+            int t = a[i]; a[i] = b[j]; b[j] = t;
+            i--;
+            j++;
+        }
+        Arrays.sort(a);
+        Arrays.sort(b);
+    }
+
+    public static void main(String[] args) {
+        int[][][] tests = {
+            {{1, 4, 8, 10}, {2, 3, 9}},
+            {{10, 12}, {5, 18, 20}},
+            {{1, 2, 3}, {4, 5}},
+        };
+        for (int[][] t : tests) {
+            int[] a = t[0].clone(), b = t[1].clone();
+            mergeGap(a, b);
+            System.out.println("gap:       a=" + Arrays.toString(a) + " b=" + Arrays.toString(b));
+            int[] a2 = t[0].clone(), b2 = t[1].clone();
+            mergeSwapSort(a2, b2);
+            System.out.println("swap+sort: a=" + Arrays.toString(a2) + " b=" + Arrays.toString(b2));
+        }
+    }
+}
+```
+
+```output
+gap:       a=[1, 2, 3, 4] b=[8, 9, 10]
+swap+sort: a=[1, 2, 3, 4] b=[8, 9, 10]
+gap:       a=[5, 10] b=[12, 18, 20]
+swap+sort: a=[5, 10] b=[12, 18, 20]
+gap:       a=[1, 2, 3] b=[4, 5]
+swap+sort: a=[1, 2, 3] b=[4, 5]
+```
+
+#### Complexity
+Gap method: Time O((n + m) log(n + m)) — log(n + m) passes, har pass O(n + m). Space O(1).
+Swap + sort: Time O(min(n, m) + n log n + m log m). Space O(1) (primitive `Arrays.sort` in place hai).
+
+#### Common mistakes
+- `gap = len / 2` (floor) lena. Odd length pe gap chhota pad jaata hai aur kuch pairs kabhi compare nahi hote, toh ceil hi lo: `(len + 1) / 2`.
+- `gap == 1` pe break bhoolna. `ceil(1 / 2) = 1` hota hai, toh loop kabhi khatam nahi hoga.
+- Virtual index mapping galat karna: `k >= n` hone pe `b[k - n]`, `b[k]` nahi. Ek `get`/`set` helper likh lo, teen alag cases (a-a, a-b, b-b) ke if-else se bachoge.
+- Swap-then-sort mein loop condition mein `a[i] > b[j]` ke saath bounds check (`i >= 0`, `j < m`) bhoolna.
+:::

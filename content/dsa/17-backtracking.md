@@ -2129,3 +2129,348 @@ for (int i = start; i < nums.length; i++) {
 @answer 2
 @explain Saare khaali buckets ek jaise hain, toh x ko kisi bhi khaali bucket mein daalna exactly same situation hai. Pehla fail hua toh baaki bhi fail honge: `break`. Isi tarah "is bucket ka sum pichhle bucket ke barabar hai" pe bhi skip. Ye symmetry breaking k! duplicate arrangements kaat deta hai.
 :::
+
+::: drill w-bk-subsets-print
+@problem
+Distinct integers ka ek array diya hai. Uske **saare subsets** print karo (khaali subset bhi). Har subset mein elements array wale order mein hon. Subsets ka order: "pick pehle, phir not pick" recursion jo order deta hai.
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3]` | `[1, 2, 3]`, `[1, 2]`, `[1, 3]`, `[1]`, `[2, 3]`, `[2]`, `[3]`, `[]` (har ek alag line pe) |
+| `[5]` | `[5]`, `[]` |
+@hint
+Har index pe do raaste hain: element ko current list mein lo, ya mat lo. Index end pe pahunche toh current list print karo.
+@solution
+`solve(i)`: agar `i == n` toh current list print karo. Warna (1) `nums[i]` add karo, `solve(i + 1)`, phir **remove** karo (backtrack). (2) Bina add kiye `solve(i + 1)`. n elements, har ek ke 2 choices, toh 2ⁿ subsets. Trap: add ke baad remove bhoolna. Tab ek branch ka element doosri branch mein leak hota hai aur subsets galat aate hain.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void subsets(int[] nums, int i, List<Integer> cur) {
+        if (i == nums.length) {
+            System.out.println(cur);
+            return;
+        }
+        cur.add(nums[i]);                 // pick nums[i]
+        subsets(nums, i + 1, cur);
+        cur.remove(cur.size() - 1);       // undo the pick
+        subsets(nums, i + 1, cur);        // do not pick nums[i]
+    }
+
+    public static void main(String[] args) {
+        subsets(new int[]{1, 2, 3}, 0, new ArrayList<>());
+        System.out.println("---");
+        subsets(new int[]{5}, 0, new ArrayList<>());
+    }
+}
+```
+
+```output
+[1, 2, 3]
+[1, 2]
+[1, 3]
+[1]
+[2, 3]
+[2]
+[3]
+[]
+---
+[5]
+[]
+```
+
+Time: O(n · 2ⁿ), 2ⁿ subsets aur har ek ko print karne mein O(n). Space: O(n) recursion depth + current list.
+:::
+
+::: drill w-bk-permutations-swap
+@problem
+Distinct integers ka array diya hai. Uske **saare permutations** print karo, bina extra `used[]` array ke: elements ko swap karke. Order wahi jo neeche wala swap-recursion deta hai.
+
+| Input | Output |
+|---|---|
+| `[1, 2, 3]` | `[1, 2, 3]`, `[1, 3, 2]`, `[2, 1, 3]`, `[2, 3, 1]`, `[3, 2, 1]`, `[3, 1, 2]` |
+| `[7, 8]` | `[7, 8]`, `[8, 7]` |
+@hint
+`permute(i)`: position `i` pe kaun baithega? Index `i` se `n - 1` tak har element ko baari-baari `i` pe swap karke laao.
+@solution
+`permute(i)`: agar `i == n` toh array print karo. Warna `j = i .. n - 1` ke liye: `swap(i, j)` (ab `nums[j]` position `i` pe fix hai), `permute(i + 1)`, phir `swap(i, j)` wapas (backtrack). Positions `0..i-1` already fix hain, baaki pe recursion. Trap: wapas swap na karna. Tab array ki state agle `j` ke liye badal chuki hoti hai aur kuch permutations repeat, kuch gayab ho jaate hain.
+
+```java run
+import java.util.Arrays;
+
+public class Main {
+    static void permute(int[] a, int i) {
+        if (i == a.length) {
+            System.out.println(Arrays.toString(a));
+            return;
+        }
+        for (int j = i; j < a.length; j++) {
+            swap(a, i, j);      // put a[j] at position i
+            permute(a, i + 1);
+            swap(a, i, j);      // restore before trying the next choice
+        }
+    }
+
+    static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+
+    public static void main(String[] args) {
+        permute(new int[]{1, 2, 3}, 0);
+        System.out.println("---");
+        permute(new int[]{7, 8}, 0);
+    }
+}
+```
+
+```output
+[1, 2, 3]
+[1, 3, 2]
+[2, 1, 3]
+[2, 3, 1]
+[3, 2, 1]
+[3, 1, 2]
+---
+[7, 8]
+[8, 7]
+```
+
+Time: O(n · n!), n! permutations, har ek print O(n). Space: O(n) recursion depth, koi extra array nahi.
+:::
+
+::: drill w-bk-subset-sums
+@problem
+Integers ka array diya hai (size chhota, n ≤ 15). Har subset ke elements ka sum nikaalo (khaali subset ka sum 0) aur saare 2ⁿ sums **ascending order** mein return karo. Same sum alag subsets se aaye toh dono baar gino.
+
+| Input | Output |
+|---|---|
+| `[2, 3]` | `[0, 2, 3, 5]` |
+| `[5, 2, 1]` | `[0, 1, 2, 3, 5, 6, 7, 8]` |
+| `[1, 1]` | `[0, 1, 1, 2]` |
+@hint
+Subsets wala pick / not pick hi hai, bas list ki jagah ek running `sum` le ke chalo.
+@solution
+`solve(i, sum)`: `i == n` pe `sum` ko result mein daalo. Warna `solve(i + 1, sum + nums[i])` (pick) aur `solve(i + 1, sum)` (not pick). Sum ek primitive parameter hai, toh kuch "undo" karne ki zaroorat nahi: har call ki apni copy hai. End mein list sort karo. Trap: set use karna. Duplicate sums (jaise `[1, 1]` mein do baar 1) gayab ho jaayenge, jabki question saare 2ⁿ maangta hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> subsetSums(int[] nums) {
+        List<Integer> res = new ArrayList<>();
+        solve(nums, 0, 0, res);
+        Collections.sort(res);
+        return res;
+    }
+
+    static void solve(int[] nums, int i, int sum, List<Integer> res) {
+        if (i == nums.length) {
+            res.add(sum);
+            return;
+        }
+        solve(nums, i + 1, sum + nums[i], res); // pick
+        solve(nums, i + 1, sum, res);           // not pick
+    }
+
+    public static void main(String[] args) {
+        System.out.println(subsetSums(new int[]{2, 3}));
+        System.out.println(subsetSums(new int[]{5, 2, 1}));
+        System.out.println(subsetSums(new int[]{1, 1}));
+    }
+}
+```
+
+```output
+[0, 2, 3, 5]
+[0, 1, 2, 3, 5, 6, 7, 8]
+[0, 1, 1, 2]
+```
+
+Time: O(2ⁿ · n) (2ⁿ sums + sort O(2ⁿ log 2ⁿ) = O(2ⁿ · n)). Space: O(2ⁿ) result + O(n) recursion.
+:::
+
+::: tutorial c-rat-in-maze
+#### Problem (apne words mein)
+n × n grid hai, `1` = khula cell, `0` = deewar. Ek rat `(0, 0)` pe hai aur use `(n - 1, n - 1)` tak jaana hai. Har step mein woh **D** (down), **L** (left), **R** (right) ya **U** (up) ja sakta hai, grid ke andar aur sirf khule cells pe. Ek path mein koi cell do baar nahi aa sakta. **Saare possible paths** direction strings ke roop mein, lexicographic (dictionary) order mein return karo. Start ya end hi band ho toh khaali list.
+
+Example:
+```text
+1 1 0
+1 1 0
+0 1 1
+```
+→ `[DRDR, RDDR]`.
+
+#### Brute force
+Har cell se 4 directions, har possible sequence banao (lambai n² tak), phir check karo kaunsa valid hai aur end tak pahunchta hai. 4^(n²) sequences, aur bahut saare beech mein hi deewar se takra jaate hain. Unhe aage badhaana waste hai.
+
+#### Optimal intuition
+Pattern: **grid backtracking (DFS + visited, undo on return)**. Ek cell pe khade ho ke chaaron directions try karo. Jo direction valid hai (grid ke andar, khula, is path mein abhi tak visit nahi hua), wahan jao, path string mein letter jodo, aur aage recursion. Wapas aate waqt cell ko **unvisit** karo, kyunki doosre path mein ye cell phir aa sakta hai.
+
+Lexicographic order free mein: directions ko alphabetical order **D, L, R, U** mein try karo. Pehle D wale saare paths banenge, phir L wale... toh result already sorted aata hai, alag se sort nahi karna padta.
+
+Pruning: invalid cell pe recursion shuru hi mat karo. Isse dead branches turant kat jaati hain.
+
+#### Dry run
+Upar wala grid. `(r, c)` cells, path string bracket mein.
+
+| Step | Cell | Path | Kya hua |
+|---|---|---|---|
+| 1 | (0, 0) | "" | D try → (1, 0) khula |
+| 2 | (1, 0) | "D" | D → (2, 0) = 0, L bahar, R → (1, 1) |
+| 3 | (1, 1) | "DR" | D → (2, 1) |
+| 4 | (2, 1) | "DRD" | D bahar, L → (2, 0) = 0, R → (2, 2) = destination |
+| 5 | (2, 2) | "DRDR" | **path mila** |
+| 6 | (1, 1) | "DR" | L visited, R → (1, 2) = 0, U → (0, 1): wahan se D, L visited, R = 0, U bahar. Dead end, unvisit |
+| 7 | (0, 0) | "" | L bahar, R → (0, 1) |
+| 8 | (0, 1) | "R" | D → (1, 1) → D → (2, 1) → R → (2, 2): **"RDDR"** |
+| 9 | (1, 1) | "RD" | L → (1, 0): aage sab visited ya band. Dead end |
+| 10 | (0, 0) | "" | U bahar. Khatam |
+
+Result: `[DRDR, RDDR]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static final int[] DR = {1, 0, 0, -1};          // D, L, R, U (alphabetical)
+    static final int[] DC = {0, -1, 1, 0};
+    static final char[] DIR = {'D', 'L', 'R', 'U'};
+
+    static List<String> findPaths(int[][] grid) {
+        int n = grid.length;
+        List<String> res = new ArrayList<>();
+        if (grid[0][0] == 0 || grid[n - 1][n - 1] == 0) return res;
+        boolean[][] visited = new boolean[n][n];
+        visited[0][0] = true;
+        dfs(grid, 0, 0, visited, new StringBuilder(), res);
+        return res;
+    }
+
+    static void dfs(int[][] g, int r, int c, boolean[][] visited, StringBuilder path, List<String> res) {
+        int n = g.length;
+        if (r == n - 1 && c == n - 1) {
+            res.add(path.toString());
+            return;
+        }
+        for (int d = 0; d < 4; d++) {
+            int nr = r + DR[d], nc = c + DC[d];
+            if (nr < 0 || nc < 0 || nr >= n || nc >= n || g[nr][nc] == 0 || visited[nr][nc]) continue;
+            visited[nr][nc] = true;
+            path.append(DIR[d]);
+            dfs(g, nr, nc, visited, path, res);
+            path.deleteCharAt(path.length() - 1); // undo the move
+            visited[nr][nc] = false;              // this cell may be used by another path
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(findPaths(new int[][]{{1, 1, 0}, {1, 1, 0}, {0, 1, 1}}));
+        System.out.println(findPaths(new int[][]{{1, 0}, {1, 0}}));
+        System.out.println(findPaths(new int[][]{{1, 1}, {1, 1}}));
+    }
+}
+```
+
+```output
+[DRDR, RDDR]
+[]
+[DR, RD]
+```
+
+#### Complexity
+Time: O(3^(n²)) worst case. Har cell se aane wali direction chhod ke max 3 naye raaste, aur path mein max n² cells. Practically pruning se bahut kam. Space: O(n²) visited + recursion depth.
+
+#### Common mistakes
+- Wapas aate waqt `visited` ko `false` na karna. Tab ek path ke cells doosre paths ke liye band ho jaate hain aur kuch valid paths chhoot jaate hain.
+- Start cell ko visited mark karna bhoolna. Rat `(0, 0)` pe wapas aa ke loop bana sakta hai.
+- Directions ko D, R, U, L jaise kisi aur order mein try karna aur phir sort bhoolna. Lexicographic chahiye toh D, L, R, U rakho.
+- Start ya destination band hone ka check na karna. Destination 0 hai toh direct khaali list.
+:::
+
+::: tutorial c-m-coloring
+#### Problem (apne words mein)
+Ek undirected graph hai: V vertices (0 se V − 1) aur edges ki list. M colours hain (1 se M). Har vertex ko ek colour do aise ki koi bhi edge ke dono vertices ka colour **same na ho**. Kya ye possible hai? Agar haan, toh pehla mila valid colouring bhi print karo (vertex 0 se shuru, har vertex pe colour 1, 2, ... order mein try karke).
+
+Example: V = 4, edges `(0,1), (1,2), (2,3), (3,0), (0,2)`, M = 3 → `true [1, 2, 3, 2]`. Same graph M = 2 pe → `false` (0, 1, 2 ek triangle hai, use 3 colours chahiye).
+
+#### Brute force
+Har vertex ko M mein se koi colour: kul M^V assignments. Har assignment banao, phir saari edges check karo. M = 3, V = 20 pe 3²⁰ ≈ 3.5 × 10⁹ assignments, har ek pe E edges check. Bahut slow, kyunki galat colour pehle vertex pe hi pata chal jaata hai phir bhi poora assignment banate hain.
+
+#### Optimal intuition
+Pattern: **backtracking: try each colour, check, undo**. Vertices ko ek-ek karke colour karo. Vertex `v` pe colour `c` tabhi do jab `v` ke kisi **already coloured** neighbour ka colour `c` na ho (`isSafe`). Safe hai toh assign karo aur `v + 1` pe jao. Aage kahin fail hua toh wapas aa ke `v` ka colour hatao (0) aur agla colour try karo. Saare colours fail toh `false` upar bhejo.
+
+Brute force se fark: galat partial colouring pe turant ruk jaate ho. Worst case abhi bhi exponential hai (ye NP-complete problem hai), par practically bahut tez.
+
+#### Dry run
+Same graph, M = 2. Adjacency: 0 → {1, 3, 2}, 1 → {0, 2}, 2 → {1, 3, 0}, 3 → {2, 0}.
+
+| Step | Vertex | Try colour | Safe? | Colours [0, 1, 2, 3] |
+|---|---|---|---|---|
+| 1 | 0 | 1 | haan | [1, 0, 0, 0] |
+| 2 | 1 | 1 | nahi (0 ka 1) | |
+| 3 | 1 | 2 | haan | [1, 2, 0, 0] |
+| 4 | 2 | 1 | nahi (0 ka 1) | |
+| 5 | 2 | 2 | nahi (1 ka 2) | colours khatam, backtrack |
+| 6 | 1 | undo | | [1, 0, 0, 0], 1 ke colours khatam, backtrack |
+| 7 | 0 | 2 | haan | [2, 0, 0, 0] |
+| 8 | 1 | 1 | haan | [2, 1, 0, 0] |
+| 9 | 2 | 1, 2 | dono nahi | backtrack ... 0 ke bhi colours khatam |
+
+Answer: `false`. M = 3 pe step 5 mein vertex 2 ko colour 3 mil jaata, aur 3 ko colour 2: `[1, 2, 3, 2]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static boolean colour(List<List<Integer>> adj, int m, int v, int[] col) {
+        if (v == adj.size()) return true;                 // every vertex has a colour
+        for (int c = 1; c <= m; c++) {
+            if (isSafe(adj, v, c, col)) {
+                col[v] = c;
+                if (colour(adj, m, v + 1, col)) return true;
+                col[v] = 0;                               // undo and try the next colour
+            }
+        }
+        return false;
+    }
+
+    static boolean isSafe(List<List<Integer>> adj, int v, int c, int[] col) {
+        for (int u : adj.get(v)) if (col[u] == c) return false;
+        return true;
+    }
+
+    static void solve(int vertices, int[][] edges, int m) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < vertices; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) { adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        int[] col = new int[vertices];                    // 0 = not coloured yet
+        if (colour(adj, m, 0, col)) System.out.println("true " + Arrays.toString(col));
+        else System.out.println("false");
+    }
+
+    public static void main(String[] args) {
+        int[][] edges = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {0, 2}};
+        solve(4, edges, 3);
+        solve(4, edges, 2);
+        solve(3, new int[][]{}, 1);
+    }
+}
+```
+
+```output
+true [1, 2, 3, 2]
+false
+true [1, 1, 1]
+```
+
+#### Complexity
+Time: O(M^V · V) worst case (har vertex pe M colours, har check mein degree tak neighbours). Space: O(V + E) adjacency + O(V) colours aur recursion.
+
+#### Common mistakes
+- Backtrack pe colour ko 0 na karna. Tab `isSafe` purane, galat colour ko dekh ke sahi options reject kar deta hai.
+- `isSafe` mein saare vertices check karna, sirf neighbours nahi. Non-adjacent vertices ka same colour bilkul allowed hai.
+- Undirected graph mein edge sirf ek direction mein add karna. Tab `v` ko apna pehle wala neighbour dikhega hi nahi.
+- Disconnected graph ki fikr karna. Ye code har vertex ko order mein colour karta hai, components ka koi alag handling nahi chahiye.
+:::

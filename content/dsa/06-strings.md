@@ -1570,3 +1570,395 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-str-reverse
+@problem
+Ek string di hai. Use ulta karke nayi string return karo. `StringBuilder.reverse()` use mat karo, khud do pointers se karo (interview mein yahi poocha jaata hai).
+
+| Input | Output |
+|---|---|
+| "hello" | "olleh" |
+| "Java DSA" | "ASD avaJ" |
+| "a" | "a" |
+@hint
+Java mein `String` immutable hai. Pehle `char[]` mein badlo, phir dono ends se swap karo.
+@solution
+`s.toCharArray()` se array banao, `l = 0`, `r = n - 1`, swap karte hue andar badho jab tak `l < r`. Phir `new String(arr)`. Trap: loop mein `result = result + s.charAt(i)` karna: har `+` ek nayi String banata hai, poora kaam O(n²) ho jaata hai.
+
+```java run
+public class Main {
+    static String reverse(String s) {
+        char[] arr = s.toCharArray(); // Strings are immutable, so work on a char array
+        int l = 0, r = arr.length - 1;
+        while (l < r) {
+            char tmp = arr[l];
+            arr[l++] = arr[r];
+            arr[r--] = tmp;
+        }
+        return new String(arr);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(reverse("hello"));
+        System.out.println(reverse("Java DSA"));
+        System.out.println(reverse("a"));
+    }
+}
+```
+
+```output
+olleh
+ASD avaJ
+a
+```
+
+Time: O(n). Space: O(n) char array ke liye (String immutable hai, isse bach nahi sakte).
+:::
+
+::: drill w-str-count-types
+@problem
+Ek sentence di hai. Usmein kitne vowels, consonants, digits aur spaces hain, ginke print karo. Vowels a, e, i, o, u hain (capital bhi). Baaki letters consonants. Punctuation jaise `!` ya `,` kisi mein nahi gine jaate.
+
+| Input | Output |
+|---|---|
+| "Hello World 2025" | Vowels: 3, Consonants: 7, Digits: 4, Spaces: 2 |
+| "DSA in Java 21!" | Vowels: 4, Consonants: 5, Digits: 2, Spaces: 3 |
+@hint
+Har character ko classify karo: pehle letter hai ya nahi (`Character.isLetter`), letter hai toh vowel ya consonant.
+@solution
+Ek loop, char ko lowercase karo, phir `if-else` chain: letter hai toh `"aeiou".indexOf(c) >= 0` se vowel check, warna consonant; `Character.isDigit` toh digit; `c == ' '` toh space; baaki ignore. Trap: "jo vowel nahi woh consonant" likh dena bina letter check kiye. Tab digits, spaces aur `!` bhi consonant gin jaate hain.
+
+```java run
+public class Main {
+    static String countTypes(String s) {
+        int vowels = 0, consonants = 0, digits = 0, spaces = 0;
+        for (char ch : s.toCharArray()) {
+            char c = Character.toLowerCase(ch);
+            if (Character.isLetter(c)) {
+                if ("aeiou".indexOf(c) >= 0) vowels++;
+                else consonants++;
+            } else if (Character.isDigit(c)) {
+                digits++;
+            } else if (c == ' ') {
+                spaces++;
+            } // anything else (punctuation) is not counted
+        }
+        return "Vowels: " + vowels + ", Consonants: " + consonants + ", Digits: " + digits + ", Spaces: " + spaces;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countTypes("Hello World 2025"));
+        System.out.println(countTypes("DSA in Java 21!"));
+    }
+}
+```
+
+```output
+Vowels: 3, Consonants: 7, Digits: 4, Spaces: 2
+Vowels: 4, Consonants: 5, Digits: 2, Spaces: 3
+```
+
+Time: O(n). Space: O(1).
+:::
+
+::: drill w-str-toggle-case
+@problem
+Ek string di hai. Har lowercase letter ko uppercase aur har uppercase ko lowercase mein badlo. Digits, spaces aur baaki characters waise ke waise rahenge. Ye char arithmetic se karo.
+
+| Input | Output |
+|---|---|
+| "Hello World" | "hELLO wORLD" |
+| "jAVA 21" | "Java 21" |
+@hint
+`'a' - 'A'` = 32. Lowercase se uppercase banane ke liye `c - 'a' + 'A'`.
+@solution
+Har char pe: `'a'..'z'` range mein hai toh `(char) (c - 'a' + 'A')`, `'A'..'Z'` mein hai toh `(char) (c - 'A' + 'a')`, warna same rakho. Result `StringBuilder` mein jodo. Trap: `(char)` cast bhool jaana. `c - 'a' + 'A'` ka type `int` hai, `append` usko number ki tarah likh dega (jaise `72`).
+
+```java run
+public class Main {
+    static String toggleCase(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c >= 'a' && c <= 'z') sb.append((char) (c - 'a' + 'A'));
+            else if (c >= 'A' && c <= 'Z') sb.append((char) (c - 'A' + 'a'));
+            else sb.append(c); // digits, spaces, symbols stay as they are
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(toggleCase("Hello World"));
+        System.out.println(toggleCase("jAVA 21"));
+    }
+}
+```
+
+```output
+hELLO wORLD
+Java 21
+```
+
+Time: O(n). Space: O(n) naye StringBuilder ke liye.
+:::
+
+::: drill w-str-palindrome
+@problem
+Ek string di hai (sirf letters). Batao kya woh palindrome hai, **case ignore karke**: `"Madam"` palindrome hai kyunki `M` aur `m` same maane jaayenge.
+
+| Input | Output |
+|---|---|
+| "Madam" | true |
+| "Level" | true |
+| "Java" | false |
+@hint
+Two pointers wahi purane, bas compare karne se pehle dono characters ko same case mein le aao.
+@solution
+`l = 0`, `r = n - 1`, har step `Character.toLowerCase(s.charAt(l))` aur `Character.toLowerCase(s.charAt(r))` compare karo. Mismatch toh false. Doosra tareeka: `new StringBuilder(s).reverse().toString().equalsIgnoreCase(s)`, chalta hai lekin O(n) extra space leta hai. Trap: poori string ko pehle `toLowerCase()` karke phir compare karna bhi O(n) extra space hai; char-by-char lowercase sasta hai.
+
+```java run
+public class Main {
+    static boolean isPalindromeIgnoreCase(String s) {
+        int l = 0, r = s.length() - 1;
+        while (l < r) {
+            if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) return false;
+            l++;
+            r--;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isPalindromeIgnoreCase("Madam"));
+        System.out.println(isPalindromeIgnoreCase("Level"));
+        System.out.println(isPalindromeIgnoreCase("Java"));
+    }
+}
+```
+
+```output
+true
+true
+false
+```
+
+Time: O(n). Space: O(1).
+:::
+
+::: drill w-str-count-words
+@problem
+Ek sentence di hai jismein words spaces se alag hain. Spaces ek se zyada bhi ho sakti hain, aur shuru ya end mein bhi. Kitne words hain, print karo.
+
+| Input | Output |
+|---|---|
+| "  Hello   world  from Java " | 4 |
+| "single" | 1 |
+| "     " | 0 |
+@hint
+Ek word wahan shuru hota hai jahan character space nahi hai aur uske pehle wala character space hai (ya woh string ka pehla character hai).
+@solution
+Ek pass: index `i` pe `s[i] != ' '` aur (`i == 0` ya `s[i-1] == ' '`) ho toh naya word shuru hua, `count++`. Trap: `s.split(" ").length` likhna. Multiple spaces pe beech mein khaali strings aati hain aur count galat aata hai. `s.trim().split("\\s+")` chalta hai, lekin khaali/sirf-spaces string pe `[""]` deta hai, yaani length 1, jabki answer 0 hai.
+
+```java run
+public class Main {
+    static int countWords(String s) {
+        int count = 0;
+        for (int i = 0; i < s.length(); i++) {
+            boolean startsWord = s.charAt(i) != ' ' && (i == 0 || s.charAt(i - 1) == ' ');
+            if (startsWord) count++;
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countWords("  Hello   world  from Java "));
+        System.out.println(countWords("single"));
+        System.out.println(countWords("     "));
+    }
+}
+```
+
+```output
+4
+1
+0
+```
+
+Time: O(n). Space: O(1).
+:::
+
+::: drill w-str-longest-word
+@problem
+Ek sentence di hai (kam se kam ek word, words spaces se alag). Sabse lamba word aur uski length print karo. Agar do words barabar lambe hon toh jo **pehle** aaya woh.
+
+| Input | Output |
+|---|---|
+| "I love dynamic programming" | programming 11 |
+| "the quick brown fox" | quick 5 |
+| "Java" | Java 4 |
+@hint
+Sentence ko words mein todo aur ek "best so far" rakho. Tie pe update na ho, iske liye comparison strict rakho.
+@solution
+`s.trim().split("\\s+")` se words lo (`\\s+` ek ya zyada spaces ko ek separator maanta hai). `best` ko pehle word se shuru karo, aur sirf tab badlo jab `w.length() > best.length()`. Trap: `>=` likhna. Tab tie pe baad wala word jeet jaata hai ("brown" aata, "quick" nahi).
+
+```java run
+public class Main {
+    static String longestWord(String s) {
+        String[] words = s.trim().split("\\s+");
+        String best = words[0];
+        for (String w : words) {
+            if (w.length() > best.length()) best = w; // strict > keeps the first one on ties
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        String[] tests = {"I love dynamic programming", "the quick brown fox", "Java"};
+        for (String t : tests) {
+            String w = longestWord(t);
+            System.out.println(w + " " + w.length());
+        }
+    }
+}
+```
+
+```output
+programming 11
+quick 5
+Java 4
+```
+
+Time: O(n). Space: O(n) words array ke liye.
+:::
+
+::: drill w-str-char-frequency-ordered
+@problem
+Ek lowercase string di hai. Har alag character aur uski frequency print karo, us order mein jismein character string mein **pehli baar** aaya. Format: `char` ke turant baad count, pairs space se alag.
+
+| Input | Output |
+|---|---|
+| "programming" | p1 r2 o1 g2 a1 m2 i1 n1 |
+| "aabbcab" | a3 b3 c1 |
+@hint
+Pehle `int[26]` mein saare counts gino. Doosre pass mein string ko phir se left se padho aur har character ko sirf pehli baar print karo.
+@solution
+Pass 1: `freq[c - 'a']++`. Pass 2: string left se padho; agar `printed[c]` false hai toh `c` + `freq` likho aur `printed[c] = true`. Isse order apne aap "first appearance" wala ban jaata hai. `LinkedHashMap` bhi same kaam karta hai (insertion order yaad rakhta hai). Trap: plain `HashMap` pe iterate karke print karna. Uska order guaranteed nahi hai, output kabhi bhi badal sakta hai.
+
+```java run
+public class Main {
+    static String frequenciesInOrder(String s) {
+        int[] freq = new int[26];
+        for (char c : s.toCharArray()) freq[c - 'a']++;
+        boolean[] printed = new boolean[26];
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (printed[c - 'a']) continue; // already printed at its first appearance
+            printed[c - 'a'] = true;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(c).append(freq[c - 'a']);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(frequenciesInOrder("programming"));
+        System.out.println(frequenciesInOrder("aabbcab"));
+    }
+}
+```
+
+```output
+p1 r2 o1 g2 a1 m2 i1 n1
+a3 b3 c1
+```
+
+Time: O(n), do passes. Space: O(1), do fixed size-26 arrays (output string alag).
+:::
+
+::: drill w-str-anagram-sort
+@problem
+Do lowercase strings di hain. Batao kya woh ek doosre ke anagram hain, yaani same characters same count mein, bas order alag. Ye **sorting** se karo.
+
+| Input | Output |
+|---|---|
+| "listen", "silent" | true |
+| "rat", "car" | false |
+| "ab", "abc" | false |
+@hint
+Dono strings ke characters ko sort karo. Anagram hain toh sorted form ekdum same hogi.
+@solution
+Pehle length check: alag hai toh seedha false. Phir dono ko `char[]` banao, `Arrays.sort`, aur `Arrays.equals` se compare. Ye O(n log n) hai; frequency count (`int[26]`) wala tareeka O(n) hai, woh Arrays & Hashing mein Valid Anagram mein dekha. Trap: `a.equals(b)` sorted arrays pe karna. Arrays pe `equals` reference compare karta hai, content nahi; `Arrays.equals` chahiye.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static boolean isAnagram(String a, String b) {
+        if (a.length() != b.length()) return false;
+        char[] x = a.toCharArray();
+        char[] y = b.toCharArray();
+        Arrays.sort(x);
+        Arrays.sort(y);
+        return Arrays.equals(x, y); // compares contents, not references
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isAnagram("listen", "silent"));
+        System.out.println(isAnagram("rat", "car"));
+        System.out.println(isAnagram("ab", "abc"));
+    }
+}
+```
+
+```output
+true
+false
+false
+```
+
+Time: O(n log n) sorting. Space: O(n) do char arrays.
+:::
+
+::: drill w-str-remove-duplicate-chars
+@problem
+Ek lowercase string di hai. Har character ki sirf **pehli** occurrence rakho, baad wali copies hata do. Bache characters ka order same rehna chahiye.
+
+| Input | Output |
+|---|---|
+| "programming" | "progamin" |
+| "banana" | "ban" |
+| "abc" | "abc" |
+@hint
+Ek `boolean[26] seen` rakho. Character pehli baar dikhe toh result mein jodo aur mark karo.
+@solution
+Left se chalo; `seen[c - 'a']` false hai toh `c` ko `StringBuilder` mein append karo aur `seen` true karo, warna skip. Order apne aap maintain hota hai kyunki hum left se chal rahe hain. Trap: `HashSet<Character>` mein daal ke set se string banana. Set order nahi rakhta, output `"progamin"` ki jagah kuch aur aa sakta hai.
+
+```java run
+public class Main {
+    static String removeDuplicates(String s) {
+        boolean[] seen = new boolean[26];
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (!seen[c - 'a']) {
+                seen[c - 'a'] = true;
+                sb.append(c); // first occurrence: keep it
+            }
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(removeDuplicates("programming"));
+        System.out.println(removeDuplicates("banana"));
+        System.out.println(removeDuplicates("abc"));
+    }
+}
+```
+
+```output
+progamin
+ban
+abc
+```
+
+Time: O(n). Space: O(1) extra (fixed 26 booleans), output alag.
+:::

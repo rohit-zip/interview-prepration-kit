@@ -2763,3 +2763,1115 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-g-topo-dfs
+@problem
+Ek **DAG** (directed acyclic graph) diya hai: `V` vertices aur directed `edges`, jahan `{u, v}` ka matlab hai "u, v se pehle aana chahiye". DFS se ek **topological order** nikaalo: aisi ordering jismein har edge `u → v` ke liye u, v se pehle aaye. Outer loop 0 se V-1 tak chalao aur neighbours edges ke order mein dekho, taaki answer fixed rahe (warna kai valid orders ho sakte hain).
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {0,2}, {1,3}, {2,3}, {3,4}, {5,4} | [5, 0, 2, 1, 3, 4] |
+| V = 3, edges = {2,1}, {1,0} | [2, 1, 0] |
+
+```text
+Example 1:   0 → 1 → 3 → 4 ← 5
+             0 → 2 → 3
+```
+@hint
+Node ko stack mein tab daalo jab uske **saare** neighbours poore ho chuke hon (DFS se wapas lautte waqt). End mein stack ka top sabse pehle aata hai.
+@solution
+Jab `dfs(u)` khatam hota hai, tab tak u ke baad aane wale saare nodes stack mein ja chuke hote hain. Isliye u unke **upar** baithta hai. Stack ko top se padho toh har u apne descendants se pehle aata hai. Example 1 mein push order 4, 3, 1, 2, 0, 5 hai, toh ulta karke 5, 0, 2, 1, 3, 4 milta hai. Trap: node ko DFS ke **shuru** mein add karna (woh preorder hai, topo order nahi). Diamond graph mein wahi galat answer deta hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> topoSort(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) adj.get(e[0]).add(e[1]);
+        boolean[] visited = new boolean[V];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) dfs(i, adj, visited, stack);
+        }
+        List<Integer> order = new ArrayList<>();
+        while (!stack.isEmpty()) order.add(stack.pop());
+        return order;
+    }
+
+    static void dfs(int u, List<List<Integer>> adj, boolean[] visited, Deque<Integer> stack) {
+        visited[u] = true;
+        for (int v : adj.get(u)) {
+            if (!visited[v]) dfs(v, adj, visited, stack);
+        }
+        stack.push(u); // all nodes after u are already on the stack, so u sits above them
+    }
+
+    public static void main(String[] args) {
+        System.out.println(topoSort(6, new int[][]{{0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 4}, {5, 4}}));
+        System.out.println(topoSort(3, new int[][]{{2, 1}, {1, 0}}));
+    }
+}
+```
+
+```output
+[5, 0, 2, 1, 3, 4]
+[2, 1, 0]
+```
+
+Time: O(V + E). Space: O(V), visited + stack + recursion.
+:::
+
+::: drill w-g-topo-kahn
+@problem
+Wahi DAG (`V`, directed `edges`), lekin topological order **BFS** se nikaalo (Kahn's algorithm). Shuru mein jin nodes ki indegree 0 hai unhe chhote index se bade index ke order mein queue mein daalo, aur neighbours edges ke order mein process karo.
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1}, {0,2}, {1,3}, {2,3}, {3,4}, {5,4} | [0, 5, 1, 2, 3, 4] |
+| V = 3, edges = {2,1}, {1,0} | [2, 1, 0] |
+
+Dono examples ke answer DFS drill se alag ho sakte hain. Ek DAG ke kai valid topo orders hote hain.
+@hint
+Indegree = kitni edges kisi node pe aa rahi hain. Indegree 0 wala node abhi output mein ja sakta hai. Use nikaalo, aur uske har neighbour ki indegree 1 kam karo.
+@solution
+Indegree 0 ka matlab hai "is node se pehle kisi ko aana zaroori nahi". Use output mein daalo aur graph se "hata do", yaani uski outgoing edges ki wajah se neighbours ki indegree ghatao. Jo neighbour 0 pe pahunche woh ab free hai, use queue mein daalo. Example 1: queue [0, 5] → 0 nikla (1 aur 2 free) → 5 nikla (4 ki indegree 1 bachi) → 1 → 2 (ab 3 free) → 3 (4 free) → 4. Trap: agar output ka size V se kam hai toh graph mein cycle hai. Yahi Kahn ka cycle check hai, aur Course Schedule isi pe based hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> kahn(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        int[] indegree = new int[V];
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            indegree[e[1]]++;
+        }
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) if (indegree[i] == 0) queue.offer(i);
+        List<Integer> order = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);
+            for (int v : adj.get(u)) {
+                if (--indegree[v] == 0) queue.offer(v); // all of v's prerequisites are done
+            }
+        }
+        return order; // size < V means the graph had a cycle
+    }
+
+    public static void main(String[] args) {
+        System.out.println(kahn(6, new int[][]{{0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 4}, {5, 4}}));
+        System.out.println(kahn(3, new int[][]{{2, 1}, {1, 0}}));
+    }
+}
+```
+
+```output
+[0, 5, 1, 2, 3, 4]
+[2, 1, 0]
+```
+
+Time: O(V + E). Space: O(V), indegree array + queue.
+:::
+
+::: drill w-g-cycle-directed
+@problem
+Directed graph (`V`, `edges`) diya hai. Batao ki usmein **cycle** hai ya nahi. Do tareeke se karo aur dono ka answer print karo: (1) DFS with path-visited, (2) Kahn's algorithm.
+
+| Input | Output |
+|---|---|
+| V = 4, edges = {0,1}, {1,2}, {2,3} | false false |
+| V = 4, edges = {0,1}, {1,2}, {2,0}, {2,3} | true true |
+| V = 4, edges = {0,1}, {0,2}, {1,3}, {2,3} | false false |
+
+Example 3 diamond hai: 3 tak do raaste hain, lekin koi cycle nahi. Undirected wali parent trick yahan galti se "cycle" bol degi.
+@hint
+DFS: ek `onPath[]` array rakho jo sirf **current recursion path** ke nodes ko mark kare. Neighbour already `onPath` mein mila = back edge = cycle. Kahn: agar topo order mein V se kam nodes aaye, toh cycle hai.
+@solution
+Directed graph mein "visited neighbour mila" cycle ka saboot nahi hai. Diamond mein 3 ko 1 se visit kar chuke ho, phir 2 se dobara milega, lekin wahan se wapas 0 tak koi raasta nahi hai. Cycle tabhi hai jab neighbour **abhi ke DFS path** pe ho (hum uske andar se hi chal rahe hain). Isliye `dfs(u)` mein shuru mein `onPath[u] = true` karo aur wapas lautte waqt `false`. Kahn mein cycle ke nodes ki indegree kabhi 0 nahi hoti, isliye woh output mein aate hi nahi. Trap: `onPath` ko wapas `false` karna bhool jaana. Tab diamond jaisa graph bhi cycle dikhega.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> build(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) adj.get(e[0]).add(e[1]);
+        return adj;
+    }
+
+    // ---------- DFS with path-visited ----------
+    static boolean hasCycleDfs(int V, int[][] edges) {
+        List<List<Integer>> adj = build(V, edges);
+        boolean[] visited = new boolean[V], onPath = new boolean[V];
+        for (int i = 0; i < V; i++) {
+            if (!visited[i] && dfs(i, adj, visited, onPath)) return true;
+        }
+        return false;
+    }
+
+    static boolean dfs(int u, List<List<Integer>> adj, boolean[] visited, boolean[] onPath) {
+        visited[u] = true;
+        onPath[u] = true;
+        for (int v : adj.get(u)) {
+            if (onPath[v]) return true;                          // back edge into the current path
+            if (!visited[v] && dfs(v, adj, visited, onPath)) return true;
+        }
+        onPath[u] = false;                                       // leaving u: it is no longer on the path
+        return false;
+    }
+
+    // ---------- Kahn: cycle if not every node gets indegree 0 ----------
+    static boolean hasCycleKahn(int V, int[][] edges) {
+        List<List<Integer>> adj = build(V, edges);
+        int[] indegree = new int[V];
+        for (int[] e : edges) indegree[e[1]]++;
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) if (indegree[i] == 0) queue.offer(i);
+        int processed = 0;
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            processed++;
+            for (int v : adj.get(u)) if (--indegree[v] == 0) queue.offer(v);
+        }
+        return processed < V;
+    }
+
+    public static void main(String[] args) {
+        int[][][] tests = {
+            {{0, 1}, {1, 2}, {2, 3}},
+            {{0, 1}, {1, 2}, {2, 0}, {2, 3}},
+            {{0, 1}, {0, 2}, {1, 3}, {2, 3}},
+        };
+        for (int[][] t : tests) System.out.println(hasCycleDfs(4, t) + " " + hasCycleKahn(4, t));
+    }
+}
+```
+
+```output
+false false
+true true
+false false
+```
+
+Time: O(V + E) dono ke liye. Space: O(V).
+:::
+
+::: drill w-g-dsu
+@problem
+**Disjoint Set Union** (Union-Find) implement karo, `n` elements (0 se n-1) ke liye:
+
+- `find(x)`: x ke set ka representative (root) do.
+- `union(a, b)`: a aur b ke sets jodo. Agar dono pehle se ek hi set mein the toh `false` return karo, warna `true`.
+- `same(a, b)`: kya dono ek hi set mein hain?
+- `components()`: abhi kitne alag sets hain.
+- `size(x)`: x ke set mein kitne elements hain.
+
+Union by size aur path compression dono lagao.
+
+| Operations (n = 7) | Output |
+|---|---|
+| union(0,1), union(1,2), union(3,4), union(5,6), union(4,5), union(0,2) | true, true, true, true, true, false |
+| same(0,2), same(3,6), same(0,3), components(), size(4) | true, true, false, 2, 4 |
+| union(2,6), components(), same(0,6) | true, 1, true |
+@hint
+`parent[i] = i` se shuru karo. `find` mein recursion se root dhoondo, aur lautte waqt `parent[x] = root` set kar do (path compression). `union` mein chhote set ke root ko bade set ke root ke neeche lagao.
+@solution
+Har set ek tree hai jiska root uska representative hai. Bina optimization ke tree lamba ho sakta hai (linked list jaisa), aur `find` O(n) ho jaata hai. **Union by size**: chhota tree bade ke neeche lagao, toh height O(log n) se zyada nahi jaati. **Path compression**: `find` ke raaste mein aaye har node ko seedha root se jod do, taaki agli baar ek hi hop lage. Dono saath mein lagao toh har operation amortized lagbhag O(1) hai (inverse Ackermann, α(n)). Trap: `union` mein `parent[a] = b` likhna. Roots ko jodna hai, elements ko nahi: `parent[find(a)] = find(b)`.
+
+```java run
+public class Main {
+    static class DSU {
+        int[] parent, size;
+        int count;
+
+        DSU(int n) {
+            parent = new int[n];
+            size = new int[n];
+            count = n;
+            for (int i = 0; i < n; i++) {
+                parent[i] = i;
+                size[i] = 1;
+            }
+        }
+
+        int find(int x) {
+            if (parent[x] != x) parent[x] = find(parent[x]); // path compression
+            return parent[x];
+        }
+
+        boolean union(int a, int b) {
+            int ra = find(a), rb = find(b);
+            if (ra == rb) return false;                       // already in the same set
+            if (size[ra] < size[rb]) { int t = ra; ra = rb; rb = t; }
+            parent[rb] = ra;                                  // attach the smaller tree under the bigger one
+            size[ra] += size[rb];
+            count--;
+            return true;
+        }
+
+        boolean same(int a, int b) { return find(a) == find(b); }
+        int components() { return count; }
+        int size(int x) { return size[find(x)]; }
+    }
+
+    public static void main(String[] args) {
+        DSU d = new DSU(7);
+        int[][] ops = {{0, 1}, {1, 2}, {3, 4}, {5, 6}, {4, 5}, {0, 2}};
+        for (int[] op : ops) System.out.println("union(" + op[0] + ", " + op[1] + ") -> " + d.union(op[0], op[1]));
+        System.out.println("same(0, 2) = " + d.same(0, 2));
+        System.out.println("same(3, 6) = " + d.same(3, 6));
+        System.out.println("same(0, 3) = " + d.same(0, 3));
+        System.out.println("components = " + d.components());
+        System.out.println("size(4) = " + d.size(4));
+        System.out.println("union(2, 6) -> " + d.union(2, 6));
+        System.out.println("components = " + d.components());
+        System.out.println("same(0, 6) = " + d.same(0, 6));
+    }
+}
+```
+
+```output
+union(0, 1) -> true
+union(1, 2) -> true
+union(3, 4) -> true
+union(5, 6) -> true
+union(4, 5) -> true
+union(0, 2) -> false
+same(0, 2) = true
+same(3, 6) = true
+same(0, 3) = false
+components = 2
+size(4) = 4
+union(2, 6) -> true
+components = 1
+same(0, 6) = true
+```
+
+Time: har operation amortized O(α(n)), practically O(1). Space: O(n).
+:::
+
+::: drill w-g-dijkstra
+@problem
+Undirected weighted graph diya hai: `V` vertices aur `edges` jismein har edge `{u, v, w}` hai (w >= 0). Source `src` se har node ki **shortest distance** nikaalo. Jo node pahunch mein nahi hai uske liye `-1` print karo.
+
+| Input | Output |
+|---|---|
+| V = 5, edges = {0,1,4}, {0,2,1}, {2,1,2}, {1,3,1}, {2,3,5}, {3,4,3}, src = 0 | [0, 3, 1, 4, 7] |
+| V = 4, edges = {0,1,5}, {1,2,2}, src = 0 | [0, 5, 7, -1] |
+
+Example 1 mein 0 se 1 ka direct edge 4 ka hai, lekin `0 → 2 → 1` sirf 1 + 2 = 3 ka hai.
+@hint
+Min-heap mein `{distance, node}` daalo. Har baar sabse chhoti distance wala node nikaalo aur uske neighbours relax karo: `dist[u] + w < dist[v]` ho toh update karke heap mein daalo.
+@solution
+Jab heap se sabse chhoti distance wala node nikalta hai, uski distance final hai. Saari weights non-negative hain, toh kisi aur raaste se baad mein aake woh distance aur chhoti nahi ho sakti. Same node heap mein purani (badi) distance ke saath bhi pada reh sakta hai. Poll karte waqt `d > dist[u]` ho toh woh stale entry hai, skip karo. Trap: negative weights pe Dijkstra galat answer deta hai, wahan Bellman-Ford chahiye. Doosra trap: INF + w se int overflow. INF wale node ko relax hi mat karo.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] dijkstra(int V, int[][] edges, int src) {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(new int[]{e[1], e[2]});
+            adj.get(e[1]).add(new int[]{e[0], e[2]});
+        }
+        int[] dist = new int[V];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+        pq.offer(new int[]{0, src});
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            int d = top[0], u = top[1];
+            if (d > dist[u]) continue;                 // stale entry, a shorter path was already found
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], w = edge[1];
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    pq.offer(new int[]{dist[v], v});
+                }
+            }
+        }
+        for (int i = 0; i < V; i++) if (dist[i] == Integer.MAX_VALUE) dist[i] = -1;
+        return dist;
+    }
+
+    public static void main(String[] args) {
+        int[][] g1 = {{0, 1, 4}, {0, 2, 1}, {2, 1, 2}, {1, 3, 1}, {2, 3, 5}, {3, 4, 3}};
+        System.out.println(Arrays.toString(dijkstra(5, g1, 0)));
+        System.out.println(Arrays.toString(dijkstra(4, new int[][]{{0, 1, 5}, {1, 2, 2}}, 0)));
+    }
+}
+```
+
+```output
+[0, 3, 1, 4, 7]
+[0, 5, 7, -1]
+```
+
+Time: O((V + E) log V), har relaxation pe ek heap push. Space: O(V + E).
+:::
+
+::: drill w-g-dag-shortest
+@problem
+Ek **DAG** diya hai jismein directed weighted edges `{u, v, w}` hain. Source `src` se har node ki shortest distance nikaalo, **topological order** use karke (Dijkstra nahi). Unreachable node ke liye `-1`.
+
+| Input | Output |
+|---|---|
+| V = 6, edges = {0,1,3}, {0,2,6}, {1,2,2}, {1,3,7}, {2,3,1}, {2,4,4}, {3,4,1}, {5,4,2}, src = 0 | [0, 3, 5, 6, 7, -1] |
+| same graph, src = 5 | [-1, -1, -1, -1, 2, 0] |
+@hint
+Topo order mein jab tum kisi node u pe pahunchte ho, uske saare predecessors pehle hi process ho chuke hote hain, toh `dist[u]` final hai. Bas u ki outgoing edges relax karo.
+@solution
+Pehle DFS se topo order banao (poore graph ka). Phir `dist[src] = 0` rakh ke us order mein chalo. Jis node ki distance abhi bhi INF hai woh source se reachable nahi hai, use skip karo. Baaki har node ke liye `dist[u] + w < dist[v]` relax karo. Har node aur edge ek hi baar process hota hai, isliye ye Dijkstra (O(E log V)) se tez hai, aur negative weights ke saath bhi kaam karta hai (DAG mein cycle nahi hai). Trap: sirf source se topo sort karna theek hai, lekin poore graph ka order lena ho toh INF wale nodes ko relax mat karna.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] shortestInDag(int V, int[][] edges, int src) {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) adj.get(e[0]).add(new int[]{e[1], e[2]});
+        boolean[] visited = new boolean[V];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) if (!visited[i]) topo(i, adj, visited, stack);
+
+        final int INF = Integer.MAX_VALUE;
+        int[] dist = new int[V];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+        while (!stack.isEmpty()) {
+            int u = stack.pop();                 // every predecessor of u is already final
+            if (dist[u] == INF) continue;        // not reachable from src
+            for (int[] e : adj.get(u)) {
+                if (dist[u] + e[1] < dist[e[0]]) dist[e[0]] = dist[u] + e[1];
+            }
+        }
+        for (int i = 0; i < V; i++) if (dist[i] == INF) dist[i] = -1;
+        return dist;
+    }
+
+    static void topo(int u, List<List<int[]>> adj, boolean[] visited, Deque<Integer> stack) {
+        visited[u] = true;
+        for (int[] e : adj.get(u)) if (!visited[e[0]]) topo(e[0], adj, visited, stack);
+        stack.push(u);
+    }
+
+    public static void main(String[] args) {
+        int[][] g = {{0, 1, 3}, {0, 2, 6}, {1, 2, 2}, {1, 3, 7}, {2, 3, 1}, {2, 4, 4}, {3, 4, 1}, {5, 4, 2}};
+        System.out.println(Arrays.toString(shortestInDag(6, g, 0)));
+        System.out.println(Arrays.toString(shortestInDag(6, g, 5)));
+    }
+}
+```
+
+```output
+[0, 3, 5, 6, 7, -1]
+[-1, -1, -1, -1, 2, 0]
+```
+
+Time: O(V + E), ek topo sort + har edge ek relaxation. Space: O(V + E).
+:::
+
+::: drill w-g-prim
+@problem
+Connected, undirected, weighted graph (`V`, `edges` with `{u, v, w}`) diya hai. **Prim's algorithm** se Minimum Spanning Tree (MST) ka total weight nikaalo, aur MST ki edges usi order mein print karo jismein Prim ne unhe add kiya (`parent-child` format). Node 0 se shuru karo.
+
+MST = aisi V-1 edges ka set jo saare nodes ko jode, bina cycle ke, aur jiska total weight minimum ho.
+
+| Input | Output |
+|---|---|
+| V = 5, edges = {0,1,4}, {0,2,3}, {1,2,1}, {1,3,2}, {2,3,4}, {3,4,2}, {2,4,5} | MST weight = 8, edges = [0-2, 2-1, 1-3, 3-4] |
+| V = 3, edges = {0,1,5}, {1,2,3}, {0,2,1} | MST weight = 4, edges = [0-2, 2-1] |
+@hint
+Min-heap mein `{weight, node, parent}` daalo. Har baar sabse sasti edge nikaalo jo **abhi tak tree se bahar wale** node tak jaati ho. Use tree mein jodo, phir uske neighbours heap mein daalo.
+@solution
+Prim ek tree ko node 0 se ugaata hai. Har step pe tree aur baaki graph ke beech ki sabse sasti edge leta hai. Ye "cut property" ki wajah se hamesha safe hai: kisi bhi cut ke paar ki sabse sasti edge kisi na kisi MST mein zaroor hoti hai. Heap mein ek node kai baar aa sakta hai. Jo node pehle se tree mein hai uski entry poll hone pe skip kar do. Trap: node ko tree mein **push karte waqt** mark karna. Tab baad mein usse sasti edge mil bhi jaaye toh woh ignore ho jaayegi. Mark tabhi karo jab node heap se nikle.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void prim(int V, int[][] edges) {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) {
+            adj.get(e[0]).add(new int[]{e[1], e[2]});
+            adj.get(e[1]).add(new int[]{e[0], e[2]});
+        }
+        boolean[] inTree = new boolean[V];
+        // {weight, node, parent}; ties broken by node so the order is fixed
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        pq.offer(new int[]{0, 0, -1});
+        int total = 0;
+        List<String> mstEdges = new ArrayList<>();
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            int w = top[0], u = top[1], parent = top[2];
+            if (inTree[u]) continue;            // already joined through a cheaper edge
+            inTree[u] = true;                   // mark on poll, not on push
+            total += w;
+            if (parent != -1) mstEdges.add(parent + "-" + u);
+            for (int[] e : adj.get(u)) {
+                if (!inTree[e[0]]) pq.offer(new int[]{e[1], e[0], u});
+            }
+        }
+        System.out.println("MST weight = " + total + ", edges = " + mstEdges);
+    }
+
+    public static void main(String[] args) {
+        prim(5, new int[][]{{0, 1, 4}, {0, 2, 3}, {1, 2, 1}, {1, 3, 2}, {2, 3, 4}, {3, 4, 2}, {2, 4, 5}});
+        prim(3, new int[][]{{0, 1, 5}, {1, 2, 3}, {0, 2, 1}});
+    }
+}
+```
+
+```output
+MST weight = 8, edges = [0-2, 2-1, 1-3, 3-4]
+MST weight = 4, edges = [0-2, 2-1]
+```
+
+Time: O(E log E), har edge zyada se zyada do baar heap mein. Space: O(V + E).
+:::
+
+::: drill w-g-kruskal
+@problem
+Wahi problem: connected undirected weighted graph ka MST weight. Is baar **Kruskal's algorithm** se nikaalo, aur MST edges usi order mein print karo jismein Kruskal ne unhe choose kiya (`u-v` format, edge input mein jaisi thi). Same weight ki edges input ke order mein dekho (stable sort).
+
+| Input | Output |
+|---|---|
+| V = 5, edges = {0,1,4}, {0,2,3}, {1,2,1}, {1,3,2}, {2,3,4}, {3,4,2}, {2,4,5} | MST weight = 8, edges = [1-2, 1-3, 3-4, 0-2] |
+| V = 3, edges = {0,1,5}, {1,2,3}, {0,2,1} | MST weight = 4, edges = [0-2, 1-2] |
+
+Prim aur Kruskal ka total weight same aata hai. Sirf edges choose karne ka order alag hai.
+@hint
+Saari edges ko weight se sort karo. Ek-ek karke lo: agar dono ends alag components mein hain (DSU `find` alag), toh edge le lo aur `union` karo. Warna woh cycle banayegi, skip.
+@solution
+Kruskal poore graph mein sabse sasti edges pehle uthata hai, aur woh edges chhod deta hai jo cycle banaati hain. Cycle check DSU se O(α(n)) mein hota hai: same root ka matlab hai dono ends pehle se jude hain. Jaise hi V-1 edges ho jaayein, ruk jao. Java mein `Arrays.sort` objects (jaise `int[][]`) pe stable hai, isliye same weight wali edges input order mein rehti hain. Trap: DSU ke bina BFS se cycle check karna (har edge pe O(V)) ya union by size/path compression bhool jaana.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static int[] parent, size;
+
+    static int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    static boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (size[ra] < size[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;
+        size[ra] += size[rb];
+        return true;
+    }
+
+    static void kruskal(int V, int[][] edges) {
+        parent = new int[V];
+        size = new int[V];
+        for (int i = 0; i < V; i++) { parent[i] = i; size[i] = 1; }
+        int[][] sorted = edges.clone();
+        Arrays.sort(sorted, Comparator.comparingInt(e -> e[2])); // stable for objects
+        int total = 0;
+        List<String> mstEdges = new ArrayList<>();
+        for (int[] e : sorted) {
+            if (mstEdges.size() == V - 1) break;
+            if (union(e[0], e[1])) {           // different components: safe to take
+                total += e[2];
+                mstEdges.add(e[0] + "-" + e[1]);
+            }
+        }
+        System.out.println("MST weight = " + total + ", edges = " + mstEdges);
+    }
+
+    public static void main(String[] args) {
+        kruskal(5, new int[][]{{0, 1, 4}, {0, 2, 3}, {1, 2, 1}, {1, 3, 2}, {2, 3, 4}, {3, 4, 2}, {2, 4, 5}});
+        kruskal(3, new int[][]{{0, 1, 5}, {1, 2, 3}, {0, 2, 1}});
+    }
+}
+```
+
+```output
+MST weight = 8, edges = [1-2, 1-3, 3-4, 0-2]
+MST weight = 4, edges = [0-2, 1-2]
+```
+
+Time: O(E log E), sorting dominate karta hai. Space: O(V) DSU ke liye (+ sorted copy O(E)).
+:::
+
+::: tutorial c-g-bellman-ford
+#### Problem (apne words mein)
+Directed weighted graph diya hai (`V`, `edges` with `{u, v, w}`). Weights **negative bhi** ho sakte hain. Source `src` se har node ki shortest distance nikaalo. Agar source se reachable koi **negative cycle** hai (aisi cycle jiska total weight 0 se kam ho), toh shortest distance define hi nahi hoti. Us case mein "negative cycle" report karo. Unreachable nodes ke liye `INF`.
+
+| Input | Output |
+|---|---|
+| V = 5, edges = {0,1,4}, {0,2,5}, {1,2,-3}, {2,3,4}, {3,1,2}, {3,4,-2}, {1,4,6}, src = 0 | [0, 4, 1, 5, 3] |
+| V = 3, edges = {0,1,1}, {1,2,-1}, {2,1,-1}, src = 0 | negative cycle (1 → 2 → 1 ka total -2 hai) |
+| V = 4, edges = {0,1,2}, {1,2,-1}, src = 0 | [0, 2, 1, INF] |
+
+#### Brute force
+Source se saare simple paths enumerate karo (DFS + backtracking) aur har node ke liye minimum lo. Paths exponential ho sakte hain, toh ye O(V!) tak ja sakta hai. Negative cycle pe "simple path" wala answer bhi galat hai, kyunki asli answer minus infinity hai.
+
+**Dijkstra kyun nahi?** Dijkstra maan leta hai ki heap se nikla node final hai. Negative edge baad mein usse sasta raasta de sakti hai. Example 1 mein Dijkstra pehle 2 ko 5 pe final kar dega, lekin `0 → 1 → 2` = 4 - 3 = 1 hai.
+
+#### Optimal intuition
+Pattern: **har edge ko V-1 baar relax karo**. Koi bhi shortest path (bina cycle ke) zyada se zyada V-1 edges ka hota hai. Pehle round ke baad, jin nodes ka shortest path 1 edge ka hai woh sahi ho jaate hain. Doosre round ke baad 2 edges wale, aur aise hi. V-1 rounds ke baad sab sahi hain.
+
+Phir **ek aur round** chalao. Agar ab bhi koi distance kam ho sakti hai, toh koi path V ya zyada edges ka "fayda" de raha hai. Aisa sirf negative cycle se ho sakta hai, toh negative cycle report karo.
+
+Optimization: agar kisi round mein kuch nahi badla, toh aage bhi nahi badlega. Wahin ruk jao.
+
+#### Dry run
+Example 1, edges isi order mein relax ho rahi hain. Shuru: `dist = [0, INF, INF, INF, INF]`.
+
+| Round 1 edge | Check | dist ke baad |
+|---|---|---|
+| 0→1 (4) | 0 + 4 < INF | [0, 4, INF, INF, INF] |
+| 0→2 (5) | 0 + 5 < INF | [0, 4, 5, INF, INF] |
+| 1→2 (-3) | 4 - 3 = 1 < 5 | [0, 4, 1, INF, INF] |
+| 2→3 (4) | 1 + 4 < INF | [0, 4, 1, 5, INF] |
+| 3→1 (2) | 5 + 2 = 7, 4 se bada | no change |
+| 3→4 (-2) | 5 - 2 < INF | [0, 4, 1, 5, 3] |
+| 1→4 (6) | 4 + 6 = 10, 3 se bada | no change |
+
+Round 2 mein kuch nahi badla, toh early stop. Extra check round mein bhi kuch kam nahi hua, toh koi negative cycle nahi hai. Answer: `[0, 4, 1, 5, 3]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static final int INF = Integer.MAX_VALUE;
+
+    // returns null when a negative cycle is reachable from src
+    static int[] bellmanFord(int V, int[][] edges, int src) {
+        int[] dist = new int[V];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+        for (int round = 1; round <= V - 1; round++) {
+            boolean changed = false;
+            for (int[] e : edges) {
+                int u = e[0], v = e[1], w = e[2];
+                if (dist[u] != INF && dist[u] + w < dist[v]) { // never add to INF
+                    dist[v] = dist[u] + w;
+                    changed = true;
+                }
+            }
+            if (!changed) break;                                // already final
+        }
+        for (int[] e : edges) {                                 // the V-th round
+            if (dist[e[0]] != INF && dist[e[0]] + e[2] < dist[e[1]]) return null;
+        }
+        return dist;
+    }
+
+    static void show(int V, int[][] edges, int src) {
+        int[] dist = bellmanFord(V, edges, src);
+        if (dist == null) { System.out.println("negative cycle"); return; }
+        StringJoiner sj = new StringJoiner(", ", "[", "]");
+        for (int d : dist) sj.add(d == INF ? "INF" : String.valueOf(d));
+        System.out.println(sj);
+    }
+
+    public static void main(String[] args) {
+        show(5, new int[][]{{0, 1, 4}, {0, 2, 5}, {1, 2, -3}, {2, 3, 4}, {3, 1, 2}, {3, 4, -2}, {1, 4, 6}}, 0);
+        show(3, new int[][]{{0, 1, 1}, {1, 2, -1}, {2, 1, -1}}, 0);
+        show(4, new int[][]{{0, 1, 2}, {1, 2, -1}}, 0);
+    }
+}
+```
+
+```output
+[0, 4, 1, 5, 3]
+negative cycle
+[0, 2, 1, INF]
+```
+
+#### Complexity
+Time: O(V × E), V-1 rounds aur har round mein saari edges. Space: O(V), sirf dist array.
+
+#### Common mistakes
+- `dist[u] + w` karna jab `dist[u]` INF (`Integer.MAX_VALUE`) hai. Overflow hoke negative number ban jaata hai aur unreachable node "sasta" dikhne lagta hai. Hamesha pehle `dist[u] != INF` check karo.
+- V-1 ki jagah V rounds ya `while (changed)` loop bina limit ke chalana. Negative cycle hone pe ye kabhi nahi rukega.
+- Undirected graph pe seedha lagana. Undirected negative edge apne aap mein ek negative cycle hai (`u → v → u`). Undirected graph ke liye har edge ko do directed edges bana ke socho.
+- Negative cycle check sirf `dist[i][i] < 0` jaisa sochna. Wo Floyd-Warshall ka check hai. Bellman-Ford mein extra relaxation round hi check hai.
+:::
+
+::: tutorial c-g-floyd-warshall
+#### Problem (apne words mein)
+Directed weighted graph (`V`, `edges` with `{u, v, w}`) diya hai. **Har pair** `(i, j)` ke beech ki shortest distance nikaalo aur `V × V` matrix print karo. Jahan raasta nahi hai wahan `INF`. Agar koi **negative cycle** hai, toh "negative cycle" print karo.
+
+| Input | Output |
+|---|---|
+| V = 4, edges = {0,1,5}, {0,3,10}, {1,2,3}, {2,3,1}, {3,1,2} | `0 5 8 9` / `INF 0 3 4` / `INF 3 0 1` / `INF 2 5 0` |
+| V = 3, edges = {0,1,1}, {1,2,-3}, {2,0,1} | negative cycle (0 → 1 → 2 → 0 = -1) |
+
+Example 1 mein 0 se 3 ka direct edge 10 ka hai, lekin `0 → 1 → 2 → 3` = 5 + 3 + 1 = 9 hai.
+
+#### Brute force
+Har node ko source banake ek single-source algorithm chalao. Dijkstra V baar: O(V · E log V), lekin negative edges pe nahi chalta. Bellman-Ford V baar: O(V² · E), aur dense graph mein E ≈ V² ho toh ye O(V⁴) hai.
+
+#### Optimal intuition
+Pattern: **DP over intermediate nodes**. `dist[i][j]` ka matlab socho: "i se j tak ka shortest raasta, jismein beech mein sirf nodes `0..k-1` use hue hain". Ab node `k` ko bhi beech mein allow karo. Do hi options hain:
+
+- Naya raasta k se hoke nahi jaata: `dist[i][j]` jaisa tha waisa rahega.
+- k se hoke jaata hai: `dist[i][k] + dist[k][j]`.
+
+Dono ka minimum lo. **k sabse bahar wala loop** hona chahiye, kyunki k ki baari aane se pehle saare `dist[i][k]` aur `dist[k][j]` ka "0..k-1 tak allowed" wala answer ready hona chahiye.
+
+End mein agar kisi node ka `dist[i][i] < 0` hai, toh i se ghoom ke wapas i aane ka raasta negative hai. Wahi negative cycle hai.
+
+#### Dry run
+Example 1. Shuru mein (direct edges): `d[0][1]=5, d[0][3]=10, d[1][2]=3, d[2][3]=1, d[3][1]=2`, diagonal 0, baaki INF.
+
+| k (via) | Update | Kyun |
+|---|---|---|
+| 0 | kuch nahi | node 0 tak koi edge aati hi nahi |
+| 1 | d[0][2] = 5 + 3 = 8 | 0 → 1 → 2 |
+| 1 | d[3][2] = 2 + 3 = 5 | 3 → 1 → 2 |
+| 2 | d[0][3] = min(10, 8 + 1) = 9 | 0 → 1 → 2 → 3 |
+| 2 | d[1][3] = 3 + 1 = 4 | 1 → 2 → 3 |
+| 3 | d[2][1] = 1 + 2 = 3 | 2 → 3 → 1 |
+
+Diagonal pe koi negative value nahi hai, toh negative cycle nahi hai. Column 0 poora INF hai (diagonal chhod ke), kyunki 0 tak koi pahunch hi nahi sakta.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static final int INF = 1_000_000_000; // big, but INF + INF still fits in int
+
+    // returns null if a negative cycle exists
+    static int[][] floydWarshall(int V, int[][] edges) {
+        int[][] d = new int[V][V];
+        for (int i = 0; i < V; i++) {
+            Arrays.fill(d[i], INF);
+            d[i][i] = 0;
+        }
+        for (int[] e : edges) d[e[0]][e[1]] = Math.min(d[e[0]][e[1]], e[2]);
+        for (int k = 0; k < V; k++) {                 // k MUST be the outer loop
+            for (int i = 0; i < V; i++) {
+                for (int j = 0; j < V; j++) {
+                    if (d[i][k] == INF || d[k][j] == INF) continue;
+                    if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
+                }
+            }
+        }
+        for (int i = 0; i < V; i++) if (d[i][i] < 0) return null;
+        return d;
+    }
+
+    static void show(int V, int[][] edges) {
+        int[][] d = floydWarshall(V, edges);
+        if (d == null) { System.out.println("negative cycle"); return; }
+        for (int[] row : d) {
+            StringJoiner sj = new StringJoiner(" ");
+            for (int x : row) sj.add(x == INF ? "INF" : String.valueOf(x));
+            System.out.println(sj);
+        }
+    }
+
+    public static void main(String[] args) {
+        show(4, new int[][]{{0, 1, 5}, {0, 3, 10}, {1, 2, 3}, {2, 3, 1}, {3, 1, 2}});
+        System.out.println("---");
+        show(3, new int[][]{{0, 1, 1}, {1, 2, -3}, {2, 0, 1}});
+    }
+}
+```
+
+```output
+0 5 8 9
+INF 0 3 4
+INF 3 0 1
+INF 2 5 0
+---
+negative cycle
+```
+
+#### Complexity
+Time: O(V³), teen nested loops. V ≈ 400 tak aaram se chalta hai. Space: O(V²), matrix.
+
+#### Common mistakes
+- Loops ka order `i, j, k` rakhna. Tab `d[i][k]` abhi final nahi hota aur answers galat aate hain. Yaad rakho: **k bahar**.
+- INF ko `Integer.MAX_VALUE` rakhna aur bina check ke `d[i][k] + d[k][j]` karna. Overflow hoga. Ya INF check karo, ya INF ko 1e9 jaisa rakho.
+- Same pair ki duplicate edges pe `d[u][v] = w` se overwrite karna. Hamesha `min` lo.
+- "Kab use karein": jab saare pairs chahiye aur V chhota hai (jaise "Find the City With the Smallest Number of Neighbors"). Ek hi source chahiye ho toh Dijkstra ya Bellman-Ford sasta hai.
+:::
+
+::: tutorial c-g-kosaraju
+#### Problem (apne words mein)
+Directed graph (`V`, `edges`) diya hai. Uske **Strongly Connected Components (SCC)** nikaalo. SCC aisa maximal group hai jismein har node se har doosre node tak (direction follow karte hue) raasta ho. Count aur components dono print karo (har component sorted).
+
+```text
+Example 1:  0 → 1 → 2 → 0      (cycle A)
+            2 → 3
+            3 → 4 → 5 → 3      (cycle B)
+            6 → 5,  6 → 7 → 6  (cycle C)
+```
+
+| Input | Output |
+|---|---|
+| V = 8, edges = {0,1}, {1,2}, {2,0}, {2,3}, {3,4}, {4,5}, {5,3}, {6,5}, {6,7}, {7,6} | 3 [[6, 7], [0, 1, 2], [3, 4, 5]] |
+| V = 3, edges = {0,1}, {1,2} | 3 [[0], [1], [2]] |
+
+Example 2 mein koi cycle nahi hai, toh har node akela hi apna SCC hai.
+
+#### Brute force
+Har node u se DFS karke `reach[u]` (u se kaun kaun pahunch mein hai) nikaalo. Phir u aur v ek SCC mein tab hain jab `v ∈ reach[u]` aur `u ∈ reach[v]`. V DFS = O(V · (V + E)), plus O(V²) memory. Bade graph pe bahut slow.
+
+#### Optimal intuition
+Pattern: **two-pass DFS**. Do observations:
+
+1. Graph ki saari edges ulti kar do (**transpose**). SCC wahi rehte hain, kyunki cycle ulti karne pe bhi cycle hi rehti hai. Lekin do SCCs ke beech ki edge ki direction ulat jaati hai.
+2. Pehle pass mein original graph pe DFS karke nodes ko **finish time** ke hisaab se stack mein daalo. Jo SCC "source" jaisa hai (jisse doosre SCCs mein edges jaati hain), uska koi node stack ke sabse upar hoga.
+
+Ab transpose pe, stack ke order mein DFS karo. Top wala node source SCC mein hai. Transpose mein us SCC se bahar jaane wali edges ulat chuki hain, toh DFS **sirf usi SCC** mein ghoomega. Usko poora mark karo, phir stack ka agla unvisited node naya SCC shuru karega. Har DFS = ek SCC.
+
+#### Dry run
+Example 1, adjacency (edges ke order mein): `0:[1], 1:[2], 2:[0,3], 3:[4], 4:[5], 5:[3], 6:[5,7], 7:[6]`.
+
+**Pass 1** (original graph, i = 0..7):
+
+| DFS | Finish order (push) |
+|---|---|
+| dfs(0) → 1 → 2 → 3 → 4 → 5 | 5, 4, 3, 2, 1, 0 |
+| dfs(6) → 7 (5 already visited) | 7, 6 |
+
+Stack top se: **6, 7, 0, 1, 2, 3, 4, 5**.
+
+**Pass 2** (transpose, har edge ulti: `0:[2], 1:[0], 2:[1], 3:[2,5], 4:[3], 5:[4,6], 6:[7], 7:[6]`):
+
+| Pop | Visited? | DFS on transpose reaches | SCC |
+|---|---|---|---|
+| 6 | nahi | 6, 7 | [6, 7] |
+| 7 | haan | - | - |
+| 0 | nahi | 0, 2, 1 | [0, 1, 2] |
+| 1, 2 | haan | - | - |
+| 3 | nahi | 3, 5, 4 (2 aur 6 already visited) | [3, 4, 5] |
+| 4, 5 | haan | - | - |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> kosaraju(int V, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>(), radj = new ArrayList<>();
+        for (int i = 0; i < V; i++) { adj.add(new ArrayList<>()); radj.add(new ArrayList<>()); }
+        for (int[] e : edges) {
+            adj.get(e[0]).add(e[1]);
+            radj.get(e[1]).add(e[0]);            // transpose
+        }
+        // Pass 1: finish order on the original graph
+        boolean[] visited = new boolean[V];
+        Deque<Integer> stack = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) if (!visited[i]) fillOrder(i, adj, visited, stack);
+        // Pass 2: DFS on the transpose in decreasing finish time
+        Arrays.fill(visited, false);
+        List<List<Integer>> sccs = new ArrayList<>();
+        while (!stack.isEmpty()) {
+            int u = stack.pop();
+            if (visited[u]) continue;
+            List<Integer> comp = new ArrayList<>();
+            collect(u, radj, visited, comp);     // stays inside u's SCC
+            Collections.sort(comp);
+            sccs.add(comp);
+        }
+        return sccs;
+    }
+
+    static void fillOrder(int u, List<List<Integer>> adj, boolean[] visited, Deque<Integer> stack) {
+        visited[u] = true;
+        for (int v : adj.get(u)) if (!visited[v]) fillOrder(v, adj, visited, stack);
+        stack.push(u);                           // pushed after all descendants finish
+    }
+
+    static void collect(int u, List<List<Integer>> radj, boolean[] visited, List<Integer> comp) {
+        visited[u] = true;
+        comp.add(u);
+        for (int v : radj.get(u)) if (!visited[v]) collect(v, radj, visited, comp);
+    }
+
+    public static void main(String[] args) {
+        int[][] g1 = {{0, 1}, {1, 2}, {2, 0}, {2, 3}, {3, 4}, {4, 5}, {5, 3}, {6, 5}, {6, 7}, {7, 6}};
+        List<List<Integer>> s1 = kosaraju(8, g1);
+        System.out.println(s1.size() + " " + s1);
+        List<List<Integer>> s2 = kosaraju(3, new int[][]{{0, 1}, {1, 2}});
+        System.out.println(s2.size() + " " + s2);
+    }
+}
+```
+
+```output
+3 [[6, 7], [0, 1, 2], [3, 4, 5]]
+3 [[0], [1], [2]]
+```
+
+#### Complexity
+Time: O(V + E), do DFS passes aur ek transpose. Space: O(V + E), transpose graph + stack + visited.
+
+#### Common mistakes
+- Pass 2 bhi **original** graph pe chalana. Tab source SCC se DFS doosre SCCs mein leak ho jaayega aur sab ek hi component dikhega.
+- Pass 2 mein node 0..V-1 ke order mein jaana, stack (finish time) ke order mein nahi. Order hi algorithm ki jaan hai.
+- Finish order ki jagah DFS **start** order (preorder) stack mein daalna.
+- Bahut bade graph (1e5 nodes ki lambi chain) pe recursive DFS se StackOverflowError. Interview mein bata do ki production mein iterative DFS likhoge. Tarjan's algorithm ek hi pass mein SCC nikaalta hai, ye bhi follow-up mein pooch sakte hain.
+:::
+
+::: tutorial c-g-articulation-points
+#### Problem (apne words mein)
+Undirected graph (`V`, `edges`) diya hai. **Articulation points** (cut vertices) nikaalo: aise nodes jinhe (unki edges ke saath) hata do toh graph ke connected components badh jaayein. Answer sorted order mein. Saath mein **bridges** bhi print karo: aisi edges jinhe hatane se components badhte hain.
+
+```text
+Example 1:   0 --- 1 --- 3 --- 4 --- 6
+              \   /       \   /
+                2           5
+```
+
+| Input | Output |
+|---|---|
+| V = 7, edges = {0,1}, {1,2}, {2,0}, {1,3}, {3,4}, {4,5}, {5,3}, {4,6} | points = [1, 3, 4], bridges = [1-3, 4-6] |
+| V = 4, edges = {0,1}, {0,2}, {0,3} (star) | points = [0], bridges = [0-1, 0-2, 0-3] |
+| V = 4, edges = {0,1}, {1,2}, {2,3}, {3,0} (cycle) | points = [], bridges = [] |
+
+#### Brute force
+Har node ko ek-ek karke hatao aur DFS/BFS se components gino. Count badha toh woh articulation point hai. V baar O(V + E) = **O(V · (V + E))**. 1e5 nodes pe nahi chalega.
+
+#### Optimal intuition
+Pattern: **Tarjan: discovery time + low link**, ek hi DFS mein.
+
+- `tin[u]` = DFS ne u ko kis time pe pehli baar dekha.
+- `low[u]` = u ke DFS subtree se, **zyada se zyada ek back edge** use karke, sabse chhota `tin` jo pahunch mein hai.
+
+Ab DFS tree mein u ka ek child v hai. Agar `low[v] >= tin[u]`, toh v ka poora subtree u ke upar (u ke ancestors tak) kisi back edge se nahi pahunch sakta. Toh u hatao aur v ka subtree alag ho jaayega, matlab **u articulation point hai**.
+
+Exception: **root**. Uske upar kuch hai hi nahi, toh upar wala rule har baar true dega. Root tabhi articulation point hai jab uske DFS tree mein **2 ya zyada children** hon (star example).
+
+Bridges ka rule lagbhag same hai: edge `u - v` (v child) bridge hai agar `low[v] > tin[u]` (strictly bada). Yahi LeetCode **Critical Connections in a Network** hai.
+
+`low` update: child v se lautne pe `low[u] = min(low[u], low[v])`. Back edge se (already visited neighbour jo parent nahi hai) `low[u] = min(low[u], tin[v])`.
+
+#### Dry run
+Example 1, DFS from 0. Adjacency: `0:[1,2], 1:[0,2,3], 2:[1,0], 3:[1,4,5], 4:[3,5,6], 5:[4,3], 6:[4]`.
+
+| Node | tin | Kya hua | low (final) |
+|---|---|---|---|
+| 0 | 0 | root | 0 |
+| 1 | 1 | child of 0 | 0 (2 ki wajah se) |
+| 2 | 2 | back edge 2 → 0 | 0 |
+| 3 | 3 | child of 1 | 3 |
+| 4 | 4 | child of 3 | 3 (5 ki wajah se) |
+| 5 | 5 | back edge 5 → 3 | 3 |
+| 6 | 6 | child of 4, leaf | 6 |
+
+Checks (child se lautte waqt):
+
+| Edge (u → child v) | low[v] >= tin[u]? | low[v] > tin[u]? |
+|---|---|---|
+| 1 → 2 | 0 >= 1 nahi | nahi |
+| 4 → 5 | 3 >= 4 nahi | nahi |
+| 4 → 6 | 6 >= 4 **haan** → 4 AP | 6 > 4 **haan** → bridge 4-6 |
+| 3 → 4 | 3 >= 3 **haan** → 3 AP | 3 > 3 nahi |
+| 1 → 3 | 3 >= 1 **haan** → 1 AP | 3 > 1 **haan** → bridge 1-3 |
+| 0 (root) | sirf 1 child (1) | 0 AP nahi |
+
+Answer: points [1, 3, 4], bridges [1-3, 4-6].
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static List<List<Integer>> adj;
+    static int[] tin, low;
+    static boolean[] visited, isCut;
+    static List<int[]> bridges;
+    static int timer;
+
+    static void analyse(int V, int[][] edges) {
+        adj = new ArrayList<>();
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) { adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
+        tin = new int[V];
+        low = new int[V];
+        visited = new boolean[V];
+        isCut = new boolean[V];
+        bridges = new ArrayList<>();
+        timer = 0;
+        for (int i = 0; i < V; i++) if (!visited[i]) dfs(i, -1);   // every component
+
+        List<Integer> points = new ArrayList<>();
+        for (int i = 0; i < V; i++) if (isCut[i]) points.add(i);
+        bridges.sort((a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);
+        List<String> br = new ArrayList<>();
+        for (int[] b : bridges) br.add(b[0] + "-" + b[1]);
+        System.out.println("points = " + points + ", bridges = " + br);
+    }
+
+    static void dfs(int u, int parent) {
+        visited[u] = true;
+        tin[u] = low[u] = timer++;
+        int children = 0;
+        for (int v : adj.get(u)) {
+            if (v == parent) continue;
+            if (visited[v]) {
+                low[u] = Math.min(low[u], tin[v]);          // back edge
+            } else {
+                dfs(v, u);
+                low[u] = Math.min(low[u], low[v]);
+                if (parent != -1 && low[v] >= tin[u]) isCut[u] = true; // v's subtree cannot climb above u
+                if (low[v] > tin[u]) bridges.add(new int[]{Math.min(u, v), Math.max(u, v)});
+                children++;
+            }
+        }
+        if (parent == -1 && children > 1) isCut[u] = true;  // root rule
+    }
+
+    public static void main(String[] args) {
+        analyse(7, new int[][]{{0, 1}, {1, 2}, {2, 0}, {1, 3}, {3, 4}, {4, 5}, {5, 3}, {4, 6}});
+        analyse(4, new int[][]{{0, 1}, {0, 2}, {0, 3}});
+        analyse(4, new int[][]{{0, 1}, {1, 2}, {2, 3}, {3, 0}});
+    }
+}
+```
+
+```output
+points = [1, 3, 4], bridges = [1-3, 4-6]
+points = [0], bridges = [0-1, 0-2, 0-3]
+points = [], bridges = []
+```
+
+#### Complexity
+Time: O(V + E), ek DFS. Space: O(V), tin/low/visited + recursion stack.
+
+#### Common mistakes
+- Root pe bhi `low[v] >= tin[u]` rule lagana. Root ka har child ye condition pass karega, toh cycle wale graph mein bhi root AP dikh jaayega. Root ke liye sirf children count dekho.
+- Back edge pe `low[u] = min(low[u], low[v])` likhna. Back edge ke liye `tin[v]` use karo. Bridges mein ye farak matter karta hai, aur interviewer yahi check karta hai.
+- Articulation point ko list mein seedha `add` karna. Ek node kai children ke liye condition pass kar sakta hai, toh duplicates aayenge. `boolean[]` use karo.
+- AP ke liye `>=` aur bridge ke liye `>`. Inko mix karna sabse common bug hai.
+:::
+
+::: tutorial c-g-alien-dictionary
+#### Problem (apne words mein)
+Ek alien language English letters use karti hai, lekin unka alphabetical order alag hai. Tumhe us language ki dictionary ke words diye hain, **already sorted** (alien order mein). Letters ka ek valid order nikaalo, sirf un letters ka jo words mein aaye hain. Agar input contradictory hai (koi valid order possible hi nahi), toh khaali string `""` return karo. Kai valid orders hon toh, answer fixed rakhne ke liye, har step pe jo letters ready hain unmein se English mein sabse chhota pehle lo.
+
+| Input | Output |
+|---|---|
+| ["bca", "bcd", "ba", "cab", "cd"] | "bcad" |
+| ["abc", "ab"] | "" (lamba word apne hi prefix se pehle nahi aa sakta) |
+| ["x", "y", "x"] | "" (x < y aur y < x, cycle) |
+| ["ab", "ac"] | "abc" (sirf b < c pata hai, a free hai) |
+
+(Ye LeetCode 269 hai, jo Premium mein hai. Isliye yahan poora solve kar rahe hain.)
+
+#### Brute force
+Saare letters ke saare permutations try karo, aur har permutation pe check karo ki words us order mein sorted hain ya nahi. 26 letters ho sakte hain → 26! permutations. Bilkul nahi chalega.
+
+#### Optimal intuition
+Pattern: **topological sort on letters**. Do adjacent words ko compare karo. Sorted dictionary mein **pehla alag character** hi order batata hai: `"bca"` aur `"bcd"` mein pehla farak index 2 pe hai, toh `a < d`, yaani edge `a → d`. Uske baad ke characters kuch nahi batate.
+
+Sirf adjacent pairs kaafi hain. Agar w1 < w2 < w3 hai, toh w1 aur w3 ka relation pehle do pairs se transitively aa jaata hai.
+
+Edge case: agar ek word doosre ka prefix hai aur **lamba wala pehle** aaya (`"abc"` phir `"ab"`), toh input invalid hai, kyunki sorted dictionary mein prefix hamesha pehle aata hai.
+
+Ab letters ka graph ban gaya. Kahn's algorithm lagao (PriorityQueue ke saath, taaki ties mein chhota letter pehle aaye). Agar output mein saare letters nahi aaye, toh cycle hai, matlab contradiction, aur answer `""`.
+
+#### Dry run
+Example 1: `["bca", "bcd", "ba", "cab", "cd"]`
+
+| Pair | Pehla farak | Edge |
+|---|---|---|
+| bca, bcd | a vs d | a → d |
+| bcd, ba | c vs a | c → a |
+| ba, cab | b vs c | b → c |
+| cab, cd | a vs d | a → d (duplicate, ignore) |
+
+Indegree: a = 1 (c se), b = 0, c = 1 (b se), d = 1 (a se).
+
+| Step | PQ | Nikla | Effect |
+|---|---|---|---|
+| 1 | [b] | b | c ki indegree 0 → PQ [c] |
+| 2 | [c] | c | a ki indegree 0 → PQ [a] |
+| 3 | [a] | a | d ki indegree 0 → PQ [d] |
+| 4 | [d] | d | - |
+
+Saare 4 letters aa gaye → `"bcad"`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static String alienOrder(String[] words) {
+        Map<Character, Set<Character>> adj = new HashMap<>();
+        Map<Character, Integer> indegree = new HashMap<>();
+        for (String w : words) {
+            for (char c : w.toCharArray()) {
+                adj.putIfAbsent(c, new HashSet<>());
+                indegree.putIfAbsent(c, 0);
+            }
+        }
+        for (int i = 0; i + 1 < words.length; i++) {
+            String a = words[i], b = words[i + 1];
+            int len = Math.min(a.length(), b.length());
+            int j = 0;
+            while (j < len && a.charAt(j) == b.charAt(j)) j++;
+            if (j == len) {
+                if (a.length() > b.length()) return "";   // longer word before its own prefix
+                continue;                                 // prefix first: no information
+            }
+            char from = a.charAt(j), to = b.charAt(j);    // only the first difference counts
+            if (adj.get(from).add(to)) indegree.merge(to, 1, Integer::sum);
+        }
+        PriorityQueue<Character> pq = new PriorityQueue<>(); // smallest ready letter first
+        for (Map.Entry<Character, Integer> e : indegree.entrySet()) if (e.getValue() == 0) pq.offer(e.getKey());
+        StringBuilder order = new StringBuilder();
+        while (!pq.isEmpty()) {
+            char c = pq.poll();
+            order.append(c);
+            for (char next : adj.get(c)) {
+                if (indegree.merge(next, -1, Integer::sum) == 0) pq.offer(next);
+            }
+        }
+        return order.length() == indegree.size() ? order.toString() : ""; // shorter means a cycle
+    }
+
+    public static void main(String[] args) {
+        String[][] tests = {
+            {"bca", "bcd", "ba", "cab", "cd"},
+            {"abc", "ab"},
+            {"x", "y", "x"},
+            {"ab", "ac"},
+        };
+        for (String[] t : tests) System.out.println("\"" + alienOrder(t) + "\"");
+    }
+}
+```
+
+```output
+"bcad"
+""
+""
+"abc"
+```
+
+#### Complexity
+Time: O(C + U log U), jahan C = saare words ke total characters (pair comparison + letters collect karna), aur U = alag letters (max 26), toh practically O(C). Space: O(U + edges), max 26 letters aur 26 × 26 edges.
+
+#### Common mistakes
+- Pehle farak ke **baad** bhi characters compare karke edges banana. Sirf pehla alag character order batata hai.
+- `["abc", "ab"]` wala prefix case miss karna. Ye invalid hai, `""` return karo.
+- Duplicate edge pe indegree do baar badhana (`a → d` do pairs se aaya). Phir woh kabhi 0 nahi hogi aur valid input bhi "cycle" dikhega. Set mein add successful ho tabhi indegree badhao.
+- Jo letters kisi edge mein nahi hain (sirf words mein aaye), unhe output mein daalna bhool jaana. Shuru mein saare words ke saare letters graph mein register karo.
+:::

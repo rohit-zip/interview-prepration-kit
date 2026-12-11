@@ -1478,3 +1478,285 @@ class Solution {
 }
 ```
 :::
+
+::: drill w-sw-max-sum-k
+@problem
+Ek integer array aur window size `k` diya hai. Size `k` ke saare contiguous subarrays (windows) mein se maximum sum print karo. Maan lo `1 <= k <= n`.
+
+| Input | Output |
+|---|---|
+| [2, 1, 5, 1, 3, 2], k = 3 | 9 (5 + 1 + 3) |
+| [1, 9, -1, -2, 7, 3, -1, 2], k = 4 | 13 (9 - 1 - 2 + 7) |
+| [4], k = 1 | 4 |
+@hint
+Pehli window ka sum ek baar nikaalo. Window ek step right khiskaane pe sirf ek element aata hai aur ek jaata hai.
+@solution
+Fixed-size window ka basic funda: pehle `k` elements ka sum lo. Phir har `i` (k se n - 1) pe `sum += arr[i] - arr[i - k]`: naya element andar, sabse purana bahar. Har window ke baad max update. Trap: `max` ko 0 se shuru karna. Saare negative numbers hon toh answer negative hoga, isliye `max` ko pehli window ke sum se shuru karo.
+
+```java run
+public class Main {
+    static long maxWindowSum(int[] arr, int k) {
+        long sum = 0;
+        for (int i = 0; i < k; i++) sum += arr[i];
+        long best = sum; // first window, not 0, so all-negative arrays work
+        for (int i = k; i < arr.length; i++) {
+            sum += arr[i] - arr[i - k]; // add the new element, drop the oldest
+            best = Math.max(best, sum);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(maxWindowSum(new int[]{2, 1, 5, 1, 3, 2}, 3));
+        System.out.println(maxWindowSum(new int[]{1, 9, -1, -2, 7, 3, -1, 2}, 4));
+        System.out.println(maxWindowSum(new int[]{4}, 1));
+    }
+}
+```
+
+```output
+9
+13
+4
+```
+
+Time: O(n), har element ek baar andar, ek baar bahar. Space: O(1).
+:::
+
+::: drill w-sw-first-negative-k
+@problem
+Integer array aur window size `k` diya hai. Har size-`k` window (left se right) ke liye us window ka **pehla negative number** print karo. Window mein koi negative na ho toh `0`. Saare answers ek list mein.
+
+| Input | Output |
+|---|---|
+| [12, -1, -7, 8, -15, 30, 16, 28], k = 3 | [-1, -1, -7, -15, -15, 0] |
+| [-8, 2, 3, -6, 10], k = 2 | [-8, 0, -6, -6] |
+@hint
+Sirf negative numbers ke **indices** ek queue mein rakho. Front wala index window se bahar ho gaya ho toh use nikaal do.
+@solution
+Ek `ArrayDeque<Integer>` mein negative elements ke indices daalte jao (left se right, toh front hamesha sabse purana negative hai). Window `[i - k + 1, i]` poori hone par: front ka index `< i - k + 1` ho toh woh window se bahar hai, `pollFirst`. Ab front khaali nahi hai toh `arr[front]` answer, warna 0. Trap: values store karna indices ki jagah. Tab pata hi nahi chalta ki woh negative window se bahar gaya ya nahi.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> firstNegatives(int[] arr, int k) {
+        List<Integer> res = new ArrayList<>();
+        Deque<Integer> negIdx = new ArrayDeque<>();
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] < 0) negIdx.offerLast(i);
+            if (i >= k - 1) {                               // window [i-k+1, i] is complete
+                while (!negIdx.isEmpty() && negIdx.peekFirst() < i - k + 1) negIdx.pollFirst();
+                res.add(negIdx.isEmpty() ? 0 : arr[negIdx.peekFirst()]);
+            }
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(firstNegatives(new int[]{12, -1, -7, 8, -15, 30, 16, 28}, 3));
+        System.out.println(firstNegatives(new int[]{-8, 2, 3, -6, 10}, 2));
+    }
+}
+```
+
+```output
+[-1, -1, -7, -15, -15, 0]
+[-8, 0, -6, -6]
+```
+
+Time: O(n), har index deque mein ek baar aata aur ek baar jaata hai. Space: O(k), deque mein sirf window ke negatives.
+:::
+
+::: drill w-sw-distinct-in-window
+@problem
+Integer array aur window size `k` diya hai. Har size-`k` window mein kitne **distinct** elements hain, left se right print karo.
+
+| Input | Output |
+|---|---|
+| [1, 2, 1, 3, 4, 2, 3], k = 4 | [3, 4, 4, 3] |
+| [4, 1, 1], k = 2 | [2, 1] |
+@hint
+Window ke elements ka frequency map rakho. Distinct count = map ka size. Element bahar jaaye aur uska count 0 ho jaaye toh key hata do.
+@solution
+Pehle `k` elements ki counts HashMap mein daalo, `map.size()` pehla answer. Har slide pe naya element `merge(x, 1)`, purane element ka count ghatao aur 0 hote hi `remove` karo. Trap: count 0 hone pe key na hatana. Tab `size()` mein woh "bhoot" key bhi gini jaati hai aur answer bada aata hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static List<Integer> distinctPerWindow(int[] arr, int k) {
+        List<Integer> res = new ArrayList<>();
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int i = 0; i < arr.length; i++) {
+            freq.merge(arr[i], 1, Integer::sum);
+            if (i >= k) {                       // arr[i - k] just left the window
+                int out = arr[i - k];
+                if (freq.merge(out, -1, Integer::sum) == 0) freq.remove(out);
+            }
+            if (i >= k - 1) res.add(freq.size());
+        }
+        return res;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(distinctPerWindow(new int[]{1, 2, 1, 3, 4, 2, 3}, 4));
+        System.out.println(distinctPerWindow(new int[]{4, 1, 1}, 2));
+    }
+}
+```
+
+```output
+[3, 4, 4, 3]
+[2, 1]
+```
+
+Time: O(n) average (HashMap). Space: O(k).
+:::
+
+::: tutorial c-longest-subarray-sum-k-positive
+#### Problem (apne words mein)
+Ek array mein saare numbers **positive** hain (zero bhi chalega, negative nahi). Target `k` diya hai. Sabse lambe contiguous subarray ki length batao jiska sum exactly `k` ho, warna 0.
+
+Example: `[2, 3, 5, 1, 9]`, `k = 10` → `3` (`[2, 3, 5]`; `[1, 9]` bhi 10 hai par chhota hai).
+
+#### Brute force
+Har start `i` se aage badhte hue sum jodo, sum `k` ho toh length note karo, sum `k` se bada ho jaaye toh break (positives hain, aage sirf badhega). Worst case phir bhi O(n²).
+
+Prefix sum + HashMap wala method (Prefix Sum topic ka "Longest Subarray with Sum K (with negatives)") yahan bhi chalta hai, O(n) time lekin O(n) space. Positives ke saath hum O(1) space mein kar sakte hain.
+
+#### Optimal intuition
+Pattern: **Variable-size sliding window**. Positives ki wajah se sum monotonic hai: right badhao toh sum badhta hai, left badhao toh sum ghatta hai. Isliye:
+- Har step pe `arr[r]` window mein jodo.
+- Jab tak `sum > k`, left se element nikaalo (`sum -= arr[l++]`). Bada sum kabhi aage jaake chhota nahi hoga jab tak left na hile.
+- Ab `sum == k` ho toh `r - l + 1` se best update.
+
+Negatives aate hi ye monotonic guarantee toot jaati hai (aage ka negative sum ghata sakta hai), isliye negatives wale version mein prefix sum + first-index HashMap hi use karna padta hai.
+
+#### Dry run
+`arr = [2, 3, 5, 1, 9]`, `k = 10`
+
+| r | arr[r] | sum (jodne ke baad) | shrink | l | sum == k? | best |
+|---|---|---|---|---|---|---|
+| 0 | 2 | 2 | - | 0 | nahi | 0 |
+| 1 | 3 | 5 | - | 0 | nahi | 0 |
+| 2 | 5 | 10 | - | 0 | haan, len 3 | 3 |
+| 3 | 1 | 11 | 2 hatao → 9 | 1 | nahi | 3 |
+| 4 | 9 | 18 | 3 hatao → 15, 5 hatao → 10 | 3 | haan, len 2 | 3 |
+
+Answer: 3.
+
+#### Java code
+```java run
+public class Main {
+    static int longestSubarraySumK(int[] arr, long k) {
+        int l = 0, best = 0;
+        long sum = 0;
+        for (int r = 0; r < arr.length; r++) {
+            sum += arr[r];
+            while (sum > k && l <= r) {
+                sum -= arr[l++]; // too big: shrink from the left
+            }
+            if (sum == k) best = Math.max(best, r - l + 1);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(longestSubarraySumK(new int[]{2, 3, 5, 1, 9}, 10));
+        System.out.println(longestSubarraySumK(new int[]{1, 2, 1, 1, 1}, 3));
+        System.out.println(longestSubarraySumK(new int[]{5, 6}, 4));
+    }
+}
+```
+
+```output
+3
+3
+0
+```
+
+#### Complexity
+Time: O(n). `r` n baar badhta hai aur `l` bhi total n baar se zyada nahi badh sakta, toh andar wala `while` milake O(n). Space: O(1).
+
+#### Common mistakes
+- Negatives wale array pe ye window lagana. `[1, -1, 5, -2, 3]`, `k = 3` pe ye galat answer deta hai.
+- `while` ki jagah `if` se shrink karna. Ek element nikaalne ke baad bhi sum `k` se bada reh sakta hai.
+- Shrink karne se pehle hi `sum == k` check karke `continue` kar dena, ya check bhool jaana jab shrink ke baad sum exactly `k` bana.
+- `sum` ko `int` rakhna jab values badi hon. `long` safe hai.
+:::
+
+::: tutorial c-longest-substring-k-distinct
+#### Problem (apne words mein)
+Ek string `s` aur number `k` diya hai. Sabse lambi substring (contiguous) ki length batao jismein **zyada se zyada `k` alag characters** hon.
+
+Example: `"eceba"`, `k = 2` → `3` (`"ece"`). `"aabacbebebe"`, `k = 3` → `7` (`"cbebebe"`).
+
+#### Brute force
+Har start `i` se aage badho, ek set mein characters daalte jao, set ka size `k` se zyada ho toh break, warna length note karo. Time O(n²) (alphabet chhota maan ke), space O(k).
+
+#### Optimal intuition
+Pattern: **Variable window + HashMap of counts**. Window `[l, r]` ke andar har character ka count ek map mein rakho. `map.size()` = window mein distinct characters.
+- `s[r]` ko andar lo (`count++`).
+- Jab tak `map.size() > k`: `s[l]` ka count ghatao, 0 ho jaaye toh key hatao, `l++`.
+- Ab window valid hai, `r - l + 1` se best update.
+
+Ye wahi "expand right, shrink left jab rule toote" template hai. Rule yahan hai "distinct ≤ k". Distinct count sirf window chhoti karne se ghatta hai, isliye greedy shrink sahi hai.
+
+#### Dry run
+`s = "eceba"`, `k = 2`
+
+| r | char | map (baad mein) | size > k? shrink | l | length | best |
+|---|---|---|---|---|---|---|
+| 0 | e | {e:1} | nahi | 0 | 1 | 1 |
+| 1 | c | {e:1, c:1} | nahi | 0 | 2 | 2 |
+| 2 | e | {e:2, c:1} | nahi | 0 | 3 | 3 |
+| 3 | b | {e:1, b:1} | haan: e(0) → e:1, c(1) → c hata | 2 | 2 | 3 |
+| 4 | a | {b:1, a:1} | haan: e(2) → e hata | 3 | 2 | 3 |
+
+Answer: 3.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static int longestKDistinct(String s, int k) {
+        Map<Character, Integer> count = new HashMap<>();
+        int l = 0, best = 0;
+        for (int r = 0; r < s.length(); r++) {
+            count.merge(s.charAt(r), 1, Integer::sum);
+            while (count.size() > k) {             // too many distinct chars: shrink
+                char out = s.charAt(l++);
+                if (count.merge(out, -1, Integer::sum) == 0) count.remove(out);
+            }
+            best = Math.max(best, r - l + 1);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(longestKDistinct("eceba", 2));
+        System.out.println(longestKDistinct("aa", 1));
+        System.out.println(longestKDistinct("aabacbebebe", 3));
+        System.out.println(longestKDistinct("abc", 0));
+    }
+}
+```
+
+```output
+3
+2
+7
+0
+```
+
+#### Complexity
+Time: O(n), `l` aur `r` dono sirf aage badhte hain. Space: O(k), map mein zyada se zyada k + 1 keys.
+
+#### Common mistakes
+- Count 0 hone pe key na hatana. `size()` tab galat (bada) aata hai aur window bina wajah sikudti rehti hai.
+- `while` ki jagah `if` se shrink karna. Ek character hatane se distinct count kam ho, ye zaroori nahi (us character ki aur copies ho sakti hain).
+- "Exactly k distinct" aur "at most k distinct" mein confuse hona. Exactly k ke liye trick: `atMost(k) - atMost(k - 1)` (count wale sawaalon mein) ya size check `== k` ke saath best update.
+- `k = 0` pe window kabhi valid nahi hoti; code `while` mein har char turant hata deta hai aur 0 deta hai, ye sahi hai.
+:::

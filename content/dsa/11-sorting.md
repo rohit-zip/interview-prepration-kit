@@ -1369,3 +1369,355 @@ list.sort(Comparator.comparing(Emp::dept)
 @answer 2
 @explain Contract kehta hai `sign(cmp(a, b)) == -sign(cmp(b, a))` aur `cmp(a, a) == 0`. Equal elements pe ye "a > b" aur "b > a" ek saath bolta hai. TimSort ko merge karte waqt ye contradiction dikh sakta hai, aur tab woh `IllegalArgumentException` phenkta hai.
 :::
+
+::: drill w-sort-merge
+@problem
+Merge sort khud likho: `mergeSort(int[] arr)` array ko ascending order mein sort kare (in place, yaani wahi array sort ho jaaye). `Arrays.sort` use nahi karna.
+
+| Input | Output |
+|---|---|
+| [38, 27, 43, 3, 9, 82, 10] | [3, 9, 10, 27, 38, 43, 82] |
+| [4, 4, 1] | [1, 4, 4] |
+| [] | [] |
+@hint
+Array ko beech se do hisson mein todo, dono ko recursion se sort karo, phir do sorted hisson ko ek temp array ki madad se merge karo.
+@solution
+`sort(lo, hi)`: agar `lo >= hi` toh ek hi element hai, already sorted. Warna `mid = lo + (hi - lo) / 2`, `sort(lo, mid)`, `sort(mid + 1, hi)`, phir `merge`. Merge mein do pointers `i` (left half) aur `j` (right half) chalao, chhota wala temp mein daalo, bacha hua copy karo, aur temp ko wapas `arr[lo..hi]` mein likh do. Trap: `arr[i] <= arr[j]` ki jagah `<` likhna. Sort tab bhi sahi rahega, lekin **stable** nahi rahega (equal elements ka order badal jaayega). Ek temp array poore sort ke liye ek hi baar banao, har merge mein nahi.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void mergeSort(int[] arr) {
+        if (arr.length < 2) return;
+        sort(arr, new int[arr.length], 0, arr.length - 1);
+    }
+
+    static void sort(int[] arr, int[] tmp, int lo, int hi) {
+        if (lo >= hi) return;               // 0 or 1 element
+        int mid = lo + (hi - lo) / 2;
+        sort(arr, tmp, lo, mid);
+        sort(arr, tmp, mid + 1, hi);
+        merge(arr, tmp, lo, mid, hi);
+    }
+
+    static void merge(int[] arr, int[] tmp, int lo, int mid, int hi) {
+        int i = lo, j = mid + 1, k = lo;
+        while (i <= mid && j <= hi) {
+            tmp[k++] = (arr[i] <= arr[j]) ? arr[i++] : arr[j++]; // <= keeps it stable
+        }
+        while (i <= mid) tmp[k++] = arr[i++];
+        while (j <= hi) tmp[k++] = arr[j++];
+        for (k = lo; k <= hi; k++) arr[k] = tmp[k];
+    }
+
+    public static void main(String[] args) {
+        int[][] tests = {{38, 27, 43, 3, 9, 82, 10}, {4, 4, 1}, {}};
+        for (int[] t : tests) {
+            mergeSort(t);
+            System.out.println(Arrays.toString(t));
+        }
+    }
+}
+```
+
+```output
+[3, 9, 10, 27, 38, 43, 82]
+[1, 4, 4]
+[]
+```
+
+Time: O(n log n) har case mein: log n levels, har level pe O(n) merge. Space: O(n) temp array + O(log n) recursion.
+:::
+
+::: drill w-sort-quick
+@problem
+Quick sort khud likho, **Lomuto partition** ke saath (pivot = range ka last element). `quickSort(int[] arr)` array ko in place ascending sort kare.
+
+| Input | Output |
+|---|---|
+| [10, 7, 8, 9, 1, 5] | [1, 5, 7, 8, 9, 10] |
+| [3, 3, 1, 2] | [1, 2, 3, 3] |
+| [] | [] |
+@hint
+Partition: pivot se chhote sab elements ko left side mein le aao (ek `i` pointer "chhote wale zone" ka end hai), phir pivot ko `i` pe rakh do. Ab pivot apni final jagah pe hai, dono taraf recursion karo.
+@solution
+Lomuto: `pivot = arr[hi]`, `i = lo`. `j` ko `lo` se `hi - 1` tak chalao: `arr[j] < pivot` ho toh `swap(i, j)` aur `i++`. End mein `swap(i, hi)`, ab pivot index `i` pe hai. Phir `sort(lo, i - 1)` aur `sort(i + 1, hi)`. Trap: recursion mein pivot ko dobara shaamil karna (`sort(lo, i)`). Equal elements pe ye infinite recursion bana sakta hai. Already sorted ya all-equal arrays pe Lomuto O(n²) ho jaata hai. Concept section mein random pivot, Hoare aur 3-way partition dekho.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void quickSort(int[] arr) {
+        sort(arr, 0, arr.length - 1);
+    }
+
+    static void sort(int[] arr, int lo, int hi) {
+        if (lo >= hi) return;
+        int p = partition(arr, lo, hi);
+        sort(arr, lo, p - 1);  // pivot at p is final, leave it out
+        sort(arr, p + 1, hi);
+    }
+
+    // Lomuto: everything in [lo, i) is < pivot; returns the pivot's final index.
+    static int partition(int[] arr, int lo, int hi) {
+        int pivot = arr[hi];
+        int i = lo;
+        for (int j = lo; j < hi; j++) {
+            if (arr[j] < pivot) {
+                swap(arr, i, j);
+                i++;
+            }
+        }
+        swap(arr, i, hi);
+        return i;
+    }
+
+    static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+
+    public static void main(String[] args) {
+        int[][] tests = {{10, 7, 8, 9, 1, 5}, {3, 3, 1, 2}, {}};
+        for (int[] t : tests) {
+            quickSort(t);
+            System.out.println(Arrays.toString(t));
+        }
+    }
+}
+```
+
+```output
+[1, 5, 7, 8, 9, 10]
+[1, 2, 3, 3]
+[]
+```
+
+Time: average O(n log n), worst O(n²) (sorted input pe last-element pivot). Space: O(log n) average recursion, worst O(n). Stable nahi hai.
+:::
+
+::: drill w-sort-recursive-bubble
+@problem
+Bubble sort ko **recursion** se likho (loop sirf ek pass ke liye allowed hai, passes ka bahar wala loop nahi). Agar kisi pass mein ek bhi swap nahi hua toh turant ruk jao.
+
+| Input | Output |
+|---|---|
+| [13, 46, 24, 52, 20, 9] | [9, 13, 20, 24, 46, 52] |
+| [1, 2, 3] | [1, 2, 3] |
+@hint
+Ek pass ke baad sabse bada element last position pe pahunch jaata hai. Ab bachi hui problem size `n - 1` ki hai: `bubble(arr, n - 1)`.
+@solution
+`bubble(arr, n)`: agar `n <= 1` toh return. `j = 0..n-2` tak adjacent pairs compare karo aur ulte hon toh swap. Is pass mein koi swap nahi hua toh array sorted hai, return. Warna `bubble(arr, n - 1)`. Iterative wale ka bahar ka loop hi recursion ban gaya hai. Trap: base case `n == 0` rakhna aur `n = 1` pe bhi pass chalana. Galat nahi hai, par bekaar call hai. Inner loop `j < n - 1` tak hi jaana chahiye, warna `arr[j + 1]` bahar chala jaayega.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void bubble(int[] arr, int n) {
+        if (n <= 1) return;
+        boolean swapped = false;
+        for (int j = 0; j < n - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;
+                swapped = true;
+            }
+        }
+        if (!swapped) return;   // already sorted, stop early
+        bubble(arr, n - 1);     // largest of this range is now at n - 1
+    }
+
+    public static void main(String[] args) {
+        int[] a = {13, 46, 24, 52, 20, 9};
+        bubble(a, a.length);
+        System.out.println(Arrays.toString(a));
+        int[] b = {1, 2, 3};
+        bubble(b, b.length);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```output
+[9, 13, 20, 24, 46, 52]
+[1, 2, 3]
+```
+
+Time: worst O(n²), already sorted pe O(n) (early exit). Space: O(n) recursion depth worst case.
+:::
+
+::: drill w-sort-recursive-insertion
+@problem
+Insertion sort ko recursion se likho: pehle `n - 1` elements ko recursion se sort karo, phir n-th element ko sorted hisse mein sahi jagah daalo.
+
+| Input | Output |
+|---|---|
+| [13, 46, 24, 52, 20, 9] | [9, 13, 20, 24, 46, 52] |
+| [5, 4, 3, 2, 1] | [1, 2, 3, 4, 5] |
+@hint
+`insertion(arr, n)`: base case `n <= 1`. Recursion ke baad `key = arr[n - 1]` ko left mein tab tak khiskao jab tak bada element mile.
+@solution
+Leap of faith: `insertion(arr, n - 1)` ke baad `arr[0..n-2]` sorted hai. Ab `key = arr[n - 1]`, `j = n - 2`. Jab tak `j >= 0 && arr[j] > key`, `arr[j + 1] = arr[j]` (shift right) aur `j--`. End mein `arr[j + 1] = key`. Trap: shift karne se pehle `key` ko save na karna. Pehla shift hi `arr[n - 1]` ko overwrite kar deta hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void insertion(int[] arr, int n) {
+        if (n <= 1) return;
+        insertion(arr, n - 1);        // first n-1 elements are now sorted
+        int key = arr[n - 1];         // save before shifting overwrites it
+        int j = n - 2;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+
+    public static void main(String[] args) {
+        int[] a = {13, 46, 24, 52, 20, 9};
+        insertion(a, a.length);
+        System.out.println(Arrays.toString(a));
+        int[] b = {5, 4, 3, 2, 1};
+        insertion(b, b.length);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```output
+[9, 13, 20, 24, 46, 52]
+[1, 2, 3, 4, 5]
+```
+
+Time: worst O(n²), nearly sorted pe O(n). Space: O(n) recursion depth.
+:::
+
+::: drill w-sort-counting
+@problem
+Array mein sirf chhote non-negative integers hain (0 se `k` tak, k chhota hai). Counting sort se array ko ascending sort karo, bina koi comparison kiye.
+
+| Input | Output |
+|---|---|
+| [4, 2, 2, 8, 3, 3, 1] | [1, 2, 2, 3, 3, 4, 8] |
+| [0, 5, 0, 3] | [0, 0, 3, 5] |
+@hint
+Size `max + 1` ka `count` array banao: `count[v]` = value v kitni baar aayi. Phir 0 se max tak chalo aur har value ko `count[v]` baar likho.
+@solution
+Pehle `max` nikaalo. `count[arr[i]]++` se frequency bharo. Phir `idx = 0` se `v = 0..max` chalo aur `count[v]` baar `arr[idx++] = v` likho. Trap: negative values. `count[-3]` exception dega. Negative ho toh sab mein `min` ghata ke offset karo. Doosri baat: jab values ke saath poore objects ho (stable sort chahiye, jaise radix sort ke andar), tab prefix sums wala version use karte hain jo output array mein right se left bharta hai.
+
+```java run
+import java.util.*;
+
+public class Main {
+    static void countingSort(int[] arr) {
+        if (arr.length == 0) return;
+        int max = arr[0];
+        for (int v : arr) max = Math.max(max, v);
+        int[] count = new int[max + 1];
+        for (int v : arr) count[v]++;
+        int idx = 0;
+        for (int v = 0; v <= max; v++) {
+            while (count[v]-- > 0) arr[idx++] = v; // write v as many times as it appeared
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {4, 2, 2, 8, 3, 3, 1};
+        countingSort(a);
+        System.out.println(Arrays.toString(a));
+        int[] b = {0, 5, 0, 3};
+        countingSort(b);
+        System.out.println(Arrays.toString(b));
+    }
+}
+```
+
+```output
+[1, 2, 2, 3, 3, 4, 8]
+[0, 0, 3, 5]
+```
+
+Time: O(n + k), jahan k = max value. Space: O(k). Jab k bahut bada ho (jaise values 10^9 tak) toh ye kaam ka nahi.
+:::
+
+::: tutorial c-count-inversions
+#### Problem (apne words mein)
+Ek array mein **inversion** woh pair `(i, j)` hai jahan `i < j` lekin `arr[i] > arr[j]`, yaani bada element chhote se pehle aa gaya. Kul inversions gino. Ye number batata hai ki array sorted hone se kitna "door" hai: sorted array mein 0, reverse-sorted mein `n(n-1)/2`.
+
+Example: `[5, 3, 2, 4, 1]` → `8`. `[2, 4, 1, 3, 5]` → `3` (pairs (2,1), (4,1), (4,3)).
+
+#### Brute force
+Har pair `(i, j)` check karo: do nested loops, O(n²). n = 10^5 pe ~5·10^9 operations, time limit pakka exceed.
+
+#### Optimal intuition
+Pattern: **count during merge** (merge sort ka side effect). Merge sort array ko do halves mein todta hai. Inversions teen tarah ke hain: dono left half mein, dono right half mein, ya ek left mein aur ek right mein. Pehle do recursion gin lega. Teesra merge ke waqt gina jaata hai.
+
+Merge ke waqt left `[i..mid]` aur right `[j..hi]` dono **sorted** hain. Jab `arr[j] < arr[i]` ho (right ka element chhota hai), toh left ka `arr[i]` bhi usse bada hai, aur left mein `arr[i]` ke baad wale sab bhi bade hain (sorted hai na). Toh ek hi baar mein `mid - i + 1` inversions jud jaate hain. Har pair alag-alag ginne ki zaroorat nahi.
+
+Count ke liye `long` rakho: n = 10^5 pe inversions ~5·10^9 tak ja sakte hain, jo `int` mein fit nahi hote.
+
+#### Dry run
+`[5, 3, 2, 4, 1]` → split `[5, 3, 2]` | `[4, 1]`
+
+| Merge | Kab count hua | Jude | Running total | Result |
+|---|---|---|---|---|
+| [5] + [3] | 3 < 5, left mein 1 bacha | 1 | 1 | [3, 5] |
+| [3, 5] + [2] | 2 < 3, left mein 2 bache | 2 | 3 | [2, 3, 5] |
+| [4] + [1] | 1 < 4, left mein 1 bacha | 1 | 4 | [1, 4] |
+| [2, 3, 5] + [1, 4] | 1 < 2: left mein 3 bache | 3 | 7 | ... |
+| | 2 aur 3 left se gaye (koi count nahi), phir 4 < 5: left mein 1 bacha | 1 | 8 | [1, 2, 3, 4, 5] |
+
+Total = 8.
+
+#### Java code
+```java run
+public class Main {
+    static long countInversions(int[] arr) {
+        int[] a = arr.clone(); // don't sort the caller's array
+        return sortCount(a, new int[a.length], 0, a.length - 1);
+    }
+
+    static long sortCount(int[] a, int[] tmp, int lo, int hi) {
+        if (lo >= hi) return 0;
+        int mid = lo + (hi - lo) / 2;
+        long count = sortCount(a, tmp, lo, mid) + sortCount(a, tmp, mid + 1, hi);
+        int i = lo, j = mid + 1, k = lo;
+        while (i <= mid && j <= hi) {
+            if (a[i] <= a[j]) {
+                tmp[k++] = a[i++];
+            } else {
+                count += mid - i + 1; // a[i..mid] are all greater than a[j]
+                tmp[k++] = a[j++];
+            }
+        }
+        while (i <= mid) tmp[k++] = a[i++];
+        while (j <= hi) tmp[k++] = a[j++];
+        for (k = lo; k <= hi; k++) a[k] = tmp[k];
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(countInversions(new int[]{5, 3, 2, 4, 1}));
+        System.out.println(countInversions(new int[]{2, 4, 1, 3, 5}));
+        System.out.println(countInversions(new int[]{1, 2, 3}));
+        System.out.println(countInversions(new int[]{3, 2, 1}));
+    }
+}
+```
+
+```output
+8
+3
+0
+3
+```
+
+#### Complexity
+Time: O(n log n), normal merge sort, counting O(1) extra per step. Space: O(n) temp array + O(log n) recursion.
+
+#### Common mistakes
+- `count += 1` karna `count += mid - i + 1` ki jagah. Sirf ek pair ginega, baaki left ke bade elements chhoot jaayenge.
+- Equal elements pe count karna (`a[i] >= a[j]` pe right se lena). Equal pair inversion nahi hai, isliye `<=` pe left se lo.
+- `int` count. Bade n pe overflow, answer negative aa sakta hai.
+- Original array ko sort kar dena jab caller ko woh wapas chahiye tha. `clone()` karke kaam karo, ya interviewer se pooch lo.
+- Iske cousins: Reverse Pairs (`a[i] > 2·a[j]`) aur Count of Smaller Numbers After Self, dono isi trick pe chalte hain.
+:::

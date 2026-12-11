@@ -1294,3 +1294,387 @@ void gen(int[] nums, int i, List<Integer> path, List<List<Integer>> res) {
 @answer 3
 @explain `int` ki range −2147483648 se 2147483647 hai, toh +2147483648 represent hi nahi ho sakta. Negation overflow karke wapas −2147483648 deta hai (`Math.abs` bhi yahi karta hai). Pow(x, n) jaise questions mein isiliye pehle `long N = n;` karke phir negate karte hain.
 :::
+
+::: drill w-rec-subseq-sum-k
+@problem
+Positive integers ka array `arr` aur ek target `k` diya hai. **Subsequence** matlab kuch elements chuno (order wahi rehta hai, beech ke chhod sakte ho). Teen kaam karo:
+1. Saare subsequences print karo jinka sum `k` hai.
+2. Sirf **pehla** aisa subsequence print karo (milte hi ruk jao), na mile toh `none`.
+3. Aise subsequences ki **ginti** return karo.
+
+| arr, k | All | One | Count |
+|---|---|---|---|
+| [1, 2, 1], 2 | [1, 1] and [2] | [1, 1] | 2 |
+| [5, 2, 3, 1], 5 | [5] and [2, 3] | [5] | 2 |
+| [4, 6], 3 | (koi nahi) | none | 0 |
+@hint
+Har index pe do choice: element lo (pick) ya mat lo (not pick). "Print one" ke liye function `boolean` return kare, `true` mila toh aage call mat karo. "Count" ke liye function `int` return kare: left count + right count.
+@solution
+Teeno ek hi recursion tree hai, sirf return type badalta hai. Base case: `i == n` pe dekho ki `sum == k` hai ya nahi. Pick karte waqt element list mein daalo, call karo, phir **remove karo** (backtrack), tabhi not-pick wali branch ko saaf list milti hai. Print-one mein jaise hi koi branch `true` de, turant `true` return karo. Trap: positive numbers hain toh `sum > k` pe branch kaat sakte ho, lekin negative numbers wale array mein yeh pruning galat hai.
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static void printAll(int[] arr, int i, List<Integer> cur, int sum, int k) {
+        if (i == arr.length) {
+            if (sum == k) System.out.println(cur);
+            return;
+        }
+        cur.add(arr[i]);                        // pick
+        printAll(arr, i + 1, cur, sum + arr[i], k);
+        cur.remove(cur.size() - 1);             // undo the pick
+        printAll(arr, i + 1, cur, sum, k);      // not pick
+    }
+
+    static boolean printOne(int[] arr, int i, List<Integer> cur, int sum, int k) {
+        if (i == arr.length) {
+            if (sum == k) {
+                System.out.println("One: " + cur);
+                return true;
+            }
+            return false;
+        }
+        cur.add(arr[i]);
+        if (printOne(arr, i + 1, cur, sum + arr[i], k)) return true; // found: stop everything
+        cur.remove(cur.size() - 1);
+        return printOne(arr, i + 1, cur, sum, k);
+    }
+
+    static int count(int[] arr, int i, int sum, int k) {
+        if (i == arr.length) return sum == k ? 1 : 0;
+        return count(arr, i + 1, sum + arr[i], k)  // pick
+             + count(arr, i + 1, sum, k);          // not pick
+    }
+
+    static void solve(int[] arr, int k) {
+        System.out.println("All:");
+        printAll(arr, 0, new ArrayList<>(), 0, k);
+        if (!printOne(arr, 0, new ArrayList<>(), 0, k)) System.out.println("One: none");
+        System.out.println("Count: " + count(arr, 0, 0, k));
+    }
+
+    public static void main(String[] args) {
+        solve(new int[]{1, 2, 1}, 2);
+        solve(new int[]{5, 2, 3, 1}, 5);
+        solve(new int[]{4, 6}, 3);
+    }
+}
+```
+
+```output
+All:
+[1, 1]
+[2]
+One: [1, 1]
+Count: 2
+All:
+[5]
+[2, 3]
+One: [5]
+Count: 2
+All:
+One: none
+Count: 0
+```
+
+Time: O(2^n × n) print ke liye (har subsequence print karna O(n)), count ke liye O(2^n). Space: O(n) — recursion depth aur current list.
+:::
+
+::: drill w-rec-binary-strings
+@problem
+Ek number `n` diya hai. Length `n` ki saari binary strings (sirf `0` aur `1`) print karo jinmein **do 1 lagatar na aayein**. Strings increasing (lexicographic) order mein, ek line mein space se alag.
+
+| n | Output |
+|---|---|
+| 1 | 0 1 |
+| 2 | 00 01 10 |
+| 3 | 000 001 010 100 101 |
+@hint
+String character by character banao. `0` hamesha laga sakte ho. `1` sirf tab jab pichla character `1` nahi hai. Pehle `0` wali branch, phir `1` wali, toh order apne aap sorted aayega.
+@solution
+Recursion `build(n, current)`: length `n` ho gayi toh answer mein daalo. Warna `0` append karke call, aur agar last char `1` nahi hai toh `1` append karke call. Har level pe naya `String` banta hai (`current + '0'`), toh backtracking ki zarurat nahi. Trap: pehle `1` try kiya toh order ulta ho jaayega. Fun fact: count Fibonacci jaisa badhta hai (n = 1, 2, 3 pe 2, 3, 5).
+
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static void build(int n, String current, List<String> out) {
+        if (current.length() == n) {
+            out.add(current);
+            return;
+        }
+        build(n, current + "0", out);                      // 0 is always allowed
+        if (current.isEmpty() || current.charAt(current.length() - 1) != '1') {
+            build(n, current + "1", out);                  // 1 only if the previous char is not 1
+        }
+    }
+
+    static String noConsecutiveOnes(int n) {
+        List<String> out = new ArrayList<>();
+        build(n, "", out);
+        return String.join(" ", out);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(noConsecutiveOnes(1));
+        System.out.println(noConsecutiveOnes(2));
+        System.out.println(noConsecutiveOnes(3));
+    }
+}
+```
+
+```output
+0 1
+00 01 10
+000 001 010 100 101
+```
+
+Time: O(F(n) × n) — F(n) ≈ Fibonacci-many strings, har ek banane mein O(n). Space: O(n) recursion depth (output alag).
+:::
+
+::: drill w-rec-grid-paths
+@problem
+`r × c` grid hai. Tum top-left cell `(0, 0)` pe ho aur bottom-right cell `(r-1, c-1)` tak jaana hai. Har step mein sirf **right** ya **down** ja sakte ho. Kitne alag raaste hain? Recursion se nikalo.
+
+| r, c | Output |
+|---|---|
+| 2, 2 | 2 |
+| 3, 3 | 6 |
+| 3, 7 | 28 |
+| 1, 5 | 1 |
+@hint
+Cell `(i, j)` tak pahunchne ka aakhri step ya upar se aaya ya left se. Toh `ways(i, j) = ways(i-1, j) + ways(i, j-1)`. Pehli row ya pehle column mein sirf ek raasta hai.
+@solution
+Destination se peeche socho: `paths(i, j)` = `(0, 0)` se `(i, j)` tak ke raaste. Base case: `i == 0 || j == 0` → 1 (seedhi line). Recursive case: upar wale aur left wale cell ke raaston ka jod. Trap: base case mein sirf `(0, 0)` lena aur index ko negative jaane dena; ya toh negative check karo ya row/column 0 ko base banao. Yeh recursion same cells baar baar solve karti hai (exponential); DP topic mein isi ko memo se O(r × c) karenge.
+
+```java run
+public class Main {
+    static long paths(int i, int j) {
+        if (i == 0 || j == 0) return 1;           // first row or first column: one straight path
+        return paths(i - 1, j) + paths(i, j - 1);  // came from above + came from the left
+    }
+
+    static long gridPaths(int r, int c) {
+        return paths(r - 1, c - 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(gridPaths(2, 2));
+        System.out.println(gridPaths(3, 3));
+        System.out.println(gridPaths(3, 7));
+        System.out.println(gridPaths(1, 5));
+    }
+}
+```
+
+```output
+2
+6
+28
+1
+```
+
+Time: O(2^(r+c)) — har call do calls banati hai (memo ke bina). Space: O(r + c) — recursion depth.
+:::
+
+::: drill w-rec-gcd
+@problem
+Do non-negative integers `a` aur `b` diye hain (dono 0 nahi). Unka GCD (sabse bada common divisor) **recursion** se nikalo.
+
+| a, b | Output |
+|---|---|
+| 48, 18 | 6 |
+| 17, 5 | 1 |
+| 0, 7 | 7 |
+| 12, 0 | 12 |
+@hint
+Euclid: `gcd(a, b) = gcd(b, a % b)`. Jab `b` zero ho jaaye, `a` hi answer hai.
+@solution
+Jo number `a` aur `b` dono ko divide karta hai, woh `a % b` ko bhi divide karega, isliye problem chhoti hoti jaati hai: `gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) = 6`. Base case `b == 0`. Trap: base case `a == 0` likhna aur `gcd(12, 0)` pe `12 % 0` se `ArithmeticException`. `a < b` ho toh pehli call khud swap kar deti hai (`gcd(5, 17) → gcd(17, 5)`), alag se handle nahi karna.
+
+```java run
+public class Main {
+    static int gcd(int a, int b) {
+        if (b == 0) return a;     // gcd(a, 0) = a
+        return gcd(b, a % b);     // same divisors, smaller numbers
+    }
+
+    public static void main(String[] args) {
+        System.out.println(gcd(48, 18));
+        System.out.println(gcd(17, 5));
+        System.out.println(gcd(0, 7));
+        System.out.println(gcd(12, 0));
+    }
+}
+```
+
+```output
+6
+1
+7
+12
+```
+
+Time: O(log(min(a, b))) — har do steps mein numbers kam se kam aadhe hote hain. Space: O(log(min(a, b))) — recursion depth.
+:::
+
+::: tutorial c-print-subsequences
+#### Problem (apne words mein)
+Ek array `arr` diya hai (n elements). Uske **saare subsequences** print karo. Subsequence matlab kuch elements chuno, unka relative order same rahe (contiguous hona zaroori nahi). Empty subsequence bhi count hota hai. Total `2^n` honge.
+
+Example: `[3, 1, 2]` → `[3, 1, 2]`, `[3, 1]`, `[3, 2]`, `[3]`, `[1, 2]`, `[1]`, `[2]`, `[]` (8 = 2^3).
+
+#### Brute force
+Har subsequence ek n-bit number ki tarah hai: bit `j` set hai toh `arr[j]` lo. `mask = 0` se `2^n - 1` tak loop chalao aur har mask ke set bits ke elements print karo. O(2^n × n). Kaam karta hai (Bit Manipulation topic mein yahi power set hai), lekin interview mein recursion wala version expected hai, kyunki aage yahi template Subsets, Combination Sum, Knapsack sab mein lagta hai.
+
+#### Optimal intuition
+Pattern: **Pick / not pick**. Index `i` pe khade ho. Do raaste:
+1. `arr[i]` ko current list mein daalo (pick), `i + 1` pe jao.
+2. `arr[i]` ko chhodo (not pick), `i + 1` pe jao.
+
+`i == n` matlab saare elements pe decision ho gaya, current list ek complete subsequence hai, print karo. Pick ke baad wapas aate waqt element **remove** karo (backtrack), taaki not-pick branch ko list pehle jaisi mile. Har element pe 2 choice, n elements → `2^n` leaves, yahi saare subsequences hain. Exponential se better possible hi nahi, kyunki output hi `2^n` hai.
+
+#### Dry run
+`arr = [3, 1, 2]`. `f(i, list)`, P = pick, N = not pick. Pick branch pehle chalti hai, isliye print order yeh hai:
+
+| Path (decision on 3, 1, 2) | List at i = 3 | Printed # |
+|---|---|---|
+| P P P | [3, 1, 2] | 1 |
+| P P N | [3, 1] | 2 |
+| P N P | [3, 2] | 3 |
+| P N N | [3] | 4 |
+| N P P | [1, 2] | 5 |
+| N P N | [1] | 6 |
+| N N P | [2] | 7 |
+| N N N | [] | 8 |
+
+Recursion tree ka pehla hissa: `f(0, [])` → pick 3 → `f(1, [3])` → pick 1 → `f(2, [3, 1])` → pick 2 → `f(3, [3, 1, 2])` print → remove 2 → not pick → `f(3, [3, 1])` print → wapas `f(1, [3])`, remove 1 → not pick → `f(2, [3])` ... aur aise hi.
+
+#### Java code
+```java run
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static void printSubsequences(int[] arr, int i, List<Integer> cur) {
+        if (i == arr.length) {               // a decision has been made for every element
+            System.out.println(cur);
+            return;
+        }
+        cur.add(arr[i]);                     // pick arr[i]
+        printSubsequences(arr, i + 1, cur);
+        cur.remove(cur.size() - 1);          // backtrack: undo the pick
+        printSubsequences(arr, i + 1, cur);  // not pick arr[i]
+    }
+
+    public static void main(String[] args) {
+        printSubsequences(new int[]{3, 1, 2}, 0, new ArrayList<>());
+    }
+}
+```
+
+```output
+[3, 1, 2]
+[3, 1]
+[3, 2]
+[3]
+[1, 2]
+[1]
+[2]
+[]
+```
+
+#### Complexity
+Time: O(2^n × n) — 2^n leaves, har leaf pe list print karna O(n). Space: O(n) — recursion depth n aur current list (output count nahi kiya).
+
+#### Common mistakes
+- Backtrack (`remove`) bhoolna. Not-pick branch mein bhi picked element reh jaata hai aur output kachra ho jaata hai.
+- `cur.remove(arr[i])` likhna. `List<Integer>` pe int argument **index** samjha jaata hai, galat element hatega ya exception; `cur.remove(cur.size() - 1)` likho.
+- Leaf pe list ka reference result mein daal dena (`res.add(cur)`). Baad mein list badalti rahegi; copy daalo: `res.add(new ArrayList<>(cur))`.
+- Subsequence aur subarray mix karna. Subarray contiguous hota hai (n(n+1)/2 hote hain), subsequence nahi (2^n).
+:::
+
+::: tutorial c-tower-of-hanoi
+#### Problem (apne words mein)
+Teen rods hain: A (source), B (helper), C (destination). Rod A pe `n` disks hain, neeche sabse badi, upar sabse chhoti. Saari disks C pe le jaani hain. Rules: ek baar mein ek hi disk move, sirf kisi rod ki sabse upar wali disk utha sakte ho, aur **badi disk kabhi chhoti disk ke upar nahi** rakh sakte. Saare moves print karo aur total moves batao.
+
+Example: `n = 2` → `Move disk 1 from A to B`, `Move disk 2 from A to C`, `Move disk 1 from B to C` → 3 moves.
+
+#### Brute force
+Har state pe saare legal moves try karo (BFS/DFS over states) jab tak saari disks C pe na aa jaayein. States `3^n` hain, aur code bahut complex. Simulation se socho toh n = 3 ke baad hi haath se track karna mushkil hai.
+
+#### Optimal intuition
+Pattern: **Leap of faith (chhote sub-problem pe bharosa)**. Sabse badi disk `n` ko A se C le jaana hai. Uske liye A pe uske upar ki `n - 1` disks hatni chahiye aur C khaali hona chahiye. Toh:
+1. Upar ki `n - 1` disks A se **B** pe le jao (C ko helper banake). Yeh wahi problem hai, chhoti.
+2. Disk `n` ko A se C pe move karo.
+3. `n - 1` disks B se **C** pe le jao (A ko helper banake).
+
+Base case: `n == 0`, kuch nahi karna. Recurrence: `T(n) = 2T(n - 1) + 1`, `T(0) = 0` → `T(n) = 2^n - 1` moves. Aur yeh minimum hai: disk `n` move hone se pehle aur baad mein dono baar poora `n - 1` ka tower shift karna hi padega.
+
+#### Dry run
+`hanoi(3, A, C, B)` (n, from, to, via):
+
+| Call | What happens | Move printed |
+|---|---|---|
+| hanoi(2, A, B, C) | hanoi(1, A, C, B) | 1: disk 1 A → C |
+| hanoi(2, A, B, C) | move disk 2 | 2: disk 2 A → B |
+| hanoi(2, A, B, C) | hanoi(1, C, B, A) | 3: disk 1 C → B |
+| hanoi(3, A, C, B) | move disk 3 | 4: disk 3 A → C |
+| hanoi(2, B, C, A) | hanoi(1, B, A, C) | 5: disk 1 B → A |
+| hanoi(2, B, C, A) | move disk 2 | 6: disk 2 B → C |
+| hanoi(2, B, C, A) | hanoi(1, A, C, B) | 7: disk 1 A → C |
+
+7 moves = 2^3 - 1.
+
+#### Java code
+```java run
+public class Main {
+    static int moves = 0;
+
+    // Move n disks from rod 'from' to rod 'to', using rod 'via' as the helper.
+    static void hanoi(int n, char from, char to, char via) {
+        if (n == 0) return;
+        hanoi(n - 1, from, via, to);   // clear the way: n-1 disks go to the helper
+        System.out.println("Move disk " + n + " from " + from + " to " + to);
+        moves++;
+        hanoi(n - 1, via, to, from);   // bring the n-1 disks on top of disk n
+    }
+
+    // Number of moves without printing: T(n) = 2T(n-1) + 1 = 2^n - 1
+    static long countMoves(int n) {
+        if (n == 0) return 0;
+        return 2 * countMoves(n - 1) + 1;
+    }
+
+    public static void main(String[] args) {
+        hanoi(3, 'A', 'C', 'B');
+        System.out.println("Total moves: " + moves);
+        System.out.println("Moves needed for n = 10: " + countMoves(10));
+    }
+}
+```
+
+```output
+Move disk 1 from A to C
+Move disk 2 from A to B
+Move disk 1 from C to B
+Move disk 3 from A to C
+Move disk 1 from B to A
+Move disk 2 from B to C
+Move disk 1 from A to C
+Total moves: 7
+Moves needed for n = 10: 1023
+```
+
+#### Complexity
+Time: O(2^n) — exactly 2^n - 1 moves print hote hain. Space: O(n) — recursion depth n.
+
+#### Common mistakes
+- Pehli recursive call mein rods ka order galat: `n - 1` disks ko **via** pe bhejna hai (`hanoi(n-1, from, via, to)`), seedha `to` pe nahi.
+- Simulation ke chakkar mein padna. Recursion ko trust karo: "n - 1 disks shift ho jaayengi", bas teen steps sahi likho.
+- Base case `n == 1` likhke uske andar move print karna bhi theek hai, lekin phir `n == 0` input pe infinite recursion. `n == 0` base case sabse safe hai.
+- Moves ki ginti ko `int` mein rakhna bade n ke liye: n = 40 pe 2^40 - 1 int mein nahi aata, `long` lo.
+:::
