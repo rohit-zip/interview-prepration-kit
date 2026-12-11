@@ -1,0 +1,40 @@
+{
+  "title": "Booking Service",
+  "main": "booking.TestMain",
+  "starter": [
+    "README.md",
+    "src/booking/TestMain.java",
+    "src/booking/model/Booking.java",
+    "src/booking/model/BookingStatus.java",
+    "src/booking/model/Room.java",
+    "src/booking/repo/BookingRepository.java",
+    "src/booking/repo/InMemoryBookingRepository.java",
+    "src/booking/service/BookingConflictException.java",
+    "src/booking/service/BookingService.java",
+    "src/booking/support/Metrics.java",
+    "src/booking/support/MutableClock.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/booking/TestMain.java",
+    "src/booking/model/Booking.java",
+    "src/booking/model/BookingStatus.java",
+    "src/booking/model/Room.java",
+    "src/booking/repo/BookingRepository.java",
+    "src/booking/repo/InMemoryBookingRepository.java",
+    "src/booking/service/BookingConflictException.java",
+    "src/booking/service/BookingService.java",
+    "src/booking/support/Metrics.java",
+    "src/booking/support/MutableClock.java"
+  ],
+  "expectedFailing": [
+    "back_to_back_bookings_are_allowed",
+    "free_rooms_include_room_that_frees_up_at_start",
+    "day_view_uses_office_time_zone",
+    "cancel_until_two_hours_before_is_free",
+    "cancel_within_two_hours_is_late",
+    "cancel_frees_the_slot",
+    "cancel_rejects_started_or_cancelled_booking",
+    "find_free_rooms_examines_few_bookings"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "LRU Cache Library",
+  "main": "cache.TestMain",
+  "starter": [
+    "README.md",
+    "src/cache/Cache.java",
+    "src/cache/CacheStats.java",
+    "src/cache/LoadingCache.java",
+    "src/cache/RemovalCause.java",
+    "src/cache/RemovalListener.java",
+    "src/cache/TestMain.java",
+    "src/cache/lru/Entry.java",
+    "src/cache/lru/LruCache.java",
+    "src/cache/support/Metrics.java",
+    "src/cache/support/MutableClock.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/cache/Cache.java",
+    "src/cache/CacheStats.java",
+    "src/cache/LoadingCache.java",
+    "src/cache/RemovalCause.java",
+    "src/cache/RemovalListener.java",
+    "src/cache/TestMain.java",
+    "src/cache/lru/Entry.java",
+    "src/cache/lru/LruCache.java",
+    "src/cache/support/Metrics.java",
+    "src/cache/support/MutableClock.java"
+  ],
+  "expectedFailing": [
+    "get_refreshes_recency",
+    "hot_key_stays_cached",
+    "update_existing_key_does_not_evict",
+    "ttl_entry_expires_at_deadline",
+    "expired_entry_counts_as_miss_and_is_removed",
+    "plain_put_clears_old_ttl",
+    "eviction_examines_constant_entries",
+    "lru_order_survives_mixed_operations"
+  ]
+}

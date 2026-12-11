@@ -223,6 +223,50 @@ Rules for the code:
 - Write each level's program by extending the previous one; generate the `output` block by running it, then check
   the numbers by hand (dates, weekdays, rounding).
 
+## 3d. Practice repos (AI-Assisted & Code Reading track)
+
+Syllabus topics `ai-pNN` have `"type": "repo"`. The topic page is `content/ai/repos/pNN-slug.md`; the project sits next
+to it in `content/ai/repos/pNN-slug/`:
+
+```
+pNN-slug/
+├── manifest.json     { "title", "main": "pkg.TestMain", "starter": [paths], "solution": [paths], "expectedFailing": [test names] }
+├── starter/          README.md + src/... : the planted bug(s), a missing feature (a stub that throws), a slow path
+└── solution/         README.md + src/... : everything fixed; README lists what changed
+```
+
+- GitHub Pages cannot list folders, so `manifest.json` lists every file of each variant (paths relative to
+  `starter/` or `solution/`, README first). The validator fails on a listed file that is missing or a file that is not
+  listed.
+- Plain JDK, no build tool, no JUnit: 5–10 `.java` files in packages under `src/`, compiled with
+  `javac -d out $(find src -name "*.java")`. `TestMain` (the manifest's `main`) runs every test and prints
+  `PASS name` or `FAIL name: reason` per test, then `N passed, M failed` (it may `System.exit(1)` on failures).
+  Tests are deterministic: time from an injected `Clock` (a `MutableClock` in `support/`), no randomness, no sleeps,
+  no timing-based performance checks. A performance part is checked with a counter (e.g. `Metrics` counting records
+  read), not a stopwatch.
+- `starter/` and `solution/` run the same tests. The validator compiles both, runs both, and requires: every solution
+  test passes, and the starter fails **exactly** the tests in `expectedFailing`.
+- The app shows a repo section above the page text (Starter / Solution switch, file tree, highlighted file,
+  "Download .zip"); the page's Markdown is shown under a "Task" tab.
+
+Topic page layout (`ai-p01` is the model): H1 `# Practice repo: <Name>`, intro + 60-minute plan table →
+`## Setup aur pehle 8 minute` (run command, failure types, the repo map, the core invariant) → `## Part 1: ...`,
+`## Part 2: ...`, `## Part 3: ...`, each with an `interview` callout (the task as the interviewer says it), a hidden
+hint, `### Good prompts to try` (2 prompts in ```text blocks), `### Where the AI tends to be almost right` (3–4
+bullets), and a hidden solution walkthrough with the key diffs as ```java nocheck → `## What the interviewer grades
+here` (table) → `## Quick recap` → ~8 `card` + ~6 `quiz`.
+
+Hidden blocks are raw HTML in the Markdown; leave a blank line after `<summary>` and before `</details>` so the inside
+is parsed as Markdown:
+
+```html
+<details class="disclosure"><summary>Hint</summary>
+
+Markdown here, code fences work too.
+
+</details>
+```
+
 ## 4. Java code rules
 
 - Solutions use the LeetCode method signature inside `class Solution { ... }` (or the LeetCode design class name,

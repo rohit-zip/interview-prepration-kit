@@ -1,0 +1,37 @@
+{
+  "title": "Text Search Index",
+  "main": "search.TestMain",
+  "starter": [
+    "README.md",
+    "src/search/TestMain.java",
+    "src/search/engine/SearchEngine.java",
+    "src/search/index/InvertedIndex.java",
+    "src/search/index/Tokenizer.java",
+    "src/search/model/Document.java",
+    "src/search/model/SearchHit.java",
+    "src/search/store/DocumentStore.java",
+    "src/search/support/Metrics.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/search/TestMain.java",
+    "src/search/engine/SearchEngine.java",
+    "src/search/index/InvertedIndex.java",
+    "src/search/index/Tokenizer.java",
+    "src/search/model/Document.java",
+    "src/search/model/SearchHit.java",
+    "src/search/store/DocumentStore.java",
+    "src/search/support/Metrics.java"
+  ],
+  "expectedFailing": [
+    "tokenizer_lowercases_and_splits_on_punctuation",
+    "search_matches_across_case_and_punctuation",
+    "update_forgets_removed_words",
+    "update_keeps_scores_exact",
+    "terms_with_prefix_come_from_dictionary",
+    "prefix_query_matches_every_expansion",
+    "prefix_query_combines_with_and",
+    "rare_term_query_examines_few_postings",
+    "and_query_starts_from_shortest_list"
+  ]
+}

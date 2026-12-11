@@ -974,6 +974,121 @@
   /* =========================================================================
    * Flashcards component
    * ========================================================================= */
+  /* =========================================================================
+   * Practice repo viewer (AI track): Starter / Solution, file tree, highlighted file, zip download.
+   * A repo topic's files live next to its Markdown: content/ai/repos/p01-x.md -> content/ai/repos/p01-x/
+   * with manifest.json { title, main, starter: [paths], solution: [paths], expectedFailing: [test names] }.
+   * ========================================================================= */
+  const repoDir = t => t.file.replace(/\.md$/, '');
+  const REPO_LANG = { java: 'java', md: 'markdown', json: 'json', sh: 'bash', txt: 'plaintext', csv: 'plaintext', log: 'plaintext', properties: 'properties' };
+  let jszipLoad = null;
+  function loadJsZip() {
+    jszipLoad = jszipLoad || new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+      s.onload = () => resolve(window.JSZip);
+      s.onerror = () => { jszipLoad = null; reject(new Error('Could not load JSZip from the CDN')); };
+      document.head.appendChild(s);
+    });
+    return jszipLoad;
+  }
+  function repoTreeHTML(paths) {
+    const root = {};
+    for (const p of paths) {
+      const parts = p.split('/');
+      let node = root;
+      parts.forEach((part, i) => {
+        if (i === parts.length - 1) node[part] = p;
+        else node = node[part] = node[part] && typeof node[part] === 'object' ? node[part] : {};
+      });
+    }
+    const walk = node => {
+      const names = Object.keys(node).sort((a, b) => {
+        const da = typeof node[a] === 'object', db = typeof node[b] === 'object';
+        return da !== db ? (da ? -1 : 1) : a.localeCompare(b);
+      });
+      return `<ul>${names.map(n => typeof node[n] === 'object'
+        ? `<li><details open><summary>${icon('chevron', 'sm')}${esc(n)}/</summary>${walk(node[n])}</details></li>`
+        : `<li><button type="button" class="repo-f" data-repo-file="${esc(node[n])}">${esc(n)}</button></li>`).join('')}</ul>`;
+    };
+    return walk(root);
+  }
+  async function renderRepo(el, t, token) {
+    const dir = repoDir(t);
+    const slug = dir.split('/').pop();
+    let man;
+    try { man = JSON.parse(await fetchText(`${dir}/manifest.json`)); }
+    catch (e) { el.innerHTML = noticeHTML('warn', 'alert', 'Repo failed to load', esc(e.message)); return; }
+    if (token !== navToken) return;
+    const st = { variant: 'starter', file: null };
+    const files = () => man[st.variant] || [];
+    const firstFile = () => files().find(f => /(^|\/)README\.md$/i.test(f)) || files()[0];
+    const run = `javac -d out $(find src -name "*.java") && java -cp out ${man.main}`;
+    el.innerHTML = `<div class="repo-bar">
+        <div class="seg" role="tablist" aria-label="Repo version"><button data-repo-variant="starter" class="on">Starter</button><button data-repo-variant="solution">Solution <span class="c">spoiler</span></button></div>
+        <button class="btn sm" data-repo-zip>${icon('download', 'sm')} Download .zip</button>
+      </div>
+      <div class="repo-run small muted">Run the tests: <code>${esc(run)}</code> · or open the folder in IntelliJ, mark <code>src</code> as Sources Root and run <code>${esc(man.main.split('.').pop())}</code>.</div>
+      <div class="repo-view"><nav class="repo-tree" aria-label="Files"></nav><div class="repo-file"><div class="repo-path"></div><div class="repo-body"></div></div></div>`;
+    const showFile = async path => {
+      st.file = path;
+      $$('.repo-f', el).forEach(b => b.classList.toggle('on', b.dataset.repoFile === path));
+      $('.repo-path', el).textContent = `${slug}/${st.variant}/${path}`;
+      const body = $('.repo-body', el);
+      body.innerHTML = '<div class="empty">Loading…</div>';
+      let text;
+      try { text = await fetchText(`${dir}/${st.variant}/${path}`); }
+      catch (e) { body.innerHTML = noticeHTML('warn', 'alert', 'File failed to load', esc(e.message)); return; }
+      if (st.file !== path) return;
+      const ext = path.split('.').pop().toLowerCase();
+      if (ext === 'md') { body.innerHTML = `<div class="prose">${md(text)}</div>`; return; }
+      body.innerHTML = `<pre><code class="language-${REPO_LANG[ext] || 'plaintext'}"></code></pre>`;
+      const code = $('code', body);
+      code.textContent = text;
+      if (window.hljs && window.hljs.getLanguage(REPO_LANG[ext] || '')) { try { window.hljs.highlightElement(code); } catch (e) { /* ignore */ } }
+    };
+    const showVariant = v => {
+      st.variant = v;
+      $$('[data-repo-variant]', el).forEach(b => b.classList.toggle('on', b.dataset.repoVariant === v));
+      $('.repo-tree', el).innerHTML = repoTreeHTML(files());
+      const keep = files().includes(st.file) ? st.file : firstFile();
+      if (keep) showFile(keep);
+    };
+    el.addEventListener('click', async e => {
+      const vb = e.target.closest('[data-repo-variant]');
+      if (vb) return showVariant(vb.dataset.repoVariant);
+      const fb = e.target.closest('[data-repo-file]');
+      if (fb) return showFile(fb.dataset.repoFile);
+      const zb = e.target.closest('[data-repo-zip]');
+      if (!zb) return;
+      const label = zb.innerHTML;
+      zb.disabled = true;
+      zb.textContent = 'Preparing…';
+      try {
+        const JSZip = await loadJsZip();
+        const zip = new JSZip();
+        const rootName = `${slug}-${st.variant}`;
+        const texts = await Promise.all(files().map(f => fetchText(`${dir}/${st.variant}/${f}`)));
+        files().forEach((f, i) => zip.file(`${rootName}/${f}`, texts[i]));
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${rootName}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast(`Downloaded ${rootName}.zip`);
+      } catch (err) {
+        toast(`Download failed: ${err.message}`);
+      } finally {
+        zb.disabled = false;
+        zb.innerHTML = label;
+      }
+    });
+    showVariant('starter');
+  }
+
   function renderDeck(el, cards, opts = {}) {
     if (!cards.length) { el.innerHTML = '<div class="empty">No flashcards in this chapter yet.</div>'; return; }
     let onlyUnknown = false;
@@ -1344,7 +1459,9 @@
 
     // Section tabs
     const tabs = [];
-    if (parsed && parsed.body) tabs.push(['learn', 'Concept', '']);
+    const isRepo = t.type === 'repo' && t.ready && !loadErr;
+    if (isRepo) tabs.push(['repo', 'Repo', '']);
+    if (parsed && parsed.body) tabs.push(['learn', isRepo ? 'Task' : 'Concept', '']);
     if (drills.length) tabs.push(['drills', 'Warm-up', drills.length]);
     if (tuts.length) tabs.push(['tutorials', 'Tutorial questions', tuts.length]);
     if (rest.length) tabs.push(['practice', isSql && !isLc50 ? 'Exercises' : 'Practice', rest.length]);
@@ -1354,7 +1471,8 @@
 
     html += '<div id="warmup"></div>';
 
-    if (parsed && parsed.body) html += `<section id="learn" class="section mt-0"><details class="toc" id="otp" hidden><summary>${icon('chevron', 'sm')} Contents</summary><ol></ol></details><article class="prose" id="concept"></article></section>`;
+    if (isRepo) html += `<section id="repo" class="section mt-0"><div class="section-head"><h2>Repo</h2><span class="desc">Starter download karo, IntelliJ mein AI assistant ke saath kholo, aur neeche ke Parts karo. Solution tab tak mat kholo.</span></div><div class="card repo-card" id="repoBox"></div></section>`;
+    if (parsed && parsed.body) html += `<section id="learn" class="section${isRepo ? '' : ' mt-0'}"><details class="toc" id="otp" hidden><summary>${icon('chevron', 'sm')} Contents</summary><ol></ol></details><article class="prose" id="concept"></article></section>`;
     if (!t.ready && !qs.length) {
       html += `<div class="card"><h3>This chapter arrives in a later build</h3>
         <p class="muted" style="margin:8px 0 0">Content roadmap order mein add ho raha hai, tumhari speed se thoda aage. Tab tak is track ke ready chapters padho, kisi aur track pe switch karo, ya <a href="#/revision">revision queue</a> clear karo.</p>
@@ -1415,6 +1533,7 @@
       else if (parsed?.practice[q.id]) pageQ[q.id] = { practice: parsed.practice[q.id] };
       else pageQ[q.id] = { noContentNote: !!parsed && isSql };
     }
+    if (isRepo) renderRepo($('#repoBox'), t, token);
     if (parsed && parsed.quizzes.length) renderQuiz($('#quizBox'), parsed.quizzes, `self:${t.id}`);
     if (parsed && parsed.cards.length) renderDeck($('#deckBox'), parsed.cards);
     applyFilters();

@@ -669,6 +669,13 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
 .disclosure[open] > summary .ico { transform: rotate(90deg); }
 .disclosure > summary .d-sub { font-weight: 500; color: var(--faint); font-size: 0.8125rem; }
 .disclosure > .prose { padding: 2px 16px 14px; max-width: none; }
+/* <details class="disclosure"> written inside topic Markdown (hints and solution walkthroughs) */
+.prose details.disclosure { margin: 0 0 1.05em; }
+.prose details.disclosure > summary::before { content: ""; flex: none; width: 6px; height: 6px; border-right: 2px solid var(--faint); border-bottom: 2px solid var(--faint); transform: rotate(-45deg); transition: transform .2s var(--ease); margin: 0 4px 0 2px; }
+.prose details.disclosure[open] > summary::before { transform: rotate(45deg); }
+.prose details.disclosure > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.prose details.disclosure > :last-child { margin-bottom: 14px; }
+.prose details.disclosure[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .tracker { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; }
 .tracker .t-label { font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
 .tracker textarea { min-height: 76px; font-size: 0.875rem; }
@@ -904,6 +911,34 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
   .q-chevron { grid-column: 3; grid-row: 1; }
   .track-table .tt-bar { display: none; }
 }
+/* ---------- Practice repo viewer (AI track) ---------- */
+.repo-card { padding: 14px; }
+.repo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.repo-run { margin: 10px 2px 12px; line-height: 1.6; }
+.repo-run code { font-size: 0.75rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; word-break: break-all; }
+.repo-view { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; min-height: 360px; }
+.repo-tree { background: var(--surface-2); border-right: 1px solid var(--border); padding: 8px 6px; overflow: auto; max-height: 640px; font-size: 0.8125rem; }
+.repo-tree ul { list-style: none; margin: 0; padding: 0 0 0 12px; }
+.repo-tree > ul { padding-left: 0; }
+.repo-tree summary { cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 3px 4px; font-weight: 700; color: var(--text-2); list-style: none; }
+.repo-tree summary::-webkit-details-marker { display: none; }
+.repo-tree summary .ico { transition: transform .14s; }
+.repo-tree details:not([open]) > summary .ico { transform: rotate(-90deg); }
+.repo-f { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 3px 6px 3px 20px; border-radius: 6px; color: var(--text-2); font: inherit; font-family: "JetBrains Mono Variable", ui-monospace, monospace; font-size: 0.75rem; cursor: pointer; overflow-wrap: anywhere; }
+.repo-f:hover { background: var(--surface-3); color: var(--text); }
+.repo-f.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+.repo-file { min-width: 0; display: flex; flex-direction: column; }
+.repo-path { padding: 8px 14px; border-bottom: 1px solid var(--border); font-family: "JetBrains Mono Variable", ui-monospace, monospace; font-size: 0.75rem; color: var(--muted); background: var(--surface); }
+.repo-body { overflow: auto; max-height: 600px; }
+.repo-body pre { margin: 0; background: var(--code-bg); font-size: 0.8125rem; line-height: 1.6; }
+.repo-body pre code { display: block; padding: 14px 16px; background: transparent !important; }
+.repo-body .prose { padding: 14px 18px; }
+@media (max-width: 760px) {
+  .repo-view { grid-template-columns: 1fr; }
+  .repo-tree { border-right: 0; border-bottom: 1px solid var(--border); max-height: 220px; }
+}
+@media print { .repo-bar .btn { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

@@ -1,0 +1,38 @@
+{
+  "title": "Inventory Service",
+  "main": "inventory.TestMain",
+  "starter": [
+    "README.md",
+    "src/inventory/TestMain.java",
+    "src/inventory/model/Product.java",
+    "src/inventory/model/Reservation.java",
+    "src/inventory/repo/InMemoryInventoryRepository.java",
+    "src/inventory/repo/InventoryRepository.java",
+    "src/inventory/service/InsufficientStockException.java",
+    "src/inventory/service/InventoryService.java",
+    "src/inventory/support/Metrics.java",
+    "src/inventory/support/MutableClock.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/inventory/TestMain.java",
+    "src/inventory/model/Product.java",
+    "src/inventory/model/Reservation.java",
+    "src/inventory/repo/InMemoryInventoryRepository.java",
+    "src/inventory/repo/InventoryRepository.java",
+    "src/inventory/service/InsufficientStockException.java",
+    "src/inventory/service/InventoryService.java",
+    "src/inventory/support/Metrics.java",
+    "src/inventory/support/MutableClock.java"
+  ],
+  "expectedFailing": [
+    "confirm_ships_reserved_stock",
+    "release_returns_every_line",
+    "low_stock_includes_items_at_threshold",
+    "expire_releases_stale_reservations",
+    "expire_keeps_fresh_reservations",
+    "reserve_ignores_stale_holds",
+    "available_reads_constant_records",
+    "reserved_totals_stay_correct_on_every_path"
+  ]
+}

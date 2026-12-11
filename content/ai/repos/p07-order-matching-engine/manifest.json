@@ -1,0 +1,41 @@
+{
+  "title": "Order Matching Engine",
+  "main": "matching.TestMain",
+  "starter": [
+    "README.md",
+    "src/matching/TestMain.java",
+    "src/matching/book/Level.java",
+    "src/matching/book/OrderBook.java",
+    "src/matching/book/PriceLevel.java",
+    "src/matching/engine/MatchingEngine.java",
+    "src/matching/engine/SubmitResult.java",
+    "src/matching/model/Order.java",
+    "src/matching/model/Side.java",
+    "src/matching/model/Trade.java",
+    "src/matching/support/Metrics.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/matching/TestMain.java",
+    "src/matching/book/Level.java",
+    "src/matching/book/OrderBook.java",
+    "src/matching/book/PriceLevel.java",
+    "src/matching/engine/MatchingEngine.java",
+    "src/matching/engine/SubmitResult.java",
+    "src/matching/model/Order.java",
+    "src/matching/model/Side.java",
+    "src/matching/model/Trade.java",
+    "src/matching/support/Metrics.java"
+  ],
+  "expectedFailing": [
+    "same_price_fills_oldest_first",
+    "partial_fill_keeps_remainder_on_book",
+    "partially_filled_order_keeps_its_place",
+    "cancel_removes_resting_order",
+    "cancel_cleans_up_empty_level",
+    "cancel_returns_false_for_filled_or_unknown",
+    "matching_touches_few_levels",
+    "resting_orders_touch_few_levels",
+    "book_stays_consistent_after_mixed_activity"
+  ]
+}

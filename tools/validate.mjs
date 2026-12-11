@@ -303,7 +303,91 @@ function checkTopic(track, topic, partFile = null) {
   const quizzes = blocks.filter(b => b.type === 'quiz').length;
   const cards = blocks.filter(b => b.type === 'card').length;
   if (track.id === 'dsa' && quizzes < 5) warn(where, `only ${quizzes} quiz questions (aim for 6–10)`);
-  if (track.kind === 'theory' && topic.type !== 'design' && cards < 8) warn(where, `only ${cards} flashcards (aim for 10–20)`);
+  if (track.kind === 'theory' && topic.type !== 'design' && topic.type !== 'repo' && cards < 8) warn(where, `only ${cards} flashcards (aim for 10–20)`);
+  if (topic.type === 'repo') checkRepo(topic);
+}
+
+// ---------- practice repos (AI track) ----------
+// content/ai/repos/pNN-slug.md has its project in content/ai/repos/pNN-slug/{manifest.json, starter/, solution/}.
+// Both variants must compile with plain javac; their TestMain prints "PASS name" / "FAIL name: reason" per test and
+// a final "N passed, M failed". The solution passes everything; the starter fails exactly manifest.expectedFailing.
+let repoCount = 0;
+function listFiles(dir, base = dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => {
+    const full = path.join(dir, d.name);
+    if (d.name === '.DS_Store') return [];
+    return d.isDirectory() ? listFiles(full, base) : [path.relative(base, full).split(path.sep).join('/')];
+  });
+}
+function checkRepo(topic) {
+  const dir = path.join(ROOT, topic.file.replace(/\.md$/, ''));
+  const where = rel(dir);
+  const mf = path.join(dir, 'manifest.json');
+  if (!fs.existsSync(mf)) { err(where, 'repo topic needs manifest.json'); return; }
+  let man;
+  try { man = JSON.parse(fs.readFileSync(mf, 'utf8')); } catch (e) { err(where, `manifest.json: ${e.message}`); return; }
+  for (const k of ['title', 'main']) if (typeof man[k] !== 'string' || !man[k]) err(where, `manifest.json needs "${k}"`);
+  for (const k of ['starter', 'solution', 'expectedFailing']) if (!Array.isArray(man[k])) { err(where, `manifest.json needs a "${k}" array`); return; }
+  const results = {};
+  for (const v of ['starter', 'solution']) {
+    const vdir = path.join(dir, v);
+    const listed = new Set(man[v]);
+    const onDisk = new Set(listFiles(vdir));
+    for (const f of listed) if (!onDisk.has(f)) err(where, `${v}/${f} is listed in manifest.json but missing`);
+    for (const f of onDisk) if (!listed.has(f)) err(where, `${v}/${f} exists but is not listed in manifest.json`);
+    for (const f of onDisk) {
+      const text = fs.readFileSync(path.join(vdir, f), 'utf8');
+      if (f.endsWith('.md')) checkCommon(path.join(vdir, f), text);
+      else if (/[\u0900-\u097F]/.test(text)) err(`${where}/${v}/${f}`, 'Devanagari text found');
+    }
+    const javaFiles = man[v].filter(f => f.endsWith('.java') && onDisk.has(f)).map(f => path.join(vdir, f));
+    if (!javaFiles.length) { err(where, `${v} has no .java files`); continue; }
+    if (NO_JAVA) continue;
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'));
+    try {
+      try {
+        execFileSync('javac', ['-encoding', 'UTF-8', '-d', out, ...javaFiles], { encoding: 'utf8', stdio: 'pipe' });
+      } catch (e) {
+        err(where, `${v} does not compile:\n${String(e.stderr || e.stdout || e.message).slice(0, 2000)}`);
+        continue;
+      }
+      let stdout = '';
+      try {
+        stdout = execFileSync('java', ['-cp', out, man.main], { encoding: 'utf8', timeout: 60000, stdio: 'pipe', maxBuffer: 16 * 1024 * 1024 });
+      } catch (e) {
+        if (e.signal) { err(where, `${v} tests did not finish in 60 s`); continue; }
+        stdout = String(e.stdout || '');   // a non-zero exit code on failures is fine
+      }
+      const pass = [], fail = [];
+      for (const line of stdout.split(/\r?\n/)) {
+        const m = line.match(/^(PASS|FAIL) ([\w.$-]+)/);
+        if (m) (m[1] === 'PASS' ? pass : fail).push(m[2]);
+      }
+      const names = [...pass, ...fail];
+      const dup = names.filter((n, i) => names.indexOf(n) !== i);
+      if (dup.length) err(where, `${v}: duplicate test names ${[...new Set(dup)].join(', ')}`);
+      const summary = stdout.match(/^(\d+) passed, (\d+) failed\s*$/m);
+      if (!summary || +summary[1] !== pass.length || +summary[2] !== fail.length)
+        err(where, `${v}: TestMain must print "PASS name" or "FAIL name: reason" per test, then "N passed, M failed"`);
+      results[v] = { pass: new Set(pass), fail: new Set(fail), all: new Set(names) };
+    } finally {
+      fs.rmSync(out, { recursive: true, force: true });
+    }
+  }
+  const { starter, solution } = results;
+  if (!starter || !solution) return;
+  if (!solution.all.size) err(where, 'solution ran no tests');
+  if ([...starter.all].some(n => !solution.all.has(n)) || [...solution.all].some(n => !starter.all.has(n)))
+    err(where, 'starter and solution must run the same set of tests');
+  if (solution.fail.size) err(where, `solution tests failing: ${[...solution.fail].join(', ')}`);
+  const expected = new Set(man.expectedFailing);
+  if (!expected.size) err(where, 'expectedFailing is empty: the starter must have failing tests');
+  const notFailing = [...expected].filter(n => !starter.fail.has(n));
+  const unexpected = [...starter.fail].filter(n => !expected.has(n));
+  if (notFailing.length || unexpected.length)
+    err(where, `starter failures differ from expectedFailing (expected to fail but passed: ${notFailing.join(', ') || '-'}; failed but not expected: ${unexpected.join(', ') || '-'})`);
+  repoCount++;
 }
 
 for (const track of syllabus.tracks) {
@@ -314,6 +398,7 @@ for (const track of syllabus.tracks) {
     } else if (topic.ready && topic.file) checkTopic(track, topic);
   }
 }
+if (repoCount) console.log(`checked ${repoCount} practice repo(s): starter and solution compile, tests behave as declared`);
 for (const p of PARTS) {
   const track = syllabus.tracks.find(t => t.topics.some(x => x.id === p.topicId));
   if (!track) err('--part', `unknown topic ${p.topicId}`);

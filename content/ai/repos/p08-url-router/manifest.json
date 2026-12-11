@@ -1,0 +1,37 @@
+{
+  "title": "URL Router",
+  "main": "router.TestMain",
+  "starter": [
+    "README.md",
+    "src/router/TestMain.java",
+    "src/router/core/Router.java",
+    "src/router/model/HttpMethod.java",
+    "src/router/model/MatchResult.java",
+    "src/router/model/Route.java",
+    "src/router/path/PathNormalizer.java",
+    "src/router/path/RoutePattern.java",
+    "src/router/support/Metrics.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/router/TestMain.java",
+    "src/router/core/RouteTrie.java",
+    "src/router/core/Router.java",
+    "src/router/model/HttpMethod.java",
+    "src/router/model/MatchResult.java",
+    "src/router/model/Route.java",
+    "src/router/path/PathNormalizer.java",
+    "src/router/path/RoutePattern.java",
+    "src/router/support/Metrics.java"
+  ],
+  "expectedFailing": [
+    "static_route_beats_param_route",
+    "static_priority_is_decided_left_to_right",
+    "wrong_method_returns_405_with_allow_header",
+    "wildcard_captures_the_rest",
+    "wildcard_needs_at_least_one_segment",
+    "static_and_param_beat_wildcard",
+    "wildcard_must_be_last_and_named",
+    "match_examines_few_nodes"
+  ]
+}

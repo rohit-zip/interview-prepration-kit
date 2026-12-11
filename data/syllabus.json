@@ -2562,28 +2562,28 @@
           "n": 1,
           "title": "How AI-assisted and code-comprehension rounds work",
           "file": "content/ai/01-ai-rounds.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-02",
           "n": 2,
           "title": "Reading unfamiliar code fast",
           "file": "content/ai/02-reading-code.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-03",
           "n": 3,
           "title": "Working with an AI assistant in the round",
           "file": "content/ai/03-working-with-ai.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-04",
           "n": 4,
           "title": "A debugging method: reproduce, isolate, fix, test",
           "file": "content/ai/04-debugging-method.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p01",
@@ -2591,7 +2591,7 @@
           "type": "repo",
           "title": "Practice repo: Inventory Service",
           "file": "content/ai/repos/p01-inventory-service.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p02",
@@ -2599,7 +2599,7 @@
           "type": "repo",
           "title": "Practice repo: Booking Service",
           "file": "content/ai/repos/p02-booking-service.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p03",
@@ -2607,7 +2607,7 @@
           "type": "repo",
           "title": "Practice repo: Log Parser",
           "file": "content/ai/repos/p03-log-parser.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p04",
@@ -2615,7 +2615,7 @@
           "type": "repo",
           "title": "Practice repo: LRU Cache Library",
           "file": "content/ai/repos/p04-lru-cache-library.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p05",
@@ -2623,7 +2623,7 @@
           "type": "repo",
           "title": "Practice repo: Rate Limiter Service",
           "file": "content/ai/repos/p05-rate-limiter-service.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p06",
@@ -2631,7 +2631,7 @@
           "type": "repo",
           "title": "Practice repo: Text Search Index",
           "file": "content/ai/repos/p06-text-search-index.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p07",
@@ -2639,7 +2639,7 @@
           "type": "repo",
           "title": "Practice repo: Order Matching Engine",
           "file": "content/ai/repos/p07-order-matching-engine.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p08",
@@ -2647,7 +2647,7 @@
           "type": "repo",
           "title": "Practice repo: URL Router",
           "file": "content/ai/repos/p08-url-router.md",
-          "ready": false
+          "ready": true
         }
       ]
     },

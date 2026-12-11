@@ -16,13 +16,13 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
 | ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 25 classic machine-coding problems; cheat sheet |
-| 🔍 AI-Assisted & Code Reading | AI-enabled coding and code-comprehension rounds, practice repos (coming in Phase 4) |
+| 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
 Features: dashboard with today's plan, streak and 28-week roadmap · soft-lock warnings · revision queue
 (Easy / Struggled / Couldn't → 21 / 7 / 3 days, gap doubles on each easy review) · recap checkpoints without topic
 labels · warm-up quiz before each topic · per-question notes and timer · Ctrl+K search · dark mode ·
-45-minute DSA and system-design mocks · printable cheat sheets · adjustable text size · collapsible sidebar
+45-minute DSA and system-design mocks · practice-repo viewer with zip download · printable cheat sheets · adjustable text size · collapsible sidebar
 (per-track, per-group, or folded to an icon rail) · export/import.
 
 ## Run locally
@@ -159,7 +159,16 @@ copied — every question links out to LeetCode.
   (ball-by-ball rules, extras, maidens, immutable snapshots for readers) and a Q&A forum (votes, reputation as data,
   accept, tag/keyword index). Cheat sheet 10: **machine coding** (time plans, clarifying checklist, seams, skeleton,
   `java.time` and `BigDecimal` tables, concurrency patterns, rubric, review checklist, viva). Validator: 2212 Java
-  blocks compile, 447 programs match their output. Next: the AI-Assisted & Code Reading track.
+  blocks compile, 447 programs match their output.
+- **Phase 4, build 4 (Phase 4 complete):** the **AI-Assisted & Code Reading** track, 12/12. App: a repo viewer on
+  practice-repo pages (Starter / Solution, file tree, highlighted files, "Download .zip" via JSZip) and hidden
+  hint/solution blocks in topic Markdown. Validator: compiles each repo's `starter/` and `solution/` with `javac`, runs
+  their `TestMain`, and requires every solution test to pass and the starter to fail exactly the declared tests.
+  Chapters ai-01–04 (how these rounds work and are graded, reading unfamiliar code fast, working with an AI assistant,
+  a debugging method) and 8 practice repos (inventory service, booking service, log parser, LRU cache library, rate
+  limiter, text search index, order matching engine, URL router), each with a planted bug, a feature stub and a slow
+  path checked by a counter. Validator: 8 repos behave as declared, 2229 Java blocks compile, 460 programs match.
+  Next: Phase 5 (JS/TS, React → Next.js).
 - **DSA practice-repo packages:** every DSA page shows its Java package (`dsa.arrays`, `dsa.trees.bst`,
   `dsa.dp.onedim`...; DSA 00 drill groups get `dsa.fundamentals.logic`, `.patterns`, `.math`...; drills of other topics
   go in `<package>.warmup`), and every question shows its file (`dsa/arrays/TwoSum.java`) with a "Copy class stub"

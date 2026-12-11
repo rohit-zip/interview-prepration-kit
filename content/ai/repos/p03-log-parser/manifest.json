@@ -1,0 +1,38 @@
+{
+  "title": "Log Parser",
+  "main": "logs.TestMain",
+  "starter": [
+    "README.md",
+    "src/logs/TestMain.java",
+    "src/logs/model/Level.java",
+    "src/logs/model/LogEntry.java",
+    "src/logs/parse/LogParser.java",
+    "src/logs/parse/ParseResult.java",
+    "src/logs/report/ReportService.java",
+    "src/logs/report/ServiceStats.java",
+    "src/logs/store/LogStore.java",
+    "src/logs/support/Metrics.java"
+  ],
+  "solution": [
+    "README.md",
+    "src/logs/TestMain.java",
+    "src/logs/model/Level.java",
+    "src/logs/model/LogEntry.java",
+    "src/logs/parse/LogParser.java",
+    "src/logs/parse/ParseResult.java",
+    "src/logs/report/ReportService.java",
+    "src/logs/report/ServiceStats.java",
+    "src/logs/store/LogStore.java",
+    "src/logs/support/Metrics.java"
+  ],
+  "expectedFailing": [
+    "parses_afternoon_timestamps",
+    "time_range_finds_lunch_hour_entries",
+    "error_rate_is_a_percentage",
+    "continuation_lines_are_recognised",
+    "stack_trace_attaches_to_previous_entry",
+    "orphan_continuation_lines_are_malformed",
+    "repeated_reports_sort_each_service_once",
+    "new_lines_resort_only_their_service"
+  ]
+}
