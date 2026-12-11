@@ -80,24 +80,55 @@ SELECT first_name, last_name, salary FROM employees WHERE salary > 90000;
 - Directive order in the file does not matter. The page always shows: concept → warm-up drills → tutorial questions →
   practice set, in the order the syllabus lists the questions.
 
-## 2a. Java packages and class names (DSA practice repo)
+## 2a. Practice-repo layout: Java packages, class names and folders
 
-The learner solves DSA questions in their own IntelliJ repo, one file per question, with the repo root as the Sources
-Root. Every DSA page shows which package the questions go in, and every question shows its file
-(`dsa/arrays/TwoSum.java`) with a "Copy class stub" button. This comes from `data/syllabus.json`, not the `.md` files:
+The learner keeps one practice repo (`interview-mastery`, repo root = IntelliJ Sources Root) and writes their own code
+in it, one file per question. Every topic page shows where its code goes, and every question shows its file
+(`dsa/arrays/TwoSum.java`, `sql/s03_joins/sql_03_02.sql`) with a "Copy ... stub" button. All of this comes from
+`data/syllabus.json`, not the `.md` files.
+
+```
+interview-mastery/
+  dsa/  javacore/  mt/  lld/  mc/          Java packages (pkg)
+  sql/  hld/notes/  notes/  ai-repos/  web/  folders and note files (dir)
+  spring-lab/src/main/java/springlab/...   a separate Gradle/Maven module (track srcRoot)
+```
+
+**Java tracks** (dsa, java, mt, lld, mc, spring):
 
 - **`topic.pkg`**: the topic's package, e.g. `"pkg": "dsa.arrays"`. Lowercase segments, letters and digits only, no
-  Java keywords. One package per topic page; related topics share a parent (`dsa.trees.binary` / `dsa.trees.bst`,
-  `dsa.graphs.*`, `dsa.dp.*`). Recap checkpoints have no package (their questions belong to their own topics).
+  Java keywords, and **never `java.*` or `javax.*`** (the JVM refuses to load those: Java Core uses `javacore.*`).
+  One package per topic page; related topics share a parent (`dsa.trees.binary` / `dsa.trees.bst`, `mt.*`,
+  `mc.live.*` / `mc.classic.*`). Recap checkpoints have no package.
+- **`topic.subs`**: one sub-package per item when a topic covers several patterns or classics
+  (`"pkg": "lld.patterns.creational", "subs": ["singleton", "factorymethod"]`). Topics with `subs` may share their
+  parent package; the sub-packages must be unique.
+- **`topic.app`**: the entry class (with `main`) of a machine-coding problem, PascalCase ending in `App`
+  (`mc.live.slabreach` → `SlaBreachApp`). The page tells the learner to split the rest into `model`, `service`,
+  `repository` and `exception` sub-packages.
+- **`track.srcRoot`**: for a track whose code lives in its own build module (Spring Boot: `spring-lab/src/main/java`);
+  file paths are shown under it.
 - **Drills** go in `<pkg>.warmup`. A topic that splits its drills into groups (DSA 00) maps every group to its own
   sub-package with **`topic.groupPkg`**: `{"Pattern printing": "dsa.fundamentals.patterns", ...}`.
 - **`question.cls`**: the Java class name, PascalCase from the question name (`Two Sum` → `TwoSum`). LeetCode design
-  problems use LeetCode's own class (`LRUCache`, `MinStack`, `Trie`). Names that start with a digit are spelled out
-  (`3Sum` → `ThreeSum`, `01 Matrix` → `ZeroOneMatrix`); pattern drills are zero-padded (`Pattern03NumberTriangle`)
-  so they sort in order. Never `Main`, `Solution`, `ListNode`, `TreeNode`, `Node` or a `java.lang` name.
-- Once a track has packages, every non-recap topic in it needs `pkg` and every question needs `cls`. `validate.mjs`
-  checks the names, that no package is used twice and that no two classes collide in a package (case-insensitive).
-  A new question added to a DSA topic must come with its `cls`.
+  and concurrency problems use LeetCode's own class (`LRUCache`, `MinStack`, `Trie`, `FooBar`, `H2O`). Names that
+  start with a digit are spelled out (`3Sum` → `ThreeSum`, `01 Matrix` → `ZeroOneMatrix`); pattern drills are
+  zero-padded (`Pattern03NumberTriangle`) so they sort in order. Never `Main`, `Solution`, `ListNode`, `TreeNode`,
+  `Node` or a `java.lang` name.
+- Once a track has packages, every non-recap topic in it needs `pkg` and every question needs `cls`. A new question
+  added to such a topic must come with its `cls`.
+
+**Other tracks** use **`topic.dir`**, a relative path (lowercase letters, digits, `_ . / -`):
+
+- A folder for topics with questions or code: SQL (`sql/s03_joins`, one `.sql` file per exercise named after its id
+  with `_` for `-`: `sql_03_02.sql`; LeetCode SQL 50 by slug), AI practice repos (`ai-repos/p01-inventory-service`),
+  JS (`web/js/01-scope-hoisting`), React (`web/react-lab/src/r01-...`, Next.js topics `web/next-lab/app/r09-...`).
+- A notes file for theory-only topics (`hld/notes/designs/01-url-shortener.md`, `notes/misc/05-redis.md`,
+  `sql/theory/s12_indexes.sql`). A topic with questions must have a folder, not a file.
+- A topic has either `pkg` or `dir`, never both.
+
+`validate.mjs` checks every name and path, that no package, folder or class (case-insensitive) is used twice, and
+the reserved `java.*` / `javax.*` prefixes.
 
 ## 3. Tutorial question template (DSA)
 

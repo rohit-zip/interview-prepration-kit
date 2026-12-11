@@ -110,24 +110,58 @@
   // Topic types that get their own eyebrow label instead of "Topic N of M" (and no number in the track list)
   const TYPE_LABEL = { design: 'Design problem', live: 'Live feature problem', repo: 'Practice repo' };
   const typeLabel = (t, track) => t.type === 'design' && track.id === 'mc' ? 'Machine coding problem' : TYPE_LABEL[t.type];
-  // Where a question lives in the learner's own practice repo: topic.pkg, topic.groupPkg (DSA 00 drill groups),
-  // drills of other topics in <pkg>.warmup, class name from q.cls. Null for tracks without packages.
+  // Where things live in the learner's own practice repo. Java tracks: topic.pkg (+ track.srcRoot for a separate module
+  // such as spring-lab), topic.groupPkg (DSA 00 drill groups), drills of other topics in <pkg>.warmup, class name from
+  // q.cls, topic.subs (one sub-package each), topic.app (entry class of a machine-coding problem). Other tracks:
+  // topic.dir, a folder (SQL: one .sql file per exercise) or a notes file. Null when a track has no repo layout.
   const drillPkg = (t, group) => t.groupPkg?.[group] || `${t.pkg}.warmup`;
+  const pkgPath = (pkg, track) => `${track?.srcRoot ? track.srcRoot + '/' : ''}${pkg.replace(/\./g, '/')}`;
   function javaHome(q) {
     const t = QS[q.id]?.topic;
     if (!t?.pkg || !q.cls) return null;
     const pkg = q.kind === 'drill' ? drillPkg(t, q.group) : t.pkg;
-    return { pkg, cls: q.cls, path: `${pkg.replace(/\./g, '/')}/${q.cls}.java` };
+    return { pkg, cls: q.cls, path: `${pkgPath(pkg, QS[q.id].track)}/${q.cls}.java` };
   }
-  function javaStub(q) {
-    const h = javaHome(q), url = qUrl(q);
-    return `package ${h.pkg};\n\n// ${q.name}${url ? ` - ${url}` : ''}\npublic class ${h.cls} {\n\n    public static void main(String[] args) {\n    }\n}\n`;
+  const javaStubText = (pkg, cls, comment) => `package ${pkg};\n\n// ${comment}\npublic class ${cls} {\n\n    public static void main(String[] args) {\n    }\n}\n`;
+  function sqlHome(q) {
+    const t = QS[q.id]?.topic;
+    if (!t?.dir || QS[q.id].track.id !== 'sql' || /\.[a-z]+$/.test(t.dir)) return null;
+    return { path: `${t.dir}/${(q.lc || q.id).replace(/-/g, '_')}.sql` };
   }
-  const pkgHTML = (pkg, label = 'Package') => `<span class="pkg"><span class="pkg-k">${label}</span><code>${esc(pkg)}</code><button class="pkg-copy" data-action="copy-text" data-text="${esc(pkg)}" title="Copy package name" aria-label="Copy package name">${icon('copy', 'sm')}</button></span>`;
+  // File of a question in the practice repo + the text "Copy stub" puts on the clipboard
+  function qHome(q) {
+    const j = javaHome(q), url = qUrl(q);
+    if (j) return { path: j.path, name: `${j.cls}.java`, label: 'Copy class stub', stub: () => javaStubText(j.pkg, j.cls, `${q.name}${url ? ` - ${url}` : ''}`) };
+    const s = sqlHome(q);
+    if (s) return { path: s.path, name: s.path.split('/').pop(), label: 'Copy file stub', stub: () => `-- ${q.name}\n-- ${url || `Exercise ${q.id} (${QS[q.id].topic.title})`}\n\n` };
+    return null;
+  }
+  const pkgHTML = (pkg, label = 'Package') => `<span class="pkg"><span class="pkg-k">${label}</span><code>${esc(pkg)}</code><button class="pkg-copy" data-action="copy-text" data-text="${esc(pkg)}" title="Copy ${label.toLowerCase()}" aria-label="Copy ${label.toLowerCase()}">${icon('copy', 'sm')}</button></span>`;
   function qFileHTML(q) {
-    const h = javaHome(q);
-    return h ? `<div class="q-file">${icon('file', 'sm')}<code title="File in your practice repo">${esc(h.path)}</code><button class="btn sm ghost" data-action="copy-stub" data-id="${esc(q.id)}">Copy class stub</button></div>` : '';
+    const h = qHome(q);
+    return h ? `<div class="q-file">${icon('file', 'sm')}<code title="File in your practice repo">${esc(h.path)}</code><button class="btn sm ghost" data-action="copy-stub" data-id="${esc(q.id)}">${h.label}</button></div>` : '';
   }
+  // The "where does my code go" line under a topic's title
+  function repoLineHTML(t, track, drills) {
+    if (t.pkg) {
+      let note = t.groupPkg ? 'Each drill group below has its own sub-package.' : drills.length ? `Warm-up drills go in <code>${esc(drillPkg(t))}</code>.` : '';
+      if (track.srcRoot) note = `In your <code>${esc(track.srcRoot.split('/')[0])}</code> module: <code>${esc(pkgPath(t.pkg, track))}/</code>`;
+      if (t.subs) note = `One sub-package each: ${t.subs.map(x => `<code>${esc(x)}</code>`).join(', ')}.${(t.questions || []).length ? ' The LeetCode questions below go in the package itself.' : ''}`;
+      let html = `<div class="pkg-line">${pkgHTML(t.pkg)}${note ? `<span class="pkg-note">${note}</span>` : ''}</div>`;
+      if (t.app) html += `<div class="pkg-line sm-top"><span class="pkg-note">Split it into <code>model</code>, <code>service</code>, <code>repository</code> and <code>exception</code> sub-packages; the entry point with <code>main</code>:</span></div>
+        <div class="q-file">${icon('file', 'sm')}<code title="File in your practice repo">${esc(pkgPath(t.pkg, track))}/${esc(t.app)}.java</code><button class="btn sm ghost" data-action="copy-app" data-topic="${esc(t.id)}">Copy class stub</button></div>`;
+      return html;
+    }
+    if (t.dir) {
+      const isFile = /\.[a-z]+$/.test(t.dir);
+      const note = (t.questions || []).length && !isFile ? 'One <code>.sql</code> file per exercise, named after its id.'
+        : t.type === 'repo' ? 'Unzip the download here and open it in IntelliJ as its own module.'
+        : isFile ? 'Your own notes for this topic.' : '';
+      return `<div class="pkg-line">${pkgHTML(t.dir, isFile ? 'File' : 'Folder')}${note ? `<span class="pkg-note">${note}</span>` : ''}</div>`;
+    }
+    return '';
+  }
+
   function prevTopic(t) {
     const { track, idx } = TOPICS[t.id];
     for (let i = idx - 1; i >= 0; i--) if (track.topics[i].type !== 'recap') return track.topics[i];
@@ -1445,7 +1479,7 @@
         <div class="eyebrow">${esc(track.title)}<span class="dot-sep"></span>${TYPE_LABEL[t.type] ? typeLabel(t, track) : t.n === 0 ? 'Start here' : `Topic ${t.n} of ${Math.max(...real.map(x => x.n || 0))}`}${!t.ready ? `<span class="badge outline">${qs.length ? 'Questions only' : 'Coming soon'}</span>` : ''}</div>
         <h1>${esc(parsed?.title || t.title)}</h1>
         ${metaBits.length ? `<p class="lede">${metaBits.join(' · ')}</p>` : ''}
-        ${t.pkg ? `<div class="pkg-line">${pkgHTML(t.pkg)}<span class="pkg-note">${t.groupPkg ? 'Each drill group below has its own sub-package.' : drills.length ? `Warm-up drills go in <code>${esc(drillPkg(t))}</code>.` : ''}</span></div>` : ''}
+        ${repoLineHTML(t, track, drills)}
         ${s.isQ ? `<div class="head-progress" data-topic-progress="${t.id}">${topicProgressHTML(t)}</div>` : ''}
       </div>`;
 
@@ -2115,9 +2149,11 @@
         break;
       }
       case 'copy-text':
+      case 'copy-app':
       case 'copy-stub': {
-        const text = a === 'copy-stub' ? javaStub(QS[id].q) : el.dataset.text;
-        try { await navigator.clipboard.writeText(text); toast(a === 'copy-stub' ? `Copied ${QS[id].q.cls}.java stub` : `Copied ${text}`); }
+        const at = a === 'copy-app' ? TOPICS[el.dataset.topic]?.topic : null, h = a === 'copy-stub' ? qHome(QS[id].q) : null;
+        const text = h ? h.stub() : at ? javaStubText(at.pkg, at.app, at.title) : el.dataset.text;
+        try { await navigator.clipboard.writeText(text); toast(h ? `Copied ${h.name} stub` : at ? `Copied ${at.app}.java stub` : `Copied ${text}`); }
         catch (err) { toast('Could not copy'); }
         break;
       }

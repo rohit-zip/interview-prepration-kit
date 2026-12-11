@@ -962,3 +962,5 @@ a.stat:hover { background: var(--surface-2); text-decoration: none; }
   .prose h2 { page-break-after: avoid; margin-top: 1.2em; font-size: 0.9375rem; }
   a { color: #000; }
 }
+.pkg-line.sm-top { margin-top: 10px; }
+.page-head .q-file { margin: 8px 0 0; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Content validator. Run from the repo root:   node tools/validate.mjs [--no-java] [--no-sql] [path ...]
-// Checks: syllabus ids, Java package/class names (pkg, groupPkg, cls), directive syntax, every tutorial/practice/sql question of a ready topic has content,
+// Checks: syllabus ids, practice-repo homes (pkg, groupPkg, subs, app, cls, dir, srcRoot), directive syntax, every tutorial/practice/sql question of a ready topic has content,
 // quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
 // ```output block, no Devanagari text.
 import fs from 'node:fs';
@@ -158,7 +158,7 @@ for (const c of syllabus.cheatsheets || []) {
   if (!fs.existsSync(path.join(ROOT, c.file))) warn('syllabus', `cheat sheet file missing: ${c.file}`);
 }
 
-// ---------- Java package / class names for the practice repo (topic.pkg, topic.groupPkg, question.cls) ----------
+// ---------- Practice-repo homes: Java packages (pkg, groupPkg, subs, app, question.cls) and folders (dir, srcRoot) ----------
 {
   const KEYWORDS = new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum ' +
     'extends final finally float for goto if implements import instanceof int interface long native new package private ' +
@@ -168,21 +168,52 @@ for (const c of syllabus.cheatsheets || []) {
   const SHADOW = new Set(('String StringBuilder Math Integer Long Short Byte Double Float Character Boolean Number Object ' +
     'System Thread Runnable Record Enum Class Process Runtime Iterable Comparable Exception Error Override Void ' +
     'Main Solution ListNode TreeNode Node').split(' '));
-  const pkgOk = p => typeof p === 'string' && /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(p) && p.split('.').every(x => !KEYWORDS.has(x));
-  const homes = new Map(); // "pkg.Class" -> question id
+  const segOk = x => /^[a-z][a-z0-9]*$/.test(x) && !KEYWORDS.has(x);
+  // java.* and javax.* are reserved: the JVM refuses to load such classes ("Prohibited package name")
+  const pkgOk = p => typeof p === 'string' && p.split('.').every(segOk) && !['java', 'javax'].includes(p.split('.')[0]);
+  const clsOk = (c, who) => {
+    if (!/^[A-Z][A-Za-z0-9]*$/.test(c)) { err('syllabus', `${who}: class "${c}" must be PascalCase letters/digits, starting with a capital`); return false; }
+    if (SHADOW.has(c)) { err('syllabus', `${who}: class "${c}" would shadow a JDK/helper class`); return false; }
+    return true;
+  };
+  const dirOk = d => typeof d === 'string' && /^[a-z0-9][a-z0-9_.\/-]*[a-z0-9]$/.test(d) && !d.includes('..') && !d.includes('//');
+  const homes = new Map(); // "pkg.Class" -> question id / topic id
   const pkgOwner = new Map(); // package -> topic id (+ group)
+  const dirOwner = new Map(); // folder or file -> topic id
   const claim = (pkg, who) => {
-    if (!pkgOk(pkg)) err('syllabus', `${who}: "${pkg}" is not a valid Java package name (lowercase segments, no keywords)`);
+    if (!pkgOk(pkg)) err('syllabus', `${who}: "${pkg}" is not a valid Java package name (lowercase segments, no keywords, not java.* / javax.*)`);
     else if (pkgOwner.has(pkg)) err('syllabus', `${who}: package ${pkg} is already used by ${pkgOwner.get(pkg)}`);
     else pkgOwner.set(pkg, who);
   };
+  const home = (key, who) => {
+    key = key.toLowerCase(); // macOS/Windows file names ignore case
+    if (homes.has(key)) err('syllabus', `${who}: class ${key} is also used by ${homes.get(key)}`);
+    else homes.set(key, who);
+  };
   for (const track of syllabus.tracks) {
     const topics = track.topics.filter(t => t.type !== 'recap');
+    if (track.srcRoot !== undefined && !dirOk(track.srcRoot)) err('syllabus', `${track.id}: srcRoot "${track.srcRoot}" is not a clean relative path`);
+    for (const t of topics) {
+      if (t.dir === undefined) continue;
+      if (t.pkg) err('syllabus', `${t.id}: give a topic either "pkg" (Java) or "dir" (folder/file), not both`);
+      if (!dirOk(t.dir)) { err('syllabus', `${t.id}: dir "${t.dir}" must be a relative path of lowercase letters, digits, _ . / -`); continue; }
+      if (dirOwner.has(t.dir)) err('syllabus', `${t.id}: dir ${t.dir} is already used by ${dirOwner.get(t.dir)}`);
+      else dirOwner.set(t.dir, t.id);
+      if ((t.questions || []).length && /\.[a-z]+$/.test(t.dir)) err('syllabus', `${t.id}: a topic with questions needs a folder as dir (one file per question), not a file`);
+    }
     if (!topics.some(t => t.pkg)) continue;
     for (const t of topics) {
       if (!t.pkg) { err('syllabus', `${t.id}: track ${track.id} uses Java packages, so this topic needs "pkg"`); continue; }
-      claim(t.pkg, t.id);
-      const drills = (t.questions || []).filter(q => q.kind === 'drill');
+      const qs = t.questions || [];
+      if (t.subs) {
+        // One sub-package per pattern/classic; topics may share the parent package (lld.patterns.creational)
+        if (!Array.isArray(t.subs) || !t.subs.length) err('syllabus', `${t.id}: subs must be a non-empty array of package segments`);
+        else for (const x of t.subs) segOk(x) ? claim(`${t.pkg}.${x}`, t.id) : err('syllabus', `${t.id}: sub-package "${x}" is not a valid package segment`);
+        if (!pkgOk(t.pkg)) err('syllabus', `${t.id}: "${t.pkg}" is not a valid Java package name`);
+        if (qs.some(q => q.kind !== 'drill') || t.app) claim(t.pkg, t.id); // the parent package holds classes too
+      } else claim(t.pkg, t.id);
+      if (t.app !== undefined && clsOk(t.app, `${t.id} app`)) home(`${t.pkg}.${t.app}`, t.id);
+      const drills = qs.filter(q => q.kind === 'drill');
       const groups = new Set(drills.map(q => q.group || ''));
       if (t.groupPkg) {
         for (const g of groups) if (!t.groupPkg[g]) err('syllabus', `${t.id}: drill group "${g}" has no entry in groupPkg`);
@@ -192,14 +223,11 @@ for (const c of syllabus.cheatsheets || []) {
           claim(p, `${t.id} (${g})`);
         }
       } else if (drills.length) claim(`${t.pkg}.warmup`, `${t.id} (warm-up)`);
-      for (const q of t.questions || []) {
+      for (const q of qs) {
         if (!q.cls) { err('syllabus', `${q.id}: topic ${t.id} has a package, so the question needs "cls" (its Java class name)`); continue; }
-        if (!/^[A-Z][A-Za-z0-9]*$/.test(q.cls)) err('syllabus', `${q.id}: cls "${q.cls}" must be PascalCase letters/digits, starting with a capital`);
-        if (SHADOW.has(q.cls)) err('syllabus', `${q.id}: cls "${q.cls}" would shadow a JDK/helper class`);
+        if (!clsOk(q.cls, q.id)) continue;
         const pkg = q.kind === 'drill' ? (t.groupPkg?.[q.group] || `${t.pkg}.warmup`) : t.pkg;
-        const key = `${pkg}.${q.cls}`.toLowerCase(); // macOS/Windows file names ignore case
-        if (homes.has(key)) err('syllabus', `${q.id}: class ${key} is also used by ${homes.get(key)}`);
-        else homes.set(key, q.id);
+        home(`${pkg}.${q.cls}`, q.id);
       }
     }
   }
