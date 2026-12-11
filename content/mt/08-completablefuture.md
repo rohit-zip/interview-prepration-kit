@@ -967,7 +967,7 @@ public class CfTrap2 {
     }
 
     public static void main(String[] args) {
-        var result = CompletableFuture.supplyAsync(() -> "rohit")
+        var result = CompletableFuture.supplyAsync(() -> "aarav")
                 .thenApply(CfTrap2::fetchScore)
                 .join();
         System.out.println("score = " + result);

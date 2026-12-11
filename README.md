@@ -12,7 +12,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 | Track | What's inside |
 |---|---|
 | 🧩 DSA | 28 topics (starts at **00 Programming Foundations**), **972 questions**: 229 warm-up drills with our own statement + runnable solution, 692 LeetCode questions, 51 non-LeetCode classics; 212 tutorial walkthroughs, 8 recap checkpoints |
-| 🗄️ SQL | SQLite playground (sql.js), 15 chapters, ~150 graded queries planned + LeetCode SQL 50 |
+| 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, 18 patterns, 20 machine-coding problems |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
@@ -112,8 +112,6 @@ copied — every question links out to LeetCode.
   penetration / avalanche, eviction, Redis vs Memcached), SQL chapter 10 (classic interview problems as a pattern
   library: median, as-of lookup, funnels, rolling distinct users, interval overlap, market basket, Pareto, all / none /
   only, sorting traps; 16 graded queries).
-- Next in Phase 3: HLD 14–17 (CAP/PACELC, quorum and Raft, 2PC vs Saga, idempotency and IDs), SQL DML and theory
-  chapters, first LLD machine-coding problems, Spring Boot.
 - **DSA foundations build:** new topic **DSA 00 Programming Foundations** (Striver A2Z "Step 1" equivalent: Java
   basics & logic building, 22 patterns, basic maths, basic recursion, basic hashing, easy arrays, basic sorts — 84
   drills + concept tutorial + quizzes), **warm-up drills** at the start of every DSA topic 01–27 (145 more), and **51
@@ -123,3 +121,13 @@ copied — every question links out to LeetCode.
   Bellman-Ford, Floyd-Warshall, Kosaraju, Articulation Points, Alien Dictionary, 0/1 & Unbounded Knapsack, Subset Sum,
   MCM, Frog Jump, Print LCS, tries with counts, Hit Counter, …) plus Find a Peak Element II. New `drill` directive;
   the validator now **runs** every `java run` block and diffs its stdout (280 programs). Drills skip the revision queue.
+- **Phase 3, final build (Phase 3 complete):** HLD concepts 14–26 (CAP/PACELC & consistency models, quorum & Raft,
+  2PC vs Saga, idempotency & Snowflake/UUIDv7 IDs, queues & Kafka, CQRS/event sourcing/outbox, rate limiting,
+  resilience, observability, Bloom/HyperLogLog/Count-Min, geohash & quadtree, inverted index & BM25, the HLD interview
+  framework) and **all 30 HLD designs** (URL shortener → RAG app, each with requirements, estimates, API, data model,
+  diagrams, deep dives, trade-offs and a 45-minute plan); **all 20 LLD machine-coding problems** (Parking Lot →
+  Inventory), each a complete runnable, thread-safe Java solution with a concurrency demo; **Spring Boot 1–18** (IoC to
+  Boot 4 / Framework 7, with plain-JDK demos of DI, proxies, persistence context, propagation, JWT, PKCE, circuit
+  breaker); **SQL 11–15** (DML with 6 graded `RETURNING` exercises, indexes & EXPLAIN, normalization, transactions &
+  isolation, locks & deadlocks). 86 new chapters, ~1,230 flashcards, ~700 quizzes, 173 diagrams; validator: 2126 Java
+  blocks compile, 373 programs match their output. Next: Phase 4 (JS/TS, React → Next.js).

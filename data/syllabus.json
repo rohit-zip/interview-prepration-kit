@@ -1574,36 +1574,44 @@
           "n": 11,
           "title": "Modifying data: INSERT, UPDATE, DELETE, constraints",
           "file": "content/sql/11-dml-ddl.md",
-          "ready": false,
-          "planned": 6
+          "ready": true,
+          "planned": 6,
+          "questions": [
+            {"id": "sql-11-01", "name": "Insert a new department and let the key auto-assign", "diff": "E", "kind": "sql"},
+            {"id": "sql-11-02", "name": "Give one department a raise (UPDATE with a lookup subquery)", "diff": "E", "kind": "sql"},
+            {"id": "sql-11-03", "name": "Delete duplicate same-day logins, keep the first", "diff": "M", "kind": "sql"},
+            {"id": "sql-11-04", "name": "Backfill missing salary history (INSERT ... SELECT)", "diff": "M", "kind": "sql"},
+            {"id": "sql-11-05", "name": "Upsert late-arriving daily sales", "diff": "M", "kind": "sql"},
+            {"id": "sql-11-06", "name": "Reserve stock for pending orders (correlated UPDATE)", "diff": "H", "kind": "sql"}
+          ]
         },
         {
           "id": "sql-12",
           "n": 12,
           "title": "Theory: Indexes (clustered, composite, covering) & EXPLAIN",
           "file": "content/sql/12-indexes-explain.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "sql-13",
           "n": 13,
           "title": "Theory: Normalization & schema design",
           "file": "content/sql/13-normalization.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "sql-14",
           "n": 14,
           "title": "Theory: Transactions, ACID & isolation levels",
           "file": "content/sql/14-transactions-isolation.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "sql-15",
           "n": 15,
           "title": "Theory: Locks & deadlocks",
           "file": "content/sql/15-locks-deadlocks.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "sql-lc50",
@@ -1770,91 +1778,91 @@
           "n": 14,
           "title": "CAP, PACELC & consistency models",
           "file": "content/hld/14-cap-pacelc.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-15",
           "n": 15,
           "title": "Quorum & consensus (Raft basics)",
           "file": "content/hld/15-quorum-raft.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-16",
           "n": 16,
           "title": "Distributed transactions: 2PC vs Saga",
           "file": "content/hld/16-2pc-saga.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-17",
           "n": 17,
           "title": "Idempotency & unique ID generation",
           "file": "content/hld/17-idempotency-ids.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-18",
           "n": 18,
           "title": "Message queues, Kafka & pub-sub",
           "file": "content/hld/18-queues-kafka.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-19",
           "n": 19,
           "title": "CQRS, event sourcing & the outbox pattern",
           "file": "content/hld/19-cqrs-outbox.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-20",
           "n": 20,
           "title": "Rate limiting",
           "file": "content/hld/20-rate-limiting.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-21",
           "n": 21,
           "title": "Resilience: timeouts, retries, circuit breaker",
           "file": "content/hld/21-resilience.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-22",
           "n": 22,
           "title": "Observability: logs, metrics, traces",
           "file": "content/hld/22-observability.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-23",
           "n": 23,
           "title": "Probabilistic structures: Bloom filter, HyperLogLog",
           "file": "content/hld/23-bloom-hll.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-24",
           "n": 24,
           "title": "Geo indexing: geohash & quadtree",
           "file": "content/hld/24-geo.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-25",
           "n": 25,
           "title": "Search: inverted index",
           "file": "content/hld/25-inverted-index.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-26",
           "n": 26,
           "title": "The HLD interview framework",
           "file": "content/hld/26-interview-framework.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d01",
@@ -1862,7 +1870,7 @@
           "type": "design",
           "title": "Design: URL Shortener",
           "file": "content/hld/designs/01-url-shortener.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d02",
@@ -1870,7 +1878,7 @@
           "type": "design",
           "title": "Design: Rate Limiter",
           "file": "content/hld/designs/02-rate-limiter.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d03",
@@ -1878,7 +1886,7 @@
           "type": "design",
           "title": "Design: Distributed Key-Value Store",
           "file": "content/hld/designs/03-distributed-key-value-store.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d04",
@@ -1886,7 +1894,7 @@
           "type": "design",
           "title": "Design: Distributed Cache",
           "file": "content/hld/designs/04-distributed-cache.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d05",
@@ -1894,7 +1902,7 @@
           "type": "design",
           "title": "Design: Chat App (WhatsApp)",
           "file": "content/hld/designs/05-chat-app-whatsapp.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d06",
@@ -1902,7 +1910,7 @@
           "type": "design",
           "title": "Design: News Feed",
           "file": "content/hld/designs/06-news-feed.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d07",
@@ -1910,7 +1918,7 @@
           "type": "design",
           "title": "Design: Notification System",
           "file": "content/hld/designs/07-notification-system.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d08",
@@ -1918,7 +1926,7 @@
           "type": "design",
           "title": "Design: Video Streaming (YouTube / Netflix)",
           "file": "content/hld/designs/08-video-streaming-youtube-netflix.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d09",
@@ -1926,7 +1934,7 @@
           "type": "design",
           "title": "Design: Ride Hailing (Uber)",
           "file": "content/hld/designs/09-ride-hailing-uber.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d10",
@@ -1934,7 +1942,7 @@
           "type": "design",
           "title": "Design: Ticket Booking (BookMyShow / Ticketmaster)",
           "file": "content/hld/designs/10-ticket-booking-bookmyshow-ticketmaster.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d11",
@@ -1942,7 +1950,7 @@
           "type": "design",
           "title": "Design: Collaborative Editor (Google Docs)",
           "file": "content/hld/designs/11-collaborative-editor-google-docs.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d12",
@@ -1950,7 +1958,7 @@
           "type": "design",
           "title": "Design: Search Autocomplete",
           "file": "content/hld/designs/12-search-autocomplete.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d13",
@@ -1958,7 +1966,7 @@
           "type": "design",
           "title": "Design: Web Crawler",
           "file": "content/hld/designs/13-web-crawler.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d14",
@@ -1966,7 +1974,7 @@
           "type": "design",
           "title": "Design: Payment System",
           "file": "content/hld/designs/14-payment-system.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d15",
@@ -1974,7 +1982,7 @@
           "type": "design",
           "title": "Design: File Storage & Sync (Dropbox / Google Drive)",
           "file": "content/hld/designs/15-file-storage-sync-dropbox-google-drive.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d16",
@@ -1982,7 +1990,7 @@
           "type": "design",
           "title": "Design: Leaderboard",
           "file": "content/hld/designs/16-leaderboard.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d17",
@@ -1990,7 +1998,7 @@
           "type": "design",
           "title": "Design: Distributed Job Scheduler",
           "file": "content/hld/designs/17-distributed-job-scheduler.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d18",
@@ -1998,7 +2006,7 @@
           "type": "design",
           "title": "Design: Ad Click Aggregator",
           "file": "content/hld/designs/18-ad-click-aggregator.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d19",
@@ -2006,7 +2014,7 @@
           "type": "design",
           "title": "Design: Photo Sharing (Instagram)",
           "file": "content/hld/designs/19-photo-sharing-instagram.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d20",
@@ -2014,7 +2022,7 @@
           "type": "design",
           "title": "Design: Twitter Search",
           "file": "content/hld/designs/20-twitter-search.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d21",
@@ -2022,7 +2030,7 @@
           "type": "design",
           "title": "Design: Metrics & Monitoring System",
           "file": "content/hld/designs/21-metrics-monitoring-system.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d22",
@@ -2030,7 +2038,7 @@
           "type": "design",
           "title": "Design: Distributed Message Queue",
           "file": "content/hld/designs/22-distributed-message-queue.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d23",
@@ -2038,7 +2046,7 @@
           "type": "design",
           "title": "Design: E-commerce Checkout",
           "file": "content/hld/designs/23-e-commerce-checkout.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d24",
@@ -2046,7 +2054,7 @@
           "type": "design",
           "title": "Design: Hotel Booking",
           "file": "content/hld/designs/24-hotel-booking.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d25",
@@ -2054,7 +2062,7 @@
           "type": "design",
           "title": "Design: Food Delivery (Swiggy / Zomato)",
           "file": "content/hld/designs/25-food-delivery-swiggy-zomato.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d26",
@@ -2062,7 +2070,7 @@
           "type": "design",
           "title": "Design: Online Judge (LeetCode)",
           "file": "content/hld/designs/26-online-judge-leetcode.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d27",
@@ -2070,7 +2078,7 @@
           "type": "design",
           "title": "Design: Stock Exchange",
           "file": "content/hld/designs/27-stock-exchange.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d28",
@@ -2078,7 +2086,7 @@
           "type": "design",
           "title": "Design: Email Service",
           "file": "content/hld/designs/28-email-service.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d29",
@@ -2086,7 +2094,7 @@
           "type": "design",
           "title": "Design: Proximity Service (Yelp)",
           "file": "content/hld/designs/29-proximity-service-yelp.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "hld-d30",
@@ -2094,7 +2102,7 @@
           "type": "design",
           "title": "Design: LLM-backed App with RAG (optional)",
           "file": "content/hld/designs/30-llm-backed-app-with-rag-optional.md",
-          "ready": false
+          "ready": true
         }
       ]
     },
@@ -2189,7 +2197,7 @@
           "type": "design",
           "title": "Machine coding: Parking Lot",
           "file": "content/lld/problems/01-parking-lot.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m02",
@@ -2197,7 +2205,7 @@
           "type": "design",
           "title": "Machine coding: Elevator System",
           "file": "content/lld/problems/02-elevator-system.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m03",
@@ -2205,7 +2213,7 @@
           "type": "design",
           "title": "Machine coding: Vending Machine",
           "file": "content/lld/problems/03-vending-machine.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m04",
@@ -2213,7 +2221,7 @@
           "type": "design",
           "title": "Machine coding: Splitwise",
           "file": "content/lld/problems/04-splitwise.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m05",
@@ -2221,7 +2229,7 @@
           "type": "design",
           "title": "Machine coding: BookMyShow",
           "file": "content/lld/problems/05-bookmyshow.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m06",
@@ -2229,7 +2237,7 @@
           "type": "design",
           "title": "Machine coding: Snake & Ladder",
           "file": "content/lld/problems/06-snake-ladder.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m07",
@@ -2237,7 +2245,7 @@
           "type": "design",
           "title": "Machine coding: Tic-Tac-Toe",
           "file": "content/lld/problems/07-tic-tac-toe.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m08",
@@ -2245,7 +2253,7 @@
           "type": "design",
           "title": "Machine coding: Chess",
           "file": "content/lld/problems/08-chess.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m09",
@@ -2253,7 +2261,7 @@
           "type": "design",
           "title": "Machine coding: LRU Cache",
           "file": "content/lld/problems/09-lru-cache.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m10",
@@ -2261,7 +2269,7 @@
           "type": "design",
           "title": "Machine coding: Logger",
           "file": "content/lld/problems/10-logger.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m11",
@@ -2269,7 +2277,7 @@
           "type": "design",
           "title": "Machine coding: Pub-Sub Queue",
           "file": "content/lld/problems/11-pub-sub-queue.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m12",
@@ -2277,7 +2285,7 @@
           "type": "design",
           "title": "Machine coding: Rate Limiter",
           "file": "content/lld/problems/12-rate-limiter.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m13",
@@ -2285,7 +2293,7 @@
           "type": "design",
           "title": "Machine coding: ATM",
           "file": "content/lld/problems/13-atm.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m14",
@@ -2293,7 +2301,7 @@
           "type": "design",
           "title": "Machine coding: Cab Booking",
           "file": "content/lld/problems/14-cab-booking.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m15",
@@ -2301,7 +2309,7 @@
           "type": "design",
           "title": "Machine coding: Food Delivery",
           "file": "content/lld/problems/15-food-delivery.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m16",
@@ -2309,7 +2317,7 @@
           "type": "design",
           "title": "Machine coding: Library Management",
           "file": "content/lld/problems/16-library-management.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m17",
@@ -2317,7 +2325,7 @@
           "type": "design",
           "title": "Machine coding: Hotel Booking",
           "file": "content/lld/problems/17-hotel-booking.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m18",
@@ -2325,7 +2333,7 @@
           "type": "design",
           "title": "Machine coding: BNPL (Buy Now Pay Later)",
           "file": "content/lld/problems/18-bnpl-buy-now-pay-later.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m19",
@@ -2333,7 +2341,7 @@
           "type": "design",
           "title": "Machine coding: Task Scheduler",
           "file": "content/lld/problems/19-task-scheduler.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m20",
@@ -2341,7 +2349,7 @@
           "type": "design",
           "title": "Machine coding: Inventory System",
           "file": "content/lld/problems/20-inventory-system.md",
-          "ready": false
+          "ready": true
         }
       ]
     },
@@ -2600,126 +2608,126 @@
           "n": 1,
           "title": "IoC & dependency injection",
           "file": "content/spring/01-ioc-di.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-02",
           "n": 2,
           "title": "Bean lifecycle & scopes",
           "file": "content/spring/02-bean-lifecycle.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-03",
           "n": 3,
           "title": "Auto-configuration, starters & profiles",
           "file": "content/spring/03-autoconfig.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-04",
           "n": 4,
           "title": "Actuator",
           "file": "content/spring/04-actuator.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-05",
           "n": 5,
           "title": "AOP & proxies (self-invocation pitfall)",
           "file": "content/spring/05-aop-proxies.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-06",
           "n": 6,
           "title": "Spring MVC: DispatcherServlet, filters vs interceptors",
           "file": "content/spring/06-mvc.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-07",
           "n": 7,
           "title": "@ControllerAdvice & validation",
           "file": "content/spring/07-exceptions-validation.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-08",
           "n": 8,
           "title": "JPA/Hibernate: persistence context, lazy/eager, N+1",
           "file": "content/spring/08-jpa-hibernate.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-09",
           "n": 9,
           "title": "@Transactional: propagation & isolation",
           "file": "content/spring/09-transactional.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-10",
           "n": 10,
           "title": "Locking & HikariCP",
           "file": "content/spring/10-locking-hikari.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-11",
           "n": 11,
           "title": "Spring Security: filter chain & JWT",
           "file": "content/spring/11-security-jwt.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-12",
           "n": 12,
           "title": "OAuth2 / OIDC",
           "file": "content/spring/12-oauth2-oidc.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-13",
           "n": 13,
           "title": "Spring Cloud: gateway, discovery, config, Feign",
           "file": "content/spring/13-spring-cloud.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-14",
           "n": 14,
           "title": "Resilience4j & distributed tracing",
           "file": "content/spring/14-resilience-tracing.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-15",
           "n": 15,
           "title": "Kafka with Spring: retries & DLQ",
           "file": "content/spring/15-kafka.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-16",
           "n": 16,
           "title": "Caching & @Async",
           "file": "content/spring/16-caching-async.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-17",
           "n": 17,
           "title": "Testing: JUnit 5, Mockito, Testcontainers",
           "file": "content/spring/17-testing.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "spring-18",
           "n": 18,
           "title": "What's new in Spring Boot 4 / Framework 7",
           "file": "content/spring/18-boot4.md",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "IoC se Spring Boot 4 tak: internals, JPA, transactions, security, cloud."
