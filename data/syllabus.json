@@ -3383,7 +3383,7 @@
           "title": "React fundamentals: reconciliation & keys",
           "file": "content/react/01-fundamentals.md",
           "dir": "web/react-lab/src/r01-fundamentals",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-02",
@@ -3391,7 +3391,7 @@
           "title": "Hooks deep dive",
           "file": "content/react/02-hooks.md",
           "dir": "web/react-lab/src/r02-hooks",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-03",
@@ -3399,7 +3399,7 @@
           "title": "Custom hooks",
           "file": "content/react/03-custom-hooks.md",
           "dir": "web/react-lab/src/r03-custom-hooks",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-04",
@@ -3407,7 +3407,7 @@
           "title": "Performance & memoization",
           "file": "content/react/04-performance.md",
           "dir": "web/react-lab/src/r04-performance",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-05",
@@ -3415,7 +3415,7 @@
           "title": "Suspense, lazy & error boundaries",
           "file": "content/react/05-suspense.md",
           "dir": "web/react-lab/src/r05-suspense",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-06",
@@ -3423,7 +3423,7 @@
           "title": "State management: Context, Redux Toolkit, Zustand, TanStack Query",
           "file": "content/react/06-state-management.md",
           "dir": "web/react-lab/src/r06-state-management",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-07",
@@ -3431,15 +3431,15 @@
           "title": "Testing with React Testing Library",
           "file": "content/react/07-testing.md",
           "dir": "web/react-lab/src/r07-testing",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-08",
           "n": 8,
-          "title": "React 19 & 19.2: Actions, use(), Compiler, View Transitions, Activity",
+          "title": "React 19 → 19.3: Actions, use(), Compiler, Activity, View Transitions",
           "file": "content/react/08-react-19.md",
           "dir": "web/react-lab/src/r08-react-19",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-09",
@@ -3447,7 +3447,7 @@
           "title": "Next.js App Router basics",
           "file": "content/react/09-app-router.md",
           "dir": "web/next-lab/app/r09-app-router",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-10",
@@ -3455,7 +3455,7 @@
           "title": "Server vs Client Components",
           "file": "content/react/10-server-client-components.md",
           "dir": "web/next-lab/app/r10-server-client-components",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-11",
@@ -3463,7 +3463,7 @@
           "title": "Rendering: SSR, SSG, ISR",
           "file": "content/react/11-rendering.md",
           "dir": "web/next-lab/app/r11-rendering",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-12",
@@ -3471,7 +3471,7 @@
           "title": "Server Actions & data fetching",
           "file": "content/react/12-server-actions.md",
           "dir": "web/next-lab/app/r12-server-actions",
-          "ready": false
+          "ready": true
         },
         {
           "id": "react-13",
@@ -3479,7 +3479,7 @@
           "title": "Next.js 16: Turbopack, Cache Components, proxy.ts",
           "file": "content/react/13-nextjs-16.md",
           "dir": "web/next-lab/app/r13-nextjs-16",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "React 19 internals se Next.js 16 App Router tak."

@@ -52,7 +52,8 @@ content/sql/schemas/*.sql   sample databases: company, shop, school, activity
 cheatsheets/*.md            one printable sheet per area
 docs/CONTENT_FORMAT.md      how topic files are written (directives for tutorials, practice, quiz, cards, SQL)
 tools/validate.mjs          content checker
-tools/package.json          dev-only: TypeScript for the checker (npm install --prefix tools)
+tools/package.json          dev-only packages for the checker: TypeScript, React, Next.js types, jsdom, RTL (npm install --prefix tools)
+tools/dom-env.mjs           jsdom window preloaded for `run dom` code blocks
 ```
 
 ## Adding content
@@ -72,7 +73,8 @@ quiz/card fields, that every SQL solution runs on its schema, that every Java bl
 `--release 21`, like LeetCode), that DSA solutions use LeetCode's exact class/method names, LeetCode slugs, and
 that no Devanagari slipped in. JavaScript/TypeScript blocks: ```` ```js ```` must parse, ```` ```js run ```` /
 ```` ```ts run ```` run with Node and must match their ```` ```output ````, and ```` ```ts ```` blocks are type-checked
-with `strict` (see section 4a of the format doc). `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
+with `strict`, ```` ```tsx ```` blocks against the real React and Next.js types, and ```` ```tsx run dom ```` blocks render
+React inside a jsdom window (see section 4a of the format doc). `node tools/validate.mjs --topic <id>` checks a topic before it is marked ready.
 
 `tools/lc-problems.json` is a slug → title/difficulty index used only for link validation, derived from the
 public [doocs/leetcode](https://github.com/doocs/leetcode) dataset (CC BY-SA 4.0). Problem statements are never
@@ -191,3 +193,17 @@ copied — every question links out to LeetCode.
   (narrowing, generics, utility types re-implemented and proved equal, TS 6/7 and Node type stripping). ~19,400 lines,
   254 flashcards, 130 quizzes; validator: 388 JS + 52 TS blocks checked, 355 JS/TS programs match their output.
   Next: React → Next.js.
+- **Phase 5, build 2 (React → Next.js track complete, 13/13; Phase 5 complete):** validator: ```` ```tsx ```` blocks
+  type-check against the installed React 19.3 and Next.js 16.5 types (so Next 16 API mistakes such as un-awaited
+  `params` or single-argument `revalidateTag` fail), ```` ```tsx run ```` / ```` ```jsx run ```` blocks are compiled and
+  run, and `run dom` runs them in a jsdom window with React DOM and React Testing Library (render counts, effect order,
+  user events are real output). Chapters react-01–13: reconciliation and keys (with a toy diff), hooks deep dive
+  (toy `useState`, effect/cleanup order, `useSyncExternalStore`, `useEffectEvent`), custom hooks (13 interview
+  favourites), performance and memoization (React Compiler 1.0 model), Suspense / lazy / error boundaries (real
+  streaming SSR chunks), state management (Context, Redux Toolkit, Zustand, TanStack Query with render counts),
+  testing with RTL (test files also run in real Vitest while writing), React 19 → 19.3 (Actions, `use()`, Activity,
+  `<ViewTransition>`, Fragment refs, `browser()`), App Router, Server vs Client Components (real hydration-mismatch
+  demos), SSR/SSG/ISR and Partial Prerendering (`prerender` → `resume`), Server Actions (security model, round-trip
+  model) and Next.js 16 → 16.5 (Cache Components, `cacheLife`, `updateTag`, `proxy.ts`, upgrade checklist).
+  ~20,250 lines, 252 flashcards, 130 quizzes; validator: 319 TSX + 97 TS + 400 JS blocks checked, 569 JS/TS/React
+  programs match their output. Next: Misc, Behavioral.

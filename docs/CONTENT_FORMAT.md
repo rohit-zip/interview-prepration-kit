@@ -308,7 +308,7 @@ Markdown here, code fences work too.
   Short statement-only snippets are wrapped in a method and checked too, but only warn.
 - To skip the check for a deliberately partial snippet, write the fence as ```` ```java nocheck ````.
 
-## 4a. JavaScript and TypeScript code rules (JS/TS and React tracks)
+## 4a. JavaScript, TypeScript and React code rules (JS/TS and React tracks)
 
 `tools/validate.mjs` checks every fence whose language is `js`/`javascript` or `ts`/`typescript`:
 
@@ -317,8 +317,12 @@ Markdown here, code fences work too.
 | ```` ```js ```` | Must parse (as a classic script, or as an ES module if it uses `import`/`export`/top-level `await`). Not run. Use it for browser-only code (DOM, `fetch`, `requestAnimationFrame`). |
 | ```` ```js run ```` | Runs with Node; stdout must equal the next ```` ```output ```` block (optional ```` ```input ```` before it = stdin). |
 | ```` ```js run module ```` | Same, but always runs as an ES module (strict mode, top-level `await`). |
-| ```` ```ts ```` | Type-checked with `strict` (lib ES2023 + DOM, no Node types). Each block is its own module, so names never clash between blocks. |
+| ```` ```ts ```` | Type-checked with `strict` (lib ES2023 + DOM, plus the Next.js app globals: `process.env`, Node types, `server-only`/`client-only`, CSS modules). Each block is its own module, so names never clash between blocks. |
 | ```` ```ts run ```` | Type-checked, then run with Node (types stripped; enums allowed); stdout must equal ```` ```output ````. |
+| ```` ```tsx ```` | Type-checked like `ts`, with JSX (`react-jsx`) against the real React and Next.js types (`react`, `react-dom`, `next/*` imports resolve). |
+| ```` ```jsx ```` | Must parse (JSX syntax only, no type check). |
+| ```` ```tsx run ```` / ```` ```jsx run ```` | Compiled with TypeScript (JSX → `react/jsx-runtime`) to an ES module and run with Node; stdout must equal ```` ```output ````. Good for `renderToString` and plain logic. |
+| `... run dom` | Any run block can add `dom`: it runs inside a jsdom window (`document`, `HTMLElement`, DOM events, `requestAnimationFrame`), so React DOM (`createRoot`, `flushSync`) and React Testing Library (`render`, `screen`, `fireEvent`, `userEvent`, `act`) work. |
 | `... nocheck` | Skipped. For partial snippets with `...` placeholders, or syntax newer than the local Node. |
 
 - A `js run` block without `import`/`export` runs as a **CommonJS script in sloppy mode**: a plain function call gets
@@ -334,7 +338,15 @@ Markdown here, code fences work too.
   fails if the line does **not** error, so the lesson cannot go stale.
 - TypeScript is type-checked only when it is installed in `tools/` (`npm install --prefix tools`, pinned in
   `tools/package.json`; `node_modules` is git-ignored). Without it the validator warns and still runs `ts run` blocks.
-- `jsx`/`tsx` fences are highlighted but not checked yet.
+- Packages a block may import come from `tools/package.json` (pinned): `react`, `react-dom`, `next` (types only: code
+  using `next/headers`, `next/cache`, `next/link`... type-checks but cannot run outside a Next.js app, so keep it as a
+  `tsx` block), `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom`, `zustand`,
+  `@reduxjs/toolkit`, `react-redux`, `@tanstack/react-query`, and for test files (type-checked, not run: there is no
+  test runner) `vitest`, `@testing-library/jest-dom`, `msw`. Adding one: pin it there and mention it here.
+- In `run dom` blocks, unmount or `cleanup()` at the end is optional (the process exits), but print only deterministic
+  things: rendered text, `innerHTML`, render/effect counters, call order. React's warnings go to stderr and are
+  not compared. Nothing in `stdout` may depend on timing; await `userEvent` calls / `findBy*` queries, or wrap
+  updates in `act`.
 
 ## 5. SQL questions
 

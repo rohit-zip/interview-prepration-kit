@@ -3,8 +3,9 @@
 // Checks: syllabus ids, practice-repo homes (pkg, groupPkg, subs, app, cls, dir, srcRoot), directive syntax, every tutorial/practice/sql question of a ready topic has content,
 // quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
 // ```output block, no Devanagari text. JavaScript/TypeScript: ```js blocks must parse, ```js run / ```ts run blocks run
-// with Node and must print exactly their ```output block, ```ts blocks are type-checked (strict) when TypeScript is
-// installed in tools/ (npm install --prefix tools).
+// with Node and must print exactly their ```output block, ```ts / ```tsx blocks are type-checked (strict, React and
+// Next.js types), ```jsx run / ```tsx run blocks are compiled and run (`run dom` = inside a jsdom window). Needs the
+// dev packages in tools/ (npm install --prefix tools).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -241,7 +242,7 @@ for (const c of syllabus.cheatsheets || []) {
 // ---------- check content files ----------
 const javaJobs = [];
 const jsJobs = [];
-const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts' };
+const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', jsx: 'jsx', tsx: 'tsx' };
 const sqlJobs = [];
 const schemaDir = path.join(ROOT, 'content/sql/schemas');
 const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)) : [];
@@ -253,7 +254,7 @@ function checkCommon(file, text) {
   cbs.forEach((b, i) => {
     const lang = b.info.split(/\s+/)[0];
     if (JS_LANGS[lang] && !/\bnocheck\b/.test(b.info)) {
-      const job = { file, line: b.line, code: b.code, lang: JS_LANGS[lang], module: /\bmodule\b/.test(b.info) };
+      const job = { file, line: b.line, code: b.code, lang: JS_LANGS[lang], module: /\bmodule\b/.test(b.info), dom: /\bdom\b/.test(b.info) };
       if (/\brun\b/.test(b.info)) {
         let k = i + 1, input = '';
         if (cbs[k] && cbs[k].info.trim() === 'input') { input = cbs[k].code + '\n'; k++; }
@@ -559,26 +560,47 @@ if (!NO_JAVA && javaJobs.length) {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-// ---------- JavaScript / TypeScript ----------
+// ---------- JavaScript / TypeScript / JSX ----------
 // ```js        must parse (as a classic script, or as an ES module if it uses import/export/top-level await).
 // ```js run    runs with Node as a CommonJS script (sloppy mode, like a browser classic script), or as an ES module
 //              when the fence says `js run module` or the code only parses as a module; stdout must match ```output.
 // ```ts        type-checked with tsc --strict (lib: ES2023 + DOM). Every block is its own module, so names never clash.
 //              Show a deliberate compile error with a `// @ts-expect-error` line above it.
 // ```ts run    type-checked, then run with Node (types stripped), stdout must match ```output.
+// ```tsx       type-checked like ts, with JSX (react-jsx) against the React / Next.js types installed in tools/.
+// ```jsx       must parse (JSX syntax only, no type check).
+// ```jsx run / ```tsx run   compiled with TypeScript (JSX → react/jsx-runtime) to an ES module and run with Node.
+// `... run dom` preloads tools/dom-env.mjs: a jsdom window (document, HTMLElement, events) for React DOM and
+//              React Testing Library. Packages a block may import (react, react-dom, @testing-library/*, next types,
+//              zustand, redux toolkit, tanstack query) come from tools/package.json.
 // Add `nocheck` to skip a block (partial snippets with "..." placeholders).
 if (!NO_JS && jsJobs.length) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jscheck-'));
+  // Work inside tools/ so that imports ('react', 'next/headers', ...) resolve to tools/node_modules.
+  const tmpRoot = path.join(ROOT, 'tools/.tmp');
+  fs.mkdirSync(tmpRoot, { recursive: true });
+  const tmp = fs.mkdtempSync(path.join(tmpRoot, 'jscheck-'));
+  let ts = null;
+  try { ts = createRequire(path.join(ROOT, 'tools/package.json'))('typescript'); } catch { /* not installed */ }
   const parsesAs = code => {
     try { new vm.Script(code); return 'script'; } catch (e) { if (!(e instanceof SyntaxError)) return 'script'; }
     return null;
   };
+  const isModule = code => /^\s*(import|export)\s/m.test(code);
   // 1. Syntax (js) and file layout
   const modCheck = [];
+  const typed = [];          // files given to the TypeScript program
   jsJobs.forEach((j, i) => {
     j.where = `${rel(j.file)}:${j.line}`;
     j.name = `b${String(i).padStart(4, '0')}`;
-    if (j.lang === 'ts') { j.path = path.join(tmp, j.name + '.mts'); return; }
+    if (j.lang === 'ts' || j.lang === 'tsx' || j.lang === 'jsx') {
+      j.src = path.join(tmp, j.name + '.' + j.lang);
+      const iso = j.lang !== 'jsx' && !isModule(j.code) ? '\nexport {};\n' : '\n';
+      fs.writeFileSync(j.src, j.code + iso);
+      typed.push(j);
+      j.path = j.lang === 'ts' ? path.join(tmp, j.name + '.mts') : path.join(tmp, j.name + '.mjs');
+      if (j.lang === 'ts') fs.writeFileSync(j.path, j.code + iso);
+      return;
+    }
     const kind = j.module ? null : parsesAs(j.code);
     j.path = path.join(tmp, j.name + (kind === 'script' ? '.cjs' : '.mjs'));
     fs.writeFileSync(j.path, j.code + '\n');
@@ -602,42 +624,54 @@ if (!NO_JS && jsJobs.length) {
     if (r.e) { j.bad = true; err(j.where, `JavaScript does not parse (add "nocheck" if partial on purpose): ${firstErr(r.stderr)}`); }
   });
 
-  // 2. Type-check TypeScript blocks in one program
-  const tsJobs = jsJobs.filter(j => j.lang === 'ts');
+  // 2. Type-check ts/tsx (and syntax-check jsx) in one program
   let tsChecked = false;
-  if (tsJobs.length) {
-    let ts = null;
-    try { ts = createRequire(path.join(ROOT, 'tools/package.json'))('typescript'); } catch { /* not installed */ }
-    tsJobs.forEach(j => fs.writeFileSync(j.path, j.code + (/^\s*(import|export)\s/m.test(j.code) ? '\n' : '\nexport {};\n')));
-    if (!ts) warn('typescript', `TypeScript is not installed, so ${tsJobs.length} \`ts\` block(s) were not type-checked. Run: npm install --prefix tools`);
-    else {
+  if (typed.length) {
+    if (!ts) {
+      warn('typescript', `TypeScript is not installed, so ${typed.length} ts/tsx/jsx block(s) were not checked and jsx/tsx blocks cannot run. Run: npm install --prefix tools`);
+      typed.filter(j => j.lang !== 'ts').forEach(j => { j.bad = true; });
+    } else {
       tsChecked = true;
-      const program = ts.createProgram(tsJobs.map(j => j.path), {
+      // Next.js app globals (process.env, 'server-only', CSS modules, Node types) for every block, so a block
+      // type-checks the same whether or not another block in this run happens to import from 'next'.
+      const nextGlobals = path.join(ROOT, 'tools/node_modules/next/types/global.d.ts');
+      const roots = typed.map(j => j.src).concat(fs.existsSync(nextGlobals) ? [nextGlobals] : []);
+      const program = ts.createProgram(roots, {
         strict: true, noEmit: true, target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.ESNext,
         moduleResolution: ts.ModuleResolutionKind.Bundler, lib: ['lib.es2023.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
-        types: [], skipLibCheck: true, allowImportingTsExtensions: true, exactOptionalPropertyTypes: false,
+        types: [], skipLibCheck: true, allowImportingTsExtensions: true, jsx: ts.JsxEmit.ReactJSX,
+        allowJs: true, checkJs: false, esModuleInterop: true,
       });
-      const byPath = new Map(tsJobs.map(j => [path.resolve(j.path), j]));
+      const bySrc = new Map(typed.map(j => [path.resolve(j.src), j]));
       for (const d of ts.getPreEmitDiagnostics(program)) {
-        const j = d.file && byPath.get(path.resolve(d.file.fileName));
+        const j = d.file && bySrc.get(path.resolve(d.file.fileName));
         const msg = ts.flattenDiagnosticMessageText(d.messageText, ' ');
-        if (!j) { err('typescript', msg); continue; }
+        if (!j) { err('typescript', `${d.file ? rel(d.file.fileName) + ': ' : ''}${msg}`); continue; }
         const { line } = d.file.getLineAndCharacterOfPosition(d.start || 0);
         j.bad = true;
-        err(`${rel(j.file)}:${j.line + 1 + line}`, `TypeScript error TS${d.code}: ${msg}`);
+        err(`${rel(j.file)}:${j.line + 1 + line}`, `${j.lang === 'jsx' ? 'JSX does not parse' : 'TypeScript error'} TS${d.code}: ${msg}`);
+      }
+      // JSX → plain ES module for running
+      for (const j of typed) {
+        if (j.lang === 'ts' || !j.run || j.bad) continue;
+        const out = ts.transpileModule(j.code, { fileName: j.name + '.' + j.lang, compilerOptions: {
+          jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023, esModuleInterop: true } });
+        fs.writeFileSync(j.path, out.outputText);
       }
     }
   }
 
-  // 3. Run `js run` / `ts run` blocks
+  // 3. Run `js run` / `ts run` / `jsx run` / `tsx run` blocks
   const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
   const runJobs = jsJobs.filter(j => j.run && !j.bad);
+  const domEnv = path.join(ROOT, 'tools/dom-env.mjs');
   let matched = 0;
   await pool(runJobs, CPUS, async j => {
-    const flags = ['--no-warnings', ...(j.lang === 'ts' ? ['--experimental-transform-types'] : [])];
-    const r = await run(process.execPath, [...flags, j.path], { input: j.run.input });
+    const flags = ['--no-warnings', ...(j.lang === 'ts' ? ['--experimental-transform-types'] : []), ...(j.dom ? ['--import', domEnv] : [])];
+    const limit = j.dom ? 30000 : 15000;   // jsdom + React start-up is slow when many runs share the CPU
+    const r = await run(process.execPath, [...flags, j.path], { input: j.run.input, timeout: limit });
     if (r.e) {
-      const why = r.e.killed ? 'did not finish in 15 s' : `exited with an error: ${firstErr(r.stderr)}`;
+      const why = r.e.killed ? `did not finish in ${limit / 1000} s` : `exited with an error: ${firstErr(r.stderr)}`;
       err(j.where, `${j.lang} run ${why}`);
       return;
     }
@@ -647,8 +681,9 @@ if (!NO_JS && jsJobs.length) {
     let d = 0; while (d < Math.max(a.length, e.length) && a[d] === e[d]) d++;
     err(j.where, `output differs from the \`\`\`output block at line ${d + 1}: expected ${JSON.stringify(e[d] ?? '<end>')}, got ${JSON.stringify(a[d] ?? '<end>')}`);
   });
-  const nTs = tsJobs.length;
-  console.log(`checked ${jsJobs.length - nTs} JS and ${nTs} TS blocks${nTs ? (tsChecked ? ' (TS type-checked)' : ' (TS not type-checked)') : ''}; ran ${runJobs.length} \`js/ts run\` blocks, ${matched} matched their output`);
+  const count = l => jsJobs.filter(j => j.lang === l).length;
+  const parts = [['js', 'JS'], ['ts', 'TS'], ['jsx', 'JSX'], ['tsx', 'TSX']].filter(([l]) => count(l)).map(([l, n]) => `${count(l)} ${n}`);
+  console.log(`checked ${parts.join(' + ')} blocks${typed.length ? (tsChecked ? ' (TS/TSX type-checked)' : ' (TS not type-checked)') : ''}; ran ${runJobs.length} run blocks, ${matched} matched their output`);
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
