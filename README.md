@@ -224,4 +224,15 @@ copied — every question links out to LeetCode.
   Networking I (TCP state machine, congestion window, TIME_WAIT, TLS 1.3 handshake, HKDF matching RFC 5869,
   certificates) and II (HTTP/1.1 vs 2 vs 3, HPACK matching RFC 7541, QUIC, DNS wire format, "typing a URL");
   OS (scheduling, Banker's algorithm, paging + TLB, page replacement and Belady's anomaly, epoll/io_uring).
-  ~14,000 lines, 193 flashcards, 100 quizzes, 46 runnable Java models. Next: Behavioral.
+  ~14,000 lines, 193 flashcards, 100 quizzes, 46 runnable Java models.
+- **Behavioral build (Behavioral track complete, 6/6; every track is now built):** beh-01–06, all examples from one
+  invented persona and a shared 10-story bank: the STAR method (how interviewers take notes and score, time budget,
+  six bad → improved rewrites, follow-up ladders, failure/weakness/conflict), Amazon's 16 Leadership Principles (SDE II
+  loop, what is official vs candidate lore, every LP with probes and red flags, seven full model answers, LP tensions,
+  coverage matrix, traps), Googleyness & general behavioral (G&L signals, the reported 2026 pilot, a framework for
+  hypotheticals, Meta/Microsoft/Atlassian/Uber/Indian product companies, a 14-question bank, questions to ask), the
+  story bank (mining prompts, card template, ten filled cards, LP and question-family matrices, angle shifting,
+  30 s / 2 min / 5 min versions, rehearsal plan), project deep dive ("tell me about yourself", a Kafka + outbox
+  project sheet, a 7-level drill-down transcript) and resume, referrals & offers (bullet rewrites, ATS facts, a sample
+  resume, referral templates, notice periods, CTC and RSU/ESOP maths with a worked two-offer comparison, negotiation
+  scripts, India's new labour codes). Plus a behavioral cheat sheet. ~7,400 lines, 119 flashcards, 60 quizzes.

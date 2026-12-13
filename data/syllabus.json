@@ -18,7 +18,8 @@
     {"id": "aws", "title": "AWS core services", "file": "cheatsheets/aws.md"},
     {"id": "multithreading", "title": "Multithreading & concurrency", "file": "cheatsheets/multithreading.md"},
     {"id": "design-patterns", "title": "SOLID + design patterns", "file": "cheatsheets/design-patterns.md"},
-    {"id": "machine-coding", "title": "Machine coding: time plans, seams, java.time, rubric", "file": "cheatsheets/machine-coding.md"}
+    {"id": "machine-coding", "title": "Machine coding: time plans, seams, java.time, rubric", "file": "cheatsheets/machine-coding.md"},
+    {"id": "behavioral", "title": "Behavioral: STAR, story bank, LPs, offers", "file": "cheatsheets/behavioral.md"}
   ],
   "tracks": [
     {
@@ -3586,7 +3587,7 @@
           "title": "The STAR method",
           "file": "content/beh/01-star.md",
           "dir": "notes/behavioral/01-star.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "beh-02",
@@ -3594,7 +3595,7 @@
           "title": "Amazon Leadership Principles",
           "file": "content/beh/02-amazon-lps.md",
           "dir": "notes/behavioral/02-amazon-lps.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "beh-03",
@@ -3602,7 +3603,7 @@
           "title": "Googleyness & general behavioral",
           "file": "content/beh/03-googleyness.md",
           "dir": "notes/behavioral/03-googleyness.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "beh-04",
@@ -3610,7 +3611,7 @@
           "title": "Build your story bank (8–10 stories)",
           "file": "content/beh/04-story-bank.md",
           "dir": "notes/behavioral/04-story-bank.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "beh-05",
@@ -3618,7 +3619,7 @@
           "title": "Project deep-dive prep",
           "file": "content/beh/05-project-deep-dive.md",
           "dir": "notes/behavioral/05-project-deep-dive.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "beh-06",
@@ -3626,7 +3627,7 @@
           "title": "Resume, referrals & offers",
           "file": "content/beh/06-resume-referrals.md",
           "dir": "notes/behavioral/06-resume-referrals.md",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "STAR, Leadership Principles, story bank aur project deep-dive."
