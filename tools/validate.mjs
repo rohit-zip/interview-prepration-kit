@@ -4,8 +4,9 @@
 // quiz/card fields, SQL solutions run on their schema, Java blocks compile, `java run` blocks print exactly their
 // ```output block, no Devanagari text. JavaScript/TypeScript: ```js blocks must parse, ```js run / ```ts run blocks run
 // with Node and must print exactly their ```output block, ```ts / ```tsx blocks are type-checked (strict, React and
-// Next.js types), ```jsx run / ```tsx run blocks are compiled and run (`run dom` = inside a jsdom window). Needs the
-// dev packages in tools/ (npm install --prefix tools).
+// Next.js types), ```jsx run / ```tsx run blocks are compiled and run (`run dom` = inside a jsdom window). Config blocks
+// (tools/config-check.mjs): ```json/```jsonc parse, ```yaml parses (+ Kubernetes manifest and Compose checks),
+// ```dockerfile is linted, ```bash passes `bash -n`. Needs the dev packages in tools/ (npm install --prefix tools).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -13,6 +14,7 @@ import { execFileSync, execFile } from 'node:child_process';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { CONFIG_LANGS, checkConfig, loadYaml } from './config-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -244,6 +246,8 @@ const javaJobs = [];
 const jsJobs = [];
 const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', jsx: 'jsx', tsx: 'tsx' };
 const sqlJobs = [];
+const configCount = { json: 0, yaml: 0, dockerfile: 0, bash: 0 };
+const yamlLoaded = loadYaml(ROOT);
 const schemaDir = path.join(ROOT, 'content/sql/schemas');
 const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)) : [];
 
@@ -253,6 +257,12 @@ function checkCommon(file, text) {
   const cbs = codeBlocks(text);
   cbs.forEach((b, i) => {
     const lang = b.info.split(/\s+/)[0];
+    if (CONFIG_LANGS[lang] && !/\bnocheck\b/.test(b.info)) {
+      const kind = CONFIG_LANGS[lang];
+      configCount[kind]++;
+      for (const p of checkConfig(kind, b.code)) err(`${rel(file)}:${b.line + p.line}`, p.msg);
+      return;
+    }
     if (JS_LANGS[lang] && !/\bnocheck\b/.test(b.info)) {
       const job = { file, line: b.line, code: b.code, lang: JS_LANGS[lang], module: /\bmodule\b/.test(b.info), dom: /\bdom\b/.test(b.info) };
       if (/\brun\b/.test(b.info)) {
@@ -685,6 +695,12 @@ if (!NO_JS && jsJobs.length) {
   const parts = [['js', 'JS'], ['ts', 'TS'], ['jsx', 'JSX'], ['tsx', 'TSX']].filter(([l]) => count(l)).map(([l, n]) => `${count(l)} ${n}`);
   console.log(`checked ${parts.join(' + ')} blocks${typed.length ? (tsChecked ? ' (TS/TSX type-checked)' : ' (TS not type-checked)') : ''}; ran ${runJobs.length} run blocks, ${matched} matched their output`);
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+{
+  const c = configCount;
+  if (c.yaml && !yamlLoaded) warn('tools', 'yaml package not installed (npm install --prefix tools): YAML blocks not checked');
+  console.log(`checked config blocks: ${c.json} JSON, ${c.yaml} YAML${yamlLoaded ? '' : ' (not parsed)'}, ${c.dockerfile} Dockerfile, ${c.bash} bash`);
 }
 
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);

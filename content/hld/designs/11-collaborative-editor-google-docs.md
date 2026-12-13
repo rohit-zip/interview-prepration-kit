@@ -105,7 +105,7 @@ POST /v1/docs/d_8f3k2/permissions  { "principal": "u_77", "role": "commenter" }
 
 Client `wss://collab.example.com/v1/docs/d_8f3k2/session` se connect karta hai (auth token handshake mein). Messages JSON (ya production mein compact binary):
 
-```json
+```jsonc
 // client -> server: "I made these ops on top of revision 1842"
 { "type": "ops", "clientId": "c_19", "clientSeq": 57, "baseRevision": 1842,
   "ops": [ { "insert": "Hello", "at": 120 } ] }

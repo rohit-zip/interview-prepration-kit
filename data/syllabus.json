@@ -3497,7 +3497,7 @@
           "title": "Kafka I: partitions, consumer groups, offsets",
           "file": "content/misc/01-kafka-1.md",
           "dir": "notes/misc/01-kafka-1.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-02",
@@ -3505,7 +3505,7 @@
           "title": "Kafka II: ordering, delivery semantics, rebalancing",
           "file": "content/misc/02-kafka-2.md",
           "dir": "notes/misc/02-kafka-2.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-03",
@@ -3513,7 +3513,7 @@
           "title": "AWS I: EC2, S3, RDS, DynamoDB",
           "file": "content/misc/03-aws-1.md",
           "dir": "notes/misc/03-aws-1.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-04",
@@ -3521,7 +3521,7 @@
           "title": "AWS II: SQS/SNS, Lambda, IAM, VPC",
           "file": "content/misc/04-aws-2.md",
           "dir": "notes/misc/04-aws-2.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-05",
@@ -3529,7 +3529,7 @@
           "title": "Redis data structures & use cases",
           "file": "content/misc/05-redis.md",
           "dir": "notes/misc/05-redis.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-06",
@@ -3537,7 +3537,7 @@
           "title": "Docker basics",
           "file": "content/misc/06-docker.md",
           "dir": "notes/misc/06-docker.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-07",
@@ -3545,7 +3545,7 @@
           "title": "Kubernetes basics",
           "file": "content/misc/07-kubernetes.md",
           "dir": "notes/misc/07-kubernetes.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-08",
@@ -3553,7 +3553,7 @@
           "title": "Networking I: TCP/UDP & the TLS handshake",
           "file": "content/misc/08-networking-1.md",
           "dir": "notes/misc/08-networking-1.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-09",
@@ -3561,7 +3561,7 @@
           "title": "Networking II: HTTP/1.1 vs 2 vs 3, DNS, typing a URL",
           "file": "content/misc/09-networking-2.md",
           "dir": "notes/misc/09-networking-2.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "misc-10",
@@ -3569,7 +3569,7 @@
           "title": "OS basics: processes, threads, memory, scheduling",
           "file": "content/misc/10-os.md",
           "dir": "notes/misc/10-os.md",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "Kafka, AWS, Redis, Docker/K8s, networking aur OS."

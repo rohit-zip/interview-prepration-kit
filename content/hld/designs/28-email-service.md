@@ -111,7 +111,7 @@ Content-Type: application/json
 }
 ```
 
-```json
+```http
 HTTP/1.1 202 Accepted
 { "messageId": "m_51c0", "threadId": "t_9f2c", "status": "QUEUED" }
 ```

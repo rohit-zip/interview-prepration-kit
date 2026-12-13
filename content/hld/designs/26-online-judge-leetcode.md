@@ -106,7 +106,7 @@ Content-Type: application/json
 }
 ```
 
-```json
+```http
 HTTP/1.1 202 Accepted
 { "submissionId": "7301948812231680", "status": "QUEUED", "pollAfterMs": 800 }
 ```
@@ -117,7 +117,7 @@ HTTP/1.1 202 Accepted
 GET /api/v1/submissions/7301948812231680
 ```
 
-```json
+```jsonc
 {
   "submissionId": "7301948812231680",
   "status": "DONE",                  // QUEUED | COMPILING | RUNNING | DONE

@@ -74,7 +74,7 @@ Conclusions: (1) poora state RAM mein fit hai, toh matching ke critical path pe 
 
 Exchanges REST/JSON use nahi karte: har message ka parsing cost aur HTTP overhead bahut zyada hai. Brokers **persistent TCP sessions** pe **FIX protocol** (industry standard tag=value format) ya exchange ka apna **binary protocol** use karte hain (fixed-size fields, parse karna almost free). Readability ke liye neeche JSON-jaisa shape dikha rahe hain; wire pe ye binary hoga.
 
-```json
+```jsonc
 // NewOrder (broker -> exchange)
 {
   "msgType": "NEW_ORDER",
@@ -90,7 +90,7 @@ Exchanges REST/JSON use nahi karte: har message ka parsing cost aur HTTP overhea
 }
 ```
 
-```json
+```jsonc
 // ExecutionReport (exchange -> broker)
 {
   "msgType": "EXEC_REPORT",
@@ -103,7 +103,7 @@ Exchanges REST/JSON use nahi karte: har message ka parsing cost aur HTTP overhea
 }
 ```
 
-```json
+```jsonc
 // Cancel (broker -> exchange)
 { "msgType": "CANCEL", "clOrdId": "BRK42-...-000914", "origClOrdId": "BRK42-20261211-000913", "symbol": "INFY" }
 ```

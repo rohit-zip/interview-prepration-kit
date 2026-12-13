@@ -207,3 +207,21 @@ copied — every question links out to LeetCode.
   model) and Next.js 16 → 16.5 (Cache Components, `cacheLife`, `updateTag`, `proxy.ts`, upgrade checklist).
   ~20,250 lines, 252 flashcards, 130 quizzes; validator: 319 TSX + 97 TS + 400 JS blocks checked, 569 JS/TS/React
   programs match their output. Next: Misc, Behavioral.
+- **Misc build (Misc track complete, 10/10):** validator: new `tools/config-check.mjs` checks ```` ```json ```` /
+  ```` ```jsonc ```` (must parse), ```` ```yaml ```` (must parse; Kubernetes manifests must use current apiVersions,
+  matching selectors and labels, containers with name + image, string ConfigMap values; Compose files must have no
+  obsolete `version:` key and valid `depends_on`), ```` ```dockerfile ```` (known instructions, FROM first, JSON exec
+  form, `COPY --from` stages) and ```` ```bash ```` (`bash -n`). Chapters misc-01–10, current to Dec 2026 (Kafka 4.4,
+  Redis 8.12, Kubernetes 1.37, Docker Engine 29, TLS 200-day certificates, PQ key exchange): Kafka I (KRaft, segment
+  log + sparse index, murmur2 partitioner matching the real client, assignors, offset commit timing) and II (ordering,
+  acks/ISR/ELR, idempotent producer, transactions and LSO, eager vs cooperative vs KIP-848, share groups); AWS I (EC2
+  credits, S3 + a SigV4 signature matching the AWS docs example, RDS/Aurora quorum, DynamoDB capacity maths and
+  single-table design) and II (SQS visibility/DLQ/FIFO, SNS/EventBridge, Lambda + SnapStart, an IAM policy evaluator
+  with SCP/RCP, VPC CIDR maths, SG vs NACL); Redis (RESP parser, skiplist leaderboard, rate limiters, cluster hash
+  slots with the real CRC16, locks + fencing tokens); Docker (namespaces/cgroups, layers and digests, a production
+  Spring Boot Dockerfile, JVM in containers, real SIGTERM/SIGKILL exit codes, Compose dev stack); Kubernetes
+  (reconcile loop, rolling update and HPA maths, a full Spring Boot manifest set, probes, QoS, Gateway API, debugging);
+  Networking I (TCP state machine, congestion window, TIME_WAIT, TLS 1.3 handshake, HKDF matching RFC 5869,
+  certificates) and II (HTTP/1.1 vs 2 vs 3, HPACK matching RFC 7541, QUIC, DNS wire format, "typing a URL");
+  OS (scheduling, Banker's algorithm, paging + TLB, page replacement and Belady's anomaly, epoll/io_uring).
+  ~14,000 lines, 193 flashcards, 100 quizzes, 46 runnable Java models. Next: Behavioral.

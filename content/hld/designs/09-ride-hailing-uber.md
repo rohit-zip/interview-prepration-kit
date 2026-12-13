@@ -82,7 +82,7 @@ Conclusion: (1) location = in-memory, sharded by geography, update-in-place, (2)
 PUT /v1/drivers/me/status   { "status": "ONLINE", "product": "GO" }
 ```
 
-```json
+```jsonc
 // driver -> server every ~4 s (on the open stream; batched if the network was down)
 { "type": "LOCATION", "lat": 12.97164, "lng": 77.59461, "heading": 84, "speedKmh": 22,
   "accuracyM": 8, "ts": 1765440123000, "seq": 98123 }

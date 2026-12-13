@@ -348,6 +348,21 @@ Markdown here, code fences work too.
   not compared. Nothing in `stdout` may depend on timing; await `userEvent` calls / `findBy*` queries, or wrap
   updates in `act`.
 
+## 4b. Config and shell blocks (Misc track: Docker, Kubernetes, AWS, Kafka, Redis)
+
+`tools/config-check.mjs` (called by `validate.mjs`) checks these fences; `nocheck` skips one:
+
+| Fence | What the validator does |
+|---|---|
+| ```` ```json ```` | Must parse with `JSON.parse` (IAM policies, API payloads). |
+| ```` ```jsonc ```` | JSON with `//` comments, trailing commas, and several values one after another (a message stream). |
+| ```` ```yaml ```` / ```` ```yml ```` | Every `---` document must parse. A document with `apiVersion` + `kind` is a **Kubernetes manifest**: built-in kinds must use their current apiVersion (`apps/v1` Deployment, `networking.k8s.io/v1` Ingress, `autoscaling/v2` HPA, `batch/v1` CronJob, `policy/v1` PDB, `gateway.networking.k8s.io/v1` Gateway/HTTPRoute...), `metadata.name` is required, workloads need containers with `name` + `image`, integer `containerPort`, probes with a handler, and `spec.selector.matchLabels` that match the pod template labels; a Service needs integer ports (named when more than one), and a Service selector must match a pod template **in the same block** when the block has one; ConfigMap `data` values must be strings. A document with a top-level `services` map is a **Compose file**: no obsolete `version:` key, every service has `image` or `build`, `depends_on` names existing services. |
+| ```` ```dockerfile ```` | Known instructions in upper case, first instruction `FROM` (only `ARG` before it), exec form (`CMD ["java", "-jar", "app.jar"]`) is a JSON array of double-quoted strings, `COPY --from=<stage>` names an earlier stage, `COPY`/`ADD` have a source and a destination, heredocs (`RUN <<EOF`) are closed, no `MAINTAINER`. |
+| ```` ```bash ```` / ```` ```sh ```` / ```` ```shell ```` | Must pass `bash -n` (syntax only; nothing runs). `<pid>`-style placeholders are allowed. Put terminal transcripts (a `$ ` prompt followed by output) in ```` ```text ````. |
+
+Not checked: `text`, `http`, `properties`, `ini`, `toml`, `hcl`, `nginx`, `xml`. Highlighting: `jsonc` is shown as JSON,
+`dockerfile` is loaded as an extra highlight.js language.
+
 ## 5. SQL questions
 
 - `@schema` is one of the files in `content/sql/schemas/` without `.sql` (`company`, `shop`, `school`, `activity`).

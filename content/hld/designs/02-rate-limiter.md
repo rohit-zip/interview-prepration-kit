@@ -65,7 +65,7 @@ Limiter do shapes mein aa sakta hai: gateway ke andar **library/filter** (sabse 
 
 **Internal check (agar alag service hai)**
 
-```json
+```jsonc
 // RPC: RateLimitService.Check
 {
   "domain": "public-api",

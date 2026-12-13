@@ -96,7 +96,7 @@ Content-Type: application/json
 }
 ```
 
-```json
+```http
 202 Accepted
 { "notificationId": "ntf_01JF8Z7Q2K", "status": "ACCEPTED" }
 ```
