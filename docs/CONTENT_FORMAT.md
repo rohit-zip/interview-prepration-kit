@@ -363,6 +363,48 @@ Markdown here, code fences work too.
 Not checked: `text`, `http`, `properties`, `ini`, `toml`, `hcl`, `nginx`, `xml`. Highlighting: `jsonc` is shown as JSON,
 `dockerfile` is loaded as an extra highlight.js language.
 
+## 4c. Python blocks (AI Engineering and ML Fundamentals only)
+
+The kit is Java-first. Python appears only in the ML chapter "Python for Java developers" (ml-09) and as a Python
+version of the key snippets in the RAG and evals chapters. `validate.mjs` checks these fences (`--no-python` skips them):
+
+| Fence | What the validator does |
+|---|---|
+| ```` ```python ```` / ```` ```py ```` | Must parse (`ast.parse` with the local `python3`). Write for **Python 3.10+**. |
+| ```` ```python run ```` | Runs with `python3 -I -S` (isolated mode, no site-packages, so **stdlib only**); stdout must equal the next ```` ```output ```` block (optional ```` ```input ```` before it = stdin). |
+| `... nocheck` | Skipped (partial snippets, or real SDK code such as `anthropic` / `openai` clients that cannot run here). |
+
+- Every `python run` block runs **twice, with two different `PYTHONHASHSEED` values**, and both runs must match. Printing
+  a `set`, or anything built by iterating one, therefore fails every time: sort first (`sorted(s)`). Dicts keep insertion
+  order and are fine.
+- Same determinism rules as Java: no `random` without a fixed `random.Random(seed)`, no `time.time()` / `datetime.now()`
+  in printed output, no network. Keep each run under a second or two (the limit is 15 s).
+- NumPy / pandas (ml-09) will come from a pinned, git-ignored venv in `tools/`; until that exists, show them in
+  `python nocheck` blocks.
+
+## 4d. AI Engineering, GenAI System Design and ML content rules (Phase 6)
+
+- **No network, no API key, ever.** Every runnable demo uses a scripted fake model: a class that returns canned,
+  deterministic replies (and canned token counts) for the prompts the demo sends. Embeddings in demos are tiny
+  hand-written vectors or a deterministic hashing embedder. Every `java run` output is therefore fixed.
+- **Real SDK code** (Spring AI 2.0, LangChain4j, the Anthropic / OpenAI Java SDKs, Python SDKs) is `java nocheck` /
+  `python nocheck`. The mechanism behind it is shown as a plain-JDK `java run` (as in the Spring track).
+- **Currency.** Concepts are taught as stable. Model names, prices, context sizes, rate limits and company round formats
+  go in a dated note box, never in the main text:
+
+  ```
+  ::: note
+  **Current as of Dec 2026** (docs/ai-facts.md, D3): ...
+  :::
+  ```
+
+  `docs/ai-facts.md` is the source of truth (CONFIRMED vs UNCERTAIN, one source per fact). A fact marked UNCERTAIN is
+  taught as "commonly reported", never as fact. Refresh the sheet roughly every 6 months and diff the chapters against it.
+- AI Engineering topics use Java packages (`aie.*`), like the Multithreading track; GenAI System Design uses `dir`
+  under `gsd/notes/` like HLD, and its designs (`gsd-dNN`, `type: "design"`) follow the HLD 11-section template with a
+  token/cost estimate in Estimates and evals + safety in Deep dives. ML Fundamentals uses `dir` under `notes/ml/`.
+- All other rules still apply: Hinglish prose, English code and comments, no emoji, no real user details.
+
 ## 5. SQL questions
 
 - `@schema` is one of the files in `content/sql/schemas/` without `.sql` (`company`, `shop`, `school`, `activity`).

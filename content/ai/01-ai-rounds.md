@@ -6,7 +6,7 @@ Pehli baar sunke lagta hai "ye toh aasaan hai, AI sab kar dega". Asal mein ulta 
 
 Is chapter mein: ye rounds kyun aaye, abhi tak kaunse formats report hue hain (aur kitna pakka pata hai), 60 minute ka round minute by minute kaise chalta hai, rubric (kya strong dikhta hai, kya weak), ek worked example jisme AI ka "fix" symptom chhupa deta hai par bug wahin rehta hai, baaki rounds se farak, candidates kaise fail hote hain, rules of the road, aur is site pe 2 hafte mein kaise prepare karein.
 
-Is track ke baaki chapters isi foundation pe bante hain: [ai-02](#/topic/ai-02) anjaan code tez padhna, [ai-03](#/topic/ai-03) round mein AI ke saath kaam karna, [ai-04](#/topic/ai-04) debugging method. Phir 8 practice repos ([ai-p01](#/topic/ai-p01) se [ai-p08](#/topic/ai-p08)).
+Is track ke baaki chapters isi foundation pe bante hain: [ai-02](#/topic/ai-02) anjaan code tez padhna, [ai-03](#/topic/ai-03) round mein AI ke saath kaam karna, [ai-04](#/topic/ai-04) debugging method, [ai-05](#/topic/ai-05) coding agents ke saath kaam, [ai-06](#/topic/ai-06) "spot the AI bug" drills. Phir practice repos ([ai-p01](#/topic/ai-p01) se aage). Agar LLMs andar se kaise chalte hain (tokens, context window, kyun galat bolte hain) ye samajhna hai, toh [AI Engineering](#/topic/aie-01) track dekho: wahi samajh tumhe batati hai ki assistant kab bharosemand hai aur kab nahi.
 
 ## Ye rounds kyun aaye
 
@@ -27,14 +27,23 @@ Ye round "AI kitna achha hai" ka test nahi hai. Ye **tumhari judgment** ka test 
 
 ## Abhi tak kaunse formats report hue hain
 
-Ye area tezi se badal raha hai. Neeche jo hai wo **public reports aur candidates ke experiences** pe based hai, kisi company ka official rubric nahi. Details team, level aur location ke hisaab se alag ho sakti hain, aur kuch mahine mein badal bhi sakti hain.
+Ye area tezi se badal raha hai, aur ek baat dhyan se samjho: kuch cheezein company ne **khud on the record** kahi hain, aur kuch sirf **candidates ke reports aur prep sites** se aati hain. Dono mein farak hai. Official cheez pe plan bana sakte ho; reported cheez pe sirf andaaza. Details team, level aur location ke hisaab se alag hoti hain, aur kuch mahine mein badal bhi jaati hain, isliye neeche ki table ek dated note box mein hai.
 
-| Company | Reports ke mutabik format | Kya hedged hai |
+Pattern jo stable hai: **Amazon ne apne assessment mein AI assistant officially jod diya hai, Google pilot kar raha hai, aur Meta ka AI-enabled round widely reported hai.** Saath hi ulti dishaa ka trend bhi hai: kai companies AI se cheating ke darr se kam se kam ek round **in-person** wapas la rahi hain. Matlab dono taraf ki taiyari chahiye: AI ke saath kaam karna, aur bina AI ke fundamentals.
+
+::: note
+**Current as of Dec 2026** (docs/ai-facts.md, A1–A13). "Official" = company ka apna post ya on-the-record statement; "reported" = candidates aur prep sites.
+
+| Company | Kya pata hai | Kitna pakka |
 |---|---|---|
-| **Meta** | Late 2025 se ek **AI-enabled coding round**: lagbhag 60 minute, ek multi-file repo, multi-part task, editor ke andar AI assistant. Reports ke mutabik ye do coding rounds mein se ek ki jagah leta hai. | Exact parts, kaunsa model, scoring: officially public nahi. Har loop mein ho, ye zaroori nahi. |
-| **Google** | Ek **code comprehension round** ka pilot report hua hai jisme AI assistant available hai: anjaan codebase mein bug dhoondo, feature jodo, optimize karo. | "Pilot" hai: har candidate ko nahi milta, format badal sakta hai. |
-| **Amazon** | Candidates report karte hain ki **SDE II online assessment** mein ek AI-assisted repo / debug style task hota hai. | OA ka content rotate hota rehta hai; har OA mein ho, ye pakka nahi. |
-| Baaki companies | Kuch companies take-home ya OA mein AI allow karti hain, kuch explicitly mana karti hain. | Policy company se company badalti hai. |
+| **Amazon** | Company ke apne post (22 Jan 2026) ke mutabik software-engineer technical assessment mein ab candidates ek **interactive AI assistant ke saath real coding platform** pe kaam karte hain. Candidates batate hain ki OA mein ek existing repo ko debug karke tests pass karwane ka task hota hai, saath mein ek DSA question; assistant code samjhata hai par reportedly fix khud nahi likhta. Bahar ke AI tools pe ban Amazon ke internal interview guidelines se aata hai (Feb 2025 mein report hua). | AI assistant: **official**. Task ka shape, timing aur "fix nahi likhta": **reported**, country/level ke hisaab se alag. Outside-AI ban: reported. |
+| **Google** | Ek **code-comprehension round ka pilot** (H2 2026 se, select junior/mid roles, select US teams): candidate **Gemini** use karke ek existing codebase padhta, debug aur optimize karta hai. Saath mein Googleyness & Leadership round mein past work pe technical design discussion. Sundar Pichai ne June 2025 mein kaha tha ki kam se kam ek round in-person hoga. | Pilot: **official** (internal document report hua, company ne on the record confirm kiya ki process evolve ho raha hai). India mein ye pilot hai ya nahi: pata nahi. Baaki rounds mein AI ban hai, ye likely hai par kahin explicitly nahi likha. |
+| **Meta** | Company ne July 2025 mein on the record kaha ki wo AI assistant wala coding interview **test** kar rahi hai. Reports ke mutabik: CoderPad mein ~60 minute, file explorer + editor + AI chat panel (AI khud files edit nahi karta), ek multi-file repo pe multi-part problem, aur ye do onsite coding rounds mein se ek ki jagah leta hai; doosre coding round mein AI nahi. | Testing: **official**. Format: **reported** (prep sites, vendor blog). "AI use karna expected hai" pe reports mein jhagda hai: kuch kehte hain optional hai. Languages ki list confirm nahi. |
+| **Canva** | Apne engineering blog (June 2025) pe: backend, ML aur frontend candidates se ek "AI-Assisted Coding" interview mein AI tools (Copilot, Cursor, Claude) use karne ki **ummeed** hai. | **Official**. |
+| **Anthropic** | Stage ke hisaab se: application ka pehla draft khud likho phir AI se refine karo; take-home aur live interviews mein AI tab tak nahi jab tak bola na jaaye. | **Official** (candidate guidance page). |
+| **Shopify** | AI copilots ke saath pair-programming style interview. | **Reported** (podcast remarks, third-party summaries). |
+| Baaki | Kuch companies OA ya take-home mein AI allow karti hain, kuch explicitly mana karti hain, kuch in-person pe wapas gayi hain. | Company se company alag. |
+:::
 
 ::: warn
 **Recruiter se confirm karo.** Loop schedule hote hi poochho: "Is there an AI-assisted round in my loop? What tools are allowed, and which editor will I use?" Recruiter aksar prep material bhi bhejte hain. Kisi blog ya forum ka format pakka maan ke prepare mat karo; ye chapter tumhe **skills** deta hai jo kisi bhi variation mein kaam aayein.
@@ -503,7 +512,7 @@ Round mein jo AI milega, wo kaunsa model hai, kitna capable hai, kitna context l
 
 ### Real job mein: confidentiality
 
-Ye interview ke bahar ki baat hai par interviewer kabhi kabhi pooch leta hai ("tum kaam pe AI kaise use karte ho?"), aur ye professional maturity dikhata hai:
+Ye interview ke bahar ki baat hai par interviewer kabhi kabhi pooch leta hai ("tum kaam pe AI kaise use karte ho?"; prep sites ise ab common batati hain, aur Amazon ke reported guidelines bhi past AI use ke baare mein baat karna allow karte hain), aur ye professional maturity dikhata hai:
 
 - **Company ka code kabhi public AI tools mein paste mat karo** jab tak company ne us tool ko approve na kiya ho. Code, logs, customer data, API keys, internal URLs: sab confidential hai. Kai companies ke paas approved, enterprise AI tools hote hain jinki data policy alag hoti hai; wahi use karo.
 - Logs aur stack traces mein bhi customer data ho sakta hai (emails, phone numbers, tokens). Paste karne se pehle mask karo.
@@ -534,7 +543,8 @@ Is track ka sequence aise bana hai:
 1. **[ai-02](#/topic/ai-02) Reading unfamiliar code fast**: entry points, data flow trace karna, tests ko documentation ki tarah padhna, mental model bolna.
 2. **[ai-03](#/topic/ai-03) Working with an AI assistant in the round**: plan pehle, narrow prompts, har suggestion verify karna, "almost right" code pakadna, kab AI use *nahi* karna.
 3. **[ai-04](#/topic/ai-04) A debugging method**: reproduce → isolate → hypothesis → fix → regression test.
-4. **Practice repos [ai-p01](#/topic/ai-p01) se [ai-p08](#/topic/ai-p08)**: inventory service, booking service, log parser, LRU cache library, rate-limiter service, text search index, order matching engine, URL router.
+4. **[ai-05](#/topic/ai-05) Working with coding agents** aur **[ai-06](#/topic/ai-06) Spot the AI bug**: context files, spec → plan → implement → verify, AI ke likhe PR review karna, aur "almost right" AI changes pakadne ki drills.
+5. **Practice repos [ai-p01](#/topic/ai-p01) se [ai-p08](#/topic/ai-p08)**: inventory service, booking service, log parser, LRU cache library, rate-limiter service, text search index, order matching engine, URL router. (Python ports bhi aa rahe hain.)
 
 Saath mein do purane chapters dobara dekh lo: [mc-04](#/topic/mc-04) (code review checklist, jo AI diffs pe bhi lagti hai) aur [mc-02](#/topic/mc-02) (`Clock`, `BigDecimal`, custom exceptions: repos mein ye baar baar aayenge).
 
@@ -587,7 +597,7 @@ Practice mein **ek hi repo do baar** karna bhi useful hai: pehli baar seekhne ke
 ## Quick recap
 
 - AI tools har IDE mein hain, isliye kuch companies ab ye test karti hain ki tum AI ke **saath** kaise kaam karte ho: padhna, narrow prompts, verification, bolna.
-- Reports ke mutabik: Meta ka AI-enabled coding round (~60 min, multi-file repo, multi-part, editor mein AI, ek coding round ki jagah), Google ka code-comprehension pilot, aur Amazon SDE II OA mein AI-assisted repo/debug task. Formats badalte hain: **recruiter se confirm karo**.
+- Dec 2026 tak: Amazon ke assessment mein AI assistant **official** hai, Google ka Gemini code-comprehension round **official pilot** hai (select US teams), Meta ka AI-enabled round (~60 min, multi-file repo, multi-part, AI chat panel, ek coding round ki jagah) **reported** hai, Canva officially AI expect karta hai. Saath mein in-person rounds bhi wapas aa rahe hain. Official vs reported ka farak yaad rakho, aur **recruiter se confirm karo**.
 - 60 min ka shape: task padho → repo orient → tests chalao → Part 1 bug fix → Part 2 feature → Part 3 optimize → wrap up. Har AI output ke baad verification.
 - Rubric: understanding before prompting, decomposition, prompt quality, verification, final code quality, communication, time management.
 - Worked example: `getOrDefault` ne NPE hataya par answer galat kar diya. Root cause key normalisation ka inconsistent contract tha; fix ek `key()` helper hai.
@@ -601,13 +611,13 @@ Practice mein **ek hi repo do baar** karna bhi useful hai: pehli baar seekhne ke
 :::
 
 ::: card
-@q Meta ke AI-enabled round ke baare mein kya report hua hai?
-@a Reports ke mutabik late 2025 se: ~60 minute, multi-file repo, multi-part task, editor ke andar AI assistant, aur ye do coding rounds mein se ek ki jagah leta hai. Exact details official nahi hain, recruiter se confirm karna chahiye.
+@q Meta ke AI-enabled round ke baare mein kya official hai aur kya sirf reported?
+@a Official sirf itna: Meta ne July 2025 mein on the record kaha ki wo AI assistant wala coding interview test kar rahi hai. Baaki sab reported hai: CoderPad mein ~60 minute, multi-file repo pe multi-part problem, AI chat panel jo khud files edit nahi karta, aur ye do coding rounds mein se ek ki jagah leta hai. AI use karna expected hai ya optional, is pe bhi reports alag hain, isliye recruiter se confirm karo.
 :::
 
 ::: card
-@q Google aur Amazon ke baare mein kya reported hai?
-@a Google ek code-comprehension round pilot kar raha hai (report ke mutabik) jisme AI available hai: anjaan codebase mein bug, feature, optimize. Amazon SDE II OA mein candidates AI-assisted repo/debug task report karte hain. Dono "reported" hain, guaranteed nahi.
+@q Google aur Amazon ke baare mein kya pakka pata hai?
+@a Amazon ne apne post (Jan 2026) mein khud kaha ki technical assessment mein candidates ek interactive AI assistant ke saath real coding platform pe kaam karte hain; task ka shape (repo debug karke tests pass karwana) candidates report karte hain. Google ek code-comprehension round pilot kar raha hai jisme candidate Gemini se existing codebase padhta, debug aur optimize karta hai: H2 2026 se, select junior/mid roles, select US teams. Dono jagah exact format team aur country pe depend karta hai.
 :::
 
 ::: card

@@ -1,12 +1,13 @@
 {
   "version": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-16",
   "roadmap": [
     {"phase": 1, "name": "Foundations", "weeks": [1, 6], "main": {"track": "dsa", "label": "DSA topics 0–12", "topics": ["dsa-00", "dsa-01", "dsa-02", "dsa-03", "dsa-04", "dsa-05", "dsa-06", "dsa-07", "dsa-08", "dsa-09", "dsa-10", "dsa-11", "dsa-12"]}, "side": [{"track": "java", "label": "Java Core + Collections internals"}]},
     {"phase": 2, "name": "Depth", "weeks": [7, 12], "main": {"track": "dsa", "label": "DSA heaps, graphs, DP, tries", "topics": ["dsa-13", "dsa-14", "dsa-15", "dsa-16", "dsa-17", "dsa-18", "dsa-19", "dsa-20", "dsa-21", "dsa-22", "dsa-23"]}, "side": [{"track": "mt", "label": "Multithreading"}, {"track": "lld", "label": "LLD basics"}]},
     {"phase": 3, "name": "Design", "weeks": [13, 20], "main": {"track": "hld", "label": "HLD concepts → classic designs"}, "side": [{"track": "mc", "label": "2 classic machine-coding problems/week"}, {"track": "spring", "label": "Spring Boot"}, {"track": "sql", "label": "SQL"}]},
     {"phase": 4, "name": "Machine coding & AI rounds", "weeks": [21, 24], "main": {"track": "mc", "label": "Machine coding guides, live features, classics → AI rounds", "also": ["ai"]}, "side": [{"track": "dsa", "label": "1 problem/day"}]},
-    {"phase": 5, "name": "Full-stack", "weeks": [25, 28], "main": {"track": "js", "label": "JS/TS, React 19, Next.js 16", "also": ["react"]}, "side": [{"track": "dsa", "label": "DSA revision, company-tagged + contests"}]}
+    {"phase": 5, "name": "Full-stack", "weeks": [25, 28], "main": {"track": "js", "label": "JS/TS, React 19, Next.js 16", "also": ["react"]}, "side": [{"track": "dsa", "label": "DSA revision, company-tagged + contests"}]},
+    {"phase": 6, "name": "AI engineering", "weeks": [29, 36], "main": {"track": "aie", "label": "AI Engineering → GenAI System Design", "also": ["gsd"]}, "side": [{"track": "mc", "label": "AI machine-coding problems (mc-f11..f14)"}, {"track": "ml", "label": "ML Fundamentals"}, {"track": "dsa", "label": "1 problem/day"}]}
   ],
   "cheatsheets": [
     {"id": "dsa", "title": "DSA: Big-O + pattern recognition", "file": "cheatsheets/dsa.md"},
@@ -2463,8 +2464,48 @@
           "ready": true
         },
         {
-          "id": "lld-m01",
+          "id": "mc-f11",
           "n": 16,
+          "type": "live",
+          "title": "Live feature: LLM Client",
+          "file": "content/mc/live/11-llm-client.md",
+          "pkg": "mc.live.llmclient",
+          "app": "LlmClientApp",
+          "ready": false
+        },
+        {
+          "id": "mc-f12",
+          "n": 17,
+          "type": "live",
+          "title": "Live feature: Mini RAG Pipeline",
+          "file": "content/mc/live/12-mini-rag.md",
+          "pkg": "mc.live.minirag",
+          "app": "MiniRagApp",
+          "ready": false
+        },
+        {
+          "id": "mc-f13",
+          "n": 18,
+          "type": "live",
+          "title": "Live feature: Agent Tool Runner",
+          "file": "content/mc/live/13-agent-tool-runner.md",
+          "pkg": "mc.live.toolrunner",
+          "app": "ToolRunnerApp",
+          "ready": false
+        },
+        {
+          "id": "mc-f14",
+          "n": 19,
+          "type": "live",
+          "title": "Live feature: Conversation Memory",
+          "file": "content/mc/live/14-conversation-memory.md",
+          "pkg": "mc.live.convmemory",
+          "app": "ConversationMemoryApp",
+          "ready": false
+        },
+        {
+          "id": "lld-m01",
+          "n": 20,
           "type": "design",
           "title": "Machine coding: Parking Lot",
           "file": "content/lld/problems/01-parking-lot.md",
@@ -2474,7 +2515,7 @@
         },
         {
           "id": "lld-m02",
-          "n": 17,
+          "n": 21,
           "type": "design",
           "title": "Machine coding: Elevator System",
           "file": "content/lld/problems/02-elevator-system.md",
@@ -2484,7 +2525,7 @@
         },
         {
           "id": "lld-m03",
-          "n": 18,
+          "n": 22,
           "type": "design",
           "title": "Machine coding: Vending Machine",
           "file": "content/lld/problems/03-vending-machine.md",
@@ -2494,7 +2535,7 @@
         },
         {
           "id": "lld-m04",
-          "n": 19,
+          "n": 23,
           "type": "design",
           "title": "Machine coding: Splitwise",
           "file": "content/lld/problems/04-splitwise.md",
@@ -2504,7 +2545,7 @@
         },
         {
           "id": "lld-m05",
-          "n": 20,
+          "n": 24,
           "type": "design",
           "title": "Machine coding: BookMyShow",
           "file": "content/lld/problems/05-bookmyshow.md",
@@ -2514,7 +2555,7 @@
         },
         {
           "id": "lld-m06",
-          "n": 21,
+          "n": 25,
           "type": "design",
           "title": "Machine coding: Snake & Ladder",
           "file": "content/lld/problems/06-snake-ladder.md",
@@ -2524,7 +2565,7 @@
         },
         {
           "id": "lld-m07",
-          "n": 22,
+          "n": 26,
           "type": "design",
           "title": "Machine coding: Tic-Tac-Toe",
           "file": "content/lld/problems/07-tic-tac-toe.md",
@@ -2534,7 +2575,7 @@
         },
         {
           "id": "lld-m08",
-          "n": 23,
+          "n": 27,
           "type": "design",
           "title": "Machine coding: Chess",
           "file": "content/lld/problems/08-chess.md",
@@ -2544,7 +2585,7 @@
         },
         {
           "id": "lld-m09",
-          "n": 24,
+          "n": 28,
           "type": "design",
           "title": "Machine coding: LRU Cache",
           "file": "content/lld/problems/09-lru-cache.md",
@@ -2554,7 +2595,7 @@
         },
         {
           "id": "lld-m10",
-          "n": 25,
+          "n": 29,
           "type": "design",
           "title": "Machine coding: Logger",
           "file": "content/lld/problems/10-logger.md",
@@ -2564,7 +2605,7 @@
         },
         {
           "id": "lld-m11",
-          "n": 26,
+          "n": 30,
           "type": "design",
           "title": "Machine coding: Pub-Sub Queue",
           "file": "content/lld/problems/11-pub-sub-queue.md",
@@ -2574,7 +2615,7 @@
         },
         {
           "id": "lld-m12",
-          "n": 27,
+          "n": 31,
           "type": "design",
           "title": "Machine coding: Rate Limiter",
           "file": "content/lld/problems/12-rate-limiter.md",
@@ -2584,7 +2625,7 @@
         },
         {
           "id": "lld-m13",
-          "n": 28,
+          "n": 32,
           "type": "design",
           "title": "Machine coding: ATM",
           "file": "content/lld/problems/13-atm.md",
@@ -2594,7 +2635,7 @@
         },
         {
           "id": "lld-m14",
-          "n": 29,
+          "n": 33,
           "type": "design",
           "title": "Machine coding: Cab Booking",
           "file": "content/lld/problems/14-cab-booking.md",
@@ -2604,7 +2645,7 @@
         },
         {
           "id": "lld-m15",
-          "n": 30,
+          "n": 34,
           "type": "design",
           "title": "Machine coding: Food Delivery",
           "file": "content/lld/problems/15-food-delivery.md",
@@ -2614,7 +2655,7 @@
         },
         {
           "id": "lld-m16",
-          "n": 31,
+          "n": 35,
           "type": "design",
           "title": "Machine coding: Library Management",
           "file": "content/lld/problems/16-library-management.md",
@@ -2624,7 +2665,7 @@
         },
         {
           "id": "lld-m17",
-          "n": 32,
+          "n": 36,
           "type": "design",
           "title": "Machine coding: Hotel Booking",
           "file": "content/lld/problems/17-hotel-booking.md",
@@ -2634,7 +2675,7 @@
         },
         {
           "id": "lld-m18",
-          "n": 33,
+          "n": 37,
           "type": "design",
           "title": "Machine coding: BNPL (Buy Now Pay Later)",
           "file": "content/lld/problems/18-bnpl-buy-now-pay-later.md",
@@ -2644,7 +2685,7 @@
         },
         {
           "id": "lld-m19",
-          "n": 34,
+          "n": 38,
           "type": "design",
           "title": "Machine coding: Task Scheduler",
           "file": "content/lld/problems/19-task-scheduler.md",
@@ -2654,7 +2695,7 @@
         },
         {
           "id": "lld-m20",
-          "n": 35,
+          "n": 39,
           "type": "design",
           "title": "Machine coding: Inventory System",
           "file": "content/lld/problems/20-inventory-system.md",
@@ -2664,7 +2705,7 @@
         },
         {
           "id": "mc-m21",
-          "n": 36,
+          "n": 40,
           "type": "design",
           "title": "Machine coding: In-memory File System",
           "file": "content/mc/problems/21-in-memory-file-system.md",
@@ -2674,7 +2715,7 @@
         },
         {
           "id": "mc-m22",
-          "n": 37,
+          "n": 41,
           "type": "design",
           "title": "Machine coding: Digital Wallet",
           "file": "content/mc/problems/22-digital-wallet.md",
@@ -2684,7 +2725,7 @@
         },
         {
           "id": "mc-m23",
-          "n": 38,
+          "n": 42,
           "type": "design",
           "title": "Machine coding: Car Rental",
           "file": "content/mc/problems/23-car-rental.md",
@@ -2694,7 +2735,7 @@
         },
         {
           "id": "mc-m24",
-          "n": 39,
+          "n": 43,
           "type": "design",
           "title": "Machine coding: Cricket Scoreboard",
           "file": "content/mc/problems/24-cricket-scoreboard.md",
@@ -2704,7 +2745,7 @@
         },
         {
           "id": "mc-m25",
-          "n": 40,
+          "n": 44,
           "type": "design",
           "title": "Machine coding: Stack Overflow-style Q&A",
           "file": "content/mc/problems/25-qa-forum.md",
@@ -2755,8 +2796,24 @@
           "ready": true
         },
         {
-          "id": "ai-p01",
+          "id": "ai-05",
           "n": 5,
+          "title": "Working with coding agents",
+          "file": "content/ai/05-coding-agents.md",
+          "dir": "notes/ai/05-coding-agents.md",
+          "ready": false
+        },
+        {
+          "id": "ai-06",
+          "n": 6,
+          "title": "Spot the AI bug",
+          "file": "content/ai/06-spot-the-ai-bug.md",
+          "dir": "notes/ai/06-spot-the-ai-bug.md",
+          "ready": false
+        },
+        {
+          "id": "ai-p01",
+          "n": 7,
           "type": "repo",
           "title": "Practice repo: Inventory Service",
           "file": "content/ai/repos/p01-inventory-service.md",
@@ -2765,7 +2822,7 @@
         },
         {
           "id": "ai-p02",
-          "n": 6,
+          "n": 8,
           "type": "repo",
           "title": "Practice repo: Booking Service",
           "file": "content/ai/repos/p02-booking-service.md",
@@ -2774,7 +2831,7 @@
         },
         {
           "id": "ai-p03",
-          "n": 7,
+          "n": 9,
           "type": "repo",
           "title": "Practice repo: Log Parser",
           "file": "content/ai/repos/p03-log-parser.md",
@@ -2783,7 +2840,7 @@
         },
         {
           "id": "ai-p04",
-          "n": 8,
+          "n": 10,
           "type": "repo",
           "title": "Practice repo: LRU Cache Library",
           "file": "content/ai/repos/p04-lru-cache-library.md",
@@ -2792,7 +2849,7 @@
         },
         {
           "id": "ai-p05",
-          "n": 9,
+          "n": 11,
           "type": "repo",
           "title": "Practice repo: Rate Limiter Service",
           "file": "content/ai/repos/p05-rate-limiter-service.md",
@@ -2801,7 +2858,7 @@
         },
         {
           "id": "ai-p06",
-          "n": 10,
+          "n": 12,
           "type": "repo",
           "title": "Practice repo: Text Search Index",
           "file": "content/ai/repos/p06-text-search-index.md",
@@ -2810,7 +2867,7 @@
         },
         {
           "id": "ai-p07",
-          "n": 11,
+          "n": 13,
           "type": "repo",
           "title": "Practice repo: Order Matching Engine",
           "file": "content/ai/repos/p07-order-matching-engine.md",
@@ -2819,12 +2876,449 @@
         },
         {
           "id": "ai-p08",
-          "n": 12,
+          "n": 14,
           "type": "repo",
           "title": "Practice repo: URL Router",
           "file": "content/ai/repos/p08-url-router.md",
           "dir": "ai-repos/p08-url-router",
           "ready": true
+        },
+        {
+          "id": "ai-p09",
+          "n": 15,
+          "type": "repo",
+          "title": "Practice repo: Log Parser (Python)",
+          "file": "content/ai/repos/p09-log-parser-py.md",
+          "dir": "ai-repos/p09-log-parser-py",
+          "ready": false
+        },
+        {
+          "id": "ai-p10",
+          "n": 16,
+          "type": "repo",
+          "title": "Practice repo: LRU Cache Library (Python)",
+          "file": "content/ai/repos/p10-lru-cache-library-py.md",
+          "dir": "ai-repos/p10-lru-cache-library-py",
+          "ready": false
+        },
+        {
+          "id": "ai-p11",
+          "n": 17,
+          "type": "repo",
+          "title": "Practice repo: Rate Limiter Service (Python)",
+          "file": "content/ai/repos/p11-rate-limiter-service-py.md",
+          "dir": "ai-repos/p11-rate-limiter-service-py",
+          "ready": false
+        }
+      ]
+    },
+    {
+      "id": "aie",
+      "short": "AI Engineering",
+      "title": "AI Engineering: LLMs, RAG, agents",
+      "icon": "sparkle",
+      "kind": "theory",
+      "blurb": "LLMs ke saath build karna: tokens, APIs, prompts, embeddings, vector search, RAG, tool calling, agents, MCP, evals, AI security aur production.",
+      "topics": [
+        {
+          "id": "aie-01",
+          "n": 1,
+          "title": "How LLMs work, for engineers",
+          "file": "content/aie/01-how-llms-work.md",
+          "pkg": "aie.llm",
+          "ready": true
+        },
+        {
+          "id": "aie-02",
+          "n": 2,
+          "title": "Model behaviour: sampling, reasoning, multimodal",
+          "file": "content/aie/02-model-behaviour.md",
+          "pkg": "aie.sampling",
+          "ready": true
+        },
+        {
+          "id": "aie-03",
+          "n": 3,
+          "title": "Choosing a model: cost, latency, quality",
+          "file": "content/aie/03-choosing-a-model.md",
+          "pkg": "aie.models",
+          "ready": true
+        },
+        {
+          "id": "aie-04",
+          "n": 4,
+          "title": "Embeddings",
+          "file": "content/aie/04-embeddings.md",
+          "pkg": "aie.embeddings",
+          "ready": true
+        },
+        {
+          "id": "aie-05",
+          "n": 5,
+          "title": "LLM APIs: messages, streaming, structured output",
+          "file": "content/aie/05-llm-apis.md",
+          "pkg": "aie.api",
+          "ready": true
+        },
+        {
+          "id": "aie-06",
+          "n": 6,
+          "title": "Prompt engineering",
+          "file": "content/aie/06-prompt-engineering.md",
+          "pkg": "aie.prompting",
+          "ready": true
+        },
+        {
+          "id": "aie-07",
+          "n": 7,
+          "title": "Context engineering",
+          "file": "content/aie/07-context-engineering.md",
+          "pkg": "aie.context",
+          "ready": true
+        },
+        {
+          "id": "aie-08",
+          "n": 8,
+          "title": "Vector search: brute force, HNSW, IVF, PQ",
+          "file": "content/aie/08-vector-search.md",
+          "pkg": "aie.vectors",
+          "ready": true
+        },
+        {
+          "id": "aie-09",
+          "n": 9,
+          "title": "RAG I: ingestion and chunking",
+          "file": "content/aie/09-rag-ingestion.md",
+          "pkg": "aie.rag.ingest",
+          "ready": false
+        },
+        {
+          "id": "aie-10",
+          "n": 10,
+          "title": "RAG II: retrieval quality",
+          "file": "content/aie/10-rag-retrieval.md",
+          "pkg": "aie.rag.retrieval",
+          "ready": false
+        },
+        {
+          "id": "aie-11",
+          "n": 11,
+          "title": "Tool calling",
+          "file": "content/aie/11-tool-calling.md",
+          "pkg": "aie.tools",
+          "ready": false
+        },
+        {
+          "id": "aie-12",
+          "n": 12,
+          "title": "Agents: the loop, workflows, budgets",
+          "file": "content/aie/12-agents.md",
+          "pkg": "aie.agents",
+          "ready": false
+        },
+        {
+          "id": "aie-13",
+          "n": 13,
+          "title": "MCP, A2A and Agent Skills",
+          "file": "content/aie/13-mcp-a2a-skills.md",
+          "pkg": "aie.mcp",
+          "ready": false
+        },
+        {
+          "id": "aie-14",
+          "n": 14,
+          "title": "Agent memory and durable state",
+          "file": "content/aie/14-agent-memory.md",
+          "pkg": "aie.memory",
+          "ready": false
+        },
+        {
+          "id": "aie-15",
+          "n": 15,
+          "title": "Evals I: datasets, metrics, LLM-as-judge",
+          "file": "content/aie/15-evals-1.md",
+          "pkg": "aie.evals.basics",
+          "ready": false
+        },
+        {
+          "id": "aie-16",
+          "n": 16,
+          "title": "Evals II: agent evals, online evals, CI gates",
+          "file": "content/aie/16-evals-2.md",
+          "pkg": "aie.evals.agents",
+          "ready": false
+        },
+        {
+          "id": "aie-17",
+          "n": 17,
+          "title": "AI security: prompt injection, excessive agency",
+          "file": "content/aie/17-ai-security.md",
+          "pkg": "aie.security",
+          "ready": false
+        },
+        {
+          "id": "aie-18",
+          "n": 18,
+          "title": "Guardrails and responsible AI",
+          "file": "content/aie/18-guardrails.md",
+          "pkg": "aie.guardrails",
+          "ready": false
+        },
+        {
+          "id": "aie-19",
+          "n": 19,
+          "title": "LLMOps: tracing, routing, caching, cost",
+          "file": "content/aie/19-llmops.md",
+          "pkg": "aie.llmops",
+          "ready": false
+        },
+        {
+          "id": "aie-20",
+          "n": 20,
+          "title": "Latency and streaming UX",
+          "file": "content/aie/20-latency-streaming.md",
+          "pkg": "aie.streaming",
+          "ready": false
+        },
+        {
+          "id": "aie-21",
+          "n": 21,
+          "title": "The Java AI stack: Spring AI vs LangChain4j",
+          "file": "content/aie/21-java-ai-stack.md",
+          "pkg": "aie.javastack",
+          "ready": false
+        },
+        {
+          "id": "aie-22",
+          "n": 22,
+          "title": "Fine-tuning vs RAG vs prompting",
+          "file": "content/aie/22-finetuning-vs-rag.md",
+          "pkg": "aie.finetuning",
+          "ready": false
+        },
+        {
+          "id": "aie-23",
+          "n": 23,
+          "title": "Inference and serving",
+          "file": "content/aie/23-inference-serving.md",
+          "pkg": "aie.serving",
+          "ready": false
+        }
+      ]
+    },
+    {
+      "id": "gsd",
+      "short": "GenAI Design",
+      "title": "GenAI System Design",
+      "icon": "cpu",
+      "kind": "theory",
+      "blurb": "HLD framework + quality, evals, cost per request, safety aur fallbacks: 2 concept chapters aur 12 GenAI designs.",
+      "topics": [
+        {
+          "id": "gsd-01",
+          "n": 1,
+          "title": "The GenAI system design framework",
+          "file": "content/gsd/01-framework.md",
+          "dir": "gsd/notes/concepts/01-framework.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-02",
+          "n": 2,
+          "title": "Token and GPU estimation",
+          "file": "content/gsd/02-estimation.md",
+          "dir": "gsd/notes/concepts/02-estimation.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d01",
+          "n": 3,
+          "type": "design",
+          "title": "Design: ChatGPT-style Chat Service",
+          "file": "content/gsd/designs/01-chat-service.md",
+          "dir": "gsd/notes/designs/01-chat-service.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d02",
+          "n": 4,
+          "type": "design",
+          "title": "Design: Enterprise Knowledge Assistant",
+          "file": "content/gsd/designs/02-knowledge-assistant.md",
+          "dir": "gsd/notes/designs/02-knowledge-assistant.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d03",
+          "n": 5,
+          "type": "design",
+          "title": "Design: Customer Support Agent",
+          "file": "content/gsd/designs/03-support-agent.md",
+          "dir": "gsd/notes/designs/03-support-agent.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d04",
+          "n": 6,
+          "type": "design",
+          "title": "Design: AI Coding Assistant and Code Review Bot",
+          "file": "content/gsd/designs/04-code-review-bot.md",
+          "dir": "gsd/notes/designs/04-code-review-bot.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d05",
+          "n": 7,
+          "type": "design",
+          "title": "Design: LLM Gateway",
+          "file": "content/gsd/designs/05-llm-gateway.md",
+          "dir": "gsd/notes/designs/05-llm-gateway.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d06",
+          "n": 8,
+          "type": "design",
+          "title": "Design: Semantic Product Search",
+          "file": "content/gsd/designs/06-semantic-search.md",
+          "dir": "gsd/notes/designs/06-semantic-search.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d07",
+          "n": 9,
+          "type": "design",
+          "title": "Design: Recommendations with Embeddings",
+          "file": "content/gsd/designs/07-embedding-recommendations.md",
+          "dir": "gsd/notes/designs/07-embedding-recommendations.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d08",
+          "n": 10,
+          "type": "design",
+          "title": "Design: Eval and Experimentation Platform",
+          "file": "content/gsd/designs/08-eval-platform.md",
+          "dir": "gsd/notes/designs/08-eval-platform.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d09",
+          "n": 11,
+          "type": "design",
+          "title": "Design: Content Moderation Pipeline",
+          "file": "content/gsd/designs/09-content-moderation.md",
+          "dir": "gsd/notes/designs/09-content-moderation.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d10",
+          "n": 12,
+          "type": "design",
+          "title": "Design: Document Extraction (Invoices, KYC)",
+          "file": "content/gsd/designs/10-document-extraction.md",
+          "dir": "gsd/notes/designs/10-document-extraction.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d11",
+          "n": 13,
+          "type": "design",
+          "title": "Design: Real-time Voice Agent",
+          "file": "content/gsd/designs/11-voice-agent.md",
+          "dir": "gsd/notes/designs/11-voice-agent.md",
+          "ready": false
+        },
+        {
+          "id": "gsd-d12",
+          "n": 14,
+          "type": "design",
+          "title": "Design: Multi-agent Research Assistant",
+          "file": "content/gsd/designs/12-research-assistant.md",
+          "dir": "gsd/notes/designs/12-research-assistant.md",
+          "ready": false
+        }
+      ]
+    },
+    {
+      "id": "ml",
+      "short": "ML Fundamentals",
+      "title": "ML Fundamentals",
+      "icon": "chart",
+      "kind": "theory",
+      "blurb": "AI/ML Engineer screen ke liye kaafi ML: metrics, classic models, neural nets, transformers, recsys, A/B tests, ML system design.",
+      "topics": [
+        {
+          "id": "ml-01",
+          "n": 1,
+          "title": "Supervised vs unsupervised, train/val/test, overfitting",
+          "file": "content/ml/01-ml-basics.md",
+          "dir": "notes/ml/01-ml-basics.md",
+          "ready": false
+        },
+        {
+          "id": "ml-02",
+          "n": 2,
+          "title": "Metrics: precision, recall, ROC-AUC, ranking",
+          "file": "content/ml/02-metrics.md",
+          "dir": "notes/ml/02-metrics.md",
+          "ready": false
+        },
+        {
+          "id": "ml-03",
+          "n": 3,
+          "title": "Classic models in brief",
+          "file": "content/ml/03-classic-models.md",
+          "dir": "notes/ml/03-classic-models.md",
+          "ready": false
+        },
+        {
+          "id": "ml-04",
+          "n": 4,
+          "title": "Neural nets: gradient descent and backprop",
+          "file": "content/ml/04-neural-nets.md",
+          "dir": "notes/ml/04-neural-nets.md",
+          "ready": false
+        },
+        {
+          "id": "ml-05",
+          "n": 5,
+          "title": "Transformers in depth",
+          "file": "content/ml/05-transformers.md",
+          "dir": "notes/ml/05-transformers.md",
+          "ready": false
+        },
+        {
+          "id": "ml-06",
+          "n": 6,
+          "title": "Recommendation and ranking systems",
+          "file": "content/ml/06-recsys.md",
+          "dir": "notes/ml/06-recsys.md",
+          "ready": false
+        },
+        {
+          "id": "ml-07",
+          "n": 7,
+          "title": "A/B testing statistics",
+          "file": "content/ml/07-ab-testing.md",
+          "dir": "notes/ml/07-ab-testing.md",
+          "ready": false
+        },
+        {
+          "id": "ml-08",
+          "n": 8,
+          "title": "ML system design: features, skew, drift",
+          "file": "content/ml/08-ml-system-design.md",
+          "dir": "notes/ml/08-ml-system-design.md",
+          "ready": false
+        },
+        {
+          "id": "ml-09",
+          "n": 9,
+          "title": "Python for Java developers, NumPy and pandas",
+          "file": "content/ml/09-python-for-java-devs.md",
+          "dir": "notes/ml/09-python-for-java-devs.md",
+          "ready": false
         }
       ]
     },
@@ -3628,6 +4122,14 @@
           "file": "content/beh/06-resume-referrals.md",
           "dir": "notes/behavioral/06-resume-referrals.md",
           "ready": true
+        },
+        {
+          "id": "beh-07",
+          "n": 7,
+          "title": "AI-era questions",
+          "file": "content/beh/07-ai-era.md",
+          "dir": "notes/behavioral/07-ai-era.md",
+          "ready": false
         }
       ],
       "blurb": "STAR, Leadership Principles, story bank aur project deep-dive."

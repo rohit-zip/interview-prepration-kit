@@ -6,7 +6,8 @@
 // with Node and must print exactly their ```output block, ```ts / ```tsx blocks are type-checked (strict, React and
 // Next.js types), ```jsx run / ```tsx run blocks are compiled and run (`run dom` = inside a jsdom window). Config blocks
 // (tools/config-check.mjs): ```json/```jsonc parse, ```yaml parses (+ Kubernetes manifest and Compose checks),
-// ```dockerfile is linted, ```bash passes `bash -n`. Needs the dev packages in tools/ (npm install --prefix tools).
+// ```dockerfile is linted, ```bash passes `bash -n`. Python: ```python / ```py blocks must parse, ```python run blocks run
+// with python3 (stdlib only) and must print exactly their ```output block. Needs the dev packages in tools/ (npm install --prefix tools).
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -21,6 +22,7 @@ const args = process.argv.slice(2);
 const NO_JAVA = args.includes('--no-java');
 const NO_SQL = args.includes('--no-sql');
 const NO_JS = args.includes('--no-js');
+const NO_PY = args.includes('--no-python');
 // --part <file> <topicId>: check a partial file against a topic (missing-question checks skipped)
 const PARTS = [];
 for (let i = args.indexOf('--part'); i !== -1; i = args.indexOf('--part', i + 1)) {
@@ -245,6 +247,8 @@ for (const c of syllabus.cheatsheets || []) {
 const javaJobs = [];
 const jsJobs = [];
 const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', jsx: 'jsx', tsx: 'tsx' };
+const pyJobs = [];
+const PY_LANGS = new Set(['python', 'py']);
 const sqlJobs = [];
 const configCount = { json: 0, yaml: 0, dockerfile: 0, bash: 0 };
 const yamlLoaded = loadYaml(ROOT);
@@ -272,6 +276,17 @@ function checkCommon(file, text) {
         else job.run = { input, expected: cbs[k].code };
       }
       jsJobs.push(job);
+      return;
+    }
+    if (PY_LANGS.has(lang) && !/\bnocheck\b/.test(b.info)) {
+      const job = { file, line: b.line, code: b.code, where: `${rel(file)}:${b.line}` };
+      if (/\brun\b/.test(b.info)) {
+        let k = i + 1, input = '';
+        if (cbs[k] && cbs[k].info.trim() === 'input') { input = cbs[k].code + '\n'; k++; }
+        if (!cbs[k] || cbs[k].info.trim() !== 'output') err(job.where, `\`${lang} run\` block must be followed by an \`\`\`output block (optionally \`\`\`input first)`);
+        else job.run = { input, expected: cbs[k].code };
+      }
+      pyJobs.push(job);
       return;
     }
     if (lang !== 'java' || /\bnocheck\b/.test(b.info)) return;
@@ -695,6 +710,71 @@ if (!NO_JS && jsJobs.length) {
   const parts = [['js', 'JS'], ['ts', 'TS'], ['jsx', 'JSX'], ['tsx', 'TSX']].filter(([l]) => count(l)).map(([l, n]) => `${count(l)} ${n}`);
   console.log(`checked ${parts.join(' + ')} blocks${typed.length ? (tsChecked ? ' (TS/TSX type-checked)' : ' (TS not type-checked)') : ''}; ran ${runJobs.length} run blocks, ${matched} matched their output`);
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// ---------- Python ----------
+// ```python / ```py   must parse (ast, with the local python3; write for Python 3.10+).
+// ```python run       runs with `python3 -I -S` (isolated, no site-packages: stdlib only), stdout must match ```output
+//                     (optional ```input = stdin). It runs twice with different PYTHONHASHSEED values, so output that
+//                     depends on set / str-hash order fails every time instead of now and then.
+if (!NO_PY && pyJobs.length) {
+  let py = null;
+  try { execFileSync('python3', ['--version'], { stdio: 'ignore' }); py = 'python3'; } catch { /* missing */ }
+  if (!py) warn('python', `python3 not found, so ${pyJobs.length} Python block(s) were not checked`);
+  else {
+    const tmpRoot = path.join(ROOT, 'tools/.tmp');
+    fs.mkdirSync(tmpRoot, { recursive: true });
+    const tmp = fs.mkdtempSync(path.join(tmpRoot, 'pycheck-'));
+    // 1. Parse every block in one python3 process
+    const PARSE = 'import ast, json, sys\nout = []\nfor src in json.load(sys.stdin):\n' +
+      '    try:\n        ast.parse(src)\n        out.append(None)\n' +
+      '    except SyntaxError as e:\n        out.append([e.lineno or 1, e.msg])\nprint(json.dumps(out))\n';
+    let parsed = [];
+    try {
+      parsed = JSON.parse(execFileSync(py, ['-I', '-S', '-c', PARSE], { input: JSON.stringify(pyJobs.map(j => j.code)), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+    } catch (e) { err('python', `parse check failed: ${String(e.stderr || e.message).split('\n')[0]}`); }
+    pyJobs.forEach((j, i) => {
+      const p = parsed[i];
+      if (p) { j.bad = true; err(`${rel(j.file)}:${j.line + p[0]}`, `Python does not parse (add "nocheck" if partial on purpose): ${p[1]}`); }
+    });
+    // 2. Run `python run` blocks
+    const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+    const runOnce = (file, input, seed) => new Promise(res => {
+      const child = execFile(py, ['-I', '-S', '-X', 'utf8', file], { encoding: 'utf8', timeout: 15000, maxBuffer: 16 * 1024 * 1024, cwd: tmp,
+        env: { PATH: process.env.PATH, PYTHONHASHSEED: seed, PYTHONDONTWRITEBYTECODE: '1' } },
+      (e, stdout, stderr) => res({ e, stdout: String(stdout || ''), stderr: String(stderr || '') }));
+      child.stdin.end(input);
+    });
+    const runJobs = pyJobs.filter(j => j.run && !j.bad);
+    let matched = 0, next = 0;
+    await Promise.all(Array.from({ length: Math.min(Math.max(2, os.cpus().length), runJobs.length) }, async () => {
+      while (next < runJobs.length) {
+        const idx = next++, j = runJobs[idx];
+        const file = path.join(tmp, `b${String(idx).padStart(4, '0')}.py`);
+        fs.writeFileSync(file, j.code + '\n');
+        const expected = norm(j.run.expected);
+        let ok = true;
+        for (const seed of ['0', '4242']) {
+          const r = await runOnce(file, j.run.input, seed);
+          if (r.e) {
+            const lines = r.stderr.trim().split('\n');
+            err(j.where, `python run ${r.e.killed ? 'did not finish in 15 s' : `exited with an error: ${lines[lines.length - 1] || r.e.message}`}`);
+            ok = false; break;
+          }
+          const actual = norm(r.stdout);
+          if (actual !== expected) {
+            const a = actual.split('\n'), e = expected.split('\n');
+            let d = 0; while (d < Math.max(a.length, e.length) && a[d] === e[d]) d++;
+            err(j.where, `output differs from the \`\`\`output block at line ${d + 1}${seed !== '0' ? ' (only with another PYTHONHASHSEED: printed order depends on set/str hashing)' : ''}: expected ${JSON.stringify(e[d] ?? '<end>')}, got ${JSON.stringify(a[d] ?? '<end>')}`);
+            ok = false; break;
+          }
+        }
+        if (ok) matched++;
+      }
+    }));
+    console.log(`checked ${pyJobs.length} Python blocks; ran ${runJobs.length} \`python run\` blocks, ${matched} matched their output`);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 {

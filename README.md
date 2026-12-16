@@ -17,9 +17,11 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
 | ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 25 classic machine-coding problems; cheat sheet |
 | 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
+| ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 8 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search; next RAG, tool calling, agents, MCP, evals, AI security, LLMOps. Every demo runs against a scripted fake model |
+| 🧠 GenAI System Design · 📈 ML Fundamentals | Planned (Phase 6): a GenAI design framework, token/GPU estimation and 12 GenAI designs; enough ML for AI/ML Engineer screens |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
-Features: dashboard with today's plan, streak and 28-week roadmap · soft-lock warnings · revision queue
+Features: dashboard with today's plan, streak and 36-week roadmap · soft-lock warnings · revision queue
 (Easy / Struggled / Couldn't → 21 / 7 / 3 days, gap doubles on each easy review) · recap checkpoints without topic
 labels · warm-up quiz before each topic · per-question notes and timer · Ctrl+K search · dark mode ·
 45-minute DSA and system-design mocks · practice-repo viewer with zip download · printable cheat sheets · adjustable text size · collapsible sidebar
@@ -236,3 +238,17 @@ copied — every question links out to LeetCode.
   project sheet, a 7-level drill-down transcript) and resume, referrals & offers (bullet rewrites, ATS facts, a sample
   resume, referral templates, notice periods, CTC and RSU/ESOP maths with a worked two-offer comparison, negotiation
   scripts, India's new labour codes). Plus a behavioral cheat sheet. ~7,400 lines, 119 flashcards, 60 quizzes.
+- **Phase 6, build 1 (AI engineering started):** a dated AI facts sheet (`docs/ai-facts.md`: 98 facts, CONFIRMED vs
+  UNCERTAIN, one source each; it corrected several planning assumptions, e.g. the current MCP revision is 2026-07-28,
+  Spring AI 2.1 is current, and Anthropic's API version 2026-10-21 removed temperature/top_p/top_k); syllabus entries for
+  three new tracks (AI Engineering 23 chapters, GenAI System Design 14, ML Fundamentals 9) plus mc-f11–f14, ai-05/06,
+  ai-p09–p11 and beh-07, roadmap Phase 6 (weeks 29–36); validator Python support (```python blocks parse,
+  ```python run blocks run stdlib-only under two hash seeds and are diffed against their output); ai-01's company
+  table refreshed (official vs reported); and AI Engineering chapters 1–8: how LLMs work (toy BPE, bigram generation,
+  attention with a causal mask, KV-cache sizing), model behaviour (sampling, non-determinism, stop reasons, reasoning
+  effort, multimodal), choosing a model (cost/latency maths, cascades, self-host break-even, a mini eval harness),
+  embeddings (hashing embedder vs learned vectors, Matryoshka truncation, quantisation, kNN), LLM APIs (SSE parser,
+  structured output with retries, backoff with jitter, cost from usage, stream watchdog), prompt engineering
+  (templates with escaping, a prompt registry with canaries, prompt A/B on a labelled set), context engineering
+  (budget allocator, lost in the middle, prompt-cache maths, agent compaction) and vector search (brute force, toy HNSW,
+  IVF, PQ, filtering, pgvector 1.0). ~10,500 lines, 59 runnable demos, 154 flashcards, 80 quizzes.

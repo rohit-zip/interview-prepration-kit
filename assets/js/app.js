@@ -506,6 +506,9 @@
     atom: '<circle cx="12" cy="12" r="1.5" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>',
     toolbox: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 13.5h18"/>',
     message: '<path d="M4 5.5h16v11H9.5L4 20.5z"/><path d="M8 10h8M8 13h5"/>',
+    sparkle: '<path d="M12 3.5c.6 4.4 2.1 5.9 6.5 6.5-4.4.6-5.9 2.1-6.5 6.5-.6-4.4-2.1-5.9-6.5-6.5 4.4-.6 5.9-2.1 6.5-6.5z"/><path d="M18.5 15.5c.3 1.9.9 2.5 2.8 2.8-1.9.3-2.5.9-2.8 2.8-.3-1.9-.9-2.5-2.8-2.8 1.9-.3 2.5-.9 2.8-2.8z"/>',
+    cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/>',
+    chart: '<path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 2.5 4.5-6"/><circle cx="18.5" cy="7" r=".9" fill="currentColor"/>',
     file: '<path d="M6.5 3h7.5l4 4v14h-11.5z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/>',
     timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2"/><path d="M10 2.5h4"/>',
     terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7.5 9.5 3 2.5-3 2.5"/><path d="M13 15h3.5"/>',
@@ -1014,7 +1017,7 @@
    * with manifest.json { title, main, starter: [paths], solution: [paths], expectedFailing: [test names] }.
    * ========================================================================= */
   const repoDir = t => t.file.replace(/\.md$/, '');
-  const REPO_LANG = { java: 'java', md: 'markdown', json: 'json', sh: 'bash', txt: 'plaintext', csv: 'plaintext', log: 'plaintext', properties: 'properties' };
+  const REPO_LANG = { java: 'java', py: 'python', md: 'markdown', json: 'json', sh: 'bash', txt: 'plaintext', csv: 'plaintext', log: 'plaintext', properties: 'properties' };
   let jszipLoad = null;
   function loadJsZip() {
     jszipLoad = jszipLoad || new Promise((resolve, reject) => {
