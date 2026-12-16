@@ -17,7 +17,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
 | ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 25 classic machine-coding problems; cheat sheet |
 | 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
-| ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 8 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search; next RAG, tool calling, agents, MCP, evals, AI security, LLMOps. Every demo runs against a scripted fake model |
+| ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 18 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails; next LLMOps, streaming UX, the Java AI stack, fine-tuning, inference. Every demo runs against a scripted fake model |
 | 🧠 GenAI System Design · 📈 ML Fundamentals | Planned (Phase 6): a GenAI design framework, token/GPU estimation and 12 GenAI designs; enough ML for AI/ML Engineer screens |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
@@ -252,3 +252,21 @@ copied — every question links out to LeetCode.
   (templates with escaping, a prompt registry with canaries, prompt A/B on a labelled set), context engineering
   (budget allocator, lost in the middle, prompt-cache maths, agent compaction) and vector search (brute force, toy HNSW,
   IVF, PQ, filtering, pgvector 1.0). ~10,500 lines, 59 runnable demos, 154 flashcards, 80 quizzes.
+- **Phase 6, build 2 (RAG, tools, agents, evals, security):** the facts sheet grew to 211 facts (new sections K–Q:
+  RAG, tool calling, agents and memory, MCP/A2A/Agent Skills in depth, evals, AI security, guardrails and regulation;
+  e.g. forced `tool_choice` is rejected on the newest Claude models, A2A v1.0 renamed its methods and states, OpenAI's
+  Evals API was shut down, and the EU Digital Omnibus moved the AI Act's high-risk dates), and AI Engineering chapters
+  9–18: RAG ingestion (cleaning and dedupe, fixed/recursive/heading-aware/semantic chunkers, contextual-retrieval cost,
+  an incremental indexer, an idempotent ingestion worker), RAG retrieval (BM25, RRF vs score fusion, reranking, query
+  rewriting and multi-hop decomposition, permission filtering, a citation verifier), tool calling (the loop, argument
+  validation with self-correction, parallel calls, tool-definition overhead, a tool-selection eval), agents (workflow
+  patterns, a budgeted agent loop, plan-then-execute, approval policies, cost growth per step), MCP/A2A/Agent Skills
+  (a toy 2026-07-28 MCP server and client, stdio framing, description pinning against rug pulls, OAuth audience checks,
+  an A2A task state machine, a progressive-disclosure skill loader), agent memory (scored long-term memory with
+  supersession, checkpoint/crash/resume with exactly-once payments, an outbox, approval waits), evals (Recall@k, MRR,
+  nDCG, faithfulness, judge calibration with Cohen's kappa, Wilson intervals; trajectory grading, pass@k vs pass^k,
+  A/B z-tests, per-slice CI gates), AI security (indirect injection, exfiltration-safe output sanitising, a tool
+  gateway, the dual-LLM pattern, taint tracking, denial-of-wallet guards) and guardrails (fail open vs closed,
+  moderation thresholds, reversible PII redaction with Luhn, grounding checks, counterfactual bias tests). RAG and
+  evals chapters carry stdlib Python versions of the key demos. Quiz answers are spread across option positions.
+  ~13,600 lines, 72 Java + 8 Python runnable demos, 191 flashcards, 100 quizzes.

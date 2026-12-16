@@ -2990,7 +2990,7 @@
           "title": "RAG I: ingestion and chunking",
           "file": "content/aie/09-rag-ingestion.md",
           "pkg": "aie.rag.ingest",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-10",
@@ -2998,7 +2998,7 @@
           "title": "RAG II: retrieval quality",
           "file": "content/aie/10-rag-retrieval.md",
           "pkg": "aie.rag.retrieval",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-11",
@@ -3006,7 +3006,7 @@
           "title": "Tool calling",
           "file": "content/aie/11-tool-calling.md",
           "pkg": "aie.tools",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-12",
@@ -3014,7 +3014,7 @@
           "title": "Agents: the loop, workflows, budgets",
           "file": "content/aie/12-agents.md",
           "pkg": "aie.agents",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-13",
@@ -3022,7 +3022,7 @@
           "title": "MCP, A2A and Agent Skills",
           "file": "content/aie/13-mcp-a2a-skills.md",
           "pkg": "aie.mcp",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-14",
@@ -3030,7 +3030,7 @@
           "title": "Agent memory and durable state",
           "file": "content/aie/14-agent-memory.md",
           "pkg": "aie.memory",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-15",
@@ -3038,7 +3038,7 @@
           "title": "Evals I: datasets, metrics, LLM-as-judge",
           "file": "content/aie/15-evals-1.md",
           "pkg": "aie.evals.basics",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-16",
@@ -3046,7 +3046,7 @@
           "title": "Evals II: agent evals, online evals, CI gates",
           "file": "content/aie/16-evals-2.md",
           "pkg": "aie.evals.agents",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-17",
@@ -3054,7 +3054,7 @@
           "title": "AI security: prompt injection, excessive agency",
           "file": "content/aie/17-ai-security.md",
           "pkg": "aie.security",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-18",
@@ -3062,7 +3062,7 @@
           "title": "Guardrails and responsible AI",
           "file": "content/aie/18-guardrails.md",
           "pkg": "aie.guardrails",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-19",
