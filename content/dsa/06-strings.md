@@ -1962,3 +1962,244 @@ abc
 
 Time: O(n). Space: O(1) extra (fixed 26 booleans), output alag.
 :::
+
+::: tutorial c-bpe-merges
+#### Problem (apne words mein)
+Byte-pair encoding (BPE) tokenizer ki training implement karo. Input: ek chhota corpus (word → kitni baar aaya) aur `k`. Har word ko characters mein todo aur end pe `_` marker lagao. Phir `k` baar: saare words mein **adjacent pairs** gino (word ki frequency se weighted), sabse frequent pair ko ek naye symbol mein merge karo (tie pe pair jo lexicographically chhota hai, pehle left symbol, phir right), aur har word mein us pair ki saari non-overlapping occurrences left se right replace karo. Output: merges ki ordered list. Phir ek naye word ko encode karo: characters + `_`, aur merges **usi order mein** apply karo.
+
+Example: corpus `low ×5, lower ×2, newest ×6, widest ×3`, k = 8 → merges `e+s, es+t, est+_, l+o, lo+w, e+w, ew+est_, n+ewest_`. Encode: `lowest` → `[low, est_]`, `slow` → `[s, low, _]`.
+
+#### Brute force
+Har round mein saare words ke saare pairs dobara gino (HashMap), max nikaalo, phir har word pe merge apply karo. Ek round O(N), jahan N = corpus ke total symbols (distinct words, frequency se nahi), toh k merges O(k · N). Real tokenizer training mein k = 1 lakh merges aur corpus crores words ka: har round poora corpus dobara ginna hi bottleneck hai. Aur dekho: ek merge `(e, s)` sirf un words ko badalta hai jinmein `e s` tha; `low` ke pairs kabhi nahi badle, phir bhi har round gine gaye.
+
+#### Optimal intuition
+Pattern: **incremental counts + inverted index + max-heap with lazy deletion**.
+
+- `counts`: pair → count, rounds ke beech **rakhe raho**, dobara mat banao.
+- `where`: pair → un words ke ids jinmein ye pair hai (inverted index). Merge `(a, b)` pe sirf `where[(a,b)]` wale words chhuo: har aise word ke purane pairs `counts` se ghatao (× freq), merge lagao, naye pairs jodo (× freq), aur naye pairs ke liye `where` update karo.
+- Max kaise nikale? Har round poora `counts` scan karna phir O(distinct pairs) hai. Isliye max-heap of `(count, pair)`, order: count desc, phir pair asc (wahi tie-break). Jab kisi pair ka count badle, ek **naya** entry daalo; purana entry heap mein pada rehne do. Pop pe check karo: entry ka count `counts` ke current count se match nahi karta toh woh **stale** hai, phenko aur agla pop karo. Yahi **lazy deletion** hai (heap se beech ka element O(log n) mein nahi hata sakte, toh hatate hi nahi).
+
+`where` bhi lazy hai: merge ke baad word mein pair nahi bacha, toh bhi id set mein reh sakta hai. Isliye merge lagane ke baad check karo ki word sach mein badla; nahi badla toh skip.
+
+Encoding: aakhri word pe merges ko learned order mein replay karo, jaise [aie-01](#/topic/aie-01) ka toy tokenizer karta hai. Merge order hi tokenizer hai: order badla toh same word ke tokens badal jaate hain.
+
+**Ye kahan dikhta hai:** LLM tokenizers yahi algorithm (byte-level version) use karte hain. Tokens kya hain, byte-level BPE kyun, aur token count cost ko kaise badalta hai, woh [aie-01](#/topic/aie-01) mein hai; yahan sirf DSA angle hai: training ko tez kaise karein.
+
+#### Dry run
+Words: `l o w _` ×5, `l o w e r _` ×2, `n e w e s t _` ×6, `w i d e s t _` ×3.
+
+Shuru ke counts (frequency se weighted):
+
+| Pair | Count | Pair | Count |
+|---|---|---|---|
+| e s | 6 + 3 = 9 | w e | 2 + 6 = 8 |
+| s t | 9 | l o, o w | 7 each |
+| t _ | 9 | n e, e w | 6 each |
+| w _ | 5 | w i, i d, d e | 3 each |
+| e r, r _ | 2 each | | |
+
+| Round | Max (tie-break) | Kaunse words chhue | Kya badla |
+|---|---|---|---|
+| 1 | `e s`, `s t`, `t _` sab 9; `e s` sabse chhota | newest, widest | `e s` → 0, `s t` → 0, `d e` → 0, `w e` 8 → 2, naye `w es` 6, `es t` 9, `d es` 3 |
+| 2 | `es t` 9 vs `t _` 9; "es" < "t" | newest, widest | `est _` 9 |
+| 3 | `est _` 9 | newest, widest | `w est_` 6, `d est_` 3 |
+| 4 | `l o` 7 vs `o w` 7 | low, lower | `lo w` 7 |
+| 5 | `lo w` 7 | low, lower | `low _` 5, `low e` 2 |
+| 6 | `e w`, `n e`, `w est_` sab 6; `e w` sabse chhota | newest | `n ew` 6, `ew est_` 6 |
+| 7 | `ew est_` 6 vs `n ew` 6; "ew" < "n" | newest | `n ewest_` 6 |
+| 8 | `n ewest_` 6 | newest | newest ab ek symbol |
+
+Dekho round 1 mein `low` aur `lower` ko haath bhi nahi lagaya: brute force unke pairs bhi dobara ginta. Encode `lowest`: `l o w e s t _` → round 1–3 ke merges `l o w est_` banate hain, round 4–5 `low est_`. Baaki merges match nahi hote → `[low, est_]`.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    // An adjacent symbol pair. Natural order (left, then right) is the tie-break among equal counts.
+    record Pair(String a, String b) implements Comparable<Pair> {
+        public int compareTo(Pair o) {
+            int c = a.compareTo(o.a);
+            return c != 0 ? c : b.compareTo(o.b);
+        }
+        public String toString() { return a + " + " + b; }
+    }
+
+    static long pairUpdates = 0;   // how many pair-count changes each method makes (the work we want to cut)
+
+    static List<String> split(String word) {
+        List<String> s = new ArrayList<>();
+        for (char c : word.toCharArray()) s.add(String.valueOf(c));
+        s.add("_");                                            // end-of-word marker, as in aie-01
+        return s;
+    }
+
+    // Replace every non-overlapping (a, b) with "ab", left to right.
+    static List<String> applyMerge(List<String> s, Pair p) {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < s.size(); i++) {
+            if (i + 1 < s.size() && s.get(i).equals(p.a()) && s.get(i + 1).equals(p.b())) { out.add(p.a() + p.b()); i++; }
+            else out.add(s.get(i));
+        }
+        return out;
+    }
+
+    // Brute force: every round recounts every pair of every word.
+    static List<Pair> trainBrute(Map<String, Integer> corpus, int k) {
+        List<List<String>> words = new ArrayList<>();
+        List<Integer> freq = new ArrayList<>();
+        corpus.forEach((w, f) -> { words.add(split(w)); freq.add(f); });
+        List<Pair> merges = new ArrayList<>();
+        for (int round = 0; round < k; round++) {
+            Map<Pair, Integer> counts = new HashMap<>();
+            for (int w = 0; w < words.size(); w++) {
+                List<String> s = words.get(w);
+                for (int i = 0; i + 1 < s.size(); i++) {
+                    counts.merge(new Pair(s.get(i), s.get(i + 1)), freq.get(w), Integer::sum);
+                    pairUpdates++;
+                }
+            }
+            Pair best = null;
+            for (var e : counts.entrySet()) {
+                Pair p = e.getKey();
+                int c = e.getValue();
+                if (best == null || c > counts.get(best) || (c == counts.get(best) && p.compareTo(best) < 0)) best = p;
+            }
+            if (best == null) break;                           // every word is a single symbol
+            merges.add(best);
+            for (int w = 0; w < words.size(); w++) words.set(w, applyMerge(words.get(w), best));
+        }
+        return merges;
+    }
+
+    // Better: keep pair counts across rounds, plus pair -> words that contain it, plus a max-heap
+    // with lazy deletion. A merge only touches the words that contain the merged pair.
+    static List<Pair> trainIncremental(Map<String, Integer> corpus, int k) {
+        List<List<String>> words = new ArrayList<>();
+        List<Integer> freq = new ArrayList<>();
+        corpus.forEach((w, f) -> { words.add(split(w)); freq.add(f); });
+        Map<Pair, Integer> counts = new HashMap<>();
+        Map<Pair, Set<Integer>> where = new HashMap<>();
+        // heap entry = {count snapshot, pair}: highest count first, then the smaller pair
+        PriorityQueue<Map.Entry<Integer, Pair>> heap = new PriorityQueue<>((x, y) ->
+                !x.getKey().equals(y.getKey()) ? Integer.compare(y.getKey(), x.getKey()) : x.getValue().compareTo(y.getValue()));
+
+        for (int w = 0; w < words.size(); w++) addPairs(w, words.get(w), freq.get(w), +1, counts, where, null);
+        counts.forEach((p, c) -> heap.offer(Map.entry(c, p)));
+
+        List<Pair> merges = new ArrayList<>();
+        while (merges.size() < k && !heap.isEmpty()) {
+            Map.Entry<Integer, Pair> top = heap.poll();
+            Pair best = top.getValue();
+            if (!top.getKey().equals(counts.getOrDefault(best, 0)) || top.getKey() == 0) continue;   // stale entry
+            merges.add(best);
+            Set<Pair> changed = new HashSet<>();
+            for (int w : new ArrayList<>(where.get(best))) {
+                List<String> before = words.get(w);
+                List<String> after = applyMerge(before, best);
+                if (after.size() == before.size()) continue;   // stale index entry: the pair is gone from this word
+                addPairs(w, before, freq.get(w), -1, counts, where, changed);   // take the old pairs out
+                addPairs(w, after, freq.get(w), +1, counts, where, changed);    // put the new pairs in
+                words.set(w, after);
+            }
+            for (Pair p : changed) {
+                int c = counts.getOrDefault(p, 0);
+                if (c > 0) heap.offer(Map.entry(c, p));       // one fresh entry per changed pair
+            }
+        }
+        return merges;
+    }
+
+    static void addPairs(int w, List<String> s, int f, int sign, Map<Pair, Integer> counts,
+                         Map<Pair, Set<Integer>> where, Set<Pair> changed) {
+        for (int i = 0; i + 1 < s.size(); i++) {
+            Pair p = new Pair(s.get(i), s.get(i + 1));
+            counts.merge(p, sign * f, Integer::sum);
+            if (sign > 0) where.computeIfAbsent(p, x -> new HashSet<>()).add(w);
+            if (changed != null) changed.add(p);
+            pairUpdates++;
+        }
+    }
+
+    // Encoding = replay the learned merges in the order they were learned.
+    static List<String> encode(String word, List<Pair> merges) {
+        List<String> s = split(word);
+        for (Pair p : merges) s = applyMerge(s, p);
+        return s;
+    }
+
+    public static void main(String[] args) {
+        Map<String, Integer> corpus = new LinkedHashMap<>();
+        corpus.put("low", 5);
+        corpus.put("lower", 2);
+        corpus.put("newest", 6);
+        corpus.put("widest", 3);
+        int k = 8;
+
+        pairUpdates = 0;
+        List<Pair> brute = trainBrute(corpus, k);
+        long bruteWork = pairUpdates;
+        pairUpdates = 0;
+        List<Pair> fast = trainIncremental(corpus, k);
+        long fastWork = pairUpdates;
+
+        for (int i = 0; i < fast.size(); i++) System.out.println("merge " + (i + 1) + ": " + fast.get(i));
+        System.out.println("same merges: " + brute.equals(fast));
+        System.out.println("pair-count updates: brute " + bruteWork + ", incremental " + fastWork);
+        for (String w : new String[]{"lowest", "newer", "wider", "slow"}) System.out.println(w + " -> " + encode(w, fast));
+
+        // A bigger corpus: 2,000 pseudo-random words (fixed seed), 200 merges.
+        Random rnd = new Random(42);
+        Map<String, Integer> big = new LinkedHashMap<>();
+        String letters = "abcdeilnorstu";
+        for (int i = 0; i < 2000; i++) {
+            StringBuilder sb = new StringBuilder();
+            int len = 3 + rnd.nextInt(6);
+            for (int j = 0; j < len; j++) sb.append(letters.charAt(rnd.nextInt(letters.length())));
+            big.merge(sb.toString(), 1 + rnd.nextInt(5), Integer::sum);
+        }
+        pairUpdates = 0;
+        List<Pair> b2 = trainBrute(big, 200);
+        long w1 = pairUpdates;
+        pairUpdates = 0;
+        List<Pair> f2 = trainIncremental(big, 200);
+        long w2 = pairUpdates;
+        System.out.println("big corpus: " + big.size() + " words, same 200 merges: " + b2.equals(f2)
+                + ", pair-count updates: brute " + w1 + ", incremental " + w2);
+    }
+}
+```
+
+```output
+merge 1: e + s
+merge 2: es + t
+merge 3: est + _
+merge 4: l + o
+merge 5: lo + w
+merge 6: e + w
+merge 7: ew + est_
+merge 8: n + ewest_
+same merges: true
+pair-count updates: brute 107, incremental 107
+lowest -> [low, est_]
+newer -> [n, ew, e, r, _]
+wider -> [w, i, d, e, r, _]
+slow -> [s, low, _]
+big corpus: 1983 words, same 200 merges: true, pair-count updates: brute 1309196, incremental 60848
+```
+
+Output padho:
+- Dono methods ke merges same (`same merges: true`), aur dry run table se match. Chhote corpus pe dono ka kaam barabar (107 pair updates), kyunki har merge lagbhag aadhe corpus ko chhoota hai aur incremental method har chhue word ke pairs do baar (ghatao + jodo) ginta hai.
+- Bade corpus (1,983 distinct words, 200 merges) pe farak dikhta hai: brute force 13 lakh pair updates, incremental ~61 hazaar, kyunki har merge sirf thode words ko chhoota hai. Corpus jitna bada, farak utna zyada.
+- `newer` → `[n, ew, e, r, _]`: `newest_` poora merge hua tha par `newer` mein `est_` nahi hai, toh sirf `e w` wala merge laga. `wider` ke kisi pair ka merge nahi, toh 6 single characters. `slow` corpus mein nahi tha, phir bhi known piece `low` mil gaya: subword ka fayda.
+
+#### Complexity
+N = total symbols in distinct words, k = merges. Brute force: O(k · N) time. Incremental: shuru mein O(N) counting; har merge ka kaam = (chhue gaye words ki lengths) + (badle pairs × log H) heap ke liye, H = heap size. Worst case (ek pair har word mein ho) ye bhi O(N) per merge, par real corpus mein zyada merges rare pairs ke hote hain jo kuch hi words mein hain, toh practically bahut kam. Space: O(N) counts + index + heap (stale entries samet). Encoding ek word ki: O(k · L) replay se (L = word length); real tokenizers merge → rank ka map rakhte hain aur word ke andar baar-baar sabse kam rank wala pair merge karte hain, taaki saare k merges scan na karne padein.
+
+#### Common mistakes
+- Tie-break na likhna. HashMap ki iteration order pe "pehla max" chuna toh merges JVM ya input order ke hisaab se badal sakte hain, aur tokenizer reproducible nahi rehta.
+- Pairs ko word frequency se weight na karna: `newest ×6` ka `e s` 6 ginna hai, 1 nahi.
+- Encoding mein merges kisi aur order mein lagana (jaise "sabse lamba token pehle" ya alphabetical). BPE ka encoding learned order (rank) se hi hota hai.
+- Lazy heap mein stale check bhoolna: purane bade count wala entry pop hua aur use valid maan liya, toh galat pair merge ho jaata hai. Pop pe hamesha `entry.count == counts.get(pair)` check karo.
+- End-of-word marker bhoolna: tab `low` word aur `lower` ke andar ka `low` ek hi token ban jaate hain, aur decode pe word boundaries kho jaati hain.
+:::

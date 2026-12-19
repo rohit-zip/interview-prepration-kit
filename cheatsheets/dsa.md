@@ -80,6 +80,7 @@ Question padhte waqt in signals pe dhyan do. Ek signal mila toh pattern almost f
 | Rotated sorted array | Binary search, pick the sorted half | |
 | "Minimum of maximum" / "minimum speed/capacity/days so that..." | Binary search on answer + greedy check | Koko, ship packages, split array |
 | k-th largest / smallest, top k | Heap of size k | top k largest → min-heap; or quickselect |
+| Top k most similar vectors (embeddings) | Normalise once (cosine = dot product) + min-heap of size k, tie → smaller id | O(n·d + n log k); DSA 14 classic |
 | Merge k sorted lists / arrays | Min-heap of heads | O(N log k) |
 | Median of a stream | Two heaps (max-heap low, min-heap high) | |
 | Next greater / smaller, stock span, histogram | Monotonic stack | each index pushed/popped once |
@@ -116,8 +117,11 @@ Question padhte waqt in signals pe dhyan do. Ek signal mila toh pattern almost f
 | "Appears once, others twice", XOR, subsets as bits | Bit manipulation (`a ^ a = 0`) | |
 | Find pattern in text fast | KMP or Rabin-Karp | |
 | Anagram / frequency match | `int[26]` count or HashMap | |
+| Near-duplicate documents among many | Shingles → MinHash signatures → LSH bands → verify exact Jaccard | avoids O(n^2) pairs; DSA 02 classic |
 | Palindromic substrings | Expand around center | O(n^2), O(1) space |
+| Repeatedly merge the most frequent adjacent pair (BPE) | Pair counts kept across rounds + pair → words index + lazy max-heap | tokenizer training; DSA 06 classic |
 | O(1) get + put with eviction order | HashMap + doubly linked list | LRU cache |
+| Rate limit by cost (tokens), not by count | Token bucket with lazy refill; reserve estimate, then refund (capped) or charge | LLM quotas; DSA 27 classic |
 | "Return answer modulo 10^9 + 7" | Counting DP / combinatorics, mod at every step | use `long` |
 | Matrix sorted by rows and columns | Staircase search from top-right | O(m + n) |
 

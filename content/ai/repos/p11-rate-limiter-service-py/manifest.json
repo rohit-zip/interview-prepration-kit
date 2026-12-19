@@ -1,0 +1,41 @@
+{
+  "title": "Rate Limiter Service (Python)",
+  "language": "python",
+  "main": "test_main.py",
+  "starter": [
+    "README.md",
+    "test_main.py",
+    "ratelimit/__init__.py",
+    "ratelimit/config.py",
+    "ratelimit/model.py",
+    "ratelimit/service.py",
+    "ratelimit/token_bucket.py",
+    "ratelimit/window_log.py",
+    "ratelimit/support/__init__.py",
+    "ratelimit/support/clock.py",
+    "ratelimit/support/metrics.py"
+  ],
+  "solution": [
+    "README.md",
+    "test_main.py",
+    "ratelimit/__init__.py",
+    "ratelimit/config.py",
+    "ratelimit/model.py",
+    "ratelimit/service.py",
+    "ratelimit/token_bucket.py",
+    "ratelimit/window_log.py",
+    "ratelimit/support/__init__.py",
+    "ratelimit/support/clock.py",
+    "ratelimit/support/metrics.py"
+  ],
+  "expectedFailing": [
+    "partial_refill_is_kept",
+    "steady_retry_client_is_not_starved",
+    "quota_frees_up_exactly_at_window_end",
+    "upgrade_takes_effect_immediately",
+    "downgrade_keeps_used_burst",
+    "downgrade_keeps_used_quota",
+    "plan_change_settles_old_rate_first",
+    "quota_check_is_amortised_constant"
+  ]
+}

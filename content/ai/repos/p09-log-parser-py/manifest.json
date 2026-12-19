@@ -1,0 +1,39 @@
+{
+  "title": "Log Parser (Python)",
+  "language": "python",
+  "main": "test_main.py",
+  "starter": [
+    "README.md",
+    "test_main.py",
+    "logs/__init__.py",
+    "logs/model.py",
+    "logs/parser.py",
+    "logs/report.py",
+    "logs/stats.py",
+    "logs/store.py",
+    "logs/support/__init__.py",
+    "logs/support/metrics.py"
+  ],
+  "solution": [
+    "README.md",
+    "test_main.py",
+    "logs/__init__.py",
+    "logs/model.py",
+    "logs/parser.py",
+    "logs/report.py",
+    "logs/stats.py",
+    "logs/store.py",
+    "logs/support/__init__.py",
+    "logs/support/metrics.py"
+  ],
+  "expectedFailing": [
+    "parses_afternoon_timestamps",
+    "time_range_finds_lunch_hour_entries",
+    "error_rate_is_a_percentage",
+    "continuation_lines_are_recognised",
+    "stack_trace_attaches_to_previous_entry",
+    "orphan_continuation_lines_are_malformed",
+    "repeated_reports_sort_each_service_once",
+    "new_lines_resort_only_their_service"
+  ]
+}

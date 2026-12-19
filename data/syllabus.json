@@ -20,6 +20,8 @@
     {"id": "multithreading", "title": "Multithreading & concurrency", "file": "cheatsheets/multithreading.md"},
     {"id": "design-patterns", "title": "SOLID + design patterns", "file": "cheatsheets/design-patterns.md"},
     {"id": "machine-coding", "title": "Machine coding: time plans, seams, java.time, rubric", "file": "cheatsheets/machine-coding.md"},
+    {"id": "ai-engineering", "title": "AI engineering: cost maths, RAG, evals, security", "file": "cheatsheets/ai-engineering.md"},
+    {"id": "genai-system-design", "title": "GenAI system design: framework, estimates, 12 designs", "file": "cheatsheets/genai-system-design.md"},
     {"id": "behavioral", "title": "Behavioral: STAR, story bank, LPs, offers", "file": "cheatsheets/behavioral.md"}
   ],
   "tracks": [
@@ -186,6 +188,7 @@
             {"id": "first-missing-positive", "name": "First Missing Positive", "diff": "H", "lc": "first-missing-positive", "num": 41, "pattern": "Index as hash (cyclic placement)", "tier": "core", "kind": "tutorial", "cls": "FirstMissingPositive"},
             {"id": "spiral-matrix", "name": "Spiral Matrix", "diff": "M", "lc": "spiral-matrix", "num": 54, "pattern": "Matrix boundary walk", "tier": "core", "kind": "tutorial", "cls": "SpiralMatrix"},
             {"id": "c-merge-sorted-no-extra-space", "name": "Merge Two Sorted Arrays Without Extra Space", "diff": "M", "pattern": "Gap method", "tier": "core", "kind": "tutorial", "cls": "MergeTwoSortedArraysWithoutExtraSpace"},
+            {"id": "c-minhash-lsh", "name": "Near-Duplicate Detection with MinHash and LSH", "diff": "H", "pattern": "MinHash signatures + LSH banding", "tier": "extra", "kind": "tutorial", "cls": "NearDuplicateDetectionWithMinHashAndLSH"},
             {"id": "valid-sudoku", "name": "Valid Sudoku", "diff": "M", "lc": "valid-sudoku", "num": 36, "pattern": "HashSet per row/col/box", "tier": "core", "kind": "practice", "cls": "ValidSudoku"},
             {"id": "rotate-array", "name": "Rotate Array", "diff": "M", "lc": "rotate-array", "num": 189, "pattern": "Reverse trick", "tier": "core", "kind": "practice", "cls": "RotateArray"},
             {"id": "set-matrix-zeroes", "name": "Set Matrix Zeroes", "diff": "M", "lc": "set-matrix-zeroes", "num": 73, "pattern": "In-place markers", "tier": "core", "kind": "practice", "cls": "SetMatrixZeroes"},
@@ -386,6 +389,7 @@
             {"id": "longest-palindromic-substring", "name": "Longest Palindromic Substring", "diff": "M", "lc": "longest-palindromic-substring", "num": 5, "pattern": "Expand around center", "tier": "core", "kind": "tutorial", "cls": "LongestPalindromicSubstring"},
             {"id": "palindromic-substrings", "name": "Palindromic Substrings", "diff": "M", "lc": "palindromic-substrings", "num": 647, "pattern": "Expand around center (count)", "tier": "core", "kind": "tutorial", "cls": "PalindromicSubstrings"},
             {"id": "string-to-integer-atoi", "name": "String to Integer (atoi)", "diff": "M", "lc": "string-to-integer-atoi", "num": 8, "pattern": "Parsing with overflow guard", "tier": "core", "kind": "tutorial", "cls": "StringToIntegerAtoi"},
+            {"id": "c-bpe-merges", "name": "Byte-Pair Encoding Merges", "diff": "M", "pattern": "Incremental pair counts + lazy max-heap", "tier": "extra", "kind": "tutorial", "cls": "BytePairEncodingMerges"},
             {"id": "first-unique-character-in-a-string", "name": "First Unique Character in a String", "diff": "E", "lc": "first-unique-character-in-a-string", "num": 387, "pattern": "Frequency count", "tier": "core", "kind": "practice", "cls": "FirstUniqueCharacterInAString"},
             {"id": "word-pattern", "name": "Word Pattern", "diff": "E", "lc": "word-pattern", "num": 290, "pattern": "Two-way mapping", "tier": "core", "kind": "practice", "cls": "WordPattern"},
             {"id": "longest-palindrome", "name": "Longest Palindrome", "diff": "E", "lc": "longest-palindrome", "num": 409, "pattern": "Frequency count (pairs)", "tier": "core", "kind": "practice", "cls": "LongestPalindrome"},
@@ -793,6 +797,7 @@
             {"id": "reorganize-string", "name": "Reorganize String", "diff": "M", "lc": "reorganize-string", "num": 767, "pattern": "Max-heap greedy placement", "tier": "core", "kind": "tutorial", "cls": "ReorganizeString"},
             {"id": "c-merge-k-sorted-arrays", "name": "Merge K Sorted Arrays", "diff": "M", "pattern": "Min-heap of (value, row, col)", "tier": "core", "kind": "tutorial", "cls": "MergeKSortedArrays"},
             {"id": "c-max-sum-combinations", "name": "Maximum Sum Combinations", "diff": "M", "pattern": "Max-heap + visited pairs", "tier": "core", "kind": "tutorial", "cls": "MaximumSumCombinations"},
+            {"id": "c-topk-cosine-similarity", "name": "Top-K Most Similar Vectors by Cosine Similarity", "diff": "M", "pattern": "Normalise once + min-heap of size k", "tier": "extra", "kind": "tutorial", "cls": "TopKMostSimilarVectorsByCosineSimilarity"},
             {"id": "last-stone-weight", "name": "Last Stone Weight", "diff": "E", "lc": "last-stone-weight", "num": 1046, "pattern": "Max-heap simulation", "tier": "core", "kind": "practice", "cls": "LastStoneWeight"},
             {"id": "top-k-frequent-words", "name": "Top K Frequent Words", "diff": "M", "lc": "top-k-frequent-words", "num": 692, "pattern": "Heap with custom comparator", "tier": "core", "kind": "practice", "cls": "TopKFrequentWords"},
             {"id": "design-twitter", "name": "Design Twitter", "diff": "M", "lc": "design-twitter", "num": 355, "pattern": "Merge k lists with heap", "tier": "core", "kind": "practice", "cls": "Twitter"},
@@ -1346,6 +1351,7 @@
             {"id": "lfu-cache", "name": "LFU Cache", "diff": "H", "lc": "lfu-cache", "num": 460, "pattern": "HashMap + frequency buckets", "tier": "core", "kind": "tutorial", "cls": "LFUCache"},
             {"id": "insert-delete-getrandom-o1", "name": "Insert Delete GetRandom O(1)", "diff": "M", "lc": "insert-delete-getrandom-o1", "num": 380, "pattern": "HashMap + ArrayList swap-delete", "tier": "core", "kind": "tutorial", "cls": "RandomizedSet"},
             {"id": "c-design-hit-counter", "name": "Design a Hit Counter", "diff": "M", "pattern": "Queue or circular buckets", "tier": "core", "kind": "tutorial", "cls": "DesignAHitCounter"},
+            {"id": "c-token-rate-limiter", "name": "Token-Based Rate Limiter with Reserve and Reconcile", "diff": "M", "pattern": "Lazy-refill token bucket + reservations", "tier": "extra", "kind": "tutorial", "cls": "TokenBasedRateLimiterWithReserveAndReconcile"},
             {"id": "design-browser-history", "name": "Design Browser History", "diff": "M", "lc": "design-browser-history", "num": 1472, "pattern": "Array/stack with cursor", "tier": "core", "kind": "practice", "cls": "BrowserHistory"},
             {"id": "snapshot-array", "name": "Snapshot Array", "diff": "M", "lc": "snapshot-array", "num": 1146, "pattern": "Per-index history + binary search", "tier": "core", "kind": "practice", "cls": "SnapshotArray"},
             {"id": "all-oone-data-structure", "name": "All O`one Data Structure", "diff": "H", "lc": "all-oone-data-structure", "num": 432, "pattern": "HashMap + doubly linked count buckets", "tier": "core", "kind": "practice", "cls": "AllOne"},
@@ -2890,7 +2896,7 @@
           "title": "Practice repo: Log Parser (Python)",
           "file": "content/ai/repos/p09-log-parser-py.md",
           "dir": "ai-repos/p09-log-parser-py",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p10",
@@ -2899,7 +2905,7 @@
           "title": "Practice repo: LRU Cache Library (Python)",
           "file": "content/ai/repos/p10-lru-cache-library-py.md",
           "dir": "ai-repos/p10-lru-cache-library-py",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p11",
@@ -2908,7 +2914,7 @@
           "title": "Practice repo: Rate Limiter Service (Python)",
           "file": "content/ai/repos/p11-rate-limiter-service-py.md",
           "dir": "ai-repos/p11-rate-limiter-service-py",
-          "ready": false
+          "ready": true
         }
       ]
     },
@@ -3070,7 +3076,7 @@
           "title": "LLMOps: tracing, routing, caching, cost",
           "file": "content/aie/19-llmops.md",
           "pkg": "aie.llmops",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-20",
@@ -3078,7 +3084,7 @@
           "title": "Latency and streaming UX",
           "file": "content/aie/20-latency-streaming.md",
           "pkg": "aie.streaming",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-21",
@@ -3086,7 +3092,7 @@
           "title": "The Java AI stack: Spring AI vs LangChain4j",
           "file": "content/aie/21-java-ai-stack.md",
           "pkg": "aie.javastack",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-22",
@@ -3094,7 +3100,7 @@
           "title": "Fine-tuning vs RAG vs prompting",
           "file": "content/aie/22-finetuning-vs-rag.md",
           "pkg": "aie.finetuning",
-          "ready": false
+          "ready": true
         },
         {
           "id": "aie-23",
@@ -3102,7 +3108,7 @@
           "title": "Inference and serving",
           "file": "content/aie/23-inference-serving.md",
           "pkg": "aie.serving",
-          "ready": false
+          "ready": true
         }
       ]
     },
@@ -4129,7 +4135,7 @@
           "title": "AI-era questions",
           "file": "content/beh/07-ai-era.md",
           "dir": "notes/behavioral/07-ai-era.md",
-          "ready": false
+          "ready": true
         }
       ],
       "blurb": "STAR, Leadership Principles, story bank aur project deep-dive."

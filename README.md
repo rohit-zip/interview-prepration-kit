@@ -11,13 +11,13 @@ Explanations are in Roman-script Hinglish; code is Java.
 
 | Track | What's inside |
 |---|---|
-| 🧩 DSA | 28 topics (starts at **00 Programming Foundations**), **972 questions**: 229 warm-up drills with our own statement + runnable solution, 692 LeetCode questions, 51 non-LeetCode classics; 212 tutorial walkthroughs, 8 recap checkpoints |
+| 🧩 DSA | 28 topics (starts at **00 Programming Foundations**), **976 questions**: 229 warm-up drills with our own statement + runnable solution, 692 LeetCode questions, 55 non-LeetCode classics (incl. 4 AI-flavoured: top-k cosine, BPE merges, MinHash/LSH, a token-based rate limiter); 216 tutorial walkthroughs, 8 recap checkpoints |
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
 | ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 14 live feature problems (requirements grow level by level, SLA breach tracker → battleship, plus 4 AI-flavoured ones: LLM client, mini RAG pipeline, agent tool runner, conversation memory, all against a scripted fake model); 25 classic machine-coding problems; cheat sheet |
-| 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method, working with coding agents, 40 "spot the AI bug" review drills; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
-| ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 18 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails; next LLMOps, streaming UX, the Java AI stack, fine-tuning, inference. Every demo runs against a scripted fake model |
+| 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method, working with coding agents, 40 "spot the AI bug" review drills; 11 multi-file practice repos (bug, feature, optimisation; 8 in Java, 3 Python ports) with an in-browser viewer and zip download |
+| ✨ AI Engineering | Building with LLMs, 23 chapters: how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails, LLMOps, latency and streaming UX, the Java AI stack (Spring AI vs LangChain4j), fine-tuning vs RAG vs prompting, inference and serving; cheat sheet. Every demo runs against a scripted fake model |
 | 🧠 GenAI System Design | The GenAI design framework (five extra questions on top of the HLD steps: quality, cost, latency, safety, fallbacks), token and GPU estimation, and 12 designs: ChatGPT-style chat, enterprise knowledge assistant, support agent, code review bot, LLM gateway, semantic product search, embedding recommendations, eval and experimentation platform, content moderation, document extraction, voice agent, multi-agent research assistant |
 | 📈 ML Fundamentals | Planned (Phase 6): enough ML for AI/ML Engineer screens |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
@@ -309,3 +309,20 @@ copied — every question links out to LeetCode.
   evals, Aadhaar masking), voice agent (a seeded latency Monte Carlo, barge-in on a manual clock) and research
   assistant (budgeted parallel sub-agents, a citation verifier). ~14,700 lines, 35 runnable demos, 176 flashcards,
   116 quizzes.
+- **Phase 6, build 5 (AI Engineering complete, AI classics, Python repos):** the facts sheet grew to 471 facts (new
+  sections U, LLMOps / streaming UX / the Java AI stack, and V, fine-tuning / distillation / self-hosted inference;
+  e.g. OpenAI shut down self-serve fine-tuning on 15 Dec 2026, no Claude model can be fine-tuned, Spring AI 2.1
+  deprecated `ChatMemory` for session memory, OTel GenAI renamed its token metrics, Hugging Face TGI is archived, and
+  the LangChain4j docs describe an API newer than the 1.25.0 jar). AI Engineering chapters 19–23: **LLMOps** (a span
+  tracer with per-span cost, cost rollups and budgets, a prompt registry with labels and rollback, an app-level
+  fallback chain with breakers, cache-key design and a semantic cache's false hits), **latency and streaming UX**
+  (TTFT/TPOT percentiles, a RAG latency budget, a UTF-8-safe browser SSE reader, partial-markdown and partial-JSON
+  repair, a React `useChatStream` hook with stop/retry and upstream cancel, frame-batched renders), **the Java AI
+  stack** (advisor chains, an AiServices-style proxy, tool discovery by reflection; Spring AI 2.x vs LangChain4j
+  checked against the released jars), **fine-tuning vs RAG vs prompting** (LoRA merge maths, distillation loss, GRPO
+  advantages, a synthetic-data pipeline, a forgetting gate, a cost break-even) and **inference and serving**
+  (roofline, a paged KV allocator, prefix-cache hash chains, continuous batching, int8/int4 quantisation error,
+  speculative decoding checked against the target distribution). Four AI-flavoured DSA classics, **beh-07 AI-era
+  questions** (new story S11), three **Python practice repos** (ports of the log parser, LRU cache and rate limiter;
+  the validator now runs Python repos), and two cheat sheets: AI engineering and GenAI system design. ~10,400 lines,
+  34 runnable demos, 140 flashcards, 78 quizzes.

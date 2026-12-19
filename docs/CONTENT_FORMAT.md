@@ -261,7 +261,7 @@ to it in `content/ai/repos/pNN-slug/`:
 
 ```
 pNN-slug/
-├── manifest.json     { "title", "main": "pkg.TestMain", "starter": [paths], "solution": [paths], "expectedFailing": [test names] }
+├── manifest.json     { "title", ["language": "python",] "main": "pkg.TestMain", "starter": [paths], "solution": [paths], "expectedFailing": [test names] }
 ├── starter/          README.md + src/... : the planted bug(s), a missing feature (a stub that throws), a slow path
 └── solution/         README.md + src/... : everything fixed; README lists what changed
 ```
@@ -277,6 +277,13 @@ pNN-slug/
   read), not a stopwatch.
 - `starter/` and `solution/` run the same tests. The validator compiles both, runs both, and requires: every solution
   test passes, and the starter fails **exactly** the tests in `expectedFailing`.
+- **Python repos** (`ai-p09..p11`, ports of Java repos): the manifest adds `"language": "python"` and `main` is a script
+  path relative to the variant folder (e.g. `"test_main.py"`, at the variant root next to the packages). Stdlib only,
+  Python 3.10+, packages with `__init__.py`, 5–10 `.py` files, a hand-rolled runner (no pytest/unittest discovery) with
+  the same `PASS name` / `FAIL name: reason` / `N passed, M failed` output. The validator parses every `.py` with `ast`,
+  then runs `python3 -E -s -S -B <main>` from a temp copy of the variant (cwd = variant root, `PYTHONHASHSEED=0`). Same
+  determinism rules: injected clock (a `ManualClock` in `support/`), no sleeps, counters for performance parts, and
+  never print a `set` without sorting it. The topic page uses ```` ```python nocheck ```` for the key diffs.
 - The app shows a repo section above the page text (Starter / Solution switch, file tree, highlighted file,
   "Download .zip"); the page's Markdown is shown under a "Task" tab.
 

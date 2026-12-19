@@ -2472,3 +2472,174 @@ Swap + sort: Time O(min(n, m) + n log n + m log m). Space O(1) (primitive `Array
 - Virtual index mapping galat karna: `k >= n` hone pe `b[k - n]`, `b[k]` nahi. Ek `get`/`set` helper likh lo, teen alag cases (a-a, a-b, b-b) ke if-else se bachoge.
 - Swap-then-sort mein loop condition mein `a[i] > b[j]` ke saath bounds check (`i >= 0`, `j < m`) bhoolna.
 :::
+
+::: tutorial c-minhash-lsh
+#### Problem (apne words mein)
+`n` documents diye hain. **Near-duplicate** pairs dhoondho: woh pairs jinki Jaccard similarity ek threshold (yahan 0.6) ya usse zyada hai. Document ka set = uske character 4-shingles (lower-case karke, spaces normalise karke, har 4 lagataar characters ka ek substring). Jaccard(A, B) = |A ∩ B| / |A ∪ B|.
+
+Example: "Refunds are issued within **5** business days of approval" aur wahi line **7** ke saath: 50-50 shingles, 46 common, union 54 → Jaccard 46/54 = 0.85 → near-duplicate. "Orders ship daily from our Pune warehouse" ka in dono se Jaccard 0 hai.
+
+#### Brute force
+Har pair ke shingle sets ka exact Jaccard nikaalo: n(n−1)/2 pairs, har pair pe O(S) kaam (S = shingles per doc), toh O(n² · S). 6 docs = 15 pairs, chalega. 1 crore docs = ~5 × 10^13 pairs: kabhi khatam nahi hoga. Aur har doc ka poora shingle set memory mein rakhna bhi bhaari hai.
+
+#### Optimal intuition
+Do steps, dono hashing pe:
+
+**1. MinHash: har doc ko ek chhoti signature mein dabao.** Ek hash function `h` lo jo shingles ko "random order" mein lagata hai. Doc ka MinHash = uske shingles mein se `min h(x)`. Jaadu: **P[minhash(A) == minhash(B)] = Jaccard(A, B)**, kyunki union mein jo shingle `h` ke hisaab se sabse chhota hai, woh dono sets mein ho (intersection mein) tabhi dono ka minimum same aata hai. Toh m alag hash functions lo, har doc ki m numbers ki signature banao, aur **estimate = kitni positions barabar hain / m**. Hash functions deterministic: `h_i(x) = (a_i · x + b_i) mod p`, p = 2^31 − 1 (prime), `a_i`, `b_i` ek fixed seed se. Shingle → number `String.hashCode()` se (Java spec mein fixed formula hai, toh har JVM pe same). Ab har doc S shingles ki jagah sirf m = 20 numbers.
+
+**2. LSH banding: saare pairs compare hi mat karo.** Signature ko b bands mein todo, har band mein r rows (m = b × r). Har band ke liye ek HashMap: key = us band ki r values, value = docs. Jo do docs **kisi bhi ek band** mein same bucket mein gire, woh **candidate pair**. Similar docs ke kisi band ke saare r values match hone ke chances zyada hain; alag docs ke bahut kam. Probability ki candidate bane = `1 − (1 − s^r)^b`, jahan s = Jaccard: ek S-curve jiska mod lagbhag `(1/b)^(1/r)` pe hai. Hamare b = 10, r = 2 pe mod ≈ 0.32, toh 0.6 ke pairs lagbhag hamesha pakde jaate hain (s = 0.54 pe 0.97, s = 0.85 pe ~1.0), aur 0.26 wale pairs ka bhi ~50% chance hai.
+
+**3. Verify.** Candidates ka exact Jaccard nikaalo aur threshold se filter karo: LSH sirf candidates deta hai, final decision exact check se. Pattern: **hashing for similarity (MinHash) + bucketing to avoid O(n²) (LSH)**.
+
+Tuning: r badhao → curve right shift (kam false positives, zyada missed pairs); b badhao → left shift (kam miss, zyada candidates).
+
+**Ye kahan dikhta hai:** RAG ingestion mein exact hash sirf exact copies pakadta hai; "policy v3 vs v4" jaise near-duplicates ke liye MinHash ya embedding similarity chahiye ([aie-09](#/topic/aie-09)). Embeddings wala dedupe (meaning pe) [aie-04](#/topic/aie-04) mein hai; MinHash shabd/characters ke overlap pe kaam karta hai, sasta hai, aur web crawl aur training-data dedupe mein bahut chalta hai.
+
+#### Dry run
+Chhote numbers pe MinHash ka funda. A = {2, 4, 6}, B = {2, 4, 9} (shingle ids). Exact Jaccard = |{2, 4}| / |{2, 4, 6, 9}| = 2/4 = 0.5. Chaar hash functions `h_i(x) = (i · x) mod 11`, i = 1..4:
+
+| h | h(A) = h(2), h(4), h(6) | min A | h(B) = h(2), h(4), h(9) | min B | Match? |
+|---|---|---|---|---|---|
+| x mod 11 | 2, 4, 6 | 2 | 2, 4, 9 | 2 | haan (min common shingle 2 pe) |
+| 2x mod 11 | 4, 8, 1 | 1 | 4, 8, 7 | 4 | nahi (A ka min shingle 6 se, jo B mein nahi) |
+| 3x mod 11 | 6, 1, 7 | 1 | 6, 1, 5 | 1 | haan (shingle 4) |
+| 4x mod 11 | 8, 5, 2 | 2 | 8, 5, 3 | 3 | nahi (A ka min shingle 6 se) |
+
+Signatures A = [2, 1, 1, 2], B = [2, 4, 1, 3]. 2 of 4 match → estimate 0.5 = exact. (Asli mein estimate sirf average mein sahi hota hai; m jitna bada, error utna kam.)
+
+Banding, b = 2, r = 2: band 0 = A [2, 1], B [2, 4] → alag bucket; band 1 = A [1, 2], B [1, 3] → alag. Toh A, B candidate **nahi** bane, jabki Jaccard 0.5 hai: ye LSH ka **false negative** hai. Isiliye neeche ke program mein m = 20 (10 bands × 2 rows) hai.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    static final long P = 2_147_483_647L;   // prime 2^31 - 1
+    static final int K = 4;                  // shingle length in characters
+
+    // Character k-shingles of a lower-cased, space-normalised text.
+    static Set<String> shingles(String text) {
+        String t = text.toLowerCase(Locale.ROOT).trim().replaceAll("\\s+", " ");
+        Set<String> s = new TreeSet<>();
+        for (int i = 0; i + K <= t.length(); i++) s.add(t.substring(i, i + K));
+        return s;
+    }
+
+    static double jaccard(Set<String> x, Set<String> y) {
+        int inter = 0;
+        for (String s : x) if (y.contains(s)) inter++;
+        int union = x.size() + y.size() - inter;
+        return union == 0 ? 0 : (double) inter / union;
+    }
+
+    // Signature: for each hash function i, the minimum of (a[i] * x + b[i]) mod P over all shingles x.
+    static long[] signature(Set<String> sh, long[] a, long[] b) {
+        long[] sig = new long[a.length];
+        Arrays.fill(sig, Long.MAX_VALUE);
+        for (String s : sh) {
+            long x = s.hashCode() & 0x7fffffffL;               // String.hashCode is fixed by the Java spec
+            for (int i = 0; i < a.length; i++) sig[i] = Math.min(sig[i], (a[i] * x + b[i]) % P);
+        }
+        return sig;
+    }
+
+    static double estimate(long[] s1, long[] s2) {
+        int same = 0;
+        for (int i = 0; i < s1.length; i++) if (s1[i] == s2[i]) same++;
+        return (double) same / s1.length;
+    }
+
+    // LSH banding: docs whose signatures agree on every row of at least one band become candidates.
+    static Set<List<Integer>> candidates(long[][] sigs, int bands, int rows) {
+        Set<List<Integer>> pairs = new TreeSet<>(Comparator.comparing((List<Integer> p) -> p.get(0)).thenComparing(p -> p.get(1)));
+        for (int band = 0; band < bands; band++) {
+            Map<String, List<Integer>> buckets = new HashMap<>();
+            for (int d = 0; d < sigs.length; d++) {
+                long[] part = Arrays.copyOfRange(sigs[d], band * rows, band * rows + rows);
+                buckets.computeIfAbsent(Arrays.toString(part), x -> new ArrayList<>()).add(d);
+            }
+            for (List<Integer> docs : buckets.values())
+                for (int i = 0; i < docs.size(); i++)
+                    for (int j = i + 1; j < docs.size(); j++) pairs.add(List.of(docs.get(i), docs.get(j)));
+        }
+        return pairs;
+    }
+
+    public static void main(String[] args) {
+        String[] docs = {
+            "Refunds are issued within 5 business days of approval",
+            "Refunds are issued within 7 business days of approval",
+            "Refunds are usually issued within 5 business days after approval",
+            "Orders ship daily from our Pune warehouse",
+            "Orders ship from our Pune warehouse daily",
+            "Refunds for cancelled orders are issued after approval",
+        };
+        int bands = 10, rows = 2, n = bands * rows;
+        double threshold = 0.6;
+
+        Random rnd = new Random(2026);                            // fixed seed: same hash functions every run
+        long[] a = new long[n], b = new long[n];
+        for (int i = 0; i < n; i++) { a[i] = 1 + rnd.nextInt(Integer.MAX_VALUE - 1); b[i] = rnd.nextInt(Integer.MAX_VALUE); }
+
+        List<Set<String>> sh = new ArrayList<>();
+        long[][] sigs = new long[docs.length][];
+        for (int d = 0; d < docs.length; d++) { sh.add(shingles(docs[d])); sigs[d] = signature(sh.get(d), a, b); }
+
+        System.out.println("brute force: " + docs.length * (docs.length - 1) / 2 + " pairs; exact Jaccard vs MinHash estimate:");
+        for (int i = 0; i < docs.length; i++)
+            for (int j = i + 1; j < docs.length; j++)
+                System.out.printf(Locale.ROOT, "  d%d-d%d  exact %.2f  estimate %.2f%n", i, j,
+                        jaccard(sh.get(i), sh.get(j)), estimate(sigs[i], sigs[j]));
+
+        Set<List<Integer>> cand = candidates(sigs, bands, rows);
+        System.out.println("LSH candidates (" + bands + " bands x " + rows + " rows): " + cand);
+        for (List<Integer> p : cand) {
+            double j = jaccard(sh.get(p.get(0)), sh.get(p.get(1)));
+            System.out.printf(Locale.ROOT, "  verify d%d-d%d: exact %.2f -> %s%n", p.get(0), p.get(1), j,
+                    j >= threshold ? "near-duplicate" : "false positive, dropped");
+        }
+    }
+}
+```
+
+```output
+brute force: 15 pairs; exact Jaccard vs MinHash estimate:
+  d0-d1  exact 0.85  estimate 0.75
+  d0-d2  exact 0.63  estimate 0.60
+  d0-d3  exact 0.00  estimate 0.00
+  d0-d4  exact 0.00  estimate 0.00
+  d0-d5  exact 0.26  estimate 0.35
+  d1-d2  exact 0.54  estimate 0.40
+  d1-d3  exact 0.00  estimate 0.00
+  d1-d4  exact 0.00  estimate 0.00
+  d1-d5  exact 0.26  estimate 0.40
+  d2-d3  exact 0.00  estimate 0.00
+  d2-d4  exact 0.00  estimate 0.00
+  d2-d5  exact 0.29  estimate 0.20
+  d3-d4  exact 0.77  estimate 0.65
+  d3-d5  exact 0.05  estimate 0.00
+  d4-d5  exact 0.05  estimate 0.00
+LSH candidates (10 bands x 2 rows): [[0, 1], [0, 2], [1, 2], [1, 5], [3, 4]]
+  verify d0-d1: exact 0.85 -> near-duplicate
+  verify d0-d2: exact 0.63 -> near-duplicate
+  verify d1-d2: exact 0.54 -> false positive, dropped
+  verify d1-d5: exact 0.26 -> false positive, dropped
+  verify d3-d4: exact 0.77 -> near-duplicate
+```
+
+Output padho:
+- Estimates exact ke kareeb hain par barabar nahi: 20 hash functions pe estimate 0.05 ke steps mein hi aa sakta hai, aur error ~±0.1 normal hai (d0-d1: 0.85 vs 0.75). Zyada hash functions → kam error, zyada kaam.
+- LSH ne 15 mein se sirf 5 pairs candidate banaye; brute force ko saare 15 exact check karne pade. Bade n pe yahi O(n²) se bachaav hai.
+- d1-d2 (0.54) aur d1-d5 (0.26) candidate bane par verify mein gire: banding ke **false positives**, isliye verify step zaroori hai. d0-d5 ka Jaccard bhi 0.26 hai par woh candidate nahi bana: same similarity, ~50% chance, alag kismat.
+- Sahi near-duplicates: d0-d1 (sirf 5 vs 7), d0-d2 (0.63), aur d3-d4 (same shabd, alag order; shingles ka zyada hissa common).
+
+#### Complexity
+n docs, S shingles per doc, m = b × r hash functions. Signatures: O(n · S · m). Banding: O(n · m) hashing + candidates ki ginti C. Verify: O(C · S). Total roughly O(n · S · m + C · S) instead of O(n² · S), jab tak buckets bahut bade na hon (ek bucket mein t docs = t² pairs, jaise saare docs ek boilerplate share karein). Space: O(n · m) signatures + buckets.
+
+#### Common mistakes
+- Estimate ko final answer maan lena. MinHash ek probabilistic estimate hai aur LSH false positives deta hai: candidates ko hamesha exact Jaccard (ya doosre check) se verify karo.
+- Hash functions har run pe random seed se banana, ya `HashMap`/`Object.hashCode` jaisi cheez pe depend karna jo run-to-run badalti hai: signatures purane index se match hi nahi karengi. Seed fix karo aur `a`, `b` store karo.
+- `(a · x + b) mod p` `int` mein karna: `a · x` overflow ho jaata hai aur negative numbers aate hain. `long` mein karo, aur x ko non-negative rakho (`& 0x7fffffff`).
+- Band ki key mein band ka number na rakhna, ya saare bands ek hi HashMap mein daalna: band 0 ke [5, 9] aur band 3 ke [5, 9] galti se ek bucket mein aa jaate hain. Har band ka alag map (ya key mein band index).
+- Shingles se pehle text normalise na karna (case, extra spaces): "Refunds  are" aur "refunds are" alag shingles ban jaate hain.
+:::

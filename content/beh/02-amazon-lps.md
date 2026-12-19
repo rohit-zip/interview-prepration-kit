@@ -129,8 +129,8 @@ Exact number yaad nahi? **Jhooth mat bolo, approximate bolo aur batao ki approxi
 |---|---|---|---|
 | 14 → 16 LPs (Earth's Best Employer, Success and Scale jode) | July 2021 | Confirmed | Do naye LPs ke liye bhi stories rakho; bahut candidates inhe skip karte hain |
 | LPs performance reviews ka formal input | 2025 | Reported (Fortune, July 2025) | LPs Amazon ke andar roz use hote hain; generic answers aur bhi kamzor lagte hain |
-| Interview mein GenAI tools mana, jab tak explicitly allowed na ho; violation pe disqualification ho sakta hai | Feb 2025 | Confirmed (Business Insider ne report kiya, baad mein ITPro/Fortune ne quote kiya) | Behavioral round mein bhi koi AI helper/second screen nahi |
-| OA mein AI-assisted repo/debug task | 2026 | Sirf candidate reports | OA invite dhyaan se padho; [ai-01](#/topic/ai-01) |
+| Interview mein GenAI tools mana, jab tak explicitly allowed na ho; violation pe disqualification ho sakta hai | Feb 2025 | Reported (internal guidelines, Business Insider ne report kiya; Dec 2026 mein bhi lagu hain ya nahi, verified nahi: ai-facts A2) | Behavioral round mein bhi koi AI helper/second screen nahi; jab tak invite khud AI allow na kare, maan ke chalo ki mana hai |
+| Technical assessment mein built-in AI assistant | Jan 2026 | Confirmed (Amazon ka 22 Jan 2026 post, ai-facts A1); task ka exact format sirf candidate reports | OA invite dhyaan se padho; [ai-01](#/topic/ai-01) |
 | Entry-level SDE loops se Bar Raiser hataya gaya | 2021 | Uncertain (BI via Dice; Amazon ne confirm nahi kiya) | SDE II ke liye irrelevant: wahan Bar Raiser hota hai |
 
 ::: warn

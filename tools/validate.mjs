@@ -250,7 +250,7 @@ const JS_LANGS = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', jsx: 
 const pyJobs = [];
 const PY_LANGS = new Set(['python', 'py']);
 const sqlJobs = [];
-const configCount = { json: 0, yaml: 0, dockerfile: 0, bash: 0 };
+const configCount = { json: 0, jsonc: 0, yaml: 0, dockerfile: 0, bash: 0 };
 const yamlLoaded = loadYaml(ROOT);
 const schemaDir = path.join(ROOT, 'content/sql/schemas');
 const schemas = fs.existsSync(schemaDir) ? fs.readdirSync(schemaDir).filter(f => f.endsWith('.sql')).map(f => f.slice(0, -4)) : [];
@@ -413,23 +413,46 @@ function checkRepo(topic) {
       if (f.endsWith('.md')) checkCommon(path.join(vdir, f), text);
       else if (/[\u0900-\u097F]/.test(text)) err(`${where}/${v}/${f}`, 'Devanagari text found');
     }
-    const javaFiles = man[v].filter(f => f.endsWith('.java') && onDisk.has(f)).map(f => path.join(vdir, f));
-    if (!javaFiles.length) { err(where, `${v} has no .java files`); continue; }
-    if (NO_JAVA) continue;
+    const isPy = man.language === 'python';
+    if (man.language !== undefined && !['java', 'python'].includes(man.language)) err(where, `manifest.json "language" must be "java" or "python"`);
+    const ext = isPy ? '.py' : '.java';
+    const srcFiles = man[v].filter(f => f.endsWith(ext) && onDisk.has(f)).map(f => path.join(vdir, f));
+    if (!srcFiles.length) { err(where, `${v} has no ${ext} files`); continue; }
+    if (isPy ? NO_PY : NO_JAVA) continue;
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'));
     try {
-      try {
-        execFileSync('javac', ['-encoding', 'UTF-8', '-d', out, ...javaFiles], { encoding: 'utf8', stdio: 'pipe' });
-      } catch (e) {
-        err(where, `${v} does not compile:\n${String(e.stderr || e.stdout || e.message).slice(0, 2000)}`);
-        continue;
-      }
       let stdout = '';
-      try {
-        stdout = execFileSync('java', ['-cp', out, man.main], { encoding: 'utf8', timeout: 60000, stdio: 'pipe', maxBuffer: 16 * 1024 * 1024 });
-      } catch (e) {
-        if (e.signal) { err(where, `${v} tests did not finish in 60 s`); continue; }
-        stdout = String(e.stdout || '');   // a non-zero exit code on failures is fine
+      if (isPy) {
+        // Python repos: every .py must parse; `main` is a script path relative to the variant folder, run from a
+        // temp copy (so no __pycache__ lands in the repo) with -E -s -S (no env vars, no site-packages: stdlib only).
+        // The script's own folder is on sys.path, so the tests import the repo's packages.
+        try {
+          execFileSync('python3', ['-I', '-S', '-c', 'import ast,sys\nfor f in sys.argv[1:]:\n  ast.parse(open(f,encoding="utf-8").read(),f)', ...srcFiles], { encoding: 'utf8', stdio: 'pipe' });
+        } catch (e) {
+          err(where, `${v} does not parse:\n${String(e.stderr || e.stdout || e.message).slice(0, 2000)}`);
+          continue;
+        }
+        fs.cpSync(vdir, out, { recursive: true });
+        try {
+          stdout = execFileSync('python3', ['-E', '-s', '-S', '-B', man.main], { cwd: out, encoding: 'utf8', timeout: 60000, stdio: 'pipe', maxBuffer: 16 * 1024 * 1024, env: { PATH: process.env.PATH, PYTHONHASHSEED: '0' } });
+        } catch (e) {
+          if (e.signal) { err(where, `${v} tests did not finish in 60 s`); continue; }
+          stdout = String(e.stdout || '');
+          if (!/^\d+ passed, \d+ failed\s*$/m.test(stdout)) err(where, `${v} crashed:\n${String(e.stderr || '').slice(-2000)}`);
+        }
+      } else {
+        try {
+          execFileSync('javac', ['-encoding', 'UTF-8', '-d', out, ...srcFiles], { encoding: 'utf8', stdio: 'pipe' });
+        } catch (e) {
+          err(where, `${v} does not compile:\n${String(e.stderr || e.stdout || e.message).slice(0, 2000)}`);
+          continue;
+        }
+        try {
+          stdout = execFileSync('java', ['-cp', out, man.main], { encoding: 'utf8', timeout: 60000, stdio: 'pipe', maxBuffer: 16 * 1024 * 1024 });
+        } catch (e) {
+          if (e.signal) { err(where, `${v} tests did not finish in 60 s`); continue; }
+          stdout = String(e.stdout || '');   // a non-zero exit code on failures is fine
+        }
       }
       const pass = [], fail = [];
       for (const line of stdout.split(/\r?\n/)) {
@@ -780,7 +803,7 @@ if (!NO_PY && pyJobs.length) {
 {
   const c = configCount;
   if (c.yaml && !yamlLoaded) warn('tools', 'yaml package not installed (npm install --prefix tools): YAML blocks not checked');
-  console.log(`checked config blocks: ${c.json} JSON, ${c.yaml} YAML${yamlLoaded ? '' : ' (not parsed)'}, ${c.dockerfile} Dockerfile, ${c.bash} bash`);
+  console.log(`checked config blocks: ${c.json} JSON + ${c.jsonc} JSONC, ${c.yaml} YAML${yamlLoaded ? '' : ' (not parsed)'}, ${c.dockerfile} Dockerfile, ${c.bash} bash`);
 }
 
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);

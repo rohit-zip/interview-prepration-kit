@@ -209,6 +209,7 @@ Bank ko "slots" ki tarah socho. Har slot ek question family ka jawab hai. Kabir 
 | 8 | Influence without authority / cross-team | Think Big; L5 ka sabse strong signal | S8 | Contract tests |
 | 9 | Quality bar / high standards | "Sab jhel rahe the, maine theek kiya" | S9 | Flaky CI |
 | 10 | Peer se conflict / difficult colleague | Earn Trust; bina villain ke conflict | S10 | Slow reviewer |
+| + | AI-era: AI ki galti pakdi | Naya common sawaal ("a time an AI tool got something wrong"); standards + ownership | S11 | Paise rounding ([beh-07](#/topic/beh-07)) |
 | + | Project deep dive | 20–45 min technical discussion, alag round | P1 | Order-events platform ([beh-05](#/topic/beh-05)) |
 
 ::: note

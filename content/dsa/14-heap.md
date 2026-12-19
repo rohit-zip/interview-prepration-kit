@@ -2295,3 +2295,143 @@ Time: O(n log n + K log K), sort ke baad K pops, har pop pe max 2 push, heap ka 
 - Arrays sort karna bhool jaana. Tab `(0, 0)` sabse bada nahi rehta aur neighbour wala logic toot jaata hai.
 - Sirf ek direction push karna (sirf `(i + 1, j)`). Tab `(0, 1)` jaise candidates kabhi heap mein aate hi nahi.
 :::
+
+::: tutorial c-topk-cosine-similarity
+#### Problem (apne words mein)
+`n` vectors diye hain (vector ka id = uska index) aur ek query vector `q`. Un `k` vectors ke ids lautao jinki `q` ke saath **cosine similarity** sabse zyada hai, best pehle. Cosine = `(q · v) / (|q| × |v|)`, yaani dono vectors ke beech ke angle ka cos: 1 = same direction, 0 = perpendicular, −1 = ulta. Do vectors ka score barabar ho toh **chhota id pehle** (taaki answer har run pe same aaye). Zero vector ka cosine define nahi hota, use skip karo.
+
+Example: vectors `[(3,4), (1,0), (6,8), (0,2), (−3,4), (8,6), (0,0)]`, query `(4,3)`:
+- k = 3 → `[5 (1.00), 0 (0.96), 2 (0.96)]`. Id 0 aur 2 ka score barabar hai, kyunki `(6,8)` bas `(3,4)` ka double hai: cosine length nahi, sirf direction dekhta hai.
+- k = 2 → `[5, 0]`: tie mein id 0 jeeta, id 2 bahar.
+
+#### Brute force
+Har vector ka cosine nikaalo, poori list ko score (desc) aur id (asc) se sort karo, pehle k lo. Time O(n·d + n log n), jahan d = dimensions; space O(n) saare scores ke liye. Chalega, par jab n = 10 lakh aur k = 5 ho, toh 10 lakh scores ko sort karna bekaar ka kaam hai: humein sirf top 5 ka order chahiye.
+
+#### Optimal intuition
+Do alag tricks hain, dono interview mein bolo:
+
+**1. Normalise ek hi baar.** Har vector ko pehle hi length 1 pe scale kar do (`v / |v|`, index banate waqt, ek baar). Query ko bhi har query pe ek baar. Ab `|q| = |v| = 1`, toh **cosine = dot product**: har comparison mein do square roots aur ek division bach gaye. Vector databases yahi karte hain.
+
+**2. Top-k = size-k min-heap** (pattern: **Top-K with a heap**, jaise Kth Largest Element). Heap mein ab tak ke k best rakho, aur root pe unmein se **sabse kharab** (lowest score; tie pe bada id). Naya vector aaya: heap mein k se kam hain toh daal do; warna agar naya root se behtar hai toh root nikaalo, naya daalo. End mein heap ko poll karke ulta karo. O(n log k) time aur O(k) space: n = 10 lakh, k = 5 pe log k ≈ 2.3, log n ≈ 20.
+
+Tie-break comparator ke andar hi likho ("score desc, phir id asc"), warna kaunsa id bachega woh heap ke internal order pe depend karega aur do runs (ya sort vs heap) alag answers denge.
+
+**Ye kahan dikhta hai:** ye exactly woh "brute force" hai jo [aie-08](#/topic/aie-08) (vector search) ka starting point hai: exact top-k by dot product, ek min-heap ke saath. Embeddings kya hain aur cosine vs dot product ka farak [aie-04](#/topic/aie-04) mein hai. Crore vectors pe ye har query pe har vector padhta hai, isliye wahan HNSW/IVF jaise approximate indexes aate hain; par unke andar bhi aakhri top-k isi heap se nikalta hai.
+
+#### Dry run
+Query `(4,3)` normalise → `(0.8, 0.6)`. Normalised vectors: id 0 `(0.6, 0.8)`, id 1 `(1, 0)`, id 2 `(0.6, 0.8)`, id 3 `(0, 1)`, id 4 `(−0.6, 0.8)`, id 5 `(0.8, 0.6)`, id 6 zero (skip). k = 2. Heap ko `id:score` likha hai, root (sabse kharab) pehle.
+
+| id | Score (dot) | Heap pehle | Kya hua | Heap baad |
+|---|---|---|---|---|
+| 0 | 0.48 + 0.48 = 0.96 | {} | size < 2, daalo | {0:0.96} |
+| 1 | 0.80 | {0:0.96} | size < 2, daalo | {1:0.80, 0:0.96} |
+| 2 | 0.96 | root 1:0.80 | 0.96 > 0.80, root hatao | {2:0.96, 0:0.96} (tie: bada id root pe) |
+| 3 | 0.60 | root 2:0.96 | 0.60 < 0.96, skip | same |
+| 4 | −0.48 + 0.48 = 0 | root 2:0.96 | skip | same |
+| 5 | 0.64 + 0.36 = 1.00 | root 2:0.96 | 1.00 > 0.96, root (id 2) hatao | {0:0.96, 5:1.00} |
+| 6 | zero vector | | skip | same |
+
+Poll: 0, phir 5 → ulta → `[5, 0]`. Agar root ka tie-break galat hota (chhota id root pe), toh id 5 aane pe id 0 nikal jaata aur answer `[5, 2]` aata.
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    record Hit(int id, double score) {}
+
+    // Scale a vector to length 1. Returns null for the zero vector (cosine is undefined there).
+    static double[] normalize(double[] v) {
+        double sq = 0;
+        for (double x : v) sq += x * x;
+        if (sq == 0) return null;
+        double norm = Math.sqrt(sq);
+        double[] u = new double[v.length];
+        for (int i = 0; i < v.length; i++) u[i] = v[i] / norm;
+        return u;
+    }
+
+    static double dot(double[] a, double[] b) {
+        double s = 0;
+        for (int i = 0; i < a.length; i++) s += a[i] * b[i];
+        return s;
+    }
+
+    // true if x should rank above y: higher score first, smaller id on a tie
+    static boolean better(Hit x, Hit y) {
+        if (x.score() != y.score()) return x.score() > y.score();
+        return x.id() < y.id();
+    }
+
+    // Top-k by cosine with a min-heap of size k. unit[i] is vector i already normalised
+    // (done once, at index time), so cosine(q, v) is just a dot product.
+    static List<Hit> topK(double[][] unit, double[] query, int k) {
+        double[] q = normalize(query);
+        List<Hit> result = new ArrayList<>();
+        if (q == null || k <= 0) return result;
+        // root = the worst of the k best so far: lowest score, and on a tie the larger id
+        PriorityQueue<Hit> heap = new PriorityQueue<>((a, b) -> better(a, b) ? 1 : better(b, a) ? -1 : 0);
+        for (int id = 0; id < unit.length; id++) {
+            if (unit[id] == null) continue;                      // zero vector: skip
+            Hit h = new Hit(id, dot(q, unit[id]));
+            if (heap.size() < k) heap.offer(h);
+            else if (better(h, heap.peek())) { heap.poll(); heap.offer(h); }
+        }
+        while (!heap.isEmpty()) result.add(heap.poll());         // worst first
+        Collections.reverse(result);                             // best first
+        return result;
+    }
+
+    // Brute force: score everything, sort everything, take k.
+    static List<Hit> topKBySort(double[][] unit, double[] query, int k) {
+        double[] q = normalize(query);
+        List<Hit> all = new ArrayList<>();
+        if (q == null) return all;                               // zero query: cosine undefined
+        for (int id = 0; id < unit.length; id++) if (unit[id] != null) all.add(new Hit(id, dot(q, unit[id])));
+        all.sort((a, b) -> better(a, b) ? -1 : better(b, a) ? 1 : 0);
+        return all.subList(0, Math.min(k, all.size()));
+    }
+
+    static String show(List<Hit> hits) {
+        StringBuilder sb = new StringBuilder();
+        for (Hit h : hits) sb.append(String.format(Locale.ROOT, "(id %d, %.4f) ", h.id(), h.score()));
+        return sb.toString().trim();
+    }
+
+    public static void main(String[] args) {
+        double[][] vectors = {{3, 4}, {1, 0}, {6, 8}, {0, 2}, {-3, 4}, {8, 6}, {0, 0}};
+        double[][] unit = new double[vectors.length][];
+        for (int i = 0; i < vectors.length; i++) unit[i] = normalize(vectors[i]);   // once, at index time
+        double[] query = {4, 3};
+
+        for (int k : new int[]{2, 3, 4}) {
+            List<Hit> heap = topK(unit, query, k);
+            System.out.println("k=" + k + ": " + show(heap));
+            System.out.println("  sort agrees: " + heap.equals(topKBySort(unit, query, k)));
+        }
+        System.out.println("k=10 (only 6 non-zero vectors): " + topK(unit, query, 10).size() + " hits");
+    }
+}
+```
+
+```output
+k=2: (id 5, 1.0000) (id 0, 0.9600)
+  sort agrees: true
+k=3: (id 5, 1.0000) (id 0, 0.9600) (id 2, 0.9600)
+  sort agrees: true
+k=4: (id 5, 1.0000) (id 0, 0.9600) (id 2, 0.9600) (id 1, 0.8000)
+  sort agrees: true
+k=10 (only 6 non-zero vectors): 6 hits
+```
+
+Output padho: k = 2 pe tie ki wajah se id 2 bahar, k = 3 pe andar (id 0 ke baad). Heap aur full sort har k pe same list dete hain, kyunki dono ek hi `better()` rule use karte hain. k = 10 pe sirf 6 hits, kyunki zero vector skip hua.
+
+#### Complexity
+Time: O(n·d + n log k): har vector ka ek dot product (d multiply-adds), aur heap mein har vector pe max O(log k). Normalisation index time pe ek baar O(n·d), har query pe sirf query ka O(d). Space: O(k) heap (unit vectors index ka hissa hain, query ka kaam nahi).
+
+#### Common mistakes
+- Max-heap bana dena aur saare n vectors daal ke k baar poll karna: sahi answer, par O(n log n) time aur O(n) space; poora fayda gaya. Top-k **largest** ke liye **min**-heap of size k.
+- Har comparison mein `|q|` aur `|v|` dobara nikaalna. Vectors ko ek baar normalise karo (aur query ko ek baar), phir cosine = dot product.
+- Tie-break bhool jaana ya sirf sort mein likhna: heap ka root tie pe "kaunsa nikle" decide karta hai, toh rule comparator mein bhi hona chahiye, warna heap aur sort alag ids dete hain aur tests flaky ho jaate hain.
+- Zero vector ko normalise karna: `0 / 0 = NaN`, aur `NaN` comparisons heap ka order chupchaap bigaad dete hain. Pehle check karo aur skip karo.
+:::

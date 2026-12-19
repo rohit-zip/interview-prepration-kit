@@ -1401,3 +1401,169 @@ Queue: hit O(1), getHits amortized O(1), space O(hits in the last 300 s), jo bah
 - Follow-up "ek second mein lakhon hits" pe queue approach hi bolte rehna. Wahan buckets (ya queue mein `(time, count)` pairs) ka point yahi hai.
 - Multi-threaded follow-up: dono methods ek shared state badalte hain, toh `synchronized` ya `AtomicIntegerArray` / `LongAdder` per bucket. Distributed version mein har server ke counts ko aggregate karna padta hai (yahin se rate limiter design ki baat shuru hoti hai).
 :::
+
+::: tutorial c-token-rate-limiter
+#### Problem (apne words mein)
+LLM API ke saamne ek rate limiter banao jo **requests nahi, tokens** ginta hai: ek chhoti request 50 tokens ki ho sakti hai, ek badi 50,000 ki. Har user ki ek token bucket: capacity `C` tokens (burst), aur `r` tokens per second refill. Time hamesha parameter mein aata hai (koi real clock nahi).
+- `tryConsume(user, tokens, nowMillis)`: itne tokens hain toh kaato aur `true`, warna `false` (kuch mat kaato).
+- LLM call ka asli token count response ke baad pata chalta hai. Isliye `reserve(user, requestId, estimate, now)` pehle estimate kaat leta hai, aur `reconcile(requestId, actual, now)` baad mein farak theek karta hai: kam use hua toh **refund** (par bucket kabhi capacity se upar nahi), zyada hua toh **extra charge** (bucket negative ho sakta hai = karza). Call fail hui aur koi token bill nahi hua toh `actual = 0` (beech mein toota stream jitne tokens bane utne pe settle hota hai, jaise [gsd-d05](#/topic/gsd-d05) mein). Same `requestId` ka doosra reconcile kuch nahi karta.
+
+Example (C = 1,000, r = 100/s): t = 0 pe `tryConsume(asha, 600)` → true, 400 bache; turant 500 → false. t = 1 s pe 100 refill → 500 → `tryConsume(asha, 500)` → true. 1,500 tokens kabhi fit nahi honge → hamesha false.
+
+#### Brute force
+Per user ek **sliding log**: har request ka `(time, tokens)` ek list mein; har call pe pichhle 10 s (`C / r`) ki entries ka sum nikaalo aur check karo `sum + tokens ≤ C`. Har call O(window ki entries), aur memory har request ke saath badhti hai; ek active user ke hazaaron entries. Sasta fixed-window counter (har minute ka ek counter) memory bachata hai par window ke edge pe do guna burst jaane deta hai (window types [hld-20](#/topic/hld-20) mein).
+
+#### Optimal intuition
+Pattern: **token bucket with lazy refill** (design-style DSA, Hit Counter ka bada bhai). Har user ke sirf do numbers: `available` aur `lastMillis`. Koi background thread refill nahi karta; har call pe pehle **jitna time beeta utna jodo**: `available = min(C, available + elapsed × r)`, phir check aur kaato. Har call O(1), har user O(1) memory.
+
+Teen chhoti par important details:
+- **Milli-tokens mein gino.** `elapsed (ms) × r (tokens/s)` = milli-tokens, exact integer. Agar seedha tokens mein `elapsed × r / 1000` karo toh har 5 ms ki call pe 0.5 token round-down se kho jaata hai, aur bahut saari chhoti calls wala user kabhi refill hi nahi paata.
+- **Jo kabhi fit nahi hoga use turant mana karo.** `tokens > C` ka matlab hai "kitna bhi ruko, nahi hoga": `false` (API mein 400 jaisa) do, "baad mein try karo" mat bolo.
+- **Reserve → reconcile.** Sirf "bacha hai?" check karke chhod diya toh 50 concurrent requests ek saath check pass karke limit tod dengi. Isliye pehle worst case (prompt + max output) **kaato**, aur asli usage aane pe farak lautao ya extra kaato. Refund `min(C, ...)` se capped hai: lambe time baad aaya refund bucket ko C se upar le gaya toh user ko capacity se bada burst mil jaayega. Open reservations ek map mein (`requestId → user, tokens`); reconcile use **remove** karta hai, toh duplicate ya unknown id pe refund dobara nahi milta.
+
+**Ye kahan dikhta hai:** LLM providers ki limits requests ke saath tokens per minute mein bhi hoti hain ([aie-05](#/topic/aie-05)), aur LLM gateway har team ki key pe yahi "reserve worst case → settle actual → release" karta hai, distributed version ke saath ([gsd-d05](#/topic/gsd-d05)). Wahan ke rules yahi hain: refund capacity pe capped, overrun debt ban sakta hai, aur jis request ki reservation open nahi uspe refund nahi.
+
+#### Dry run
+C = 1,000, r = 100/s. User meera pehli baar t = 20,000 ms pe aati hai (naya user full bucket se shuru).
+
+| t (ms) | Call | Refill | Pehle | Kya hua | Baad |
+|---|---|---|---|---|---|
+| 20,000 | reserve r1, 700 | naya user | 1,000 | 700 ≤ 1,000, kaato | 300 |
+| 20,000 | reserve r2, 400 | 0 | 300 | 400 > 300 → false | 300 |
+| 21,000 | reconcile r1, actual 250 | +100 | 400 | refund 700 − 250 = 450 | 850 |
+| 21,000 | reconcile r1 again | | 850 | r1 open nahi → 0 | 850 |
+| 21,000 | reserve r2, 400 | 0 | 850 | kaato | 450 |
+| 21,500 | reconcile r2, actual 1,000 | +50 | 500 | charge 1,000 − 400 = 600 extra | −100 (karza) |
+| 22,000 | reserve r3, 300 | +50 | −50 | false | −50 |
+| 26,000 | reserve r3, 300 | +400 | 350 | kaato | 50 |
+| 33,000 | reconcile r3, actual 0 (call fail) | +700 | 750 | refund 300, par cap 1,000 → sirf 250 laga | 1,000 |
+
+#### Java code
+```java run
+import java.util.*;
+
+public class Main {
+    // Per-user token bucket counted in LLM tokens. Time always comes in as a parameter.
+    // Internally everything is in milli-tokens, so refill never loses fractions to integer division.
+    static class TokenRateLimiter {
+        static class Bucket {
+            long availableMilli;    // milli-tokens, so refill never loses fractions to integer division
+            long lastMillis;
+            Bucket(long availableMilli, long lastMillis) { this.availableMilli = availableMilli; this.lastMillis = lastMillis; }
+        }
+
+        record Reservation(String user, long tokens) {}
+
+        private final long capacityMilli;
+        private final long refillPerSec;                                       // tokens per second
+        private final Map<String, Bucket> buckets = new HashMap<>();           // user -> bucket
+        private final Map<String, Reservation> open = new HashMap<>();         // requestId -> open reservation
+
+        TokenRateLimiter(long capacity, long refillPerSec) {
+            this.capacityMilli = capacity * 1000;
+            this.refillPerSec = refillPerSec;
+        }
+
+        // Lazy refill: nothing runs in the background; each call adds what accrued since the last call.
+        private Bucket bucket(String user, long now) {
+            Bucket b = buckets.computeIfAbsent(user, u -> new Bucket(capacityMilli, now));   // a new user starts full
+            long elapsed = Math.max(0, now - b.lastMillis);       // a clock that goes backwards adds nothing
+            if (b.availableMilli < capacityMilli)                 // ms x tokens/s = milli-tokens
+                b.availableMilli = Math.min(capacityMilli, b.availableMilli + elapsed * refillPerSec);
+            b.lastMillis = Math.max(b.lastMillis, now);
+            return b;
+        }
+
+        boolean tryConsume(String user, long tokens, long now) {
+            if (tokens <= 0 || tokens * 1000 > capacityMilli) return false;    // can never fit: reject, don't make them wait
+            Bucket b = bucket(user, now);
+            if (b.availableMilli < tokens * 1000) return false;
+            b.availableMilli -= tokens * 1000;
+            return true;
+        }
+
+        // Reserve the estimate up front (prompt tokens + max output tokens).
+        boolean reserve(String user, String requestId, long estimate, long now) {
+            if (open.containsKey(requestId) || !tryConsume(user, estimate, now)) return false;
+            open.put(requestId, new Reservation(user, estimate));
+            return true;
+        }
+
+        // Real usage is known: refund the unused part (never above capacity) or charge the overrun
+        // (the bucket may go below zero: that debt delays the user's next requests).
+        // A failed call reconciles with actual = 0. Returns the change applied (+ refund, - extra charge),
+        // or 0 for an unknown or repeated id.
+        long reconcile(String requestId, long actual, long now) {
+            Reservation r = open.remove(requestId);
+            if (r == null) return 0;                               // duplicate or unknown: never refund twice
+            Bucket b = bucket(r.user(), now);
+            long before = b.availableMilli;
+            b.availableMilli = Math.min(capacityMilli, b.availableMilli + (r.tokens() - actual) * 1000);
+            return (b.availableMilli - before) / 1000;
+        }
+
+        long available(String user, long now) {
+            return Math.floorDiv(bucket(user, now).availableMilli, 1000);
+        }
+    }
+
+    public static void main(String[] args) {
+        TokenRateLimiter lim = new TokenRateLimiter(1000, 100);   // burst 1,000 tokens, refill 100 tokens/s
+
+        System.out.println("t=0     asha 600  -> " + lim.tryConsume("asha", 600, 0) + ", left " + lim.available("asha", 0));
+        System.out.println("t=0     asha 500  -> " + lim.tryConsume("asha", 500, 0) + ", left " + lim.available("asha", 0));
+        System.out.println("t=0     ravi 900  -> " + lim.tryConsume("ravi", 900, 0) + ", left " + lim.available("ravi", 0));
+        System.out.println("t=1000  asha 500  -> " + lim.tryConsume("asha", 500, 1000) + ", left " + lim.available("asha", 1000));
+        System.out.println("t=1000  asha 1500 -> " + lim.tryConsume("asha", 1500, 1000) + " (more than capacity, never fits)");
+        System.out.println("t=1005  asha left " + lim.available("asha", 1005) + " (0.5 token is kept, not lost)");
+        System.out.println("t=1010  asha left " + lim.available("asha", 1010));
+
+        System.out.println("reserve then reconcile (meera):");
+        System.out.println("t=20000 r1 reserve 700 -> " + lim.reserve("meera", "r1", 700, 20000) + ", left " + lim.available("meera", 20000));
+        System.out.println("t=20000 r2 reserve 400 -> " + lim.reserve("meera", "r2", 400, 20000) + ", left " + lim.available("meera", 20000));
+        System.out.println("t=21000 r1 used 250    -> change " + lim.reconcile("r1", 250, 21000) + ", left " + lim.available("meera", 21000));
+        System.out.println("t=21000 r1 again       -> change " + lim.reconcile("r1", 250, 21000) + " (duplicate ignored)");
+        System.out.println("t=21000 r2 reserve 400 -> " + lim.reserve("meera", "r2", 400, 21000) + ", left " + lim.available("meera", 21000));
+        System.out.println("t=21500 r2 used 1000   -> change " + lim.reconcile("r2", 1000, 21500) + ", left " + lim.available("meera", 21500) + " (debt)");
+        System.out.println("t=22000 r3 reserve 300 -> " + lim.reserve("meera", "r3", 300, 22000) + ", left " + lim.available("meera", 22000));
+        System.out.println("t=26000 r3 reserve 300 -> " + lim.reserve("meera", "r3", 300, 26000) + ", left " + lim.available("meera", 26000));
+        System.out.println("t=33000 r3 failed      -> change " + lim.reconcile("r3", 0, 33000) + ", left " + lim.available("meera", 33000) + " (refund capped at capacity)");
+    }
+}
+```
+
+```output
+t=0     asha 600  -> true, left 400
+t=0     asha 500  -> false, left 400
+t=0     ravi 900  -> true, left 100
+t=1000  asha 500  -> true, left 0
+t=1000  asha 1500 -> false (more than capacity, never fits)
+t=1005  asha left 0 (0.5 token is kept, not lost)
+t=1010  asha left 1
+reserve then reconcile (meera):
+t=20000 r1 reserve 700 -> true, left 300
+t=20000 r2 reserve 400 -> false, left 300
+t=21000 r1 used 250    -> change 450, left 850
+t=21000 r1 again       -> change 0 (duplicate ignored)
+t=21000 r2 reserve 400 -> true, left 450
+t=21500 r2 used 1000   -> change -600, left -100 (debt)
+t=22000 r3 reserve 300 -> false, left -50
+t=26000 r3 reserve 300 -> true, left 50
+t=33000 r3 failed      -> change 250, left 1000 (refund capped at capacity)
+```
+
+Output padho:
+- asha aur ravi ki buckets alag hain: ravi ke 900 ne asha pe koi asar nahi daala.
+- t = 1,005 pe asha ke paas 0.5 token hai (print floor karta hai, toh 0), t = 1,010 pe 1. Milli-tokens ki wajah se aadha token khoya nahi.
+- meera wala hissa dry run table se line-by-line match karta hai: duplicate reconcile pe change 0, overrun ke baad −100 ka karza, aur aakhri refund 300 ki jagah 250 kyunki bucket capacity pe ruk gaya.
+
+#### Complexity
+`tryConsume`, `reserve`, `reconcile`: O(1) each (HashMap lookup + thodi arithmetic). Space: O(U + R), U = users ki buckets, R = open reservations. Sliding log ke O(requests in window) se bahut kam.
+
+#### Common mistakes
+- Refund pe cap bhoolna: `available += refund` bina `min(C, ...)` ke. Lambi request ke baad bucket C se upar chala jaata hai aur user ek baar mein limit se zyada bhej deta hai.
+- Duplicate reconcile pe dobara refund dena (retry ya double callback): reservation ko map se `remove` karo aur sirf tabhi refund do jab woh mila.
+- Overrun pe bucket ko 0 pe clamp karna. Asli usage ho chuka hai; usse chhupaoge toh user estimate jaan-boojh ke kam rakh ke limit se zyada khayega. Negative (karza) rehne do, refill use dheere-dheere chukaata hai.
+- `System.currentTimeMillis()` method ke andar padhna: test deterministic nahi rehte aur clock peeche jaaye toh refill negative ho jaata hai. Time parameter (ya injected clock) lo, aur `elapsed` ko `max(0, ...)` se bachao.
+- Thread-safety bhoolna: do threads ek hi user ki bucket pe "check, phir kaato" kar sakte hain. Per-user `synchronized` (ya bucket pe lock / CAS loop) lagao; distributed mein Redis Lua script ya local leases ([gsd-d05](#/topic/gsd-d05)).
+:::

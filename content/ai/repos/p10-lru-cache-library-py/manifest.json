@@ -1,0 +1,39 @@
+{
+  "title": "LRU Cache Library (Python)",
+  "language": "python",
+  "main": "test_main.py",
+  "starter": [
+    "README.md",
+    "cache/__init__.py",
+    "cache/api.py",
+    "cache/entry.py",
+    "cache/loading.py",
+    "cache/lru.py",
+    "cache/support/__init__.py",
+    "cache/support/clock.py",
+    "cache/support/metrics.py",
+    "test_main.py"
+  ],
+  "solution": [
+    "README.md",
+    "cache/__init__.py",
+    "cache/api.py",
+    "cache/entry.py",
+    "cache/loading.py",
+    "cache/lru.py",
+    "cache/support/__init__.py",
+    "cache/support/clock.py",
+    "cache/support/metrics.py",
+    "test_main.py"
+  ],
+  "expectedFailing": [
+    "get_refreshes_recency",
+    "hot_key_stays_cached",
+    "update_existing_key_does_not_evict",
+    "ttl_entry_expires_at_deadline",
+    "expired_entry_counts_as_miss_and_is_removed",
+    "plain_put_clears_old_ttl",
+    "eviction_examines_constant_entries",
+    "lru_order_survives_mixed_operations"
+  ]
+}

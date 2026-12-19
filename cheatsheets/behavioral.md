@@ -2,7 +2,7 @@
 
 > Behavioral round mein teen cheezein tumhe pass karaati hain: **real story** (tumhari apni, recent, tumhara role saaf), **specifics** (system ke naam, numbers, dates; "I" zyada, "we" kam), aur **learning** (kya badla tumhare kaam karne ke tareeke mein). Baaki sab inke baad.
 
-Details: STAR [beh-01](#/topic/beh-01), Amazon LPs [beh-02](#/topic/beh-02), Googleyness + general questions [beh-03](#/topic/beh-03), story bank [beh-04](#/topic/beh-04), project deep dive [beh-05](#/topic/beh-05), resume, referrals aur offers [beh-06](#/topic/beh-06).
+Details: STAR [beh-01](#/topic/beh-01), Amazon LPs [beh-02](#/topic/beh-02), Googleyness + general questions [beh-03](#/topic/beh-03), story bank [beh-04](#/topic/beh-04), project deep dive [beh-05](#/topic/beh-05), resume, referrals aur offers [beh-06](#/topic/beh-06), AI-era questions [beh-07](#/topic/beh-07).
 
 ## 1. STAR in 2–3 minutes
 
@@ -40,6 +40,7 @@ Jawab nahi pata ya yaad nahi: "I don't remember the exact number; it was roughly
 | Influence without authority | Think Big, cross-team | S8 contract tests, 4 teams, incidents 6 → 1 |
 | Quality bar | Insist on Highest Standards | S9 flaky builds 12% → <1% |
 | Conflict with a peer | Earn Trust, conflict | S10 review delays 3.5 days → <1 day |
+| AI got it wrong (AI-era) | Insist on Highest Standards, Ownership | S11 AI refund split: 9 green tests, ~13% of orders off by paise; property test caught it |
 
 Rule: har Amazon LP ke liye kam se kam 2 stories; ek hi interviewer ko ek story do baar nahi.
 

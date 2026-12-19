@@ -269,7 +269,7 @@ Fix: **generation ko connection se decouple karo.** Generation worker model ka s
 
 **Sticky sessions kyun nahi?** Sticky routing se resume tabhi chalega jab wahi node zinda ho; node crash ya deploy pe phir wahi problem. Shared buffer ki keemat: ek extra hop (Redis ~1 ms) aur ~10 GB memory (estimate). Sasta deal.
 
-**Cancel:** Stop → `POST /cancel` → `cancel:{messageId}` flag (ya pub/sub). Worker har chunk ke beech flag dekhta hai, flag mile toh **upstream model stream close** karta hai (isi se provider generation rokta hai aur billing rukti hai; [aie-05](#/topic/aie-05)), `done` with `finish: cancelled` likhta hai, aur jitna bana utna partial message save karta hai. Bill sirf generated tokens ka. Agar provider ka final usage event aaya hi nahi (connection humne kaata), toh forwarded tokens ka count estimate rakho aur mahine ke end mein invoice se reconcile karo.
+**Cancel:** Stop → `POST /cancel` → `cancel:{messageId}` flag (ya pub/sub). Worker har chunk ke beech flag dekhta hai, flag mile toh **upstream model stream close** karta hai (isi se provider generation rokta hai; [aie-05](#/topic/aie-05)), `done` with `finish: cancelled` likhta hai, aur jitna bana utna partial message save karta hai. Maan ke chalo ki bill input + cancel provider tak pahunchne tak generate hue tokens ka hoga (vendors ise clearly document nahi karte: [aie-20](#/topic/aie-20), ai-facts U39). Agar provider ka final usage event aaya hi nahi (connection humne kaata), toh forwarded tokens ka count estimate rakho aur mahine ke end mein invoice se reconcile karo.
 
 **Client chala gaya par Stop nahi dabaya?** Product decision. Paid plans pe generation chalne do, taaki wapas aane pe jawab history mein ho. Free tier pe agar ~30 s tak koi reader nahi (buffer pe koi `XREAD` nahi), toh cancel: koi padh hi nahi raha toh paisa kyun. Har plan ka `max_tokens` cap waise bhi hai.
 
@@ -828,7 +828,7 @@ Streaming output moderation ka trade-off: har token pe check mehenga aur slow, p
 
 ::: card
 @q User Stop dabaye toh end to end kya hona chahiye?
-@a Cancel API ek flag set karti hai, worker agle chunk pe dekh ke upstream model stream close karta hai (provider generation aur billing rokta hai), `done` with `finish: cancelled` buffer mein, partial jawab `cancelled` status ke saath save. Bill sirf generated tokens ka; final usage event na aaye toh forwarded tokens ka estimate aur invoice se reconcile. Sab tabs ko same `done` milta hai.
+@a Cancel API ek flag set karti hai, worker agle chunk pe dekh ke upstream model stream close karta hai (provider generation rokta hai), `done` with `finish: cancelled` buffer mein, partial jawab `cancelled` status ke saath save. Bill maan ke chalo input + cancel tak generate hue tokens ka; final usage event na aaye toh forwarded tokens ka estimate aur invoice se reconcile. Sab tabs ko same `done` milta hai.
 :::
 
 ::: card
