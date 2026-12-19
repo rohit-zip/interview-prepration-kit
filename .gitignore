@@ -11,3 +11,4 @@ CLAUDE.md
 tools/node_modules/
 tools/package-lock.json
 tools/.tmp/
+tools/.venv/

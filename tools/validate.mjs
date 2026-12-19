@@ -279,7 +279,8 @@ function checkCommon(file, text) {
       return;
     }
     if (PY_LANGS.has(lang) && !/\bnocheck\b/.test(b.info)) {
-      const job = { file, line: b.line, code: b.code, where: `${rel(file)}:${b.line}` };
+      const job = { file, line: b.line, code: b.code, where: `${rel(file)}:${b.line}`, venv: /\bvenv\b/.test(b.info) };
+      if (job.venv && !/\brun\b/.test(b.info)) err(job.where, `"venv" only makes sense on a \`${lang} run\` block`);
       if (/\brun\b/.test(b.info)) {
         let k = i + 1, input = '';
         if (cbs[k] && cbs[k].info.trim() === 'input') { input = cbs[k].code + '\n'; k++; }
@@ -740,6 +741,9 @@ if (!NO_JS && jsJobs.length) {
 // ```python run       runs with `python3 -I -S` (isolated, no site-packages: stdlib only), stdout must match ```output
 //                     (optional ```input = stdin). It runs twice with different PYTHONHASHSEED values, so output that
 //                     depends on set / str-hash order fails every time instead of now and then.
+// ```python run venv  same, but with tools/.venv/bin/python (NumPy/pandas pinned in tools/requirements-ml.txt; create it
+//                     with `python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements-ml.txt`).
+//                     Without the venv these blocks are skipped with a warning; a version mismatch is an error.
 if (!NO_PY && pyJobs.length) {
   let py = null;
   try { execFileSync('python3', ['--version'], { stdio: 'ignore' }); py = 'python3'; } catch { /* missing */ }
@@ -762,13 +766,28 @@ if (!NO_PY && pyJobs.length) {
     });
     // 2. Run `python run` blocks
     const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
-    const runOnce = (file, input, seed) => new Promise(res => {
-      const child = execFile(py, ['-I', '-S', '-X', 'utf8', file], { encoding: 'utf8', timeout: 15000, maxBuffer: 16 * 1024 * 1024, cwd: tmp,
+    const runOnce = (file, input, seed, venv) => new Promise(res => {
+      const child = execFile(venv ? venvPy : py, venv ? ['-I', '-X', 'utf8', file] : ['-I', '-S', '-X', 'utf8', file], { encoding: 'utf8', timeout: 15000, maxBuffer: 16 * 1024 * 1024, cwd: tmp,
         env: { PATH: process.env.PATH, PYTHONHASHSEED: seed, PYTHONDONTWRITEBYTECODE: '1' } },
       (e, stdout, stderr) => res({ e, stdout: String(stdout || ''), stderr: String(stderr || '') }));
       child.stdin.end(input);
     });
-    const runJobs = pyJobs.filter(j => j.run && !j.bad);
+    // `python run venv` blocks need the pinned venv
+    const venvPy = path.join(ROOT, 'tools/.venv/bin/python');
+    let venvOk = false;
+    if (pyJobs.some(j => j.run && j.venv)) {
+      if (!fs.existsSync(venvPy)) warn('python', `tools/.venv not found, so ${pyJobs.filter(j => j.run && j.venv).length} \`python run venv\` block(s) were not run (see tools/requirements-ml.txt)`);
+      else {
+        const want = fs.readFileSync(path.join(ROOT, 'tools/requirements-ml.txt'), 'utf8').split('\n')
+          .map(l => l.replace(/#.*/, '').trim()).filter(Boolean).map(l => l.split('==')).filter(p => p.length === 2);
+        let have = '';
+        try { have = execFileSync(venvPy, ['-m', 'pip', 'freeze', '--disable-pip-version-check'], { encoding: 'utf8' }); } catch { /* reported below */ }
+        const bad = want.filter(([n, v]) => !new RegExp(`^${n.replace(/[-_.]/g, '[-_.]')}==${v.replace(/\./g, '\\.')}$`, 'im').test(have));
+        if (bad.length) err('python', `tools/.venv does not match tools/requirements-ml.txt (${bad.map(p => p.join('==')).join(', ')}): reinstall with pip install -r tools/requirements-ml.txt`);
+        else venvOk = true;
+      }
+    }
+    const runJobs = pyJobs.filter(j => j.run && !j.bad && (!j.venv || venvOk));
     let matched = 0, next = 0;
     await Promise.all(Array.from({ length: Math.min(Math.max(2, os.cpus().length), runJobs.length) }, async () => {
       while (next < runJobs.length) {
@@ -778,7 +797,7 @@ if (!NO_PY && pyJobs.length) {
         const expected = norm(j.run.expected);
         let ok = true;
         for (const seed of ['0', '4242']) {
-          const r = await runOnce(file, j.run.input, seed);
+          const r = await runOnce(file, j.run.input, seed, j.venv);
           if (r.e) {
             const lines = r.stderr.trim().split('\n');
             err(j.where, `python run ${r.e.killed ? 'did not finish in 15 s' : `exited with an error: ${lines[lines.length - 1] || r.e.message}`}`);

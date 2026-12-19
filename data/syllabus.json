@@ -3260,7 +3260,7 @@
           "title": "Supervised vs unsupervised, train/val/test, overfitting",
           "file": "content/ml/01-ml-basics.md",
           "dir": "notes/ml/01-ml-basics.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-02",
@@ -3268,7 +3268,7 @@
           "title": "Metrics: precision, recall, ROC-AUC, ranking",
           "file": "content/ml/02-metrics.md",
           "dir": "notes/ml/02-metrics.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-03",
@@ -3276,7 +3276,7 @@
           "title": "Classic models in brief",
           "file": "content/ml/03-classic-models.md",
           "dir": "notes/ml/03-classic-models.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-04",
@@ -3284,7 +3284,7 @@
           "title": "Neural nets: gradient descent and backprop",
           "file": "content/ml/04-neural-nets.md",
           "dir": "notes/ml/04-neural-nets.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-05",
@@ -3292,7 +3292,7 @@
           "title": "Transformers in depth",
           "file": "content/ml/05-transformers.md",
           "dir": "notes/ml/05-transformers.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-06",
@@ -3300,7 +3300,7 @@
           "title": "Recommendation and ranking systems",
           "file": "content/ml/06-recsys.md",
           "dir": "notes/ml/06-recsys.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-07",
@@ -3308,7 +3308,7 @@
           "title": "A/B testing statistics",
           "file": "content/ml/07-ab-testing.md",
           "dir": "notes/ml/07-ab-testing.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-08",
@@ -3316,7 +3316,7 @@
           "title": "ML system design: features, skew, drift",
           "file": "content/ml/08-ml-system-design.md",
           "dir": "notes/ml/08-ml-system-design.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ml-09",
@@ -3324,7 +3324,7 @@
           "title": "Python for Java developers, NumPy and pandas",
           "file": "content/ml/09-python-for-java-devs.md",
           "dir": "notes/ml/09-python-for-java-devs.md",
-          "ready": false
+          "ready": true
         }
       ]
     },

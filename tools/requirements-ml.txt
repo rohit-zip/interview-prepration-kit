@@ -1,0 +1,6 @@
+# Pinned Python packages for `python run venv` blocks (ML Fundamentals, ml-09).
+# python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements-ml.txt
+numpy==2.5.5
+pandas==3.1.2
+python-dateutil==4.0.0
+tzdata==2026.6

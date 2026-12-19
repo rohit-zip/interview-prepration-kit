@@ -19,7 +19,7 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method, working with coding agents, 40 "spot the AI bug" review drills; 11 multi-file practice repos (bug, feature, optimisation; 8 in Java, 3 Python ports) with an in-browser viewer and zip download |
 | ✨ AI Engineering | Building with LLMs, 23 chapters: how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails, LLMOps, latency and streaming UX, the Java AI stack (Spring AI vs LangChain4j), fine-tuning vs RAG vs prompting, inference and serving; cheat sheet. Every demo runs against a scripted fake model |
 | 🧠 GenAI System Design | The GenAI design framework (five extra questions on top of the HLD steps: quality, cost, latency, safety, fallbacks), token and GPU estimation, and 12 designs: ChatGPT-style chat, enterprise knowledge assistant, support agent, code review bot, LLM gateway, semantic product search, embedding recommendations, eval and experimentation platform, content moderation, document extraction, voice agent, multi-agent research assistant |
-| 📈 ML Fundamentals | Planned (Phase 6): enough ML for AI/ML Engineer screens |
+| 📈 ML Fundamentals | Enough ML for AI/ML Engineer screens, 9 chapters: ML basics (splits, leakage, overfitting, regularization), metrics (precision/recall, ROC-AUC, calibration, ranking), classic models, neural nets and backprop, transformers in depth, recommendation and ranking, A/B testing statistics, ML system design (feature stores, skew, drift), Python for Java developers with NumPy and pandas; algorithms from scratch in plain Java |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
 Features: dashboard with today's plan, streak and 36-week roadmap · soft-lock warnings · revision queue
@@ -57,13 +57,15 @@ docs/CONTENT_FORMAT.md      how topic files are written (directives for tutorial
 tools/validate.mjs          content checker
 tools/package.json          dev-only packages for the checker: TypeScript, React, Next.js types, jsdom, RTL (npm install --prefix tools)
 tools/dom-env.mjs           jsdom window preloaded for `run dom` code blocks
+tools/requirements-ml.txt   pinned NumPy/pandas for `python run venv` blocks (venv in tools/.venv, git-ignored)
 ```
 
 ## Adding content
 
 1. Write `content/<track>/<file>.md` following [`docs/CONTENT_FORMAT.md`](docs/CONTENT_FORMAT.md).
 2. Set `"ready": true` for that topic in `data/syllabus.json`.
-3. Run the checker (Node 22+, JDK 21+; for TypeScript type-checks, once: `npm install --prefix tools`):
+3. Run the checker (Node 22+, JDK 21+, Python 3.10+; for TypeScript type-checks, once: `npm install --prefix tools`;
+   for the NumPy/pandas blocks in ml-09, once: `python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements-ml.txt`):
 
 ```bash
 node tools/validate.mjs            # everything
@@ -326,3 +328,20 @@ copied — every question links out to LeetCode.
   questions** (new story S11), three **Python practice repos** (ports of the log parser, LRU cache and rate limiter;
   the validator now runs Python repos), and two cheat sheets: AI engineering and GenAI system design. ~10,400 lines,
   34 runnable demos, 140 flashcards, 78 quizzes.
+- **Phase 6, build 6 (ML Fundamentals; Phase 6 complete):** the facts sheet grew to 515 facts (new section W: the
+  Python data stack measured on the pinned NumPy 2.5.5 / pandas 3.1.2, Java ML libraries, paper citations, ML tooling
+  and ML-engineer interview formats; e.g. pandas 3 prints strings as `str`, Copy-on-Write is always on and chained
+  assignment never writes, datetimes parse to `datetime64[us]`, Tecton is part of Databricks). The validator runs
+  ```` ```python run venv ```` blocks with a pinned, git-ignored venv (`tools/requirements-ml.txt`). ML Fundamentals
+  chapters 1–9: **ML basics** (polynomial fits by degree, k-fold CV, ridge/lasso, early stopping, two leakage demos),
+  **metrics** (cost-based thresholds, AUC by trapezoid and by pair counting, AP at 1% prevalence, calibration and ECE,
+  regression and ranking metrics), **classic models** (linear and logistic regression, kNN, Naive Bayes, a tree
+  builder, bagging, gradient boosting, k-means++, PCA by power iteration), **neural nets** (backprop by hand, an XOR
+  MLP with a gradient check, optimizers, init, normalization, dropout), **transformers** (attention with numbers,
+  softmax saturation, RoPE, a hand-set tiny decoder, parameter and FLOP counts, online softmax for FlashAttention,
+  MoE), **recommendation** (item-item CF with shrinkage, matrix factorization, BPR, two-tower with logQ, ranking
+  losses, IPW), **A/B testing statistics** (exact permutation test, z and Welch tests, sample size checked by
+  simulation, peeking vs Pocock vs mSPRT, BH, delta method), **ML system design** (label delay, point-in-time joins,
+  skew checks, PSI/KL drift, downsampling correction, a fraud design) and **Python for Java developers** (Python vs
+  Java side by side, NumPy broadcasting and NumPy 2 changes, pandas 3 with Copy-on-Write, an end-to-end logistic
+  regression). ~12,500 lines, 69 Java + 25 Python runnable demos, 174 flashcards, 90 quizzes.

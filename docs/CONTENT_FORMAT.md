@@ -427,6 +427,7 @@ version of the key snippets in the RAG and evals chapters. `validate.mjs` checks
 |---|---|
 | ```` ```python ```` / ```` ```py ```` | Must parse (`ast.parse` with the local `python3`). Write for **Python 3.10+**. |
 | ```` ```python run ```` | Runs with `python3 -I -S` (isolated mode, no site-packages, so **stdlib only**); stdout must equal the next ```` ```output ```` block (optional ```` ```input ```` before it = stdin). |
+| ```` ```python run venv ```` | Same as `python run`, but with the pinned NumPy/pandas venv (ml-09 only; see below). |
 | `... nocheck` | Skipped (partial snippets, or real SDK code such as `anthropic` / `openai` clients that cannot run here). |
 
 - Every `python run` block runs **twice, with two different `PYTHONHASHSEED` values**, and both runs must match. Printing
@@ -434,8 +435,11 @@ version of the key snippets in the RAG and evals chapters. `validate.mjs` checks
   order and are fine.
 - Same determinism rules as Java: no `random` without a fixed `random.Random(seed)`, no `time.time()` / `datetime.now()`
   in printed output, no network. Keep each run under a second or two (the limit is 15 s).
-- NumPy / pandas (ml-09) will come from a pinned, git-ignored venv in `tools/`; until that exists, show them in
-  `python nocheck` blocks.
+- NumPy / pandas (ml-09 only) run as ```` ```python run venv ````: same rules, but with `tools/.venv/bin/python -I`
+  (git-ignored venv with the versions pinned in `tools/requirements-ml.txt`; create it with
+  `python3 -m venv tools/.venv && tools/.venv/bin/pip install -r tools/requirements-ml.txt`). Without the venv the
+  validator skips these blocks with a warning; a venv that does not match the pins is an error. pyarrow is not
+  installed, so never print a pandas `StringDtype` repr (print `df.dtypes`, which shows `str`).
 
 ## 4d. AI Engineering, GenAI System Design and ML content rules (Phase 6)
 
