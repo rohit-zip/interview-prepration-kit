@@ -3120,7 +3120,7 @@
           "title": "The GenAI system design framework",
           "file": "content/gsd/01-framework.md",
           "dir": "gsd/notes/concepts/01-framework.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-02",
@@ -3128,7 +3128,7 @@
           "title": "Token and GPU estimation",
           "file": "content/gsd/02-estimation.md",
           "dir": "gsd/notes/concepts/02-estimation.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d01",
@@ -3137,7 +3137,7 @@
           "title": "Design: ChatGPT-style Chat Service",
           "file": "content/gsd/designs/01-chat-service.md",
           "dir": "gsd/notes/designs/01-chat-service.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d02",
@@ -3146,7 +3146,7 @@
           "title": "Design: Enterprise Knowledge Assistant",
           "file": "content/gsd/designs/02-knowledge-assistant.md",
           "dir": "gsd/notes/designs/02-knowledge-assistant.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d03",
@@ -3155,7 +3155,7 @@
           "title": "Design: Customer Support Agent",
           "file": "content/gsd/designs/03-support-agent.md",
           "dir": "gsd/notes/designs/03-support-agent.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d04",
@@ -3164,7 +3164,7 @@
           "title": "Design: AI Coding Assistant and Code Review Bot",
           "file": "content/gsd/designs/04-code-review-bot.md",
           "dir": "gsd/notes/designs/04-code-review-bot.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d05",
@@ -3173,7 +3173,7 @@
           "title": "Design: LLM Gateway",
           "file": "content/gsd/designs/05-llm-gateway.md",
           "dir": "gsd/notes/designs/05-llm-gateway.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d06",
@@ -3182,7 +3182,7 @@
           "title": "Design: Semantic Product Search",
           "file": "content/gsd/designs/06-semantic-search.md",
           "dir": "gsd/notes/designs/06-semantic-search.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d07",
@@ -3191,7 +3191,7 @@
           "title": "Design: Recommendations with Embeddings",
           "file": "content/gsd/designs/07-embedding-recommendations.md",
           "dir": "gsd/notes/designs/07-embedding-recommendations.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d08",
@@ -3200,7 +3200,7 @@
           "title": "Design: Eval and Experimentation Platform",
           "file": "content/gsd/designs/08-eval-platform.md",
           "dir": "gsd/notes/designs/08-eval-platform.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d09",
@@ -3209,7 +3209,7 @@
           "title": "Design: Content Moderation Pipeline",
           "file": "content/gsd/designs/09-content-moderation.md",
           "dir": "gsd/notes/designs/09-content-moderation.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d10",
@@ -3218,7 +3218,7 @@
           "title": "Design: Document Extraction (Invoices, KYC)",
           "file": "content/gsd/designs/10-document-extraction.md",
           "dir": "gsd/notes/designs/10-document-extraction.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d11",
@@ -3227,7 +3227,7 @@
           "title": "Design: Real-time Voice Agent",
           "file": "content/gsd/designs/11-voice-agent.md",
           "dir": "gsd/notes/designs/11-voice-agent.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "gsd-d12",
@@ -3236,7 +3236,7 @@
           "title": "Design: Multi-agent Research Assistant",
           "file": "content/gsd/designs/12-research-assistant.md",
           "dir": "gsd/notes/designs/12-research-assistant.md",
-          "ready": false
+          "ready": true
         }
       ]
     },

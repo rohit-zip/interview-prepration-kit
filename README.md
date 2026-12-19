@@ -18,7 +18,8 @@ Explanations are in Roman-script Hinglish; code is Java.
 | ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 14 live feature problems (requirements grow level by level, SLA breach tracker → battleship, plus 4 AI-flavoured ones: LLM client, mini RAG pipeline, agent tool runner, conversation memory, all against a scripted fake model); 25 classic machine-coding problems; cheat sheet |
 | 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method, working with coding agents, 40 "spot the AI bug" review drills; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
 | ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 18 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails; next LLMOps, streaming UX, the Java AI stack, fine-tuning, inference. Every demo runs against a scripted fake model |
-| 🧠 GenAI System Design · 📈 ML Fundamentals | Planned (Phase 6): a GenAI design framework, token/GPU estimation and 12 GenAI designs; enough ML for AI/ML Engineer screens |
+| 🧠 GenAI System Design | The GenAI design framework (five extra questions on top of the HLD steps: quality, cost, latency, safety, fallbacks), token and GPU estimation, and 12 designs: ChatGPT-style chat, enterprise knowledge assistant, support agent, code review bot, LLM gateway, semantic product search, embedding recommendations, eval and experimentation platform, content moderation, document extraction, voice agent, multi-agent research assistant |
+| 📈 ML Fundamentals | Planned (Phase 6): enough ML for AI/ML Engineer screens |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
 
 Features: dashboard with today's plan, streak and 36-week roadmap · soft-lock warnings · revision queue
@@ -287,3 +288,24 @@ copied — every question links out to LeetCode.
   PR triage helper, a permission-rule evaluator) and **ai-06 Spot the AI bug** (40 mixed review drills across nine
   bug families, each reproduced in a scratch harness; new format in CONTENT_FORMAT 3e with `diff` fences).
   ~13,500 lines, 24 runnable demos, 78 flashcards, 49 quizzes.
+- **Phase 6, build 4 (GenAI System Design):** the facts sheet grew to 368 facts (new sections S, serving and cost
+  numbers, and T, domain facts for the designs; e.g. OpenAI renamed Priority processing to Fast mode and is winding
+  down Flex, Anthropic no longer sells Priority Tier, Envoy AI Gateway is now Agent Router, NVIDIA headline FLOPS are
+  sparse, AWS H100 on-demand is ~$6.88/GPU-hour, OpenAI's deep-research API models were shut down, Claude images cost
+  28 px patches, RBI's KYC Directions, 2025 replaced the 2016 Master Direction). The whole GenAI System Design track:
+  **gsd-01 framework** (how a GenAI round differs from classic HLD, the five questions, a reference architecture, the
+  degradation ladder, a 45-minute plan, a worked meeting-notes design; demos for unit economics, a degradation ladder
+  with a provider-level circuit breaker and fail-closed moderation, a five-question release gate) and **gsd-02
+  estimation** (token anatomy, quadratic history growth vs trimming and caching, rate limits and open streams, weights
+  and KV-cache memory, bandwidth-bound decode, prefill FLOPs, batch vs per-user speed, GPU counts, self-hosted cost
+  vs utilisation, a 50-lakh-DAU worked example), then 12 designs in the HLD 11-section template with token/cost
+  estimates and quality + safety deep dives: chat service (resumable SSE streams, admission control), knowledge
+  assistant (nested-group ACLs with a late re-check, window of exposure), support agent (a policy engine with
+  idempotent refunds, handoff packets), code review bot (a unified-diff parser, comment filtering, completion debounce),
+  LLM gateway (token quotas with reserve/settle, routing with breakers and retry-after, cache scoping), semantic search
+  (Hinglish query parsing, BM25 + vectors + RRF with nDCG), recommendations (multi-source candidates, MMR, ranker
+  calibration), eval platform (paired and clustered standard errors, hash assignment with SRM checks, CUPED),
+  content moderation (dHash/aHash, cascade economics), document extraction (BigDecimal invoice validation, field-level
+  evals, Aadhaar masking), voice agent (a seeded latency Monte Carlo, barge-in on a manual clock) and research
+  assistant (budgeted parallel sub-agents, a citation verifier). ~14,700 lines, 35 runnable demos, 176 flashcards,
+  116 quizzes.
