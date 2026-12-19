@@ -2471,7 +2471,7 @@
           "file": "content/mc/live/11-llm-client.md",
           "pkg": "mc.live.llmclient",
           "app": "LlmClientApp",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f12",
@@ -2481,7 +2481,7 @@
           "file": "content/mc/live/12-mini-rag.md",
           "pkg": "mc.live.minirag",
           "app": "MiniRagApp",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f13",
@@ -2491,7 +2491,7 @@
           "file": "content/mc/live/13-agent-tool-runner.md",
           "pkg": "mc.live.toolrunner",
           "app": "ToolRunnerApp",
-          "ready": false
+          "ready": true
         },
         {
           "id": "mc-f14",
@@ -2501,7 +2501,7 @@
           "file": "content/mc/live/14-conversation-memory.md",
           "pkg": "mc.live.convmemory",
           "app": "ConversationMemoryApp",
-          "ready": false
+          "ready": true
         },
         {
           "id": "lld-m01",
@@ -2801,7 +2801,7 @@
           "title": "Working with coding agents",
           "file": "content/ai/05-coding-agents.md",
           "dir": "notes/ai/05-coding-agents.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-06",
@@ -2809,7 +2809,7 @@
           "title": "Spot the AI bug",
           "file": "content/ai/06-spot-the-ai-bug.md",
           "dir": "notes/ai/06-spot-the-ai-bug.md",
-          "ready": false
+          "ready": true
         },
         {
           "id": "ai-p01",

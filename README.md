@@ -15,8 +15,8 @@ Explanations are in Roman-script Hinglish; code is Java.
 | 🗄️ SQL | SQLite playground (sql.js), 15 chapters, 151 graded queries + LeetCode SQL 50 |
 | 🏗️ System Design | 26 concept chapters from zero, then 30 classic designs |
 | 📐 LLD & Design Patterns | OOP, SOLID, UML, 18 design patterns |
-| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 10 live feature problems (requirements grow level by level, SLA breach tracker → battleship); 25 classic machine-coding problems; cheat sheet |
-| 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
+| ⌨️ Machine Coding | Round types and grading, Java toolkit, live feature rounds, code review round; 14 live feature problems (requirements grow level by level, SLA breach tracker → battleship, plus 4 AI-flavoured ones: LLM client, mini RAG pipeline, agent tool runner, conversation memory, all against a scripted fake model); 25 classic machine-coding problems; cheat sheet |
+| 🔍 AI-Assisted & Code Reading | How AI-enabled and code-comprehension rounds work, reading unfamiliar code, working with an AI assistant, a debugging method, working with coding agents, 40 "spot the AI bug" review drills; 8 multi-file practice repos (bug, feature, optimisation) with an in-browser viewer and zip download |
 | ✨ AI Engineering | Building with LLMs (Phase 6, in progress: 18 of 23 chapters): how LLMs work, model behaviour, choosing a model, embeddings, LLM APIs, prompt and context engineering, vector search, RAG ingestion and retrieval, tool calling, agents, MCP/A2A/Agent Skills, agent memory, evals, AI security, guardrails; next LLMOps, streaming UX, the Java AI stack, fine-tuning, inference. Every demo runs against a scripted fake model |
 | 🧠 GenAI System Design · 📈 ML Fundamentals | Planned (Phase 6): a GenAI design framework, token/GPU estimation and 12 GenAI designs; enough ML for AI/ML Engineer screens |
 | ☕ Java · 🧵 Multithreading · 🌱 Spring Boot · 🟨 JS/TS · ⚛️ React → Next.js · 🧰 Misc · 🗣️ Behavioral | Theory chapters with interview flashcards and quizzes |
@@ -270,3 +270,20 @@ copied — every question links out to LeetCode.
   moderation thresholds, reversible PII redaction with Luhn, grounding checks, counterfactual bias tests). RAG and
   evals chapters carry stdlib Python versions of the key demos. Quiz answers are spread across option positions.
   ~13,600 lines, 72 Java + 8 Python runnable demos, 191 flashcards, 100 quizzes.
+- **Phase 6, build 3 (AI machine coding, coding agents):** the facts sheet grew to 254 facts (new section R: coding
+  agents and AI-assisted development; e.g. Claude Code now reads AGENTS.md when there is no CLAUDE.md, Cursor was
+  renamed Grok Build, GitHub's coding agent is now "Copilot cloud agent", METR says its 2025 "19% slower" result no
+  longer reflects current tools, curl ended its bug bounty, QEMU relaxed its ban on AI-written code). Four AI live
+  feature problems for the Machine Coding track, each four levels against a scripted fake model: **LLM client**
+  (typed errors, retries with backoff and `retry-after` under one deadline, a per-user daily token budget with
+  reserve/settle/release, fallback model with per-model cost, a response cache with single-flight, a circuit breaker
+  follow-up), **mini RAG pipeline** (chunking with overlap, a hashing embedder, cosine top-k, citation validation,
+  permission filtering before top-k, copy-on-write snapshots, an RRF follow-up), **agent tool runner** (a schema'd
+  tool registry, argument validation with lossless coercion, the agent loop with step budget and repeat detection,
+  human approval bound to the typed arguments with expiry, an audit log) and **conversation memory** (ownership
+  checks, atomic turns, trimming to a token budget, incremental summaries, per-user long-term notes with expiry,
+  forget and delete-all, notes treated as data). AI-Assisted chapters **ai-05 Working with coding agents** (context
+  files, spec → plan → implement → verify, reviewing agent PRs, permissions and sandboxes, a fake-agent verifier, a
+  PR triage helper, a permission-rule evaluator) and **ai-06 Spot the AI bug** (40 mixed review drills across nine
+  bug families, each reproduced in a scratch harness; new format in CONTENT_FORMAT 3e with `diff` fences).
+  ~13,500 lines, 24 runnable demos, 78 flashcards, 49 quizzes.

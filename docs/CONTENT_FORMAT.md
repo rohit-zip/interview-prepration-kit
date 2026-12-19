@@ -298,6 +298,54 @@ Markdown here, code fences work too.
 </details>
 ```
 
+## 3e. Spot-the-bug items (AI-Assisted & Code Reading track, `ai-06`)
+
+A drill page of short review items: each shows what a developer asked an AI assistant and the change the assistant
+made. The change looks fine, compiles and often passes the visible tests, but it is almost right. The learner finds the
+bug before opening the answer. No new directive: each item is an `###` heading plus the existing hidden block (raw
+`<details class="disclosure">`, section 3d).
+
+~~~~
+### 12. Retry the charge call
+
+**Prompt to the AI:**
+
+```text
+Payment gateway sometimes times out. Add retries so checkout doesn't fail.
+```
+
+One or two lines of context in Hinglish if the code needs it (what the class does, what the caller expects).
+
+```diff
+-        return gateway.charge(orderId, amount);
++        for (int attempt = 1; ; attempt++) {
++            try {
++                return gateway.charge(orderId, amount);
++            } catch (TimeoutException e) {
++                if (attempt == 3) throw e;
++            }
++        }
+```
+
+<details class="disclosure"><summary>Answer</summary>
+
+**Bug:** what is wrong, in one or two lines. **Kab dikhega:** the input, timing or environment that triggers it.
+**Fix:** the corrected code (a `java nocheck` block or a `diff`). **Kaise pakdoge:** the test or review question that
+catches it. **Family:** the bug family (the same names as the index table at the end of the page).
+
+</details>
+~~~~
+
+- Prompts are in English (the way a developer types them), in a ```` ```text ```` block.
+- The change is a ```` ```diff ```` block when the AI edited existing code or a test (unified-diff lines starting with
+  `+`, `-` or a space; not checked by the validator, highlighted as a diff), or ```` ```java nocheck ```` for new code.
+  A small self-contained example can be a checked ```` ```java run ```` + ```` ```output ```` pair.
+- Do not name the bug family in the item heading: the items are mixed so the learner has to recognise the pattern.
+  The family appears in the answer and in an index table at the end.
+- Every bug must be real: the writer reproduces each one in a scratch harness (compile the AI version with small
+  stubs, run the triggering input, run the fix) before writing the answer, and any output or exception quoted in an
+  answer is what the harness printed.
+
 ## 4. Java code rules
 
 - Solutions use the LeetCode method signature inside `class Solution { ... }` (or the LeetCode design class name,
@@ -360,7 +408,7 @@ Markdown here, code fences work too.
 | ```` ```dockerfile ```` | Known instructions in upper case, first instruction `FROM` (only `ARG` before it), exec form (`CMD ["java", "-jar", "app.jar"]`) is a JSON array of double-quoted strings, `COPY --from=<stage>` names an earlier stage, `COPY`/`ADD` have a source and a destination, heredocs (`RUN <<EOF`) are closed, no `MAINTAINER`. |
 | ```` ```bash ```` / ```` ```sh ```` / ```` ```shell ```` | Must pass `bash -n` (syntax only; nothing runs). `<pid>`-style placeholders are allowed. Put terminal transcripts (a `$ ` prompt followed by output) in ```` ```text ````. |
 
-Not checked: `text`, `http`, `properties`, `ini`, `toml`, `hcl`, `nginx`, `xml`. Highlighting: `jsonc` is shown as JSON,
+Not checked: `text`, `http`, `properties`, `ini`, `toml`, `hcl`, `nginx`, `xml`, `diff`, `markdown`. Highlighting: `jsonc` is shown as JSON,
 `dockerfile` is loaded as an extra highlight.js language.
 
 ## 4c. Python blocks (AI Engineering and ML Fundamentals only)
