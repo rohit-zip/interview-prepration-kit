@@ -1023,9 +1023,9 @@ Iske baad poore 8–10 story bank ka 3-week plan [beh-04](#/topic/beh-04) mein h
 @options
 - Har "we" ko "I" se badal do, taaki ownership dikhe
 - "We" rehne do, kyunki team player dikhna zyada important hai
-- Team context ke liye "we", apne actions ke liye "I", aur doosron ka role saaf bolo (kaun kya kiya)
 - Zyada technical detail jodo taaki depth dikhe
-@answer 3
+- Team context ke liye "we", apne actions ke liye "I", aur doosron ka role saaf bolo (kaun kya kiya)
+@answer 4
 @explain Problem ye thi ki candidate ka apna role dikha hi nahi. Blind "we → I" overclaim hai aur follow-up ("who wrote the fix?") mein pakda jaata hai. Sahi rule: "I" apne actions ke liye, "we" context ke liye, aur doosron ka role naam (role) se. Technical detail se bhi role saaf nahi hota agar sab "we" mein ho.
 :::
 
@@ -1043,11 +1043,11 @@ Iske baad poore 8–10 story bank ka 3-week plan [beh-04](#/topic/beh-04) mein h
 ::: quiz
 @q "Tell me about a failure" pe candidate kehta hai: "Our release slipped by two weeks because the QA team was understaffed and the product manager kept changing requirements." Sabse badi problem kya hai?
 @options
-- Two weeks ka slip itna chhota hai ki failure hi nahi lagta
-- Story mein numbers nahi hain
 - Failure doosron pe daala gaya hai; candidate ki apni galti, ownership aur learning nahi hai
+- Story mein numbers nahi hain
+- Two weeks ka slip itna chhota hai ki failure hi nahi lagta
 - Candidate ko STAR ki jagah STARR use karna chahiye tha
-@answer 3
+@answer 1
 @explain Failure question ka test accountability aur growth hai. Yahan sab blame QA aur PM pe hai, candidate ka apna role aur seekh gayab: ye blame story hai, failure story nahi. "Two weeks" ek number hai, aur STARR ka label badalne se blame theek nahi hota. Real galti chuno jisme tumhara role ho (jaise S3).
 :::
 
@@ -1088,21 +1088,21 @@ Iske baad poore 8–10 story bank ka 3-week plan [beh-04](#/topic/beh-04) mein h
 @q Ek SDE-2 loop mein candidate ke coding rounds strong the, par uski saari behavioral stories is shape ki thi: "Manager ne ticket diya, maine time pe aur achhe tests ke saath deliver kiya." Sabse likely outcome kya hai?
 @options
 - Strong hire, kyunki har story mein delivery hai
-- Scope ke signals SDE-1 level ke lagte hain, isliye down-level ya lean no ka risk hai
-- Koi asar nahi, kyunki behavioral round sirf pass/fail hota hai
 - Sirf Amazon pe asar padega, baaki companies technical rounds pe decide karti hain
-@answer 2
+- Koi asar nahi, kyunki behavioral round sirf pass/fail hota hai
+- Scope ke signals SDE-1 level ke lagte hain, isliye down-level ya lean no ka risk hai
+@answer 4
 @explain Behavioral round level set karta hai: SDE-2 se ambiguity handle karna, influence, ownership beyond tickets aur mentoring ke signals expect hote hain. Sirf assigned kaam deliver karna SDE-1 scope padhta hai. Ye pass/fail se zyada hai, aur companies aam taur pe level ko story ke scope se judge karti hain (ek ex-Meta EM ka public writeup bhi IC4/IC5/IC6 ko scope of impact se hi alag karta hai).
 :::
 
 ::: quiz
 @q Conflict question pe candidate: "My peer was arrogant and blocked my PRs. I went to my manager, who talked to him, and things improved." Sabse badi kami kya hai?
 @options
-- Story mein numbers nahi hain, isliye result weak hai
-- Manager ko involve nahi karna chahiye tha, kabhi bhi
 - Peer villain hai, candidate ne pehle apni side ya peer ka goal nahi samjha, aur pehla step hi escalation tha
+- Manager ko involve nahi karna chahiye tha, kabhi bhi
+- Story mein numbers nahi hain, isliye result weak hai
 - Conflict stories hamesha manager ke saath honi chahiye, peer ke saath nahi
-@answer 3
+@answer 1
 @explain Conflict question ka test empathy, seedhi baat aur rishta bachaana hai. Labels ("arrogant"), apni side ka zero reflection, aur seedha escalation teeno weak signals hain. Numbers ki kami chhoti baat hai. Escalation apne aap mein galat nahi; bas pehla step nahi hona chahiye (S10: pehle private 1:1, "would have escalated if...").
 :::
 
@@ -1110,9 +1110,9 @@ Iske baad poore 8–10 story bank ka 3-week plan [beh-04](#/topic/beh-04) mein h
 @q Candidate story ke 60 second pe hai, tabhi interviewer tokta hai: "Sorry, what exactly did you do there?" Best response kya hai?
 @options
 - Polite rehke bolo "I'll come to that," aur apni planned story continue karo
-- Story wahin roko, apne specific actions seedhe batao, phir poochho "Shall I continue from there?"
-- Story shuru se dobara sunao taaki context clear ho
 - "It was really a team effort, we all contributed equally" bolke aage badho
-@answer 2
+- Story shuru se dobara sunao taaki context clear ho
+- Story wahin roko, apne specific actions seedhe batao, phir poochho "Shall I continue from there?"
+@answer 4
 @explain Interruption evidence ka mauka hai: interviewer ke notes mein tumhara role abhi saaf nahi hai. Seedha jawab do aur control wapas lo. Script pe chalte rehna sawaal ignore karna lagta hai, shuru se dobara bolna time barbaad karta hai, aur "team effort" wahi "no data" problem dobara paida karta hai jisse interviewer bachna chahta tha.
 :::

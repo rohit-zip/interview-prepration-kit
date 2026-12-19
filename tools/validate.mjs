@@ -315,6 +315,7 @@ function checkTopic(track, topic, partFile = null) {
   problems.forEach(p => err(where, p));
   const inTopic = new Map((topic.questions || []).map(q => [q.id, q]));
   const seen = { tutorial: new Set(), practice: new Set(), drill: new Set(), sql: new Set() };
+  const quizAnswers = [];
   for (const b of blocks) {
     const at = `${where}:${b.line}`;
     if (['tutorial', 'practice', 'drill', 'sql'].includes(b.type)) {
@@ -356,6 +357,7 @@ function checkTopic(track, topic, partFile = null) {
       if (!f.q) err(at, 'quiz missing @q');
       if (opts.length < 2) err(at, 'quiz needs at least 2 options as a "- " list');
       if (!(ans >= 1 && ans <= opts.length)) err(at, `quiz @answer "${f.answer}" out of range`);
+      quizAnswers.push(ans);
     }
     if (b.type === 'card' && (!b.fields.q || !b.fields.a)) err(at, 'card needs @q and @a');
     if (b.type === 'sql') {
@@ -365,6 +367,11 @@ function checkTopic(track, topic, partFile = null) {
       if (!schemas.includes(f.schema)) err(at, `sql ${b.id} unknown @schema "${f.schema}"`);
       else if (f.solution) sqlJobs.push({ at, id: b.id, schema: f.schema, sql: f.solution });
     }
+  }
+  // The app does not shuffle options, so a file whose answers pile up on one position teaches "pick option 2".
+  if (quizAnswers.length >= 8) {
+    const top = Math.max(...[1, 2, 3, 4].map(p => quizAnswers.filter(a => a === p).length));
+    if (top / quizAnswers.length > 0.5) warn(where, `${top} of ${quizAnswers.length} quiz answers sit on one option position: spread @answer over 1–4`);
   }
   if (partFile) return;
   for (const q of topic.questions || []) {

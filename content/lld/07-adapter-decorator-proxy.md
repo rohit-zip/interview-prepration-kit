@@ -1155,11 +1155,11 @@ public class PriceService {
 ::: quiz
 @q `new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))` mein `InputStreamReader` aur `BufferedReader` kaunse patterns hain?
 @options
-- Dono decorators
 - `InputStreamReader` adapter, `BufferedReader` decorator
+- Dono decorators
 - `InputStreamReader` proxy, `BufferedReader` adapter
 - Dono adapters
-@answer 2
+@answer 1
 @explain `InputStreamReader` interface badalta hai: `InputStream` (bytes) andar, `Reader` (chars) bahar, isliye adapter. `BufferedReader` `Reader` ko wrap karke `Reader` hi rehta hai aur buffering + `readLine()` jodta hai, isliye decorator.
 :::
 
@@ -1200,10 +1200,10 @@ public class QAsList {
 @q `PriceSource p = new Logging(new Caching(new Remote()));` pe `p.priceOf("pen")` 3 baar call hota hai. Kitni log lines aur kitni remote calls?
 @options
 - 1 log, 1 remote call
-- 3 log, 1 remote call
-- 3 log, 3 remote calls
 - 1 log, 3 remote calls
-@answer 2
+- 3 log, 3 remote calls
+- 3 log, 1 remote call
+@answer 4
 @explain Logging sabse bahar hai, toh har call pehle wahan se guzarti hai: 3 log lines. Caching uske andar hai, toh sirf pehli call remote tak gayi, baaki 2 cache se aayi. Order ulta (`Caching(Logging(remote))`) hota toh 1 log line hoti.
 :::
 
@@ -1211,21 +1211,21 @@ public class QAsList {
 @q JDK dynamic proxy (`java.lang.reflect.Proxy`) ki sabse badi requirement kya hai?
 @options
 - Target class `final` na ho
-- Target kam se kam ek interface implement kare, aur proxy usi interface ke type se use ho
-- Target ke saare methods `public` aur `synchronized` hon
 - Target `Serializable` ho
-@answer 2
+- Target ke saare methods `public` aur `synchronized` hon
+- Target kam se kam ek interface implement kare, aur proxy usi interface ke type se use ho
+@answer 4
 @explain JDK proxy runtime pe ek class banata hai jo `Proxy` extend karti hai aur diye gaye interfaces implement karti hai. Concrete class ka proxy ye nahi bana sakta; uske liye subclass banane wali library (CGLIB, ByteBuddy) chahiye, jaisa Spring Boot default mein karta hai.
 :::
 
 ::: quiz
 @q Spring bean `OrderService` ke `placeAll()` (no annotation) se andar `this.place(item)` call hota hai, aur `place()` pe `@Transactional(propagation = REQUIRES_NEW)` hai. Controller `placeAll()` call karta hai. Kya hoga?
 @options
-- Har `place()` call ko naya transaction milega
 - `place()` ka `@Transactional` ignore hoga, koi naya transaction nahi banega
+- Har `place()` call ko naya transaction milega
 - Startup pe `BeanCreationException`
 - Runtime pe `IllegalTransactionStateException`
-@answer 2
+@answer 1
 @explain `this.place()` target object pe seedha call hai, proxy beech mein nahi, toh transaction advice chalti hi nahi. Ye self-invocation pitfall hai. Fix: `place()` ko alag bean mein le jao, ya self-proxy inject karke `self.place()` call karo.
 :::
 

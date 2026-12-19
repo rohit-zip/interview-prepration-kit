@@ -1927,11 +1927,11 @@ later : <p>error</p>
 ::: quiz
 @q `<Activity mode="hidden">` ke andar ek component ka kya hota hai?
 @options
-- Unmount ho jaata hai, state kho jaati hai
 - State aur DOM rehte hain, effects cleanup hote hain, updates deferred hote hain
+- Unmount ho jaata hai, state kho jaati hai
 - Sirf CSS se chhupta hai, effects chalte rehte hain
 - Render hi nahi hota jab tak visible na ho
-@answer 2
+@answer 1
 @explain Activity unmount aur `display: none` ke beech hai: state/DOM preserved, effects unmounted (visible pe wapas mount), hidden updates low priority. Shuru se hidden ho toh background mein pre-render bhi hota hai.
 :::
 

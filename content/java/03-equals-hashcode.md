@@ -999,11 +999,11 @@ public class ETrap8 {
 ::: quiz
 @q Ek class ne `equals` override kiya par `hashCode` nahi. Do logically equal objects `HashSet` mein add kiye. `size()` kya hoga?
 @options
-- 1
 - 2 (almost hamesha)
+- 1
 - Compile error
 - Runtime exception
-@answer 2
+@answer 1
 @explain Default `hashCode` identity based hai, toh dono ke hash alag hain. HashMap stored hash pehle compare karta hai, `equals` tak baat pahunchti hi nahi. Dono alag elements ki tarah store hote hain.
 :::
 
@@ -1038,10 +1038,10 @@ System.out.println(new HashSet<>(List.of(a, b)).size() + " " + new TreeSet<>(Lis
 @q `ColorPoint extends Point` ka `equals` plain `Point` ke saath color ignore karta hai, aur doosre `ColorPoint` ke saath color compare karta hai. Kaunsa rule tootta hai?
 @options
 - Reflexivity
-- Transitivity
-- Non-nullity
 - Koi nahi
-@answer 2
+- Non-nullity
+- Transitivity
+@answer 4
 @explain `red.equals(p)` true, `p.equals(blue)` true, par `red.equals(blue)` false. Fix inheritance nahi, composition hai.
 :::
 
@@ -1070,9 +1070,9 @@ public class Q {
 @options
 - `Objects.hash(id)`
 - Lombok `@EqualsAndHashCode` default
-- Constant per class, jaise `Book.class.hashCode()`
 - `System.identityHashCode(this)`
-@answer 3
+- Constant per class, jaise `Book.class.hashCode()`
+@answer 4
 @explain Id persist pe null se value banti hai, toh id-based hash badal jaata hai aur Set mein entity lost ho jaati hai. Constant hash state change pe stable rehta hai, aur equals (same non-null id) ke saath contract bhi follow karta hai.
 :::
 
@@ -1090,10 +1090,10 @@ public class Q {
 ::: quiz
 @q `Cloneable` implement karne wali class pe `super.clone()` kya karta hai?
 @options
-- Deep copy banata hai aur constructor chalata hai
 - Shallow, field-by-field copy banata hai, constructor nahi chalta
+- Deep copy banata hai aur constructor chalata hai
 - Sirf reference return karta hai
 - Hamesha `CloneNotSupportedException` deta hai
-@answer 2
+@answer 1
 @explain `Object.clone()` fields copy karta hai par referenced objects (jaise lists) share hote hain, aur koi constructor nahi chalta. Isliye copy constructors ya static factories prefer karo.
 :::

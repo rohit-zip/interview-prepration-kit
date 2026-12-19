@@ -1565,11 +1565,11 @@ public class Trap8 {
 ::: quiz
 @q Custom collection ka `iterator()` method har call pe kya return kare?
 @options
-- Ek shared iterator field, taaki memory bache
 - Naya iterator object jo shuru se chale
+- Ek shared iterator field, taaki memory bache
 - `this`, agar class `Iterator` bhi implement karti hai
 - Collection khaali ho toh `null`
-@answer 2
+@answer 1
 @explain Cursor iterator ke andar hona chahiye aur har loop ka apna. Shared iterator ya `this` lautane se doosra loop khaali chalta hai aur nested loops ek doosre ka cursor kha jaate hain. Khaali collection pe bhi ek iterator do jiska `hasNext()` false ho, `null` nahi.
 :::
 
@@ -1612,11 +1612,11 @@ public class Q2 {
 ::: quiz
 @q Do sorted sources ko ek sorted output mein merge karna hai, bina poora data list mein copy kiye. Kaunsa tareeka natural hai?
 @options
-- Dono pe `Iterable.forEach` chalao
 - External iteration: dono `Iterator` haath mein, chhota element lo aur usi iterator ko aage badhao
+- Dono pe `Iterable.forEach` chalao
 - Dono ko `HashSet` mein daal ke print karo
 - `parallelStream()` dono pe
-@answer 2
+@answer 1
 @explain Lockstep traversal ke liye cursor caller ke haath mein hona chahiye, jo external iteration deta hai. `forEach` mein loop collection chalata hai, toh do sources ko interleave nahi kar sakte. `HashSet` order aur duplicates dono bigaadta hai.
 :::
 
@@ -1624,10 +1624,10 @@ public class Q2 {
 @q Food delivery app: order status badle toh customer app, restaurant dashboard aur analytics ko bas khabar deni hai, aur har ek khud decide karta hai ki kya karna hai. Sabse sahi pattern?
 @options
 - Mediator
-- Observer
 - Visitor
+- Observer
 - Memento
-@answer 2
+@answer 3
 @explain Ye one-to-many broadcast hai: subject (order) ko nahi pata subscribers kya karenge, aur koi coordination decision nahi lena. Mediator tab hota jab ek central object decide karta ki kis component ko kya karna hai.
 :::
 
@@ -1635,10 +1635,10 @@ public class Q2 {
 @q Airport pe flights ek doosre ko nahi jaanti. Ek central object runway allot karta hai, holding queue rakhta hai aur emergency ko pehle utaarta hai. Ye kaunsa pattern hai, aur us object ka sabse bada risk kya hai?
 @options
 - Observer; memory leak
-- Mediator; god class ban jaana
 - Facade; slow performance
+- Mediator; god class ban jaana
 - Singleton; testing mushkil
-@answer 2
+@answer 3
 @explain Colleagues (flights) sirf tower se baat karte hain aur tower coordination decide karta hai: Mediator. Saare rules ek jagah aane se mediator god class ban sakta hai; per-context mediator aur policy objects se bachao.
 :::
 
@@ -1657,10 +1657,10 @@ public class Q2 {
 @q Memento pattern mein caretaker (jaise `History`) ko kya karne ki permission honi chahiye?
 @options
 - Snapshot ke andar ki state padh ke diff dikhana
-- Snapshot store karna aur baad mein originator ko lautana, andar jhaanke bina
-- Snapshot ki state edit karke restore karna
 - Originator ke private fields seedha set karna
-@answer 2
+- Snapshot ki state edit karke restore karna
+- Snapshot store karna aur baad mein originator ko lautana, andar jhaanke bina
+@answer 4
 @explain Memento ka poora point encapsulation bachana hai: snapshot sirf originator padh aur bana sakta hai. Caretaker ke liye wo ek opaque token hai jise wo stack mein rakhta aur wapas deta hai.
 :::
 
@@ -1668,10 +1668,10 @@ public class Q2 {
 @q ATM machine coding: card insert → PIN verify → amount select → cash, aur har step pe allowed actions alag hain. Cash 2000, 500, 100 ke notes mein dena hai. Sabse natural combination?
 @options
 - Singleton + Visitor
-- State (ATM flow) + Chain of Responsibility (note dispensers)
-- Observer + Interpreter
 - Bridge + Flyweight
-@answer 2
+- Observer + Interpreter
+- State (ATM flow) + Chain of Responsibility (note dispensers)
+@answer 4
 @explain Step ke hisaab se allowed actions badalna State pattern hai. Notes dena ek chain hai: 2000 wala dispenser jitna de sake de, baaki agle (500, phir 100) ko pass kare. Baaki combinations is problem ke kisi axis se match nahi karte.
 :::
 

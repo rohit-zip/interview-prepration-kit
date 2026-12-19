@@ -886,22 +886,22 @@ ORDER BY start_date, project_id;
 ::: quiz
 @q "Woh customers jinhone **sirf** UPI se pay kiya." Kaunsi query galat hai?
 @options
-- `GROUP BY customer_id HAVING SUM(CASE WHEN payment_method = 'UPI' THEN 0 ELSE 1 END) = 0`
 - `WHERE payment_method = 'UPI' GROUP BY customer_id`
+- `GROUP BY customer_id HAVING SUM(CASE WHEN payment_method = 'UPI' THEN 0 ELSE 1 END) = 0`
 - `GROUP BY customer_id HAVING MIN(payment_method) = 'UPI' AND MAX(payment_method) = 'UPI'`
 - `WHERE customer_id NOT IN (SELECT customer_id FROM orders WHERE payment_method <> 'UPI')`
-@answer 2
+@answer 1
 @explain WHERE pehle non-UPI rows hata deta hai, toh har woh customer bachta hai jisne kabhi bhi UPI use kiya. "Only" ke liye saare orders dekhne padte hain aur violations gine jaate hain. (NULL payment ho toh option 3 aur 4 bhi dhyan maangte hain.)
 :::
 
 ::: quiz
 @q 6 rows ka median nikaalna hai `ROW_NUMBER` (rn) aur `COUNT` (cnt = 6) se. Kaunsi rows lenge?
 @options
-- Sirf rn = 3
 - rn = 3 aur rn = 4, unka AVG
+- Sirf rn = 3
 - rn = 4 aur rn = 5
 - Sirf rn = 4
-@answer 2
+@answer 1
 @explain `(cnt + 1) / 2 = 3` aur `(cnt + 2) / 2 = 4` (integer division). Even count pe beech ki do rows ka average median hai. Odd count (jaise 5) pe dono formulas 3 dete hain, toh ek hi row.
 :::
 
@@ -909,10 +909,10 @@ ORDER BY start_date, project_id;
 @q Interval A = [10, 20], B = [15, 30]. Kaunsi condition sahi overlap check hai?
 @options
 - `A.start >= B.start AND A.end <= B.end`
-- `A.start <= B.end AND B.start <= A.end`
-- `A.start BETWEEN B.start AND B.end`
 - `A.end >= B.end`
-@answer 2
+- `A.start BETWEEN B.start AND B.end`
+- `A.start <= B.end AND B.start <= A.end`
+@answer 4
 @explain Do intervals tab overlap karte hain jab har ek doosre ke khatam hone se pehle shuru ho. Option 1 sirf "A poora B ke andar" pakadta hai, option 3 woh case miss karta hai jab B, A ke andar shuru ho.
 :::
 
@@ -931,10 +931,10 @@ ORDER BY start_date, project_id;
 @q `SELECT DISTINCT semester FROM enrollments ORDER BY semester;` kya order dega?
 @options
 - 2023-Fall, 2024-Spring, 2024-Fall, 2025-Spring
-- 2023-Fall, 2024-Fall, 2024-Spring, 2025-Spring
-- 2025-Spring, 2024-Spring, 2024-Fall, 2023-Fall
 - Error, text pe ORDER BY nahi hota
-@answer 2
+- 2025-Spring, 2024-Spring, 2024-Fall, 2023-Fall
+- 2023-Fall, 2024-Fall, 2024-Spring, 2025-Spring
+@answer 4
 @explain Text comparison character by character hota hai, aur 'F' 'S' se pehle aata hai, toh 2024-Fall 2024-Spring se pehle aa gaya. Asli order ke liye year aur season se numeric sort key banao.
 :::
 

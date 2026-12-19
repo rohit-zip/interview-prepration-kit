@@ -755,11 +755,11 @@ Ek bhi duplicate mat banao: mesh retries + Resilience4j retries + Feign retries 
 ::: quiz
 @q Spring Cloud Gateway (WebFlux) ke ek custom filter mein JDBC se user ka plan padha jaata hai. Load test mein kuch sau RPS pe gateway freeze ho jaata hai. Sabse likely wajah?
 @options
-- Redis rate limiter slow hai
 - Blocking JDBC call Netty ke chhote event loop threads ko rok rahi hai
+- Redis rate limiter slow hai
 - Route predicates bahut zyada hain
 - Eureka cache stale hai
-@answer 2
+@answer 1
 @explain WebFlux gateway mein event loop threads kam hote hain aur sab requests unhi pe chalti hain. Blocking call unhe rok deti hai. Fix: reactive/non-blocking access, `boundedElastic` pe shift, ya MVC variant.
 :::
 
@@ -767,21 +767,21 @@ Ek bhi duplicate mat banao: mesh retries + Resilience4j retries + Feign retries 
 @q `RedisRateLimiter` mein `replenishRate: 10`, `burstCapacity: 20`. Bucket poora bhara hai aur ek client ek hi second mein 30 requests bhejta hai. Kya hoga?
 @options
 - Saari 30 allow
-- Lagbhag 20 allow, baaki 429
-- Sirf 10 allow
 - Saari reject, kyunki rate cross hua
-@answer 2
+- Sirf 10 allow
+- Lagbhag 20 allow, baaki 429
+@answer 4
 @explain Token bucket mein burst capacity tak tokens jama ho sakte hain, toh bhara bucket 20 requests ek saath allow karta hai (us second mein refill se thode aur ho sakte hain). Baaki ko 429.
 :::
 
 ::: quiz
 @q Eureka default settings ke saath ek instance kill -9 se mara (deregister nahi kar paaya). Uspe traffic aana kab tak band hoga?
 @options
-- Turant
-- Lagbhag 1 second mein
 - Kuch minutes tak lag sakte hain (90 s lease expiry + client fetch + LB cache)
+- Lagbhag 1 second mein
+- Turant
 - Kabhi nahi, manually hatana padega
-@answer 3
+@answer 1
 @explain Server 90 s tak heartbeat ka wait karta hai, clients 30 s pe registry refresh karte hain, aur LoadBalancer ki apni cache hai. Isliye retries doosre instance pe aur circuit breakers zaroori hain.
 :::
 
@@ -821,11 +821,11 @@ Ek bhi duplicate mat banao: mesh retries + Resilience4j retries + Feign retries 
 ::: quiz
 @q Spring Cloud OpenFeign ka default read timeout bahut lamba (60 s) chhod diya aur downstream slow ho gaya. Kya hoga?
 @options
-- Kuch nahi, Feign khud retry kar lega
 - Caller ke request threads lambe time tak block rahenge, pool exhaust hoga aur caller bhi gir sakta hai (cascading failure)
+- Kuch nahi, Feign khud retry kar lega
 - Feign turant fallback dega
 - Downstream ko 429 milega
-@answer 2
+@answer 1
 @explain Lamba timeout = har slow call ek thread ko lambe time tak pakde rakhti hai. Threads khatam hote hi caller bhi requests serve nahi kar paata. Chhote, explicit timeouts + circuit breaker lagao.
 :::
 
@@ -845,8 +845,8 @@ Ek bhi duplicate mat banao: mesh retries + Resilience4j retries + Feign retries 
 @options
 - Resilience4j fallback logic
 - HTTP interface clients
-- Eureka server
 - Micrometer Tracing
-@answer 3
+- Eureka server
+@answer 4
 @explain K8s Service + DNS discovery already deta hai, aur Eureka ek extra stateful component aur double discovery laata hai. Fallback logic, HTTP clients aur tracing app-level cheezein hain jo platform replace nahi karta.
 :::

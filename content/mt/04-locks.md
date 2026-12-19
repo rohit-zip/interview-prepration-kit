@@ -1443,10 +1443,10 @@ public class Trap8 {
 @q Thread T ne `ReentrantLock` pe do baar `lock()` kiya aur sirf ek baar `unlock()`, phir T khatam ho gaya. Doosra thread `lock.lock()` call karta hai. Kya hoga?
 @options
 - Lock mil jaayega, kyunki thread khatam hone pe JVM lock release kar deta hai
-- Hamesha ke liye wait karega, kyunki hold count 1 pe atka hai aur lock abhi bhi T ke naam pe hai
-- `IllegalMonitorStateException`
 - Lock mil jaayega, kyunki reentrant lock sirf ek unlock maangta hai
-@answer 2
+- `IllegalMonitorStateException`
+- Hamesha ke liye wait karega, kyunki hold count 1 pe atka hai aur lock abhi bhi T ke naam pe hai
+@answer 4
 @explain Lock tabhi free hota hai jab hold count 0 ho. Monitor ke ulat, thread ke marne pe `ReentrantLock` release nahi hota. Doosra thread WAITING (parking) mein hamesha ke liye rahega.
 :::
 
@@ -1487,32 +1487,32 @@ public class Trap8 {
 @q Bounded buffer mein `notFull` aur `notEmpty` do alag `Condition` hain. Producer `put` ke baad `notEmpty.signal()` (signalAll nahi) karta hai. Ye safe kyun hai?
 @options
 - Kyunki `signal()` hamesha saare threads ko jagata hai
-- Kyunki `notEmpty` pe sirf consumers wait karte hain aur ek `put` zyada se zyada ek `take` ko aage badha sakta hai
-- Kyunki `Condition` mein spurious wakeup nahi hote
 - Safe nahi hai, `signalAll()` hi chahiye
-@answer 2
+- Kyunki `Condition` mein spurious wakeup nahi hote
+- Kyunki `notEmpty` pe sirf consumers wait karte hain aur ek `put` zyada se zyada ek `take` ko aage badha sakta hai
+@answer 4
 @explain Alag conditions ki wajah se signal galat kism ke thread (producer) tak nahi jaata, aur ek item ek hi consumer ke kaam ka hai. Spurious wakeup ab bhi allowed hain, isliye `await` loop mein rehta hai.
 :::
 
 ::: quiz
 @q `StampedLock` ka sahi optimistic read pattern kaunsa hai?
 @options
-- `tryOptimisticRead()`, fields padh ke turant use karo, phir `validate()`
 - `tryOptimisticRead()`, fields locals mein copy, `validate()`; fail ho toh `readLock()` se dobara padho, phir locals use karo
+- `tryOptimisticRead()`, fields padh ke turant use karo, phir `validate()`
 - `readLock()`, `validate()`, `unlockRead()`
 - `tryOptimisticRead()`, kaam karo, `unlockRead(stamp)`
-@answer 2
+@answer 1
 @explain Optimistic section mein padhe fields inconsistent ho sakte hain, toh unhe validate se pehle use nahi karte. Optimistic stamp koi lock nahi hai, isliye `unlockRead` nahi hota.
 :::
 
 ::: quiz
 @q Thread ne `StampedLock` ka `writeLock()` liya hai, aur usi critical section se ek helper method `sl.readLock()` call karta hai. Kya hoga?
 @options
-- Read lock mil jaayega, writer hamesha padh sakta hai
-- `IllegalMonitorStateException`
 - Thread hamesha ke liye wait karega: `StampedLock` reentrant nahi hai
+- `IllegalMonitorStateException`
+- Read lock mil jaayega, writer hamesha padh sakta hai
 - Helper ko optimistic stamp mil jaayega
-@answer 3
+@answer 1
 @explain `StampedLock` ko owner pata hi nahi, toh `readLock()` us write lock ke release ka wait karta hai jo usi thread ke paas hai: self-deadlock. `ReentrantReadWriteLock` mein writer read lock le sakta hai.
 :::
 

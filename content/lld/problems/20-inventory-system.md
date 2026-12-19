@@ -767,11 +767,11 @@ Observer ka doosra event: `onBackInStock(warehouse, sku, available)` jab availab
 ::: quiz
 @q Warehouse mein `onHand = 10, reserved = 7`. Ek reservation (qty 7) commit hota hai. Naya state?
 @options
-- onHand 10, reserved 0
 - onHand 3, reserved 0
+- onHand 10, reserved 0
 - onHand 3, reserved 7
 - onHand 17, reserved 0
-@answer 2
+@answer 1
 @explain Commit matlab maal warehouse se nikla: `reserved` aur `onHand` dono 7 se ghatte hain. Available (3) commit se pehle aur baad same rehta hai, kyunki reserve ke waqt hi wo ghat chuka tha.
 :::
 
@@ -779,21 +779,21 @@ Observer ka doosra event: `onBackInStock(warehouse, sku, available)` jab availab
 @q `StockItem` ke methods synchronized hain. Service mein ye code hai: `if (item.available() >= qty) item.reserve(qty);`. Kya problem hai?
 @options
 - Koi problem nahi
-- Do threads dono check pass karke dono reserve kar sakte hain; check aur reserve ek method (`tryReserve`) mein hone chahiye
-- Deadlock
 - `available()` hamesha 0 dega
-@answer 2
+- Deadlock
+- Do threads dono check pass karke dono reserve kar sakte hain; check aur reserve ek method (`tryReserve`) mein hone chahiye
+@answer 4
 @explain Dono calls alag alag atomic hain, beech ka gap nahi. Ye check-then-act race hai jo oversell karta hai. `tryReserve` ek lock ke andar check aur increment dono karta hai.
 :::
 
 ::: quiz
 @q Order mein MUG x2 aur TSHIRT x5. MUG reserve ho gaya, TSHIRT kahin nahi mila. Sahi behaviour?
 @options
-- MUG reserved chhod do, expiry pe wapas aa jaayega
 - MUG ki allocation turant release karo aur poora reservation fail karo
+- MUG reserved chhod do, expiry pe wapas aa jaayega
 - TSHIRT ko backorder bana ke MUG commit kar do
 - Retry loop jab tak TSHIRT na mile
-@answer 2
+@answer 1
 @explain All-or-nothing: compensation se pehle wali lines turant release. Expiry pe chhodna 15 minute tak stock leak hai, jisme dusre customers ko galat "out of stock" milega.
 :::
 
@@ -801,10 +801,10 @@ Observer ka doosra event: `onBackInStock(warehouse, sku, available)` jab availab
 @q Selector ne W1 ko rank 1 diya, par `tryReserve` W1 pe fail hua (kisi aur ne aakhri unit le li). Ab?
 @options
 - Order fail
-- Ranked list mein agla warehouse (W2) try karo
 - W1 pe busy-wait jab tak stock aaye
+- Ranked list mein agla warehouse (W2) try karo
 - W1 ka stock negative kar do
-@answer 2
+@answer 3
 @explain Ranking lock ke bina hint hai; asli faisla `tryReserve` karta hai. Race haarne pe list ka agla warehouse. Isi wajah se demo mein 50 sold hote hain: W1 ke 30 khatam hone par buyers W2 pe girte hain.
 :::
 
@@ -823,10 +823,10 @@ Observer ka doosra event: `onBackInStock(warehouse, sku, available)` jab availab
 @q Payment callback `commit` aur expiry sweeper ek saath same reservation pe. Kya guarantee chahiye aur kaise milegi?
 @options
 - Dono chalein, koi dikkat nahi
-- Exactly ek jeete; reservation ka atomic status transition `ACTIVE` se, aur stock movement transition ke baad
 - Sweeper ko band kar do
+- Exactly ek jeete; reservation ka atomic status transition `ACTIVE` se, aur stock movement transition ke baad
 - Commit ko `Thread.sleep` ke baad chalao
-@answer 2
+@answer 3
 @explain Dono chal gaye toh stock commit bhi hua aur release bhi, `reserved` negative. Synchronized/CAS transition ek ko hi pass karta hai; haarne wala kuch nahi badalta.
 :::
 
@@ -834,9 +834,9 @@ Observer ka doosra event: `onBackInStock(warehouse, sku, available)` jab availab
 @q Inventory service 10 pods pe hai. Oversell rokne ka sahi tareeka?
 @options
 - Har pod mein `synchronized`
-- DB conditional update: `UPDATE stock SET reserved = reserved + :q WHERE wh = :w AND sku = :s AND on_hand - reserved >= :q`, affected rows check
-- Har pod ko stock ka 1/10 hissa de do aur kabhi sync mat karo
 - Client side cart mein check
-@answer 2
+- Har pod ko stock ka 1/10 hissa de do aur kabhi sync mat karo
+- DB conditional update: `UPDATE stock SET reserved = reserved + :q WHERE wh = :w AND sku = :s AND on_hand - reserved >= :q`, affected rows check
+@answer 4
 @explain JVM lock pod ke bahar kaam nahi karta. Conditional update row-level atomic check-and-act hai jo saare pods pe valid hai. Static partitioning se ek pod khaali aur doosre mein stock pada reh sakta hai (rebalancing chahiye), aur client check bypass ho jaata hai.
 :::

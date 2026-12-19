@@ -787,10 +787,10 @@ Hazaaron virtual threads ek saath pehli baar `FeatureFlags.FLAGS` padhte hain. J
 @q JDK 25 pe ek virtual thread `Thread.sleep(100)` call karta hai. Us 100 ms mein uske carrier ka kya hota hai?
 @options
 - Carrier bhi 100 ms soya rehta hai
-- Virtual thread unmount ho jaata hai aur carrier doosre virtual threads chalata hai
-- JVM us sleep ke liye naya OS thread banata hai
 - `sleep` virtual threads pe allowed nahi, exception aata hai
-@answer 2
+- JVM us sleep ke liye naya OS thread banata hai
+- Virtual thread unmount ho jaata hai aur carrier doosre virtual threads chalata hai
+@answer 4
 @explain Sleep, socket I/O, lock/queue waits jaise blocking operations pe JDK stack frames heap pe save karke virtual thread ko unmount karta hai. Carrier free hai; sleep khatam hone pe virtual thread kisi bhi carrier pe resume hota hai.
 :::
 
@@ -852,11 +852,11 @@ Hazaaron virtual threads ek saath pehli baar `FeatureFlags.FLAGS` padhte hain. J
 ::: quiz
 @q Spring Boot app mein `spring.threads.virtual.enabled=true` hai, HikariCP default (10 connections) hai, aur 3,000 concurrent requests DB query karti hain. Kya hoga?
 @options
-- 3,000 queries ek saath DB pe chalengi
 - Ek saath 10 queries chalengi; baaki connection ka wait karengi, latency badhegi, aur bahut der hone pe connection timeout
+- 3,000 queries ek saath DB pe chalengi
 - App start hi nahi hogi
 - Virtual threads Hikari pool ko automatically 3,000 kar dete hain
-@answer 2
+@answer 1
 @explain Virtual threads threads ki limit hatate hain, connections ki nahi. Bottleneck pool aur DB pe shift ho jaata hai. Pool DB ki capacity ke hisaab se size karo aur connection kam der pakdo.
 :::
 
@@ -882,10 +882,10 @@ public class Q {
 ::: quiz
 @q Java 25 mein `StructuredTaskScope` aur `ScopedValue` ka status kya hai?
 @options
-- Dono final
-- Dono preview
 - `StructuredTaskScope` preview (`--enable-preview` chahiye), `ScopedValue` final
+- Dono preview
+- Dono final
 - `ScopedValue` preview, `StructuredTaskScope` final
-@answer 3
+@answer 1
 @explain Java 25 mein structured concurrency fifth preview hai (JEP 505), aur scoped values final hue (JEP 506). `ScopedValue` wala code bina kisi flag ke compile hota hai.
 :::

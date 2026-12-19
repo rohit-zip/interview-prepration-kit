@@ -1173,11 +1173,11 @@ scheduled
 ::: quiz
 @q Ek click handler 300 ms ka sync loop chalata hai. Us dauraan kya hota hai?
 @options
-- Browser loop ko pause karke render kar deta hai
-- Timers aur doosre events chalte rehte hain, sirf paint rukta hai
 - Kuch nahi chalta: na timers, na doosre handlers, na paint, jab tak loop khatam na ho
+- Timers aur doosre events chalte rehte hain, sirf paint rukta hai
+- Browser loop ko pause karke render kar deta hai
 - Browser loop ko automatically Web Worker mein bhej deta hai
-@answer 3
+@answer 1
 @explain Ek hi JS thread hai aur render tasks ke beech hota hai. 300 ms ka task sab kuch rok deta hai (long task). Fix: chunks + task-based yield, ya Web Worker.
 :::
 
@@ -1195,10 +1195,10 @@ scheduled
 ::: quiz
 @q `try { setTimeout(() => { throw new Error('x'); }, 0); } catch (e) { console.log('caught'); }` kya karega?
 @options
-- `caught` print karega
 - Error uncaught rahega: Node mein (bina handler ke) process crash, browser mein "Uncaught Error"
+- `caught` print karega
 - Error silently ignore ho jaayega
 - `setTimeout` khud throw karega
-@answer 2
+@answer 1
 @explain Callback ek naye task mein chalta hai jab `try` ka frame khatam ho chuka hai, toh catch use nahi pakad sakta. Try/catch callback ke andar lagao.
 :::

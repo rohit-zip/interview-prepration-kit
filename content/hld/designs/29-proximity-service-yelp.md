@@ -534,10 +534,10 @@ bayesian      = (C * m + rating * reviewCount) / (C + reviewCount)    m = global
 @q 200M businesses, har geo index entry ~60 bytes. Is estimate se sabse sahi design decision?
 @options
 - Index ko geography se 100 shards mein baanto
-- Index ~12 GB hai, har search node pe full copy rakho aur nodes add karke scale karo
 - Index ko disk pe rakho, memory mein nahi
+- Index ~12 GB hai, har search node pe full copy rakho aur nodes add karke scale karo
 - Har search pe DB full scan
-@answer 2
+@answer 3
 @explain ~12 GB ek machine ki RAM mein fit hai. Read-heavy workload ke liye replicate karna sharding se simple aur hot shards se free hai.
 :::
 
@@ -545,10 +545,10 @@ bayesian      = (C * m + rating * reviewCount) / (C + reviewCount)    m = global
 @q User ek geohash cell ke kinare pe hai aur 50 m door ka cafe padosi cell mein hai. Ise miss hone se kaun bachata hai?
 @options
 - Precision badha dena
-- User cell + 8 neighbour cells scan karke exact distance filter lagana
-- Sirf rating se sort karna
 - Cache TTL kam karna
-@answer 2
+- Sirf rating se sort karna
+- User cell + 8 neighbour cells scan karke exact distance filter lagana
+@answer 4
 @explain Boundary ke paas points ke prefixes alag ho sakte hain. 3×3 block scan karne se paas ke saare cells cover hote hain, aur exact distance filter radius ke bahar wale hatata hai.
 :::
 
@@ -577,11 +577,11 @@ bayesian      = (C * m + rating * reviewCount) / (C + reviewCount)    m = global
 ::: quiz
 @q Uneven density (shehar mein lakhs, gaon mein kuch) wale data ke liye kaunsa structure khud adapt karta hai?
 @options
-- Fixed-precision geohash
 - Quadtree jo node ko tab split karta hai jab usmein K se zyada entries hon
+- Fixed-precision geohash
 - Hash map by business id
 - B-tree on latitude
-@answer 2
+@answer 1
 @explain Quadtree dense areas mein gehra split hota hai aur sparse mein bade nodes rakhta hai. Fixed geohash mein har cell ka size same hai, chahe usme kitne bhi businesses hon.
 :::
 
@@ -589,10 +589,10 @@ bayesian      = (C * m + rating * reviewCount) / (C + reviewCount)    m = global
 @q Business updates search tak pahunchane ke liye kaunsa approach is design ke requirements ke saath best fit hai?
 @options
 - Owner ke har update pe saare search nodes ko synchronous 2PC
-- CDC → Kafka → index updater (old cell remove, new cell add) + nightly rebuild
-- Search nodes har request pe DB padhein
 - Index kabhi update na karo
-@answer 2
+- Search nodes har request pe DB padhein
+- CDC → Kafka → index updater (old cell remove, new cell add) + nightly rebuild
+@answer 4
 @explain Freshness minutes chalega aur writes bahut kam hain. Async CDC pipeline DB write ko fast rakhta hai, aur nightly rebuild kisi bhi drift ko theek karta hai.
 :::
 

@@ -1425,21 +1425,21 @@ return order;
 @q Mermaid mein `Account <|-- SavingsAccount` ka matlab?
 @options
 - `Account extends SavingsAccount`
-- `SavingsAccount extends Account`
-- `Account` ke paas `SavingsAccount` ka field hai
 - `SavingsAccount` interface `Account` ko implement karta hai
-@answer 2
+- `Account` ke paas `SavingsAccount` ka field hai
+- `SavingsAccount extends Account`
+@answer 4
 @explain `<|--` mein triangle `Account` ki taraf hai, aur triangle hamesha parent pe hota hai. Solid line = class inheritance (generalisation). Interface implement hota toh dashed line: `Account <|.. SavingsAccount`.
 :::
 
 ::: quiz
 @q `InvoiceService` ka method `render(Order order)` hai, `Order` koi field nahi. Class diagram mein `InvoiceService` aur `Order` ke beech kaunsi line?
 @options
-- Composition (`*--`)
-- Association (`-->`)
 - Dependency (`..>`)
+- Association (`-->`)
+- Composition (`*--`)
 - Realisation (`..|>`)
-@answer 3
+@answer 1
 @explain Order sirf ek call ke liye parameter ki tarah aata hai, `InvoiceService` usko yaad nahi rakhta. Temporary use = dependency, dashed arrow. Field hota toh association.
 :::
 
@@ -1537,8 +1537,8 @@ public class Q3 {
 @options
 - `PremiumUser extends User`, kyunki premium user bhi user hai
 - `LimitedCart extends Cart` (library class), taaki `add` mein limit laga sakein
-- Spring ka `OncePerRequestFilter` extend karke `doFilterInternal` likhna
 - `OrderService extends BaseService` taaki common logger mil jaaye
-@answer 3
+- Spring ka `OncePerRequestFilter` extend karke `doFilterInternal` likhna
+@answer 4
 @explain `OncePerRequestFilter` template-method base class hai jo extension ke liye design aur document hui hai: tum ek hook bharte ho, flow base class sambhalti hai. Plan badal sakta hai (field banao), library class ka internals tumhe nahi pata (fragile base class), aur logger jaise kaam ke liye inheritance ki zaroorat nahi.
 :::

@@ -1998,10 +1998,10 @@ Interview ke liye ek balanced jawab: orders ke liye "state as truth + har change
 @q Ek PACKED order pe 4 ship aur 4 customer cancel threads ek saath, per-order lock ke saath. Guaranteed kya hai?
 @options
 - Ship hamesha jeetega
-- Exactly 1 applied, 7 rejected, aur state + refund consistent
-- 4 applied, 4 rejected
 - Output har run mein alag, kuch guaranteed nahi
-@answer 2
+- 4 applied, 4 rejected
+- Exactly 1 applied, 7 rejected, aur state + refund consistent
+@answer 4
 @explain Kaun jeetega ye scheduling pe depend karta hai, par lock ke saath exactly ek jeetta hai aur baaki naye state pe reject. Demo isliye sirf guaranteed aggregates print karta hai.
 :::
 

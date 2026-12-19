@@ -647,11 +647,11 @@ flowchart LR
 ::: quiz
 @q Client ne Google se login kiya aur ID token mila. Ab woh hamari `orders-api` ko call karna chahta hai. Kaunsa token bheje?
 @options
-- ID token, kyunki usmein user ki identity hai
 - Access token jiska audience `orders-api` ho
+- ID token, kyunki usmein user ki identity hai
 - Refresh token
 - `code_verifier`
-@answer 2
+@answer 1
 @explain ID token client ke liye hai (`aud` = client id) aur usmein API permissions (scopes) nahi hote. API ko access token chahiye jo uske audience ke liye bana ho.
 :::
 
@@ -659,10 +659,10 @@ flowchart LR
 @q Ek user ADMIN hai. Usne "report-viewer" app ko sirf `reports.read` scope diya. App `DELETE /reports/7` call karti hai jiske liye `reports.write` chahiye. Kya hona chahiye?
 @options
 - Allow, kyunki user admin hai
-- Deny (403), kyunki client ko `reports.write` scope nahi mila
-- Allow, scopes sirf UI ke liye hote hain
 - 401, token invalid hai
-@answer 2
+- Allow, scopes sirf UI ke liye hote hain
+- Deny (403), kyunki client ko `reports.write` scope nahi mila
+@answer 4
 @explain Scopes client ki permission limit karte hain. Effective permission = user ki permission ∩ client ke granted scopes. Token valid hai (401 nahi), par permission nahi, toh 403.
 :::
 
@@ -670,21 +670,21 @@ flowchart LR
 @q Opaque access tokens ka sabse bada fayda JWT access tokens ke muqable kya hai?
 @options
 - Resource server ko koi network call nahi karni padti
-- Instant revocation, kyunki resource server har baar introspection se active status poochta hai
-- Token chhota hota hai isliye tez parse hota hai
 - Unhe sign karne ki zaroorat nahi
-@answer 2
+- Token chhota hota hai isliye tez parse hota hai
+- Instant revocation, kyunki resource server har baar introspection se active status poochta hai
+@answer 4
 @explain Opaque token ka matlab hai RS ko AS se poochhna padta hai (introspection), toh AS jab chahe `active: false` bol ke turant revoke kar sakta hai. Network call cost hai, fayda nahi.
 :::
 
 ::: quiz
 @q Spring resource server mein `issuer-uri` set karne se kya hota hai?
 @options
-- Sirf `iss` claim check hota hai, signature nahi
 - Spring discovery se `jwks_uri` dhoondhta hai, public keys cache karta hai, aur signature, exp/nbf aur iss validate karta hai
+- Sirf `iss` claim check hota hai, signature nahi
 - Spring har request pe token introspect karta hai
 - Spring khud tokens issue karne lagta hai
-@answer 2
+@answer 1
 @explain `issuer-uri` se metadata discovery hoti hai, JWKS se keys aati hain (unknown `kid` pe refresh), aur default validators timestamps + issuer check karte hain. Audience ke liye `audiences` alag se set karo.
 :::
 
@@ -702,11 +702,11 @@ flowchart LR
 ::: quiz
 @q Nightly batch job ko `inventory-service` call karni hai, koi user involved nahi. Best approach?
 @options
-- Ek admin user ka password job mein rakh ke password grant
 - Client credentials grant, job ka apna client id aur limited scope, token cached
+- Ek admin user ka password job mein rakh ke password grant
 - Implicit grant
 - Bina auth ke call, kyunki dono VPC ke andar hain
-@answer 2
+@answer 1
 @explain Machine-to-machine ke liye client credentials bana hai. Password grant deprecated hai aur human account share karta hai; "VPC ke andar trusted" zero-trust ke khilaaf hai.
 :::
 

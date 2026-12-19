@@ -590,11 +590,11 @@ public class QChild {
 }
 ```
 @options
-- true true
-- false false
 - false true
+- false false
+- true true
 - true false
-@answer 3
+@answer 1
 @explain `new Thread()` hamesha platform thread banata hai, toh `isVirtual()` false hai. Par constructor daemon status parent se inherit karta hai, aur parent virtual thread hamesha daemon hota hai, toh `isDaemon()` true hai.
 :::
 
@@ -603,9 +603,9 @@ public class QChild {
 @options
 - `.name("worker-", 0)`
 - `.uncaughtExceptionHandler(h)`
-- `.daemon(false)`
 - `.inheritInheritableThreadLocals(false)`
-@answer 3
+- `.daemon(false)`
+@answer 4
 @explain `daemon()`, `priority()`, `group()` aur `stackSize()` sirf `Thread.Builder.OfPlatform` mein hain. Virtual threads hamesha daemon hote hain aur unki priority fixed hai, isliye `OfVirtual` mein ye methods diye hi nahi gaye.
 :::
 
@@ -623,11 +623,11 @@ public class QChild {
 ::: quiz
 @q `ScopedValue.where(CTX, ctx).call(() -> { ...; throw new IOException(); })` ke baad, usi thread pe `CTX.isBound()` kya hoga?
 @options
-- `true`, kyunki exception ki wajah se cleanup nahi hua
 - `false`, kyunki binding `call` ke end pe hat jaati hai, exception aaye tab bhi
+- `true`, kyunki exception ki wajah se cleanup nahi hua
 - `NoSuchElementException`
 - Depend karta hai ki thread virtual hai ya platform
-@answer 2
+@answer 1
 @explain Scoped value ki binding ki lifetime `run`/`call` ka block hai. Block normally khatam ho ya exception se, binding hat jaati hai. `isBound()` kabhi throw nahi karta; `get()` unbound pe `NoSuchElementException` deta hai.
 :::
 

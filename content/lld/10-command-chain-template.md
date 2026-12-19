@@ -1575,10 +1575,10 @@ public class TTrap8 {
 @q Event-sourced system mein account ki current state rebuild karne ke liye kya replay hota hai?
 @options
 - Saare commands, order mein
-- Saare events, order mein
-- Commands aur events dono
 - Sirf latest command
-@answer 2
+- Commands aur events dono
+- Saare events, order mein
+@answer 4
 @explain Events ho chuke facts hain, unka replay deterministic hai. Commands replay karoge toh validation dobara chalegi (aaj reject ho sakte hain) aur side effects (email, payment) dobara honge.
 :::
 
@@ -1586,10 +1586,10 @@ public class TTrap8 {
 @q Ek servlet filter ne response mein kuch nahi likha aur `chain.doFilter(req, res)` bhi call nahi kiya. Kya hoga?
 @options
 - Spring default handler controller ko phir bhi call kar dega
-- Controller nahi chalega; client ko aksar khali 200 response milega
-- Container turant 500 bhej dega
 - Agla filter skip hoga par controller chalega
-@answer 2
+- Container turant 500 bhej dega
+- Controller nahi chalega; client ko aksar khali 200 response milega
+@answer 4
 @explain `chain.doFilter` hi agle filter aur end mein `DispatcherServlet` tak le jaata hai. Call nahi kiya toh chain wahin khatam. Short-circuit karna hai toh status aur body khud set karo (jaise 401).
 :::
 
@@ -1607,11 +1607,11 @@ public class TTrap8 {
 ::: quiz
 @q Template Method pattern mein base class ka skeleton method aur steps kaise declare karne chahiye?
 @options
-- Skeleton `public abstract`, steps `public`
 - Skeleton `public final`; steps `protected abstract`, hooks `protected` default ke saath
+- Skeleton `public abstract`, steps `public`
 - Skeleton `private static`, steps `public final`
 - Skeleton `protected` non-final, taaki subclass flow customize kar sake
-@answer 2
+@answer 1
 @explain Skeleton `final` taaki koi subclass flow reorder ya step skip na kare. Steps `protected` taaki bahar se seedhe call na hon. Abstract steps zaroori hain, hooks optional.
 :::
 
@@ -1640,10 +1640,10 @@ public class Q7 {
 ```
 @options
 - `true [5, 1, 4, 9]`
-- `true UOE`
-- `false UOE`
 - Compile error: `set` implement nahi kiya
-@answer 2
+- `false UOE`
+- `true UOE`
+@answer 4
 @explain `contains` `AbstractList` ka template hai jo iterator aur `get` se chalta hai, toh 9 mil gaya. `set` ki default implementation `UnsupportedOperationException` phenkti hai; modifiable list chahiye toh `set` khud override karo. Compile error nahi, kyunki `set` abstract nahi hai.
 :::
 

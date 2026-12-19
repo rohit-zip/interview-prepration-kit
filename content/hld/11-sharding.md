@@ -638,22 +638,22 @@ Ye bolna senior signal deta hai: "Main pehle din se 1024 logical shards rakhunga
 ::: quiz
 @q Shard A pe AVG(price) = 100 (10 rows), Shard B pe AVG(price) = 200 (90 rows). Poore data ka sahi average?
 @options
-- 150
 - 190
+- 150
 - 300
 - 100
-@answer 2
+@answer 1
 @explain Averages ka average galat hai. Sahi: (100 × 10 + 200 × 90) / 100 = 19,000 / 100 = 190. Isliye shards se (SUM, COUNT) lo aur aakhir mein ΣSUM / ΣCOUNT.
 :::
 
 ::: quiz
 @q Ek viral post ke like counter pe writes ek shard ko overload kar rahe hain. Best targeted fix?
 @options
-- Saari keys ko 10 suffixes mein split karna
 - Sirf us hot key ko N sub-keys mein split karna, writes random sub-key pe, read pe sab jodna
+- Saari keys ko 10 suffixes mein split karna
 - Read replicas jodna
 - Shard key ko timestamp kar dena
-@answer 2
+@answer 1
 @explain Write-hot key ke liye key splitting writes ko N shards pe bikherta hai. Sirf hot keys pe lagao, kyunki har read ab N reads hai. Replicas writes mein madad nahi karti.
 :::
 
@@ -672,10 +672,10 @@ Ye bolna senior signal deta hai: "Main pehle din se 1024 logical shards rakhunga
 @q Redis Cluster mein keys nodes pe kaise map hoti hain?
 @options
 - `hash(key) % number_of_nodes`
-- Fixed 16,384 hash slots; slots ke ranges nodes ko assigned
-- Har node pe poora data
 - Alphabetical ranges
-@answer 2
+- Har node pe poora data
+- Fixed 16,384 hash slots; slots ke ranges nodes ko assigned
+@answer 4
 @explain `CRC16(key) % 16384` se slot, aur slot se node. Node jodne pe sirf kuch slots move hote hain. Ye "fixed logical shards" pattern hai; `{...}` hash tags se related keys ek slot pe aati hain.
 :::
 
@@ -683,10 +683,10 @@ Ye bolna senior signal deta hai: "Main pehle din se 1024 logical shards rakhunga
 @q Live resharding mein reads ko naye shards pe shift karne se pehle "shadow reads" kyun karte hain?
 @options
 - Taaki writes tez ho jaayein
-- Purane system se jawab dete hue naye shards se bhi padh ke compare karna, taaki data mismatch pakda ja sake
-- Taaki cache warm ho
 - Taaki purane shards delete ho sakein
-@answer 2
+- Taaki cache warm ho
+- Purane system se jawab dete hue naye shards se bhi padh ke compare karna, taaki data mismatch pakda ja sake
+@answer 4
 @explain Shadow reads production traffic pe naye data ko verify karte hain bina user ko affect kiye: jawab purane se, comparison naye ke saath, mismatches log. Confidence aane pe reads dheere dheere cut over karte hain.
 :::
 
@@ -694,9 +694,9 @@ Ye bolna senior signal deta hai: "Main pehle din se 1024 logical shards rakhunga
 @q Multi-tenant SaaS `tenant_id` pe sharded hai, aur ek enterprise tenant baaki sab tenants ke barabar ho gaya. Sabse practical fix?
 @options
 - `tenant_id` ki jagah random key pe shard karna
-- Directory mapping se us tenant ko dedicated shard dena, zarurat ho toh uske andar `(tenant_id, user_id)` pe aur todna
 - Us tenant ka data delete karna
+- Directory mapping se us tenant ko dedicated shard dena, zarurat ho toh uske andar `(tenant_id, user_id)` pe aur todna
 - Shards ki ginti double karna, kuch aur badle bina
-@answer 2
+@answer 3
 @explain `tenant_id` sharding mein tenant ke andar ke joins aur transactions local rehte hain; ise todna mehenga hai. Big tenant ko apna shard (directory mapping se) dena aur zarurat pe second-level sharding sabse practical hai. Shards double karne se bhi ek tenant ek hi shard pe rahega.
 :::

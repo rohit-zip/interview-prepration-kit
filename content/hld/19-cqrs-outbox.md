@@ -694,21 +694,21 @@ Ek mazboot closing line: "Main dual-write ko outbox se solve karunga, delivery a
 @q Order service pehle DB mein order commit karti hai, phir Kafka pe OrderPlaced publish karti hai. Commit ke turant baad pod crash ho gaya. Kya hoga?
 @options
 - Kafka automatically event bana lega
-- Order DB mein hai par event kabhi publish nahi hoga
 - DB commit bhi rollback ho jaayega
+- Order DB mein hai par event kabhi publish nahi hoga
 - Event duplicate publish hoga
-@answer 2
+@answer 3
 @explain Yahi dual-write problem hai: DB aur Kafka ke beech shared transaction nahi, toh commit ke baad crash = event lost. Outbox isi ko solve karta hai.
 :::
 
 ::: quiz
 @q Transactional outbox mein event aur business data ka relation kya hota hai?
 @options
-- Event pehle Kafka mein, phir DB mein
 - Event aur business data ek hi local DB transaction mein likhe jaate hain
+- Event pehle Kafka mein, phir DB mein
 - Event ek alag database mein 2PC ke saath likha jaata hai
 - Event sirf memory mein rakha jaata hai jab tak relay na le
-@answer 2
+@answer 1
 @explain Outbox row aur business rows same transaction mein commit ya rollback hote hain. Relay baad mein outbox se broker tak le jaata hai.
 :::
 
@@ -716,10 +716,10 @@ Ek mazboot closing line: "Main dual-write ko outbox se solve karunga, delivery a
 @q Outbox pattern ki delivery guarantee kya hai?
 @options
 - At-most-once
-- At-least-once (duplicates possible)
-- Exactly-once bina kisi consumer change ke
 - Koi guarantee nahi
-@answer 2
+- Exactly-once bina kisi consumer change ke
+- At-least-once (duplicates possible)
+@answer 4
 @explain Relay publish ke baad, mark se pehle crash kare toh row dobara publish hoti hai. Isliye consumers ko idempotent (inbox / dedup) hona chahiye.
 :::
 
@@ -749,10 +749,10 @@ Ek mazboot closing line: "Main dual-write ko outbox se solve karunga, delivery a
 @q CQRS (separate read store) ka sabse bada trade-off kya hai?
 @options
 - Writes slow ho jaate hain kyunki 2PC lagta hai
-- Read model eventually consistent hota hai, user ko apna update turant na dikhe
-- Read queries hamesha slow ho jaati hain
 - Sirf NoSQL databases ke saath kaam karta hai
-@answer 2
+- Read queries hamesha slow ho jaati hain
+- Read model eventually consistent hota hai, user ko apna update turant na dikhe
+@answer 4
 @explain Read model events/CDC se async update hota hai, toh thoda lag. Read-your-writes ke liye command response, version tokens ya critical reads write side se.
 :::
 
@@ -760,21 +760,21 @@ Ek mazboot closing line: "Main dual-write ko outbox se solve karunga, delivery a
 @q Event sourcing mein do concurrent requests ek hi account se withdraw karti hain. Double-spend kaise rukta hai?
 @options
 - Event store events ko automatically merge karta hai
-- Expected-version append: doosri request ka append version mismatch pe reject, reload karke rule dobara check
 - Snapshot dono requests ko block karta hai
+- Expected-version append: doosri request ka append version mismatch pe reject, reload karke rule dobara check
 - Kafka partition ordering se
-@answer 2
+@answer 3
 @explain Dono ne version N pe state load ki; pehla append N+1 banata hai, doosre ka "expected N" fail hota hai. Reload ke baad naye balance pe business rule check hota hai.
 :::
 
 ::: quiz
 @q Event sourcing mein snapshot ke baare mein kya sahi hai?
 @options
-- Snapshot source of truth hai, events baad mein delete kar sakte hain
 - Snapshot sirf optimization hai; load = latest snapshot + uske baad ke events
+- Snapshot source of truth hai, events baad mein delete kar sakte hain
 - Har event ke baad snapshot lena zaroori hai
 - Snapshot ke baad events immutable nahi rehte
-@answer 2
+@answer 1
 @explain Events hi source of truth hain. Snapshot replay time bachata hai aur kabhi bhi events se dobara banaya ja sakta hai.
 :::
 
@@ -782,20 +782,20 @@ Ek mazboot closing line: "Main dual-write ko outbox se solve karunga, delivery a
 @q Kaunsa domain event sourcing ke liye sabse achha fit hai?
 @options
 - User ki notification settings page
-- Wallet / ledger jahan har transaction ka audit aur as-of-date balance chahiye
-- Static CMS blog posts
 - Feature flag config
-@answer 2
+- Static CMS blog posts
+- Wallet / ledger jahan har transaction ka audit aur as-of-date balance chahiye
+@answer 4
 @explain Ledger naturally append-only entries hai, audit aur temporal queries core requirements hain. Settings, CMS, flags simple CRUD hain jahan event sourcing sirf complexity jodega.
 :::
 
 ::: quiz
 @q Purane events mein `currency` field nahi tha, naye mein hai. Replay ke waqt purane events ko naye shape mein convert karna kya kehlata hai?
 @options
-- Compaction
 - Upcasting
+- Compaction
 - Snapshotting
 - Sharding
-@answer 2
+@answer 1
 @explain Upcasting load/replay ke waqt purane event version ko current shape mein badalta hai (jaise missing currency = default), taaki aggregate code sirf latest version samjhe.
 :::

@@ -354,31 +354,31 @@ Agle steps jo bol sakte ho: (1) nayi lines aane pe poora re-sort na karke sirf n
 @q Part 2 ke parse loop mein loop ke baad wala `if (current != null) entries.add(...)` hata diya. Kya hoga?
 @options
 - Kuch nahi, loop ke andar sab add ho chuka hai
-- Har batch ki aakhri entry (aur uski stack trace) gayab ho jaayegi
-- Aakhri entry do baar add hogi
 - Saari continuation lines malformed ginengi
-@answer 2
+- Aakhri entry do baar add hogi
+- Har batch ki aakhri entry (aur uski stack trace) gayab ho jaayegi
+@answer 4
 @explain Loop ke andar entry tab add hoti hai jab agli entry line aaye. Aakhri entry ke baad koi entry line nahi aati, toh use loop ke baad flush karna padta hai.
 :::
 
 ::: quiz
 @q Part 3 mein AI ne `ingest()` pe poora sorted cache saaf karne ka suggest kiya. Kaunsa test fail hoga?
 @options
-- `repeated_reports_sort_each_service_once`
 - `new_lines_resort_only_their_service`
+- `repeated_reports_sort_each_service_once`
 - `report_sees_lines_added_after_a_report`
 - Koi nahi
-@answer 2
+@answer 1
 @explain Repeated reports ab sasti hain aur data fresh hai, par payments ki 10 lines teeno services ko re-sort karwati hain: 6,010 values, limit 2,010. Invalidation per service honi chahiye.
 :::
 
 ::: quiz
 @q `parse` mein `detail.clear()` se ek hi `ArrayList` reuse ho rahi hai. Ye safe kyun hai?
 @options
-- `ArrayList.clear()` purane references ko copy kar deta hai
 - `LogEntry` ka compact constructor `List.copyOf(detail)` karta hai, toh entry ke paas apni alag copy hai
+- `ArrayList.clear()` purane references ko copy kar deta hai
 - `synchronized` ki wajah se
 - Safe nahi hai, ye bug hai
-@answer 2
+@answer 1
 @explain Record apni list copy kar leta hai, isliye baad ka `clear()` usse touch nahi karta. Agar constructor copy na karta, toh pichhli entry ki stack trace bhi mit jaati.
 :::

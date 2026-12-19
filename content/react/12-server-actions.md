@@ -1349,10 +1349,10 @@ export function ArchiveAll({ ids }: { ids: string[] }) {
 @q Server Action ke baare mein kaunsa statement sahi hai?
 @options
 - Ye sirf usi page se call ho sakta hai jahan import hua, isliye auth check page pe kaafi hai
-- Ye ek public POST endpoint hai; authentication aur authorization action ke andar check karni chahiye
 - Next.js automatically session check karta hai
+- Ye ek public POST endpoint hai; authentication aur authorization action ke andar check karni chahiye
 - Action IDs permanent hote hain, isliye mobile app inhe call kar sakti hai
-@answer 2
+@answer 3
 @explain Koi bhi jiske paas action reference hai woh seedha POST kar sakta hai, page render se guzre bina. Next sirf CSRF Origin check, encrypted IDs aur body limit deta hai; IDs builds ke saath badalte hain.
 :::
 

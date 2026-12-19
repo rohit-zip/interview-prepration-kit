@@ -1521,10 +1521,10 @@ while (!q.isEmpty()) {
 ```
 @options
 - [[1], [2, 3]]
-- [[1, 2], [3]]
-- [[1, 2, 3]]
 - Infinite loop
-@answer 2
+- [[1, 2, 3]]
+- [[1, 2], [3]]
+@answer 4
 @explain i = 0: size 1, 1 nikla aur 2, 3 jud gaye (size 2). i = 1: size ab 2 hai, toh 2 bhi isi level mein nikal gaya (size 1). i = 2: 2 < 1 false. Pehla level [1, 2] ban gaya. `q.size()` loop ke andar badalta hai, isliye `levelSize` ka snapshot pehle lena zaroori hai.
 :::
 
@@ -1544,9 +1544,9 @@ while (!q.isEmpty()) {
 @options
 - O(log n), koi risk nahi
 - O(1), kyunki koi extra data structure nahi bana
-- O(n), aur `StackOverflowError` ka risk
 - O(n log n)
-@answer 3
+- O(n), aur `StackOverflowError` ka risk
+@answer 4
 @explain Recursion ka space = maximum depth = height h. Skewed tree mein h = n − 1, toh O(n) frames ek saath stack pe. Java mein ~10^5 depth risky hai; aise mein iterative (explicit stack ya BFS) version likho.
 :::
 
@@ -1565,10 +1565,10 @@ while (!q.isEmpty()) {
 @q Max path sum mein `best = 0` se shuru kiya (baaki code sahi hai). Tree `[-3]` (sirf ek node) pe kya return hoga?
 @options
 - -3
-- 0
-- Integer.MIN_VALUE
 - Exception
-@answer 2
+- Integer.MIN_VALUE
+- 0
+@answer 4
 @explain Record step `max(0, -3 + 0 + 0)` deta hai, toh `best` 0 hi rehta hai. Lekin path mein kam se kam ek node hona chahiye, sahi jawab −3 hai. Isliye `best = Integer.MIN_VALUE` se shuru karo.
 :::
 

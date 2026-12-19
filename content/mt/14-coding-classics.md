@@ -1439,10 +1439,10 @@ Static initializer fail hua toh JVM class ko "erroneous" mark kar deta hai aur d
 @q Capacity-2 buffer ke `synchronized put` mein full hone pe `while (full) Thread.sleep(10);` likha hai. Buffer full hai aur ek consumer `synchronized take()` call karta hai. Kya hoga?
 @options
 - Consumer item le lega, kyunki `sleep` ke dauraan lock free hota hai
-- Consumer BLOCKED rahega aur producer hamesha sleep-check karta rahega, kyunki `sleep` lock nahi chhodta
-- `IllegalMonitorStateException`
 - JVM deadlock detect karke ek thread ko rok dega
-@answer 2
+- `IllegalMonitorStateException`
+- Consumer BLOCKED rahega aur producer hamesha sleep-check karta rahega, kyunki `sleep` lock nahi chhodta
+@answer 4
 @explain `Thread.sleep` koi monitor release nahi karta. Producer lock pakde so raha hai, consumer andar nahi aa sakta, toh buffer kabhi khaali nahi hota. Lock ek hi hai, cycle nahi, isliye deadlock detector bhi nahi pakadta. Fix: `wait`/`await` ya `BlockingQueue`.
 :::
 
@@ -1460,11 +1460,11 @@ Static initializer fail hua toh JVM class ko "erroneous" mark kar deta hai aur d
 ::: quiz
 @q 2 producers aur 4 consumers ek `BlockingQueue` share karte hain. Poison pill se graceful shutdown ka sahi tareeka?
 @options
-- Har producer apne end pe ek pill daale (total 2)
 - Dono producers khatam hone ke baad 4 pills daalo, ek per consumer
+- Har producer apne end pe ek pill daale (total 2)
 - Ek pill kaafi hai, consumers aapas mein bata denge
 - Pill ki jagah `queue.clear()` karo
-@answer 2
+@answer 1
 @explain Har consumer ek pill khaa ke rukta hai, toh 4 consumers ko 4 pills. Aur pills tabhi daalo jab saare producers khatam hon; warna kisi producer ke baad wale items pills ke peeche aa sakte hain jab consumers ja chuke hon.
 :::
 
@@ -1493,11 +1493,11 @@ Static initializer fail hua toh JVM class ko "erroneous" mark kar deta hai aur d
 ::: quiz
 @q 5 philosophers, 5 forks. `Semaphore(4)` se table pe max 4 log baithte hain aur sab pehle left, phir right fork lete hain. Deadlock kyun nahi hota?
 @options
-- Kyunki semaphore forks ko automatically order kar deta hai
 - 4 logon ke beech 5 forks hain, toh pigeonhole se kam se kam ek ko dono forks mil jaayenge; woh khaa ke forks chhodega
+- Kyunki semaphore forks ko automatically order kar deta hai
 - Kyunki `Semaphore` fair hota hai
 - Deadlock hota hai, bas der se
-@answer 2
+@answer 1
 @explain Circular wait ke liye paanchon ko ek-ek fork pakad ke wait karna padta. 4 log, 5 forks: ek fork bachega, aur jiske bagal mein hai use dono mil jaayenge. Woh khaa ke chhodega aur chain aage badhegi.
 :::
 
@@ -1505,10 +1505,10 @@ Static initializer fail hua toh JVM class ko "erroneous" mark kar deta hai aur d
 @q 8 threads ek `ConcurrentHashMap<String,Integer>` pe `map.put(k, map.getOrDefault(k, 0) + 1)` 1-1 lakh baar chalate hain. Final count?
 @options
 - Hamesha 8 lakh, kyunki `ConcurrentHashMap` thread-safe hai
-- Aksar 8 lakh se kam: `getOrDefault` aur `put` alag calls hain, beech mein updates kho jaate hain
-- `ConcurrentModificationException`
 - Hamesha 1 lakh
-@answer 2
+- `ConcurrentModificationException`
+- Aksar 8 lakh se kam: `getOrDefault` aur `put` alag calls hain, beech mein updates kho jaate hain
+@answer 4
 @explain Har single method thread-safe hai, par read-then-write compound action atomic nahi. Fix: `merge(k, 1, Integer::sum)`, `compute`, ya `computeIfAbsent(k, x -> new LongAdder()).increment()`.
 :::
 

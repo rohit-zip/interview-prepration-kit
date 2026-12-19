@@ -1033,21 +1033,21 @@ public class QTreeMap {
 @q 20 elements ki list ko ek aise comparator se sort kiya jo contract todta hai. Kya hoga?
 @options
 - Hamesha `IllegalArgumentException: Comparison method violates its general contract!`
-- Exception nahi aayega; result galat order mein ho sakta hai
-- Compile error
 - `ConcurrentModificationException`
-@answer 2
+- Compile error
+- Exception nahi aayega; result galat order mein ho sakta hai
+@answer 4
 @explain `TimSort.MIN_MERGE` 32 hai: usse chhote input pe sirf binary insertion sort chalta hai, merge nahi hota, aur contract check merge mein hai. Toh exception nahi, bas order galat ho sakta hai. Bade inputs pe bhi detection guaranteed nahi; Javadoc ise "optional" kehta hai.
 :::
 
 ::: quiz
 @q `record Emp(String name, int salary)` ke liye kaunsi line compile NAHI hogi?
 @options
-- `list.sort(Comparator.comparing(Emp::salary).reversed());`
-- `list.sort(Comparator.comparing(e -> e.salary()));`
 - `list.sort(Comparator.comparing(e -> e.salary()).reversed());`
+- `list.sort(Comparator.comparing(e -> e.salary()));`
+- `list.sort(Comparator.comparing(Emp::salary).reversed());`
 - `list.sort(Comparator.comparing((Emp e) -> e.salary()).reversed());`
-@answer 3
+@answer 1
 @explain Chain mein `.reversed()` lagne pe `comparing` ke lambda ko target type nahi milta, toh `e` `Object` infer hota hai aur `e.salary()` "cannot find symbol" deta hai. Method reference ya explicit `(Emp e)` type isse theek karte hain. Bina chain ke (option 2) target type `sort` se mil jaata hai.
 :::
 
@@ -1055,9 +1055,9 @@ public class QTreeMap {
 @q `ListIterator` se `[a, b, c]` pe chalte hue `b` milne pe `li.add("x")` kiya. Loop ka agla `next()` kya lautayega, aur list kya banegi?
 @options
 - `x`, list `[a, b, x, c]`
-- `c`, list `[a, b, x, c]`
-- `c`, list `[a, x, b, c]`
 - `ConcurrentModificationException`
-@answer 2
+- `c`, list `[a, x, b, c]`
+- `c`, list `[a, b, x, c]`
+@answer 4
 @explain `ListIterator.add` element ko cursor ke pehle (yaani `b` ke baad) daalta hai, aur cursor uske aage chala jaata hai, toh agla `next()` `c` deta hai. Iterator khud `expectedModCount` sync karta hai, isliye CME nahi. Naya element `previous()` se milega.
 :::

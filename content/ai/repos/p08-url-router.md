@@ -323,11 +323,11 @@ Agla step jo bol sakte ho: registration ke baad trie ko immutable bana do (build
 ::: quiz
 @q Routes: `GET /files/{id}/raw` (pehle), `GET /files/latest/{format}` (baad mein). Spec: static > param, left to right. `GET /files/latest/raw` ka sahi handler?
 @options
-- `rawFile`, kyunki wo pehle register hua
 - `latestFile`, kyunki segment 2 pe static `latest` param `{id}` se jeetta hai
+- `rawFile`, kyunki wo pehle register hua
 - Dono ka score barabar hai, toh 404
 - `rawFile`, kyunki uska aakhri segment static hai
-@answer 2
+@answer 1
 @explain Comparison left se right: segment 1 dono static, segment 2 pe `latest` (static) vs `{id}` (param). Wahi decide karta hai; aakhri segment tak jaana hi nahi padta.
 :::
 
@@ -336,9 +336,9 @@ Agla step jo bol sakte ho: registration ke baad trie ko immutable bana do (build
 @options
 - 405, Allow: DELETE
 - 405, Allow: GET, PUT, DELETE
-- 404
 - 200 with `cancelOrder`
-@answer 3
+- 404
+@answer 4
 @explain `/orders/7/items` kisi bhi method ke kisi route se match nahi karta. 405 tabhi jab isi path ke liye koi aur method registered ho.
 :::
 

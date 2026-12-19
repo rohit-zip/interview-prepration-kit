@@ -2016,10 +2016,10 @@ class Solution {
 @q Subsets ke code mein record line `res.add(path);` likh di (copy ke bina). `nums = [1, 2]` pe output kya aayega?
 @options
 - `[[], [1], [2], [1,2]]`
-- `[[], [], [], []]`
-- `[[1,2], [1,2], [1,2], [1,2]]`
 - Compile error
-@answer 2
+- `[[1,2], [1,2], [1,2], [1,2]]`
+- `[[], [], [], []]`
+@answer 4
 @explain `res` mein chaar baar **wahi ek** `path` object jaata hai, snapshot nahi. Search ke end tak har add ka remove ho chuka hai, toh woh list khaali hai, aur chaaron entries usi khaali list ko dikhati hain. Fix: `res.add(new ArrayList<>(path))`.
 :::
 
@@ -2046,21 +2046,21 @@ for (int i = start; i < nums.length; i++) {
 ```
 @options
 - `i > 0 && nums[i] == nums[i - 1]`
-- `i > start && nums[i] == nums[i - 1]`
-- `nums[i] == nums[start]`
 - `path.contains(nums[i])`
-@answer 2
+- `nums[i] == nums[start]`
+- `i > start && nums[i] == nums[i - 1]`
+@answer 4
 @explain Skip sirf siblings ke beech (ek hi loop ke andar) chahiye. `i == start` loop ka pehla choice hai, uska `nums[i - 1]` parent ne path mein daala tha, toh `[2,2]` jaise subsets ke liye use allow karna zaroori hai. `i > 0` unhe bhi kaat deta hai. `path.contains` valid subsets jaise `[2,2]` ko rokta hai aur duplicates ko bhi nahi rokta.
 :::
 
 ::: quiz
 @q Permutations II mein input sorted hai: `[1, 1', 2]`. Rule `i > 0 && nums[i] == nums[i - 1] && !used[i - 1]` → skip. Root pe (path khaali) index 1 (`1'`) ke saath kya hoga, aur kyun?
 @options
-- Use hoga, kyunki `used[1]` false hai
 - Skip hoga, kyunki pehla 1 abhi use nahi hua; is slot mein 1 lene ka branch pehle 1 se ban chuka hai
+- Use hoga, kyunki `used[1]` false hai
 - Skip hoga, kyunki `i > start`
 - Use hoga, kyunki 1' aur 1 alag indices hain
-@answer 2
+@answer 1
 @explain Rule ka matlab hai "same values left-to-right order mein use hongi": `1'` tabhi jab `1` already path mein ho. Root pe `1` free hai, toh `1'` se shuru karna wahi permutations dobara banata jo `1` se shuru karke bane. Permutations mein start index hota hi nahi.
 :::
 
@@ -2079,10 +2079,10 @@ for (int i = start; i < nums.length; i++) {
 @q Combination Sum mein candidates sorted hain. Loop mein `c[i] > remain` hone par `continue` ki jagah `break` kyun likh sakte ho?
 @options
 - `break` hamesha `continue` se tez hota hai, chahe array sorted na ho
-- Sorted hai, toh aage ke saare candidates bhi `remain` se bade hain; unka koi chance nahi
-- `break` recursion ko bhi rok deta hai, toh stack overflow nahi hota
 - Kyunki har number sirf ek baar use ho sakta hai
-@answer 2
+- `break` recursion ko bhi rok deta hai, toh stack overflow nahi hota
+- Sorted hai, toh aage ke saare candidates bhi `remain` se bade hain; unka koi chance nahi
+@answer 4
 @explain Sorted order mein `c[i] > remain` ka matlab `c[i + 1], c[i + 2], ...` bhi `> remain`. Toh baaki siblings ek saath kaat do. Bina sort ke `break` galat hai: `[7, 2, 3]`, target 5 pe 7 dekhte hi 2 aur 3 bhi chhoot jaate.
 :::
 
@@ -2111,11 +2111,11 @@ for (int i = start; i < nums.length; i++) {
 ::: quiz
 @q Sudoku solver mein `solve(pos)` `boolean` return karta hai. Neeche se `true` aane par kya karna chahiye?
 @options
-- Cell ko `'.'` karke `true` return karo
 - Turant `true` return karo, bina undo kiye
+- Cell ko `'.'` karke `true` return karo
 - Agla digit try karo, shayad behtar solution ho
 - `false` return karo taaki saare solutions mil sakein
-@answer 2
+@answer 1
 @explain Sirf ek solution chahiye aur woh board mein hi likhna hai. `true` ka matlab hai neeche ke saare cells bhar chuke. Undo kiya toh board pe bhare digits mit jaayenge. Undo sirf tab jab saare digits fail ho jaayein, phir `false`.
 :::
 

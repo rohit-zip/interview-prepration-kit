@@ -492,32 +492,32 @@ Shortener phishing walon ka favourite tool hai, kyunki short link asli domain ch
 @q Counter-based code generation mein global counter ko bottleneck banne se kaise rokte hain?
 @options
 - Har request pe counter DB mein increment karke
-- Har server ko IDs ki ek range (block) allocate karke, jise wo memory mein baante
-- Har server apna counter 1 se shuru kare
 - Counter ki jagah current timestamp use kare
-@answer 2
+- Har server apna counter 1 se shuru kare
+- Har server ko IDs ki ek range (block) allocate karke, jise wo memory mein baante
+@answer 4
 @explain Range allocation se coordinator har kuch minute mein ek baar touch hota hai aur ranges overlap nahi karti, toh uniqueness bani rehti hai. Har server ka apna 1 se counter duplicates banayega; timestamp same millisecond mein takrayega.
 :::
 
 ::: quiz
 @q Analytics product ki core value hai. Redirect ke liye kaunsa status code?
 @options
-- 301, kyunki load kam hota hai
 - 302 (ya 307), kyunki har click server tak aata hai
+- 301, kyunki load kam hota hai
 - 200 with HTML meta refresh
 - 404, phir client khud redirect kare
-@answer 2
+@answer 1
 @explain 301 browser cache kar leta hai, repeat clicks dikhte nahi aur disable/expiry ka control khatam. 302 har click count karta hai aur link turant disable ho sakta hai.
 :::
 
 ::: quiz
 @q Do users ek hi waqt pe custom alias "diwali-sale" maangte hain. Duplicate se kaise bachoge?
 @options
-- Pehle SELECT se check karo, phir INSERT
-- Application mein synchronized block lagao
 - DB ka conditional insert (put-if-absent / primary key constraint) faisla kare
+- Application mein synchronized block lagao
+- Pehle SELECT se check karo, phir INSERT
 - Cache mein check karo
-@answer 3
+@answer 1
 @explain Check-then-insert race mein dono jeet sakte hain, aur synchronized sirf ek JVM tak kaam karta hai. Store ka atomic conditional insert hi multi-server setup mein uniqueness guarantee karta hai.
 :::
 
@@ -536,10 +536,10 @@ Shortener phishing walon ka favourite tool hai, kyunki short link asli domain ch
 @q Bots random codes try kar rahe hain aur har miss DB tak jaa rahi hai. Sabse seedha fix?
 @options
 - Cache TTL badhao
-- NOT_FOUND results ko negative-cache karo (Bloom filter ke saath), aur per-IP rate limit
-- 301 redirect use karo
 - Codes ki length 10 kar do
-@answer 2
+- 301 redirect use karo
+- NOT_FOUND results ko negative-cache karo (Bloom filter ke saath), aur per-IP rate limit
+@answer 4
 @explain Positive cache misses ko nahi rokta. Negative caching aur Bloom filter "ye code exist hi nahi karta" ko DB tak jaane se pehle jawab dete hain, aur rate limit attack ko slow karta hai.
 :::
 

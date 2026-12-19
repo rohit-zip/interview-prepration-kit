@@ -1681,21 +1681,21 @@ System.out.println(dq.poll() + " " + dq.peekLast());
 @q Next greater element template mein (pop jab tak `nums[top] < nums[i]`), stack ke values bottom → top kis order mein rehte hain?
 @options
 - Increasing (chhote neeche, bade upar)
-- Non-increasing (bade neeche, chhote upar; barabar wale saath reh sakte hain)
 - Strictly decreasing, barabar values kabhi saath nahi
+- Non-increasing (bade neeche, chhote upar; barabar wale saath reh sakte hain)
 - Koi fixed order nahi
-@answer 2
+@answer 3
 @explain `nums[i]` push hone se pehle usse **strictly chhote** sab pop ho jaate hain, toh woh apne se bade ya barabar element ke upar baithta hai. Barabar wala pop nahi hota (condition `<` hai), isliye order non-increasing hai, strictly decreasing nahi.
 :::
 
 ::: quiz
 @q Monotonic stack ke `for` loop ke andar ek `while` loop hai jo pop karta hai. n elements ke liye poore algorithm mein `while` ki body total kitni baar chal sakti hai?
 @options
-- Zyada se zyada n baar, kyunki har index sirf ek baar push hota hai aur ek baar hi pop ho sakta hai
+- k × n baar, k = stack ki max size
 - n²/2 baar (decreasing array pe)
 - n log n baar
-- k × n baar, k = stack ki max size
-@answer 1
+- Zyada se zyada n baar, kyunki har index sirf ek baar push hota hai aur ek baar hi pop ho sakta hai
+@answer 4
 @explain Har `while` iteration ek pop hai, aur har index ek hi baar push hota hai, toh total pops ≤ n. Kisi ek `i` pe `while` lamba chal sakta hai, lekin woh un pops ka kharcha hai jo dobara nahi honge. Isliye poora algorithm amortised O(n) hai.
 :::
 
@@ -1725,10 +1725,10 @@ System.out.println(dq.poll() + " " + dq.peekLast());
 @q Sum of Subarray Minimums mein kisi ne **dono** sides strictly smaller use kiye (left: previous strictly smaller, right: next strictly smaller). `arr = [2, 2]` pe ye formula kya dega? (Sahi answer 6 hai.)
 @options
 - 6
-- 8
-- 4
 - 2
-@answer 2
+- 4
+- 8
+@answer 4
 @explain Index 0: left 1, right 2 (koi strictly chhota nahi, n = 2) → 2 × 1 × 2 = 4. Index 1: left 2, right 1 → 2 × 2 × 1 = 4. Total 8: subarray [2, 2] dono ke count mein aa gaya. Fix: ek side strict, doosri non-strict (`<=`), taaki tie sirf ek owner ko mile.
 :::
 
@@ -1736,10 +1736,10 @@ System.out.println(dq.poll() + " " + dq.peekLast());
 @q RPN evaluate karte waqt kisi ne `-` ke liye `stack.push(stack.pop() - stack.pop());` likha. `["5", "2", "-", "3", "*"]` pe kya milega?
 @options
 - 9
-- −9
 - 3
+- −9
 - −3
-@answer 2
+@answer 3
 @explain Pehla `pop()` 2 deta hai (right operand), doosra 5. Code `2 - 5 = -3` karta hai, phir `-3 × 3 = -9`. Sahi answer (5 − 2) × 3 = 9 hai. Pehle `b = pop()`, phir `a = pop()`, aur `a - b` push karo.
 :::
 

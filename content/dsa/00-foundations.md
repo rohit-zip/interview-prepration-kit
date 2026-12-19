@@ -433,11 +433,11 @@ Teen basic sorts, teeno O(n^2) worst case. Interview mein inhe directly kam hi p
 ::: quiz
 @q Java mein `-7 % 2` ka result kya hai?
 @options
-- 1
 - -1
+- 1
 - 0
 - Compile error
-@answer 2
+@answer 1
 @explain Java mein remainder ka sign dividend (pehle number) jaisa hota hai, toh `-7 % 2` = `-1`. Isliye odd check `n % 2 != 0` se karte hain, `== 1` se nahi.
 :::
 
@@ -445,10 +445,10 @@ Teen basic sorts, teeno O(n^2) worst case. Interview mein inhe directly kam hi p
 @q `int a = 100000; long x = a * a;` ke baad x mein kya hoga?
 @options
 - 10000000000
-- Overflow hui galat value, kyunki multiplication int mein hua
-- Compile error
 - 0
-@answer 2
+- Compile error
+- Overflow hui galat value, kyunki multiplication int mein hua
+@answer 4
 @explain `a * a` pehle `int` mein calculate hota hai aur overflow ho jaata hai, phir galat value long mein widen hoti hai. Sahi tareeka: `(long) a * a`.
 :::
 
@@ -498,10 +498,10 @@ static void f(int n) {
 ```
 @options
 - 3 2 1
-- 1 2 3
-- 3 2 1 0
 - Kuch print nahi hoga
-@answer 2
+- 3 2 1 0
+- 1 2 3
+@answer 4
 @explain Print recursive call ke **baad** hai, toh woh tab chalta hai jab neeche ki saari calls return ho chuki hon. Sabse gehri call (n = 1) sabse pehle print karti hai: 1 2 3.
 :::
 
@@ -520,21 +520,21 @@ static void f(int n) {
 @q Ek string mein sirf lowercase letters hain. Har letter ki frequency ke liye sabse simple aur fast structure kaunsa hai?
 @options
 - `HashMap<Character, Integer>`
-- `int[26]` with index `c - 'a'`
-- `TreeMap<Character, Integer>`
 - `ArrayList<Character>`
-@answer 2
+- `TreeMap<Character, Integer>`
+- `int[26]` with index `c - 'a'`
+@answer 4
 @explain Sirf 26 possible keys hain, toh fixed size ka `int[26]` sabse fast hai aur hashing ka overhead nahi. HashMap tab lo jab values badi, negative ya arbitrary hon.
 :::
 
 ::: quiz
 @q Already sorted array pe kaunsa basic sort O(n) mein khatam ho jaata hai?
 @options
-- Selection sort
 - Insertion sort
+- Selection sort
 - Teeno O(n^2) hi lete hain
 - Koi nahi
-@answer 2
+@answer 1
 @explain Insertion sort mein har element apne left wale se compare hota hai aur sorted input pe koi shift nahi hota, toh n - 1 comparisons. Selection sort har baar minimum dhoondhta hai, toh hamesha O(n^2). (Bubble sort bhi early-exit flag ke saath O(n) ho jaata hai.)
 :::
 

@@ -1157,21 +1157,21 @@ Mobile app team: "QUIC 0-RTT se checkout API ek RTT jaldi ho jaayegi".
 @q QUIC connection migration kis cheez se possible hota hai?
 @options
 - TCP ke 4-tuple se
-- Connection ID se, jo IP/port badalne pe bhi same rehta hai
-- DNS ke TTL se
 - TLS session ticket se
-@answer 2
+- DNS ke TTL se
+- Connection ID se, jo IP/port badalne pe bhi same rehta hai
+@answer 4
 @explain TCP connection 4-tuple se bandha hai, IP badla toh connection gaya. QUIC packets connection ID carry karte hain, toh naye path pe (path validation ke baad) wahi connection chalta hai. Session ticket resumption ke liye hai, migration ke liye nahi.
 :::
 
 ::: quiz
 @q Ek company ke network mein UDP 443 blocked hai. Ek site HTTP/3 aur HTTP/2 dono serve karti hai. Users ke saath kya hoga?
 @options
-- Site bilkul nahi khulegi
 - Browser QUIC try karke HTTP/2 over TCP pe fallback karega; pehli baar thoda delay ho sakta hai
+- Site bilkul nahi khulegi
 - Browser HTTP/1.0 pe chala jaayega
 - DNS resolution fail ho jaayega
-@answer 2
+@answer 1
 @explain Browsers QUIC aur TCP race karte hain ya QUIC fail hone pe TCP use karte hain, aur yaad rakhte hain. Isliye server ko HTTP/3 ke saath HTTP/2 bhi serve karna chahiye. DNS ka isse lena-dena nahi.
 :::
 
@@ -1211,10 +1211,10 @@ Mobile app team: "QUIC 0-RTT se checkout API ek RTT jaldi ho jaayegi".
 ::: quiz
 @q DNS failover ke baad record naye IP pe hai (TTL 60), par ek Java service 20 minute baad bhi purane IP pe ja rahi hai. Sabse kam likely wajah kaunsi hai?
 @options
-- JVM ka `networkaddress.cache.ttl` -1 (forever) set hai
-- Connection pool ke khule connections purane IP pe hain aur reuse ho rahe hain
 - Authoritative DNS server ne TTL ignore kar diya
+- Connection pool ke khule connections purane IP pe hain aur reuse ho rahe hain
+- JVM ka `networkaddress.cache.ttl` -1 (forever) set hai
 - App ne startup pe ek baar resolve karke IP store kar liya
-@answer 3
+@answer 1
 @explain Authoritative server khud TTL define karta hai, use ignore karne jaisa kuch nahi; ye cause nahi. Baaki teeno classic client-side wajah hain: JVM DNS cache forever, pooled connections purane IP pe, aur app-level cached IP.
 :::

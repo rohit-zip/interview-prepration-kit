@@ -666,21 +666,21 @@ Ek strong jawab mein "kya" ke saath "kyun" aur "risk" bhi hota hai. Jaise: "Boot
 @q Boot 3.5 app Undertow use karti hai. Boot 4.0 upgrade ke liye kya karna padega?
 @options
 - Kuch nahi, Undertow ab bhi supported hai
-- Tomcat ya Jetty pe switch karna padega, kyunki Boot 4 ne Undertow support hata diya
-- Undertow ka naya Jakarta EE 11 starter add karo
 - Sirf `server.undertow.*` properties rename karni hain
-@answer 2
+- Undertow ka naya Jakarta EE 11 starter add karo
+- Tomcat ya Jetty pe switch karna padega, kyunki Boot 4 ne Undertow support hata diya
+@answer 4
 @explain Boot 4 Servlet 6.1 (Jakarta EE 11) pe hai aur Undertow support hata diya gaya. Tomcat 11 ya Jetty 12.1 pe jaana padega, aur server-specific tuning dobara karni padegi.
 :::
 
 ::: quiz
 @q Framework 7 ka `@Retryable` kaam karne ke liye kya zaroori hai?
 @options
-- Spring Retry library aur `@EnableRetry`
 - `@EnableResilientMethods` (ya equivalent config), aur method proxy ke through call ho
+- Spring Retry library aur `@EnableRetry`
 - Resilience4j starter
 - Method `private` ho taaki proxy use wrap kar sake
-@answer 2
+@answer 1
 @explain Framework 7 ka `@Retryable` core mein hai (`org.springframework.resilience.annotation`) aur `@EnableResilientMethods` se on hota hai. Proxy-based hai, toh self-invocation aur `private` methods pe nahi chalta. Spring Retry ka `@EnableRetry` alag (purani) library ka hai.
 :::
 
@@ -688,10 +688,10 @@ Ek strong jawab mein "kya" ke saath "kyun" aur "risk" bhi hota hai. Jaise: "Boot
 @q Controller mein `@GetMapping(path = "/orders/{id}", version = "1.2+")` hai aur koi doosra mapping is path ke liye 1.2 ke baad nahi hai. Request version `1.4` (supported list mein) hai. Kya hoga?
 @options
 - 404, kyunki 1.4 ka exact mapping nahi hai
-- Ye `1.2+` mapping match karega
 - 400, kyunki baseline versions sirf ek version pe kaam karte hain
+- Ye `1.2+` mapping match karega
 - Sabse purana mapping chalega
-@answer 2
+@answer 3
 @explain `"1.2+"` baseline hai: 1.2 aur usse aage ke versions pe match karta hai jab tak koi naya mapping us version ke liye na ho. Isliye har version pe endpoints copy nahi karne padte.
 :::
 
@@ -699,10 +699,10 @@ Ek strong jawab mein "kya" ke saath "kyun" aur "risk" bhi hota hai. Jaise: "Boot
 @q Boot 4 upgrade ke baad sab compile ho gaya aur tests pass, par ek mobile app ka JSON parsing toot gaya. Sabse sambhavit wajah?
 @options
 - Tomcat 11 ne HTTP/2 force kar diya
-- Jackson 3 ke badle defaults se response JSON ka shape (jaise date format) badal gaya
-- JSpecify ne runtime pe null fields hata diye
 - `@ConcurrencyLimit` ne requests reject ki
-@answer 2
+- JSpecify ne runtime pe null fields hata diye
+- Jackson 3 ke badle defaults se response JSON ka shape (jaise date format) badal gaya
+@answer 4
 @explain Jackson 3 kuch serialization defaults badalta hai. Code compile hota hai, par output alag: silent contract break. JSON snapshot tests ya Boot ke compatibility defaults isse bachate hain. JSpecify runtime pe kuch nahi karta.
 :::
 
@@ -710,21 +710,21 @@ Ek strong jawab mein "kya" ke saath "kyun" aur "risk" bhi hota hai. Jaise: "Boot
 @q `BeanRegistrar` ko application context mein kaise laate hain?
 @options
 - Class pe `@Component` lagao, component scan utha lega
-- `@Configuration` class pe `@Import(MyRegistrar.class)`
 - `META-INF/spring.factories` mein likho
+- `@Configuration` class pe `@Import(MyRegistrar.class)`
 - `application.yml` mein class ka naam do
-@answer 2
+@answer 3
 @explain `BeanRegistrar` implementations `@Import` se register hote hain. Ye `register(BeanRegistry, Environment)` mein programmatically beans register karte hain, loops aur conditions ke saath, AOT-friendly tareeke se.
 :::
 
 ::: quiz
 @q Boot 4 migration ka sabse sahi pehla step kya hai?
 @options
-- Seedha Boot 4.0 pe jump aur compile errors fix
 - Latest Boot 3.5.x pe aao aur saari deprecation warnings saaf karo
+- Seedha Boot 4.0 pe jump aur compile errors fix
 - Saare starters ko turant granular modules mein todo
 - Jackson 2 ko classpath se hatao
-@answer 2
+@answer 1
 @explain Jo 3.x mein deprecated tha, wahi mostly 4.0 mein hataya gaya. 3.5 pe deprecations saaf karke upgrade chhota aur predictable ho jaata hai. Granular starters aur compat modules hatana baad ke steps hain.
 :::
 

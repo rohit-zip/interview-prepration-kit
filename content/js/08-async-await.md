@@ -1634,11 +1634,11 @@ B 3
 ::: quiz
 @q `let total = 0; items.forEach(async i => { total += await price(i); }); console.log(total);` kya chhapega (price async hai, items non-empty)?
 @options
-- Sahi total
-- `undefined`
 - 0
+- `undefined`
+- Sahi total
 - `Promise { <pending> }`
-@answer 3
+@answer 1
 @explain `forEach` async callbacks ka wait nahi karta, toh `console.log` kisi bhi price ke aane se pehle chalta hai aur `total` abhi 0 hai. Aur baad mein bhi total galat ho sakta hai, kyunki `total += await` total ko await se pehle padhta hai.
 :::
 
@@ -1680,9 +1680,9 @@ B 3
 @options
 - `async constructor() { this.conn = await connect(); }`
 - Constructor mein `connect().then(c => this.conn = c)` aur turant use karna
-- Cheap sync constructor + `static async create()` factory jo connect karke `new X(conn)` return kare
 - Global variable mein connection
-@answer 3
+- Cheap sync constructor + `static async create()` factory jo connect karke `new X(conn)` return kare
+@answer 4
 @explain `async constructor` SyntaxError hai, aur constructor mein `.then` se object half-initialized bahar aata hai. Static async factory object ko poora ready hone ke baad hi deta hai aur errors `await` se aate hain.
 :::
 

@@ -334,11 +334,11 @@ Har timestamp ek baar `addLast` hota hai aur zyada se zyada ek baar `pollFirst`,
 ::: quiz
 @q Window 60 s, quota 20. Client ki 5 requests 10:00:00 pe hain. 10:01:00 pe `count(now)` chala, eviction `ts.isBefore(now.minus(window))` hai. Kya hoga?
 @options
-- 10:00:00 wali requests evict hongi
 - 10:00:00 wali requests window mein bachi rahengi, kyunki `isBefore` barabar time pe false deta hai
+- 10:00:00 wali requests evict hongi
 - `DateTimeException`
 - Sirf ek request evict hogi
-@answer 2
+@answer 1
 @explain `cutoff` = 10:00:00 aur `t.isBefore(t)` false hai, toh wo bache rehte hain. Spec (`now < t + window`) ke hisaab se 10:01:00 pe wo bahar hain: `!t.isAfter(cutoff)` chahiye.
 :::
 
@@ -380,8 +380,8 @@ Har timestamp ek baar `addLast` hota hai aur zyada se zyada ek baar `pollFirst`,
 @options
 - Sabse purana
 - Sabse naya
-- 6th sabse purana (25 - 20 + 1)
 - 20th sabse purana
-@answer 3
+- 6th sabse purana (25 - 20 + 1)
+@answer 4
 @explain Count quota se neeche (19) tab aayega jab 6 timestamps nikal jaayein, toh 6th sabse purana jab bahar jaayega tab pehli request allow hogi. Sirf sabse purana dekha toh client jaldi aake phir deny hoga.
 :::

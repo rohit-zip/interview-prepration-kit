@@ -1135,11 +1135,11 @@ ORDER BY spend_2025 DESC, c.customer_id ASC;
 ::: quiz
 @q `emp` table mein 4 rows hain aur `dept` mein 3. `emp CROSS JOIN dept` kitni rows dega?
 @options
-- 7
-- 4
 - 12
+- 4
+- 7
 - 3
-@answer 3
+@answer 1
 @explain CROSS JOIN mein koi condition nahi hoti: left ki har row right ki har row ke saath pair hoti hai. 4 × 3 = 12.
 :::
 
@@ -1169,10 +1169,10 @@ ORDER BY spend_2025 DESC, c.customer_id ASC;
 @q `employees.dept_id` mein kuch values NULL hain. `SELECT dept_name FROM departments WHERE dept_id NOT IN (SELECT dept_id FROM employees)` kya dega?
 @options
 - Sirf woh departments jinme koi employee nahi
-- Zero rows
-- Saare departments
 - Error
-@answer 2
+- Saare departments
+- Zero rows
+@answer 4
 @explain List mein NULL hai, toh `x NOT IN (..., NULL)` mein `x <> NULL` UNKNOWN banta hai, aur poori condition kabhi TRUE nahi hoti. Isliye anti-join ke liye LEFT JOIN + IS NULL ya NOT EXISTS use karo.
 :::
 
@@ -1202,21 +1202,21 @@ ORDER BY spend_2025 DESC, c.customer_id ASC;
 @q Same salary wale employees ke pairs nikalne ke self join mein `e1.emp_id < e2.emp_id` kyun lagate hain?
 @options
 - Query fast karne ke liye
-- Self-pairs (Rohan-Rohan) aur ulte duplicates (Sneha-Rohan) dono hatane ke liye
-- NULL salaries hatane ke liye
 - Result ko sort karne ke liye
-@answer 2
+- NULL salaries hatane ke liye
+- Self-pairs (Rohan-Rohan) aur ulte duplicates (Sneha-Rohan) dono hatane ke liye
+@answer 4
 @explain Bina condition ke har employee khud se match karta hai aur har pair do baar aata hai. `<>` sirf self-pairs hatata hai; `<` har pair ko exactly ek baar rakhta hai.
 :::
 
 ::: quiz
 @q `employees NATURAL JOIN salary_history` sirf 8 rows deta hai, jabki `employees JOIN salary_history USING (emp_id)` 21. Kyun?
 @options
-- NATURAL JOIN asal mein LEFT JOIN hota hai
 - Dono tables mein `salary` column bhi hai, toh NATURAL JOIN usko bhi match karta hai
+- NATURAL JOIN asal mein LEFT JOIN hota hai
 - NATURAL JOIN duplicate rows hata deta hai
 - `salary_history` mein NULL values hain
-@answer 2
+@answer 1
 @explain NATURAL JOIN saare same-naam wale columns pe equality lagata hai: `emp_id` aur `salary` dono. Sirf woh history rows bachi jinki salary current salary ke barabar hai. Isliye production mein NATURAL JOIN avoid karo.
 :::
 

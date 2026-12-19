@@ -797,10 +797,10 @@ spring:
 @q Boot 3+ app mein ek purani library sirf `META-INF/spring.factories` mein `EnableAutoConfiguration` key ke neeche apni auto-config list karti hai. Kya hoga?
 @options
 - Auto-config normal chalegi
-- Auto-config load nahi hogi, kyunki Boot 3 `AutoConfiguration.imports` file padhta hai
 - Startup error aayega
+- Auto-config load nahi hogi, kyunki Boot 3 `AutoConfiguration.imports` file padhta hai
 - Sirf `--debug` mode mein load hogi
-@answer 2
+@answer 3
 @explain Boot 2.7 ne `.imports` file introduce ki aur 3.0 ne auto-config ke liye `spring.factories` support hata diya. Library ko update karna padega.
 :::
 
@@ -840,11 +840,11 @@ spring:
 ::: quiz
 @q Auto-configuration class galti se app ke base package mein aa gayi aur component scan ho gayi. Sabse likely problem?
 @options
-- Class do baar compile hogi
 - Woh user config ki tarah pehle process hogi, toh `@ConditionalOnMissingBean` user beans ko miss kar sakta hai aur ordering toot-ti hai
+- Class do baar compile hogi
 - Kuch nahi, Boot duplicates ignore karta hai
 - Uske `@Bean` methods lite mode mein chalenge
-@answer 2
+@answer 1
 @explain Auto-configs ko deferred hona chahiye. Isliye `@SpringBootApplication` ka `AutoConfigurationExcludeFilter` unhe scan se bahar rakhta hai.
 :::
 
@@ -852,10 +852,10 @@ spring:
 @q Config ke ek group (10 properties, nested retry object, validation chahiye) ke liye best choice?
 @options
 - Das `@Value` fields
-- `@ConfigurationProperties` record + `@Validated`
 - `Environment.getProperty` har jagah
+- `@ConfigurationProperties` record + `@Validated`
 - `@PropertySource`
-@answer 2
+@answer 3
 @explain Type-safe, immutable, relaxed binding, nested objects, startup validation aur IDE metadata sab `@ConfigurationProperties` deta hai.
 :::
 
@@ -874,10 +874,10 @@ spring:
 @q Kubernetes secret volume `/etc/secrets/` pe mount hai jisme `db/password` file hai. Ise `db.password` property banane ka Boot-native tareeka?
 @options
 - `@PropertySource("file:/etc/secrets")`
-- `spring.config.import=configtree:/etc/secrets/`
-- `spring.profiles.include=secrets`
 - `@Value("file:/etc/secrets/db/password")`
-@answer 2
+- `spring.profiles.include=secrets`
+- `spring.config.import=configtree:/etc/secrets/`
+@answer 4
 @explain `configtree:` import directory tree ko properties mein map karta hai: path segments naam bante hain, file content value.
 :::
 
@@ -885,20 +885,20 @@ spring:
 @q `spring.config.location=file:/opt/app/config/` set kiya. Jar ke andar wali `application.yml` ka kya hoga?
 @options
 - Load hogi, kam priority ke saath
-- Load nahi hogi, kyunki `spring.config.location` default locations ko replace karta hai
 - Load hogi, zyada priority ke saath
+- Load nahi hogi, kyunki `spring.config.location` default locations ko replace karta hai
 - Startup error
-@answer 2
+@answer 3
 @explain Default locations ke saath jodne ke liye `spring.config.additional-location` use karo.
 :::
 
 ::: quiz
 @q Boot 4 ke modular auto-configuration ka main fayda kya hai?
 @options
-- `@Conditional` annotations ki zaroorat khatam
 - Har technology ka auto-config alag module/starter mein, toh classpath pe sirf use hone wali technologies ka code aur kam conditions evaluate
+- `@Conditional` annotations ki zaroorat khatam
 - Auto-config ab component scan se hota hai
 - Profiles ki zaroorat nahi
-@answer 2
+@answer 1
 @explain Monolithic autoconfigure jar tod ke per-technology modules bane. Conditions aur back-off ka model wahi hai.
 :::

@@ -544,10 +544,10 @@ Detection simple hai: dispatch ke time `now − next_run_at > misfireThreshold` 
 @q 5 crore jobs mein se "abhi due" jobs dhoondhne ka sahi tareeka?
 @options
 - Har second saare jobs padho aur cron expression evaluate karo
-- `next_run_at` precompute karke index karo, aur `next_run_at <= now` range query with LIMIT
-- Har job ke liye ek alag thread jo sleep karta hai
 - Har job ko Redis mein TTL ke saath daalo aur expiry event pe chalao
-@answer 2
+- Har job ke liye ek alag thread jo sleep karta hai
+- `next_run_at` precompute karke index karo, aur `next_run_at <= now` range query with LIMIT
+@answer 4
 @explain Precomputed `next_run_at` + index se query sirf due rows touch karti hai. Full scan crore rows pe impossible hai. Redis keyspace expiry events best-effort hain aur expiry exact time pe guarantee nahi hoti, toh trigger mechanism ke liye unreliable.
 :::
 
@@ -566,10 +566,10 @@ Detection simple hai: dispatch ke time `now − next_run_at > misfireThreshold` 
 @q Worker ne target ko call kiya, target ne kaam kar diya, response aane se pehle worker crash. Scheduler kya karega aur duplicate effect kaise rukega?
 @options
 - Scheduler kuch nahi karega, job miss ho jaayegi
-- Lease expire hone pe retry karega; target same execution ID pe dedup karega
-- Scheduler target se poochhega ki kaam hua ya nahi, hamesha
 - Kafka exactly-once mode is case ko handle kar leta hai
-@answer 2
+- Scheduler target se poochhega ki kaam hua ya nahi, hamesha
+- Lease expire hone pe retry karega; target same execution ID pe dedup karega
+@answer 4
 @explain At-least-once: lease expiry ke baad reaper re-queue karta hai. Duplicate effect target side pe deterministic execution ID dedup se rukta hai. Kafka transactions target ke HTTP side-effect ko cover nahi karte.
 :::
 

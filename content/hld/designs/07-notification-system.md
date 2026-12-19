@@ -561,11 +561,11 @@ ACCEPTED -> QUEUED -> SENT (provider accepted) -> DELIVERED (receipt / app ack) 
 ::: quiz
 @q Notification API ne request accept karke Kafka mein likha. Caller ko kya return karna sahi hai?
 @options
-- 200 OK with "DELIVERED"
 - 202 Accepted with notificationId
+- 200 OK with "DELIVERED"
 - 201 Created with delivery receipt
 - Kuch nahi, caller poll kare
-@answer 2
+@answer 1
 @explain Delivery async hai. 202 Accepted batata hai ki request durable ho gayi aur baad mein process hogi; notificationId se status check kar sakte ho.
 :::
 
@@ -584,10 +584,10 @@ ACCEPTED -> QUEUED -> SENT (provider accepted) -> DELIVERED (receipt / app ack) 
 @q Push worker ne FCM ko message bheja, response aane se pehle crash ho gaya. Kya guarantee de sakte ho?
 @options
 - Exactly-once delivery hamesha
-- Ya toh at-least-once (duplicate possible) ya at-most-once (miss possible), choose per priority
-- Message definitely lost hai
 - Message definitely delivered hai
-@answer 2
+- Message definitely lost hai
+- Ya toh at-least-once (duplicate possible) ya at-most-once (miss possible), choose per priority
+@answer 4
 @explain External side effect ke saath exactly-once possible nahi. P0 ke liye at-least-once, P2 ke liye at-most-once lean karte hain; collapse ids duplicates ko device pe replace karwa dete hain.
 :::
 
@@ -605,11 +605,11 @@ ACCEPTED -> QUEUED -> SENT (provider accepted) -> DELIVERED (receipt / app ack) 
 ::: quiz
 @q User ke liye "max 3 promotional push per day" kis cheez ka example hai?
 @options
-- Provider throttling
-- Caller quota
 - User-level frequency cap
+- Caller quota
+- Provider throttling
 - Circuit breaker
-@answer 3
+@answer 1
 @explain Frequency cap user experience ke liye hai, per user per category per channel. Provider throttling aur caller quota alag concerns hain.
 :::
 

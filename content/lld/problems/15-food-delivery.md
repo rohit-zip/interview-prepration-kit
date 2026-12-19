@@ -954,21 +954,21 @@ Stock: DB conditional update ya Redis. Partner claim: DB `UPDATE partner SET sta
 @q Items Rs 620, coupon SAVE20 (20% off, max Rs 120), tax 5% discount ke baad, delivery Rs 40 agar items Rs 500 se kam warna free. Total?
 @options
 - Rs 520
-- Rs 525
-- Rs 546
 - Rs 565
-@answer 2
+- Rs 546
+- Rs 525
+@answer 4
 @explain 20% of 620 = 124, cap 120. Taxable 500, tax 25. Items 620 ≥ 500 toh delivery free. 500 + 25 = 525.
 :::
 
 ::: quiz
 @q 12 customers ek saath ek-ek Mutton Biryani order karte hain, stock 5 hai, aur `Restaurant.reserve` synchronized hai (check all, then deduct all). Result?
 @options
-- 12 orders, stock -7
 - Exactly 5 orders, 7 out of stock, stock 0
+- 12 orders, stock -7
 - Kabhi 5, kabhi 6 orders
 - Sirf 1 order, baaki sab fail
-@answer 2
+@answer 1
 @explain Restaurant ka lock check aur deduct ko ek atomic step banata hai. Pehle 5 lock holders stock ghataate hain, baaki 7 ko 0 dikhta hai. Ye har run same hai.
 :::
 
@@ -998,10 +998,10 @@ Stock: DB conditional update ya Redis. Partner claim: DB `UPDATE partner SET sta
 @q Thread A ko koi partner nahi mila. Usne order queue mein daala, par usi beech thread B ne partner release karke khaali queue drain kar di. Agar A enqueue ke baad drain na kare toh?
 @options
 - Order turant assign ho jaata hai
-- Partner free hai aur order wait kar raha hai, jab tak koi aur delivery na ho: lost wakeup
-- Deadlock
 - `ConcurrentModificationException`
-@answer 2
+- Deadlock
+- Partner free hai aur order wait kar raha hai, jab tak koi aur delivery na ho: lost wakeup
+@answer 4
 @explain B ne queue tab dekhi jab order usme tha hi nahi, aur A ne partner tab dekha jab wo busy tha. Enqueue ke baad ek drain dono mein se ek ko zaroor sahi state dikhata hai.
 :::
 
@@ -1019,10 +1019,10 @@ Stock: DB conditional update ya Redis. Partner claim: DB `UPDATE partner SET sta
 ::: quiz
 @q Ravi ka cart Rs 160 ka hai aur wo FLAT100 (min order Rs 499) lagata hai. Hamare design mein kya hoga?
 @options
-- Coupon chupke se ignore, order Rs 208 pe place
 - `CouponException`, order place nahi hota, stock pe koi asar nahi
+- Coupon chupke se ignore, order Rs 208 pe place
 - Discount 100, total negative
 - Order place hota hai, discount baad mein refund
-@answer 2
+@answer 1
 @explain Coupon validation pricing mein hoti hai, jo stock reserve se pehle chalti hai. Invalid coupon pe clear error, aur kuch bhi badla nahi. Chupke se ignore karna customer ko surprise deta hai.
 :::

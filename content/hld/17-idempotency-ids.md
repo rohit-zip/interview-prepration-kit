@@ -810,22 +810,22 @@ Senior signal: "retry" sunte hi idempotency khud bolo, aur ID choice ko storage 
 ::: quiz
 @q Kaunsa HTTP method idempotent hai par safe nahi?
 @options
-- GET
-- POST
 - PUT
+- POST
+- GET
 - HEAD
-@answer 3
+@answer 1
 @explain PUT state badalta hai (isliye safe nahi) par same request dobara karne se final state same rehti hai. GET aur HEAD safe bhi hain aur idempotent bhi; POST dono nahi.
 :::
 
 ::: quiz
 @q Client ne POST /payments bheja, timeout aaya, aur same Idempotency-Key se retry kiya. Pehli request server pe successfully complete ho chuki thi. Server ko kya karna chahiye?
 @options
-- Naya payment create karna
 - Stored response (same payment id) return karna, operation dobara nahi chalana
+- Naya payment create karna
 - 409 Conflict dena
 - 404 dena kyunki request duplicate hai
-@answer 2
+@answer 1
 @explain Key complete hai toh operation dobara nahi chalta; pehli request ka stored response replay hota hai, taaki client ko lage ki use pehli baar hi jawab mila.
 :::
 
@@ -855,10 +855,10 @@ Senior signal: "retry" sunte hi idempotency khud bolo, aur ID choice ko storage 
 @q Kafka consumer ne DB update kiya aur offset commit se pehle crash ho gaya. Restart pe kya hoga aur sahi design kya hai?
 @options
 - Message kho jaayega; kuch nahi kar sakte
-- Message dobara aayega; handler ko idempotent banao (event id ka dedup record business write ke saath ek transaction mein)
-- Kafka idempotent producer isse rok dega
 - Offset pehle commit karo, phir process, taaki duplicate na ho
-@answer 2
+- Kafka idempotent producer isse rok dega
+- Message dobara aayega; handler ko idempotent banao (event id ka dedup record business write ke saath ek transaction mein)
+@answer 4
 @explain At-least-once delivery mein redelivery hogi. Idempotent producer sirf producer side duplicates hatata hai. Offset pehle commit karna at-most-once hai (crash pe message loss). Dedup + transaction se effectively-once milta hai.
 :::
 
@@ -866,10 +866,10 @@ Senior signal: "retry" sunte hi idempotency khud bolo, aur ID choice ko storage 
 @q "Exactly-once" ke baare mein sabse sahi statement?
 @options
 - Kafka network pe exactly-once delivery guarantee karta hai, har system ke liye
-- Exactly-once delivery possible nahi; at-least-once delivery + idempotent processing se effectively-once effect milta hai
-- At-most-once hi exactly-once hai
 - TCP exactly-once deta hai, isliye application ko kuch nahi karna
-@answer 2
+- At-most-once hi exactly-once hai
+- Exactly-once delivery possible nahi; at-least-once delivery + idempotent processing se effectively-once effect milta hai
+@answer 4
 @explain ACK khone pe sender retry kare toh duplicate, na kare toh loss. Isliye practical guarantee effect ki hai, delivery ki nahi. Kafka EOS bhi Kafka ke andar ke read-process-write tak hi atomic hai.
 :::
 
@@ -877,10 +877,10 @@ Senior signal: "retry" sunte hi idempotency khud bolo, aur ID choice ko storage 
 @q Snowflake (41 bits ms, 10 bits worker, 12 bits sequence) mein ek worker ek millisecond mein kitni ids bana sakta hai?
 @options
 - 1024
-- 4096
-- 41
 - Unlimited
-@answer 2
+- 41
+- 4096
+@answer 4
 @explain 12 bits sequence = 2^12 = 4096 ids per ms per worker. Isse zyada hon toh generator agle ms tak wait karta hai. 10 bits worker = 1024 workers.
 :::
 
@@ -898,11 +898,11 @@ Senior signal: "retry" sunte hi idempotency khud bolo, aur ID choice ko storage 
 ::: quiz
 @q MySQL InnoDB table, primary key UUID v4 se UUID v7 pe shift kiya. Inserts ke liye kya expect karoge?
 @options
-- Koi farak nahi
 - Inserts B+tree ke right edge pe jaayengi: kam page splits, better cache locality, usually tez inserts
+- Koi farak nahi
 - Inserts slow ho jaayengi kyunki v7 bada hai
 - Duplicate keys aane lagengi
-@answer 2
+@answer 1
 @explain Dono 128-bit hain, par v7 time-ordered hai, toh clustered index mein naye rows aakhri page pe append hote hain. v4 random pages chhoota hai, jisse splits aur cache misses badhte hain.
 :::
 

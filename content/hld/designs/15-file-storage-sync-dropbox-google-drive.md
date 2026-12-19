@@ -452,11 +452,11 @@ Common follow-ups:
 ::: quiz
 @q Fixed 4 MB chunking mein ek 1 GB file ke bilkul shuru mein 1 byte insert kiya. Kya hoga?
 @options
-- Sirf pehla chunk naya upload hoga
 - Lagbhag saare chunks ke hash badal jayenge aur sab dobara upload honge
+- Sirf pehla chunk naya upload hoga
 - Koi chunk upload nahi hoga
 - Sirf aakhri chunk upload hoga
-@answer 2
+@answer 1
 @explain Fixed boundaries ek byte khisak jaati hain, toh har chunk ka content (aur hash) badal jaata hai. Content-defined chunking isi problem ka fix hai.
 :::
 
@@ -474,11 +474,11 @@ Common follow-ups:
 ::: quiz
 @q Sync mein notification service ka role kya hona chahiye?
 @options
-- Poora changed file content push karna
 - Sirf batana ki namespace badla; device changes API se cursor ke baad ki entries khud le
+- Poora changed file content push karna
 - Har 1 second pe saare devices ko full listing bhejna
 - Conflicts resolve karna
-@answer 2
+@answer 1
 @explain Notification hint hai, data journal + cursor se. Isse notification tier simple rehta hai aur lost notification correctness nahi todta.
 :::
 
@@ -508,10 +508,10 @@ Common follow-ups:
 @q Chunks upload ho gaye par client commit se pehle crash ho gaya. Un chunks ka kya?
 @options
 - Turant delete karo jab upload ho
-- Woh orphan hain; GC unhe grace period ke baad delete karta hai agar koi version refer na kare
-- Hamesha ke liye rakho
 - Unhe kisi random file se attach kar do
-@answer 2
+- Hamesha ke liye rakho
+- Woh orphan hain; GC unhe grace period ke baad delete karta hai agar koi version refer na kare
+@answer 4
 @explain Orphan chunks normal hain (crash, cancel). Grace period isliye ki client resume karke commit kar sakta hai, ya koi naya upload same hash reuse kar sakta hai.
 :::
 

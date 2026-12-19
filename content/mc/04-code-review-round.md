@@ -1879,10 +1879,10 @@ public void resetPassword(String email, String newPassword) {
 }
 ```
 @options
-- String concatenation ki jagah `String.format` use karna chahiye
 - Naya password plain text mein logs mein likha ja raha hai
+- String concatenation ki jagah `String.format` use karna chahiye
 - `log.info` ki jagah `log.debug` hona chahiye
 - Method ko `boolean` return karna chahiye
-@answer 2
+@answer 1
 @explain Logs bahut logon aur systems tak jaate hain (aggregator, support, backups). Password plain text mein wahan likhna security blocker hai, chahe DB mein hash ho. Fix: password kabhi log mat karo; email bhi mask karo ya user id log karo. `debug` level karna fix nahi hai.
 :::

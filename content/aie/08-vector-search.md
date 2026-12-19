@@ -1231,10 +1231,10 @@ Customer ne document delete kiya, par woh kabhi-kabhi RAG answers mein dikh raha
 @q ANN index ka recall@10 = 0.9 ka matlab kya hai?
 @options
 - 90% queries ka jawab sahi tha
-- ANN ke top-10 mein, brute force ke exact top-10 mein se average 9 the
-- Retrieved documents mein se 90% user ke liye relevant the
 - Index ne 90% vectors scan kiye
-@answer 2
+- Retrieved documents mein se 90% user ke liye relevant the
+- ANN ke top-10 mein, brute force ke exact top-10 mein se average 9 the
+@answer 4
 @explain recall@k ANN ke result ko exact kNN se compare karta hai, human relevance se nahi. Relevance alag eval set se naapte hain, aur scan fraction latency ka metric hai.
 :::
 
@@ -1253,10 +1253,10 @@ Customer ne document delete kiya, par woh kabhi-kabhi RAG answers mein dikh raha
 @q HNSW mein upar ki layers pe kam nodes kyun hote hain?
 @options
 - Upar ki layers pe sirf popular vectors rakhe jaate hain
-- Har vector ka level random hai aur upar ke levels ki probability exponentially kam hai, skip list jaisa
 - Upar ki layers compressed vectors rakhti hain
+- Har vector ka level random hai aur upar ke levels ki probability exponentially kam hai, skip list jaisa
 - Har layer pichhli layer ke clusters ke centroids hain
-@answer 2
+@answer 3
 @explain Level = floor(-ln(U) × mL), toh ~1/M nodes level 1 tak, ~1/M² level 2 tak. Isse upar lambi chhalang aur neeche detail milti hai. Centroids IVF ka idea hai, compression PQ ka.
 :::
 
@@ -1275,10 +1275,10 @@ Customer ne document delete kiya, par woh kabhi-kabhi RAG answers mein dikh raha
 @q Product quantization (m = 96 sub-vectors, har ek ke 256 centroids) ek 768-d float32 vector ko kitne bytes mein store karta hai?
 @options
 - 768 bytes
-- 96 bytes
-- 256 bytes
 - 3,072 bytes
-@answer 2
+- 256 bytes
+- 96 bytes
+@answer 4
 @explain Har sub-vector ka code ek centroid id hai (0–255, 1 byte), aur 96 sub-vectors hain: 96 bytes. 3,072 bytes original float32 size hai, aur 768 bytes int8 scalar quantisation ka size hota.
 :::
 

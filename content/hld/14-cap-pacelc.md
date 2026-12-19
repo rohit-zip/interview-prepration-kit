@@ -591,11 +591,11 @@ Senior signal: "consistency" shabd bolte hi specify karo **kaunsi**. "Yahan mujh
 ::: quiz
 @q CAP theorem ka sahi interpretation kya hai?
 @options
-- Consistency, Availability, Partition tolerance mein se koi bhi do chuno
 - Partition ke dauran linearizable consistency aur har non-failed node ki availability dono ek saath nahi mil sakti
+- Consistency, Availability, Partition tolerance mein se koi bhi do chuno
 - Distributed system hamesha ya toh slow hota hai ya inconsistent
 - Partition tolerance chhod ke CA system banana best practice hai
-@answer 2
+@answer 1
 @explain Partitions avoid nahi ho sakte, toh P optional nahi. Theorem sirf itna kehta hai ki partition ke time C (linearizability) aur A (har non-failed node response de) mein se ek chhodna padega.
 :::
 
@@ -636,10 +636,10 @@ Senior signal: "consistency" shabd bolte hi specify karo **kaunsi**. "Yahan mujh
 @q User ne profile photo badli aur refresh pe purani photo dikhi, kyunki read lagging replica se aayi. Kaunsa sabse sasta targeted fix hai?
 @options
 - Poore system ko linearizable bana do
-- Read-your-writes: recent writers ke reads leader se, ya version token ke saath replica choose karo
-- Replicas hata do
 - TTL badha do
-@answer 2
+- Replicas hata do
+- Read-your-writes: recent writers ke reads leader se, ya version token ke saath replica choose karo
+@answer 4
 @explain Problem sirf us user ki apni write ki hai. Session guarantee (read-your-writes) kaafi hai; poore system ko strong banana mehenga aur zaroorat se zyada hai.
 :::
 
@@ -658,10 +658,10 @@ Senior signal: "consistency" shabd bolte hi specify karo **kaunsi**. "Yahan mujh
 @q Kaunsa pair sahi PACELC classification hai?
 @options
 - Cassandra: PC/EC, Spanner: PA/EL
-- Cassandra: PA/EL, Spanner: PC/EC
-- Dono PA/EL
 - Dono PC/EC
-@answer 2
+- Dono PA/EL
+- Cassandra: PA/EL, Spanner: PC/EC
+@answer 4
 @explain Cassandra (default levels) partition pe available aur normal time pe low latency chunta hai. Spanner har write majority ke saath coordinate karta hai: partition pe minority unavailable, normal time pe latency ki keemat.
 :::
 
@@ -680,10 +680,10 @@ Senior signal: "consistency" shabd bolte hi specify karo **kaunsi**. "Yahan mujh
 @q Cassandra, RF = 3, QUORUM read aur QUORUM write. Kaunsa statement sabse sahi hai?
 @options
 - Ab poori linearizability guaranteed hai
-- Read aur write sets overlap karte hain toh zyada tar latest dikhega, par edge cases ki wajah se linearizability guaranteed nahi; CAS ke liye lightweight transactions
-- Ek node down hone pe saari queries fail hongi
 - QUORUM ka matlab saare 3 replicas
-@answer 2
+- Ek node down hone pe saari queries fail hongi
+- Read aur write sets overlap karte hain toh zyada tar latest dikhega, par edge cases ki wajah se linearizability guaranteed nahi; CAS ke liye lightweight transactions
+@answer 4
 @explain 2 + 2 > 3 se overlap milta hai, par partial writes, LWW timestamps aur concurrency ke edge cases bachte hain. Linearizable compare-and-set ke liye LWT (Paxos). RF 3 pe QUORUM = 2, toh ek node down chal jaata hai.
 :::
 

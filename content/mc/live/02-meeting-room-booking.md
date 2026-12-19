@@ -1852,11 +1852,11 @@ Merge mein `<=` (touching bhi jodo) sirf busy-time ke liye hai: 10:00–11:00 au
 ::: quiz
 @q Room mein 10:00–11:00 booked hai. Inme se kaunsi nayi booking accept hogi (half-open slots)?
 @options
-- 10:30–11:30
-- 08:00–13:00
 - 11:00–12:00
+- 08:00–13:00
+- 10:30–11:30
 - 10:15–10:45
-@answer 3
+@answer 1
 @explain `11:00 < 11:00` false hai, toh overlap nahi: back-to-back allowed. Baaki teeno right-side overlap, poora dhakna aur poora andar hain.
 :::
 
@@ -1907,11 +1907,11 @@ Merge mein `<=` (touching bhi jodo) sirf busy-time ke liye hai: 10:00–11:00 au
 ::: quiz
 @q Abhi Tue 10:05 hai aur Tuesday ke liye suggestion maanga. Suggester sabse pehla start kaunsa consider karta hai (15 minute grid)?
 @options
-- 09:00
-- 10:05
 - 10:15
+- 10:05
+- 09:00
 - 10:30
-@answer 3
+@answer 1
 @explain Window ka start `max(09:00, now)` hai aur now ko agle 15 minute pe round kiya: 10:15. Past slot suggest karna bekaar hai, aur 10:05 jaisa odd start user ko ajeeb lagta hai.
 :::
 

@@ -588,10 +588,10 @@ Dashboards: TTFT p50/p95, tokens/day per tenant, cost/day, provider error rate, 
 @q Query "error ERR_4012 ka matlab kya hai" pe sirf vector search kamzor kyun ho sakta hai?
 @options
 - Vector search numbers process nahi kar sakta
-- Rare exact tokens (codes, ids) ka semantic embedding weak hota hai; BM25 exact match better pakadta hai
-- BM25 hamesha vectors se better hai
 - Error codes index nahi hote
-@answer 2
+- BM25 hamesha vectors se better hai
+- Rare exact tokens (codes, ids) ka semantic embedding weak hota hai; BM25 exact match better pakadta hai
+@answer 4
 @explain Isi wajah se hybrid search: vectors paraphrase ke liye, BM25 exact terms ke liye, aur RRF dono ko merge karta hai.
 :::
 
@@ -632,21 +632,21 @@ Dashboards: TTFT p50/p95, tokens/day per tenant, cost/day, provider error rate, 
 @q Answer cache ki key mein ACL scope kyun hona chahiye?
 @options
 - Hit ratio badhane ke liye
-- Warna ek zyada permission wale user ka cached answer kam permission wale user ko mil sakta hai
 - Redis key length limit ki wajah se
+- Warna ek zyada permission wale user ka cached answer kam permission wale user ko mil sakta hai
 - Streaming ke liye zaroori hai
-@answer 2
+@answer 3
 @explain Same sawaal, alag permissions = alag permitted context = alag answer. Cache key mein tenant + ACL scope (aur corpus version) na ho toh cache hi leak ka raasta ban jaata hai.
 :::
 
 ::: quiz
 @q User perceived latency ko sabse zyada kaun sudhaarta hai jab poora answer ~10 s leta hai?
 @options
-- Bada model use karna
 - SSE pe tokens streaming, taaki pehla token ~1–2 s mein dikhe
+- Bada model use karna
 - Context window badhana
 - Retrieval ko sequential karna
-@answer 2
+@answer 1
 @explain Total generation time same rahe tab bhi streaming TTFT ko chhota karta hai; user turant padhna shuru karta hai.
 :::
 
@@ -654,9 +654,9 @@ Dashboards: TTFT p50/p95, tokens/day per tenant, cost/day, provider error rate, 
 @q Naya embedding model adopt karte waqt sahi approach?
 @options
 - Naye docs naye model se, purane purane se, ek hi index mein
-- Naya index version, poora corpus re-embed, eval compare, phir atomic cutover
-- Sirf query embeddings naye model se
 - Index delete karke dheere dheere bharne do
-@answer 2
+- Sirf query embeddings naye model se
+- Naya index version, poora corpus re-embed, eval compare, phir atomic cutover
+@answer 4
 @explain Alag models ke vectors ek vector space mein comparable nahi hote. Mix karne se retrieval chupchaap kharab hoga. Versioned re-embed + cutover safe raasta hai.
 :::

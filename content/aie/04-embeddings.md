@@ -1389,11 +1389,11 @@ Ticket router kNN pe chalta hai. Ek bilkul naye type ka ticket aaya (product qua
 ::: quiz
 @q Saare embeddings L2-normalised hain. Top-10 search ke liye cosine similarity, dot product aur Euclidean distance ki ranking ke baare mein kya sahi hai?
 @options
-- Teeno alag ranking denge
-- Cosine aur dot same, Euclidean alag
 - Teeno same ranking denge
+- Cosine aur dot same, Euclidean alag
+- Teeno alag ranking denge
 - Sirf Euclidean sahi ranking deta hai
-@answer 3
+@answer 1
 @explain Unit vectors pe cosine = dot (denominator 1), aur |a−b|² = 2 − 2cos, toh Euclidean distance cosine ka decreasing function hai: ranking same. Alag ranking sirf unnormalised vectors pe aati hai.
 :::
 
@@ -1412,10 +1412,10 @@ Ticket router kNN pe chalta hai. Ek bilkul naye type ka ticket aaya (product qua
 @q Ek hashing embedder (words + character trigrams) "reimbursement for a purchase" query pe refund documents kyun nahi dhoondh paata?
 @options
 - Kyunki dimensions kam hain, 512 se badha do toh chalega
-- Kyunki query aur documents mein koi common word ya trigram nahi, aur hashing embedder sirf spelling match karta hai, meaning nahi
-- Kyunki trigrams ki jagah 4-grams lene chahiye the
 - Kyunki vectors normalise nahi kiye
-@answer 2
+- Kyunki trigrams ki jagah 4-grams lene chahiye the
+- Kyunki query aur documents mein koi common word ya trigram nahi, aur hashing embedder sirf spelling match karta hai, meaning nahi
+@answer 4
 @explain Feature hashing lexical hai: common features na hon toh score lagbhag 0 aur ranking noise. Dimensions ya n-gram size badalne se synonyms match nahi honge. Synonyms ke liye learned embeddings chahiye, jo training se "reimbursement" ko "refund" ke paas rakhte hain.
 :::
 
@@ -1424,9 +1424,9 @@ Ticket router kNN pe chalta hai. Ek bilkul naye type ka ticket aaya (product qua
 @options
 - Database dimension mismatch ka error dega
 - Results thode kam achhe honge, par mostly theek
-- Search results chupchaap noise ban jaayenge, bina kisi error ke
 - Naya model purane vectors ko automatically convert kar lega
-@answer 3
+- Search results chupchaap noise ban jaayenge, bina kisi error ke
+@answer 4
 @explain Har model ka apna space hai; same dimensions hone se vectors comparable nahi ho jaate. Koi error nahi aata, isliye ye bug khatarnaak hai. Fix: model id har vector ke saath, mismatch pe fail, aur upgrade pe backfill ke baad dono side ek saath switch.
 :::
 
@@ -1455,11 +1455,11 @@ Ticket router kNN pe chalta hai. Ek bilkul naye type ka ticket aaya (product qua
 ::: quiz
 @q Binary quantisation (sirf sign bits, Hamming distance) ke saath production mein aksar kya karte hain?
 @options
-- Kuch nahi, binary ranking float jitni hi achhi hai
 - Binary se top-50/100 shortlist, phir full-precision vectors se rescore
+- Kuch nahi, binary ranking float jitni hi achhi hai
 - Binary vectors ko dobara float mein convert karke store karte hain
 - Hamming distance ki jagah cosine lagate hain binary vectors pe
-@answer 2
+@answer 1
 @explain Binary akela kaafi lossy hai (sahi neighbours aate hain par order bigadta hai). Shortlist + exact rescore se index chhota aur tez rehta hai aur final ranking almost exact. Sirf sign bits se float wapas nahi banta.
 :::
 

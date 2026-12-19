@@ -965,10 +965,10 @@ ORDER BY user_id, session_no;
 @q `LAG(amount, 1, 0) OVER (ORDER BY sale_date)` mein `0` kab return hota hai?
 @options
 - Jab pichli row ki `amount` NULL ho
-- Jab pichli row exist hi na kare (partition ki pehli row)
-- Jab amount 0 ho
 - Hamesha jab ORDER BY mein ties hon
-@answer 2
+- Jab amount 0 ho
+- Jab pichli row exist hi na kare (partition ki pehli row)
+@answer 4
 @explain Teesra argument sirf tab lagta hai jab offset partition ke bahar chala jaaye. Pichli row hai aur uski value NULL hai, toh NULL hi milta hai.
 :::
 
@@ -987,10 +987,10 @@ ORDER BY user_id, session_no;
 @q `LAST_VALUE(amount) OVER (ORDER BY sale_date)` har row pe apni hi `amount` kyun deta hai?
 @options
 - LAST_VALUE sirf PARTITION BY ke saath kaam karta hai
-- ORDER BY ke saath default frame current row pe khatam hota hai
 - SQLite ka bug hai
+- ORDER BY ke saath default frame current row pe khatam hota hai
 - ORDER BY DESC hona chahiye tha
-@answer 2
+@answer 3
 @explain Default frame `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` hai, toh frame ki aakhri row current row (ya uske peers) hoti hai. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` likho, ya ulte order mein `FIRST_VALUE` lo.
 :::
 
@@ -1008,11 +1008,11 @@ ORDER BY user_id, session_no;
 ::: quiz
 @q `x` values 1, 2, 2, 3, 5 hain. x = 5 wali row pe `SUM(v) OVER (ORDER BY x RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)` mein kaunsi rows aayengi?
 @options
-- x = 3 aur x = 5 wali
 - Sirf x = 5 wali
+- x = 3 aur x = 5 wali
 - Pichli do rows aur current
 - Saari rows
-@answer 2
+@answer 1
 @explain RANGE value pe chalta hai: frame mein woh rows jinka x 4 se 5 ke beech hai. x = 4 koi nahi, toh sirf current row. ROWS hota toh pichli physical row (x = 3) bhi aati, GROUPS hota toh pichla peer group (x = 3).
 :::
 
@@ -1031,21 +1031,21 @@ ORDER BY user_id, session_no;
 @q `SELECT ... FROM daily_sales WHERE sale_date >= '2025-01-03'` mein `LAG(amount) OVER (ORDER BY sale_date)` 3 January wali pehli row pe kya dega?
 @options
 - 2 January ki amount
-- NULL, kyunki 2 January ki row WHERE ne pehle hi hata di
-- 3 January ki amount
 - Error
-@answer 2
+- 3 January ki amount
+- NULL, kyunki 2 January ki row WHERE ne pehle hi hata di
+@answer 4
 @explain Logical order mein WHERE pehle, window functions baad mein chalte hain. Window sirf bachi hui rows dekhta hai. Pichla data chahiye toh LAG CTE mein lagao aur date filter bahar.
 :::
 
 ::: quiz
 @q LeetCode *Restaurant Growth* jaisa 7-day moving average chahiye, lekin pehle 6 din output mein nahi aane chahiye. Sabse saaf tareeka?
 @options
-- `LIMIT 6 OFFSET` lagana
 - Same frame pe `COUNT(*)` nikaal ke CTE ke bahar `WHERE cnt = 7`
+- `LIMIT 6 OFFSET` lagana
 - `ROWS BETWEEN 7 PRECEDING AND CURRENT ROW`
 - `RANGE` ki jagah `GROUPS`
-@answer 2
+@answer 1
 @explain Frame ke andar kitni rows aayi, yeh `COUNT(*) OVER (same frame)` batata hai. Partial windows (1 se 6 rows) ko CTE ke bahar filter karo. `7 PRECEDING` toh 8 rows ka frame banata hai.
 :::
 

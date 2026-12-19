@@ -1036,32 +1036,32 @@ public class Q1 {
 ```
 @options
 - worker
-- main
-- Thread-0
 - Kuch nahi, `IllegalThreadStateException`
-@answer 2
+- Thread-0
+- main
+@answer 4
 @explain `run()` seedha call karna normal method call hai jo current (`main`) thread pe chalta hai. Naya thread sirf `start()` se banta hai.
 :::
 
 ::: quiz
 @q Thread A ne `ReentrantLock` pakda hua hai. Thread B `lock.lock()` pe atka hai. Thread dump mein B ki state kya hogi?
 @options
-- BLOCKED (on object monitor)
-- RUNNABLE
 - WAITING (parking)
+- RUNNABLE
+- BLOCKED (on object monitor)
 - TIMED_WAITING (sleeping)
-@answer 3
+@answer 1
 @explain BLOCKED sirf `synchronized` monitors ke liye hai. `java.util.concurrent` locks andar se `LockSupport.park()` use karte hain, toh B WAITING (parking) dikhta hai, saath mein `parking to wait for <...ReentrantLock$NonfairSync>`.
 :::
 
 ::: quiz
 @q Ek thread `Thread.sleep(10_000)` mein tha, kisi ne use interrupt kiya. `catch (InterruptedException e)` ke andar `Thread.currentThread().isInterrupted()` kya return karega?
 @options
-- true
 - false
+- true
 - Depend karta hai OS pe
 - `IllegalStateException` phenkega
-@answer 2
+@answer 1
 @explain `InterruptedException` phenkte waqt interrupted flag clear ho jaata hai. Isiliye catch mein `Thread.currentThread().interrupt()` se flag restore karna chahiye, warna upar ka code cancellation ke baare mein kabhi nahi jaanega.
 :::
 
@@ -1079,11 +1079,11 @@ public class Q1 {
 ::: quiz
 @q Do threads ek shared `static int count = 0` pe 1000-1000 baar `count++` karte hain (koi synchronization nahi), aur `main` dono ko `join` karke `count` print karta hai. Kya print hoga?
 @options
-- Hamesha 2000
-- Hamesha 1000
 - 2000 ya usse kam; har run pe alag ho sakta hai
+- Hamesha 1000
+- Hamesha 2000
 - Compile error: shared variable lambda mein modify nahi ho sakta
-@answer 3
+@answer 1
 @explain `count++` read-modify-write hai, atomic nahi. Interleaving se updates lost ho sakte hain, toh result 2000 ya kam aata hai aur run to run badalta hai. Static field lambda se modify karna allowed hai (effectively-final rule sirf local variables pe lagta hai).
 :::
 

@@ -1426,11 +1426,11 @@ Working hours ke saath bhi same trick: `left` mein jitne **poore** working days 
 ::: quiz
 @q Deadline Monday 15:00 hai. Monday 15:00:00 pe status kya dikhna chahiye (hamari assumption ke saath)?
 @options
-- ACTIVE, kyunki breach sirf `now.isAfter(dueAt)` pe hai
+- Undefined, dono theek hain
 - BREACHED, kyunki deadline aa gayi
 - AT_RISK
-- Undefined, dono theek hain
-@answer 1
+- ACTIVE, kyunki breach sirf `now.isAfter(dueAt)` pe hai
+@answer 4
 @explain Clarifying mein humne tay kiya: deadline tak on time, uske baad breach. Code mein `isAfter`, demo mein exact moment ka case. Jo bhi choose karo, bolo aur test karo.
 :::
 
@@ -1449,10 +1449,10 @@ Working hours ke saath bhi same trick: `left` mein jitne **poore** working days 
 @q 09:00–18:00 calendar, P1 = 4 working hours, ticket Friday 16:00 khula. Deadline?
 @options
 - Friday 20:00
-- Monday 09:00
 - Monday 11:00
+- Monday 09:00
 - Monday 13:00
-@answer 3
+@answer 2
 @explain Friday 16–18 = 2h, baaki 2h Monday 09:00 se: Monday 11:00.
 :::
 
@@ -1483,8 +1483,8 @@ Working hours ke saath bhi same trick: `left` mein jitne **poore** working days 
 @options
 - MET, kyunki resolve ho gaya
 - PAUSED
-- BREACHED, kyunki hold deadline ke baad hua aur breach sticky hai
 - ACTIVE
-@answer 3
+- BREACHED, kyunki hold deadline ke baad hua aur breach sticky hai
+@answer 4
 @explain Hold ke time `now > dueAt` tha, isliye `breached = true`. Resolve se MET sirf tab milta jab breach pehle se na ho.
 :::

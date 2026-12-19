@@ -859,10 +859,10 @@ Prefix: index ke words ko `TreeMap` mein rakho aur `subMap(prefix, prefix + Char
 @q Library mein "Effective Java" ki 3 copies hain. Best model kya hai?
 @options
 - Ek `Book` class jisme `int copies = 3`
-- Ek `Book` (ISBN, title, author) aur teen `BookItem` (barcode, status), har copy alag
-- Teen `Book` objects, har ek mein title duplicate
 - `Map<String, Integer>` title se count
-@answer 2
+- Teen `Book` objects, har ek mein title duplicate
+- Ek `Book` (ISBN, title, author) aur teen `BookItem` (barcode, status), har copy alag
+@answer 4
 @explain Catalog entry aur physical copy alag concepts hain. Copy ka status, hold, borrower, condition sab per copy hai; search aur metadata per book.
 :::
 
@@ -870,21 +870,21 @@ Prefix: index ke words ko `TreeMap` mein rakho aur `subMap(prefix, prefix + Char
 @q STUDENT ka limit 2 hai. Ek student ek saath 5 alag books ke issue requests bhejta hai, aur `Member.takeSlot()` CAS loop hai. Kitne issue honge?
 @options
 - 5, kyunki alag books ke locks alag hain
-- Exactly 2
-- 0, CAS conflict se sab fail
 - Kabhi 2, kabhi 3
-@answer 2
+- 0, CAS conflict se sab fail
+- Exactly 2
+@answer 4
 @explain Title locks alag hain, toh wo kuch nahi rokte; guard member ka CAS hai. Check aur increment ek atomic step, toh sirf do threads slot le paate hain.
 :::
 
 ::: quiz
 @q Copy return hui aur us ISBN ki queue mein Ravi aur Meera hain. Copy ka kya hona chahiye?
 @options
-- AVAILABLE, jo pehle aaye le jaaye
 - ON_HOLD for Ravi kuch din ke liye; expire ho toh Meera ko
+- AVAILABLE, jo pehle aaye le jaaye
 - Ravi aur Meera dono ko issue
 - Queue clear karke AVAILABLE
-@answer 2
+@answer 1
 @explain Reservation ka matlab hi ye hai ki queue ke head ko pehla haq mile. Hold ek time limit ke saath, taaki na aane wale member ki wajah se copy atki na rahe.
 :::
 
@@ -902,11 +902,11 @@ Prefix: index ke words ko `TreeMap` mein rakho aur `subMap(prefix, prefix + Char
 ::: quiz
 @q Issue flow: pehle member slot (CAS), phir title lock mein copy. Copy nahi mili. Ab?
 @options
-- Kuch nahi, slot rehne do
 - `releaseSlot()` se slot wapas, phir exception
+- Kuch nahi, slot rehne do
 - Member ko block kar do
 - Title lock pakad ke member lock lo
-@answer 2
+@answer 1
 @explain Slot lene ka step compensate karna zaroori hai, warna member ke paas book nahi par limit ghat gayi. Locks nest karne ki zaroorat nahi.
 :::
 
@@ -925,9 +925,9 @@ Prefix: index ke words ko `TreeMap` mein rakho aur `subMap(prefix, prefix + Char
 @q Renew mein "title pe reservations ho toh renew nahi" check service mein `waitingCount()` se hota hai, aur update `Loan.renew` mein. Beech mein koi reserve kar le toh?
 @options
 - Deadlock
-- Renew ho jaata hai jabki ab ek reservation hai: time-of-check to time-of-use gap
 - `ConcurrentModificationException`
+- Renew ho jaata hai jabki ab ek reservation hai: time-of-check to time-of-use gap
 - Reservation reject ho jaata hai
-@answer 2
+@answer 3
 @explain Check aur update alag locks mein hain. Domain mein ye acceptable hai (renew pehle maana gaya). Strict chahiye toh dono ek hi lock (title lock) mein karo.
 :::

@@ -948,20 +948,20 @@ public class QLhm {
 @options
 - `get(key)`
 - `putIfAbsent(key, v)` jab key pehle se ho
-- `containsKey(key)`
 - `merge(key, v, fn)`
-@answer 3
+- `containsKey(key)`
+@answer 4
 @explain Javadoc ki list: `put`, `putIfAbsent`, `get`, `getOrDefault`, `compute*`, `merge` access hain (aur `replace` jab value badle). `containsKey`, `containsValue` aur views pe kuch bhi access nahi hai.
 :::
 
 ::: quiz
 @q `new TreeMap<String, Integer>(String.CASE_INSENSITIVE_ORDER)` mein `put("Java", 1)` aur phir `put("JAVA", 2)`. Map print karne pe kya aayega?
 @options
-- {JAVA=2, Java=1}
 - {Java=2}
+- {JAVA=2, Java=1}
 - {JAVA=2}
 - {Java=1}
-@answer 2
+@answer 1
 @explain Comparator ke liye dono same key hain (`compare == 0`). TreeMap value replace karta hai par purana key object (`"Java"`) rakhta hai.
 :::
 
@@ -969,10 +969,10 @@ public class QLhm {
 @q TreeMap mein `get` ki worst-case time complexity kya hai?
 @options
 - O(1)
-- O(log n), guaranteed
-- O(log n) average, O(n) worst case
 - O(n)
-@answer 2
+- O(log n) average, O(n) worst case
+- O(log n), guaranteed
+@answer 4
 @explain Red-black tree ki height ≤ 2·log2(n+1) rehti hai, toh `get`/`put`/`remove`/`containsKey` worst case mein bhi O(log n). Javadoc "guaranteed log(n) time cost" kehta hai. Average O(1) HashMap ka hai.
 :::
 
@@ -990,22 +990,22 @@ public class QLhm {
 ::: quiz
 @q Java 8+ `ConcurrentHashMap` mein khaali bin mein naya key kaise daala jaata hai?
 @options
-- Poore map ka lock lekar
-- Us bin ke `Segment` ka `ReentrantLock` lekar
 - `casTabAt` se CAS, bina lock
+- Us bin ke `Segment` ka `ReentrantLock` lekar
+- Poore map ka lock lekar
 - `synchronized (this)` se
-@answer 3
+@answer 1
 @explain Khaali bin pe `casTabAt(tab, i, null, newNode)` hota hai; CAS haara toh retry. Lock (`synchronized` on first node) sirf tab chahiye jab bin mein pehle se node ho. Segments Java 7 ki baat hai.
 :::
 
 ::: quiz
 @q Resize ke dauraan ek thread `put` karte hue purane table mein `ForwardingNode` (hash `MOVED`) paata hai. Wo kya karta hai?
 @options
-- Resize khatam hone tak `wait()` karta hai
 - `helpTransfer` karke khud bins transfer karne mein madad karta hai, phir naye table pe retry
+- Resize khatam hone tak `wait()` karta hai
 - `ConcurrentModificationException` phenkta hai
 - Entry purane table mein hi daal deta hai
-@answer 2
+@answer 1
 @explain CHM ka resize cooperative hai: writers ForwardingNode dekh ke `sizeCtl` mein helper count badhate hain aur `transferIndex` se stripes claim karte hain. Readers rukte nahi; `ForwardingNode.find` naye table mein dhoondh leta hai.
 :::
 

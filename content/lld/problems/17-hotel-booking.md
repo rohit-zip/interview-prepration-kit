@@ -887,10 +887,10 @@ Per-room calendar mein overbooking ka matlab nahi banta (ek room do logon ko?). 
 @q Service mein ye code hai: `if (room.isFree(r)) { room.add(r); }`, aur `isFree` aur `add` dono alag alag `synchronized` hain. Kya problem hai?
 @options
 - Koi problem nahi, dono methods synchronized hain
-- Do threads dono check pass karke dono add kar sakte hain; check aur add ek hi synchronized method mein hone chahiye
-- Deadlock hoga
 - `ConcurrentModificationException` aayega
-@answer 2
+- Deadlock hoga
+- Do threads dono check pass karke dono add kar sakte hain; check aur add ek hi synchronized method mein hone chahiye
+@answer 4
 @explain Har method atomic hai, par dono ke beech ka gap nahi. Ye check-then-act race hai. Fix: `tryHold` jaisa ek method jo ek hi lock ke andar check aur write kare.
 :::
 
@@ -919,11 +919,11 @@ Per-room calendar mein overbooking ka matlab nahi banta (ek room do logon ko?). 
 ::: quiz
 @q Do threads ek saath same booking cancel karte hain. Kaunsa order double refund rokta hai?
 @options
-- Pehle refund bhejo, phir status `CANCELLED` karo
 - Pehle `synchronized` status transition (`CONFIRMED` → `CANCELLED`), phir release aur refund
+- Pehle refund bhejo, phir status `CANCELLED` karo
 - Status check karo bina lock ke, phir refund
 - Refund ko `ConcurrentHashMap` mein store karo
-@answer 2
+@answer 1
 @explain Atomic transition sirf ek thread ko pass hone deta hai; side effects (refund, release) usi ke baad. Pehle refund karne mein dono threads refund bhej dete, status baad mein badle ya na badle.
 :::
 
@@ -931,10 +931,10 @@ Per-room calendar mein overbooking ka matlab nahi banta (ek room do logon ko?). 
 @q Ek booking ko rooms 101 aur 102 dono chahiye (all-or-nothing). Deadlock kaise avoid hoga?
 @options
 - Har thread jis order mein rooms aaye usi order mein lock le
-- Locks hamesha room id ke sorted order mein lo
-- `Thread.sleep` daal do locks ke beech
 - Sirf ek room lock karo, doosra bina lock ke
-@answer 2
+- `Thread.sleep` daal do locks ke beech
+- Locks hamesha room id ke sorted order mein lo
+@answer 4
 @explain Fixed global lock order se circular wait nahi banta. Thread A 101→102 aur B 102→101 lock kare toh dono ek doosre ka wait karte reh jaate hain. Sleep sirf timing badalta hai, problem nahi.
 :::
 

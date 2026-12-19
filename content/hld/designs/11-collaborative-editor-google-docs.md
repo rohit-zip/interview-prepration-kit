@@ -460,11 +460,11 @@ Common follow-ups:
 ::: quiz
 @q CRDT based text editing mein concurrent ops ko transform karne ki zaroorat kyun nahi padti?
 @options
-- Kyunki CRDT sirf ek user ko edit karne deta hai
 - Kyunki har element ka stable unique ID hota hai aur ops commute karte hain
+- Kyunki CRDT sirf ek user ko edit karne deta hai
 - Kyunki server har op ko lock karta hai
 - Kyunki CRDT last-writer-wins se poora doc overwrite karta hai
-@answer 2
+@answer 1
 @explain Insert "ID a1 ke baad" bolta hai, integer position nahi. IDs kabhi shift nahi hoti, isliye kisi bhi order mein apply karo, result same. Iska cost per-element metadata aur tombstones hai.
 :::
 
@@ -472,10 +472,10 @@ Common follow-ups:
 @q Per-document single session server design mein do servers ek hi doc ke owner na banein, iske liye sabse sahi mechanism?
 @options
 - Client-side retry
-- Lease + fencing token ke saath conditional append to op log
-- Bada cache TTL
 - Round-robin load balancing
-@answer 2
+- Bada cache TTL
+- Lease + fencing token ke saath conditional append to op log
+@answer 4
 @explain Lease ek waqt pe ek owner deta hai, aur fencing token / conditional append ensure karta hai ki purana zombie owner (jiska lease expire ho chuka) log mein likh hi na paaye.
 :::
 
@@ -493,11 +493,11 @@ Common follow-ups:
 ::: quiz
 @q Cursor positions aur presence ke liye sabse sahi storage approach?
 @options
-- Op log mein har cursor move persist karo
-- SQL table mein har 100 ms update
 - Session server memory, throttled, latest-wins, persist nahi
+- SQL table mein har 100 ms update
+- Op log mein har cursor move persist karo
 - Object store mein snapshot ke saath
-@answer 3
+@answer 1
 @explain Presence ephemeral hai; lose ho toh agla update turant aa jaata hai. Persist karna sirf load aur cost badhata hai.
 :::
 
@@ -506,9 +506,9 @@ Common follow-ups:
 @options
 - Op log storage; DB shard karo
 - Transform CPU; OT hata do
-- Fan-out to viewers; editors cap karo aur viewers ko separate fan-out tier se batched updates do
 - DNS; TTL badhao
-@answer 3
+- Fan-out to viewers; editors cap karo aur viewers ko separate fan-out tier se batched updates do
+@answer 4
 @explain Per-doc op rate abhi bhi chhota hai, par har op 1,000 connections tak bhejna session server pe bhaari hai. Read-only viewers ko pub/sub + fan-out nodes se batched updates dena standard fix hai.
 :::
 

@@ -477,7 +477,9 @@ version of the key snippets in the RAG and evals chapters. `validate.mjs` checks
 
 - A topic's `quiz` blocks become the **warm-up quiz of the next topic** (5 random questions) and the self-check at the end
   of the topic itself. Aim for 6–10 per topic.
-- `@answer` is the 1-based index of the correct option.
+- `@answer` is the 1-based index of the correct option. The app does not shuffle options, so **spread the correct
+  option over positions 1–4** (the validator warns when more than half of a file's 8+ answers share one position), and
+  never refer to options by position in `@explain` ("Option 3"): refer to their content.
 - `card` blocks are interview Q&A flashcards for theory tracks. Aim for 10–20 per chapter. Answers in Hinglish, crisp,
   the way you would say them in an interview.
 

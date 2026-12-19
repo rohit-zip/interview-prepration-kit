@@ -1187,10 +1187,10 @@ public class CTrap8 {
 @q `Map<String, String> m = new ConcurrentHashMap<>(); m.put("k", null);` kya hoga?
 @options
 - Entry `k=null` ban jaayegi
-- `NullPointerException`
-- Kuch nahi hoga, put ignore ho jaayega
 - Compile error
-@answer 2
+- Kuch nahi hoga, put ignore ho jaayega
+- `NullPointerException`
+@answer 4
 @explain CHM null keys aur null values dono reject karta hai (NPE), taaki `get` ka `null` hamesha "absent" ka matlab de. `HashMap` yahan chal jaata.
 :::
 
@@ -1221,9 +1221,9 @@ public class CTrap8 {
 @options
 - `ConcurrentModificationException`
 - `UnsupportedOperationException`
-- Loop chalta rahega aur naya element is loop mein nahi dikhega
 - Infinite loop, kyunki har iteration ek element jodta hai
-@answer 3
+- Loop chalta rahega aur naya element is loop mein nahi dikhega
+@answer 4
 @explain COW iterator banne ke pal ke array ka snapshot hai. `add` nayi copy banata hai; chalta loop purana array dekhta hai. Iterator ka apna `it.remove()` `UnsupportedOperationException` deta hai, `list.add` nahi.
 :::
 
@@ -1252,21 +1252,21 @@ public class CTrap8 {
 ::: quiz
 @q 4 consumer threads ek `BlockingQueue` se `take()` karte hain aur poison pill pe exit karte hain. Saare producers khatam hone ke baad kitne pills daalne chahiye?
 @options
-- 1, kyunki pill sabko dikhega
-- 2
 - 4, ek har consumer ke liye
+- 2
+- 1, kyunki pill sabko dikhega
 - Pill ki zaroorat nahi, `take()` khud null dega
-@answer 3
+@answer 1
 @explain Har pill ek hi consumer `take` karta hai aur exit karta hai. 4 consumers = 4 pills. Kam pills = baaki consumers hamesha `take()` mein `WAITING`. `take()` kabhi null nahi deta.
 :::
 
 ::: quiz
 @q `new LinkedBlockingQueue<>()` (bina capacity) ki capacity kya hai, aur `Executors.newFixedThreadPool(n)` kaunsi queue use karta hai?
 @options
-- 16; `ArrayBlockingQueue`
 - `Integer.MAX_VALUE`; unbounded `LinkedBlockingQueue`
+- 16; `ArrayBlockingQueue`
 - 0; `SynchronousQueue`
 - n; `LinkedBlockingQueue(n)`
-@answer 2
+@answer 1
 @explain Default capacity `Integer.MAX_VALUE`, yaani practically unbounded. Fixed (aur single-thread) pool yahi unbounded queue lagata hai, isliye overload pe kabhi reject nahi karta aur memory badhti rehti hai. Cached pool `SynchronousQueue` use karta hai.
 :::

@@ -747,9 +747,9 @@ class Solution {
 @options
 - 20
 - 25
-- 24
 - 10
-@answer 3
+- 24
+@answer 4
 @explain `100/5 = 20` (5 ke multiples) + `100/25 = 4` (25, 50, 75, 100 ka extra 5) + `100/125 = 0` = 24. Sirf `n/5` lene pe 20 aata hai, jo 25 ke multiples ka doosra 5 bhool jaata hai.
 :::
 
@@ -783,10 +783,10 @@ long r = /* ? */;
 @q Excel column number 28 ka title kya hai?
 @options
 - "BB"
-- "AB"
-- "BA"
 - "AZ"
-@answer 2
+- "BA"
+- "AB"
+@answer 4
 @explain `28 − 1 = 27`, `27 % 26 = 1` → B, `27 / 26 = 1`. Phir `1 − 1 = 0`, `0 % 26 = 0` → A, `0 / 26 = 0`. Ulta padho: "AB". Check: A = 1, toh `1 × 26 + 2 = 28`.
 :::
 

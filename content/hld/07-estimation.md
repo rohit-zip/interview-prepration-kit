@@ -652,11 +652,11 @@ Interviewer aksar numbers badal ke follow-up poochta hai: "Ab agar users 10× ho
 ::: quiz
 @q Inme se sabse slow operation kaunsa hai?
 @options
-- NVMe SSD se 4 KB random read
-- Same datacenter mein ek network round trip
 - Mumbai se US East ka round trip
+- Same datacenter mein ek network round trip
+- NVMe SSD se 4 KB random read
 - RAM se 1 MB sequential read
-@answer 3
+@answer 1
 @explain Cross-continent RTT ~180–250 ms hai. SSD random read ~20–100 µs, same-DC round trip ~0.1–0.5 ms, aur RAM se 1 MB sequential read ~10–50 µs. Isliye cross-region calls request path mein nahi daalte.
 :::
 
@@ -675,10 +675,10 @@ Interviewer aksar numbers badal ke follow-up poochta hai: "Ab agar users 10× ho
 @q Ride-hailing app mein 250K driver location updates per second aa rahe hain, aur sabki sirf latest location (~100 MB total) chahiye. Sabse sensible design kaunsa hai?
 @options
 - Har update pe ek relational DB primary mein UPDATE
-- In-memory geo store (jaise Redis GEO), city/geohash pe sharded, history async Kafka se
-- Har update S3 mein ek naya object
 - Updates ko client pe hi rakho, server pe nahi
-@answer 2
+- Har update S3 mein ek naya object
+- In-memory geo store (jaise Redis GEO), city/geohash pe sharded, history async Kafka se
+@answer 4
 @explain 250K writes/s ek relational primary (~1K–10K writes/s) ke bas ki baat nahi, par hot state sirf ~100 MB hai jo RAM mein fit hota hai. High write QPS + chhota hot state = in-memory sharded store + async persistence.
 :::
 
@@ -687,9 +687,9 @@ Interviewer aksar numbers badal ke follow-up poochta hai: "Ab agar users 10× ho
 @options
 - Average × 1.2, autoscaling baaki sambhal lega
 - Average × 2–3, normal daily peak jaisa
-- Pichle event ke data se 5–10× (ya zyada) pe pre-scale, plus queues aur load shedding
 - Sirf average pe plan karo, peak pe errors acceptable hain
-@answer 3
+- Pichle event ke data se 5–10× (ya zyada) pe pre-scale, plus queues aur load shedding
+@answer 4
 @explain Single-timezone events mein kuch minutes ka spike average se 5–10× ya zyada hota hai, aur autoscaling itni jaldi react nahi karta (instances boot, JVM warm-up). Pichle event ke numbers se pre-scale karo, aur jo bach jaaye usse queue ya shed karo.
 :::
 
@@ -709,8 +709,8 @@ Interviewer aksar numbers badal ke follow-up poochta hai: "Ab agar users 10× ho
 @options
 - Bandwidth sabse bada concern hai, isliye pehle CDN lagayenge
 - Ek bada Postgres primary aur read replicas kaafi hain
-- Writes aur storage bottleneck hain: sharded write-optimised (LSM) store, partition by conversation; bandwidth concern nahi
 - Numbers bahut bade hain, isliye design possible nahi
-@answer 3
+- Writes aur storage bottleneck hain: sharded write-optimised (LSM) store, partition by conversation; bandwidth concern nahi
+@answer 4
 @explain 600K writes/s ek primary se ~100× zyada hai aur PB-scale storage sharding maangta hai. Bandwidth sirf ~1 Gbps hai, wo bottleneck nahi. Estimate ka kaam yahi hai: bottleneck pehchaan ke design ko wahan focus karna.
 :::

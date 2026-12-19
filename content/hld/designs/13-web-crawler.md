@@ -418,21 +418,21 @@ Common follow-ups:
 @q Crawler mein ek host ke saare URLs ek hi node pe kyun bhejte hain?
 @options
 - Taaki storage kam lage
-- Taaki us host ki politeness state (last fetch, delay, robots) local rahe aur koordination na chahiye
-- Taaki DNS lookup na karna pade
 - Taaki BFS ki jagah DFS ho sake
-@answer 2
+- Taaki DNS lookup na karna pade
+- Taaki us host ki politeness state (last fetch, delay, robots) local rahe aur koordination na chahiye
+@answer 4
 @explain Host-based partitioning ka main fayda politeness hai: ek host ka rate limit ek hi jagah enforce hota hai, bina distributed locks ke.
 :::
 
 ::: quiz
 @q Seen-URL check ke liye Bloom filter ka false positive crawler pe kya asar daalta hai?
 @options
-- Ek URL do baar crawl ho jaata hai
 - Kuch naye URLs galti se "already seen" maan ke skip ho jaate hain
+- Ek URL do baar crawl ho jaata hai
 - Crawler crash ho jaata hai
 - robots.txt ignore ho jaata hai
-@answer 2
+@answer 1
 @explain Bloom filter "maybe present" galat bol sakta hai, "definitely absent" kabhi galat nahi. Toh error ek hi direction mein hai: kuch naye URLs miss.
 :::
 
@@ -461,11 +461,11 @@ Common follow-ups:
 ::: quiz
 @q 400 pages/s ke liye crawler ka asli bottleneck kya hota hai?
 @options
-- CPU for HTML parsing
 - Network latency, politeness delays aur DNS; isliye bahut saare concurrent in-flight fetches chahiye
+- CPU for HTML parsing
 - RAM for storing pages
 - Disk seek time
-@answer 2
+@answer 1
 @explain Ek fetch 0.5–2 s le sakta hai aur host pe delay bhi hai. 400/s ke liye ~1,000 concurrent fetches chahiye: async I/O ya virtual threads, aur DNS caching.
 :::
 

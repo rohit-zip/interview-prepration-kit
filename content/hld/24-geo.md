@@ -658,10 +658,10 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 @q Do points ka geohash `tdr1vdm` aur `tdr1vdu` hai. Inke baare mein kya pakka keh sakte ho?
 @options
 - Dono same building mein hain
-- Dono ek hi precision-6 cell (~1.2 km × 0.6 km) ke andar hain, toh paas hain
 - Dono ke beech exactly 150 m distance hai
+- Dono ek hi precision-6 cell (~1.2 km × 0.6 km) ke andar hain, toh paas hain
 - Kuch nahi keh sakte
-@answer 2
+@answer 3
 @explain 6 characters common hain, toh dono `tdr1vd` cell ke andar hain. Same prefix ⇒ paas. Exact distance ke liye haversine chahiye.
 :::
 
@@ -669,10 +669,10 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 @q Do points sirf 20 m door hain par unke geohash ka pehla character hi alag hai. Ye kaise possible hai?
 @options
 - Geohash encoder mein bug hai
-- Points ek cell boundary (jaise prime meridian) ke dono taraf hain; paas hone ka matlab same prefix nahi
 - Geohash sirf India mein kaam karta hai
+- Points ek cell boundary (jaise prime meridian) ke dono taraf hain; paas hone ka matlab same prefix nahi
 - Precision bahut zyada hai
-@answer 2
+@answer 3
 @explain Z-order curve pe boundary ke dono taraf ke cells ka prefix bahut alag ho sakta hai. Isliye query hamesha user cell + 8 neighbours pe.
 :::
 
@@ -680,10 +680,10 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 @q Lat aur lon pe alag-alag B-tree indexes nearby queries ke liye inefficient kyun hain?
 @options
 - B-tree floating point values index nahi kar sakta
-- Har index ek bahut badi strip (poori duniya ki latitude band ya pole-to-pole band) deta hai, aur intersection chhota hota hai
 - Indexes sirf equality queries ke liye hote hain
+- Har index ek bahut badi strip (poori duniya ki latitude band ya pole-to-pole band) deta hai, aur intersection chhota hota hai
 - Lat aur lon dono negative ho sakte hain
-@answer 2
+@answer 3
 @explain B-tree 1D hai; har dimension ki range ek giant strip deti hai. Hume 2D locality chahiye, isliye geohash / quadtree / R-tree.
 :::
 
@@ -691,10 +691,10 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 @q 2 km radius ki nearby search ke liye geohash ki kaunsi precision sabse suitable hai (9-cell query ke saath)?
 @options
 - 3 (~156 km)
-- 5 (~4.9 km)
-- 7 (~153 m)
 - 9 (~5 m)
-@answer 2
+- 7 (~153 m)
+- 5 (~4.9 km)
+@answer 4
 @explain Cell ka chhota side radius se bada ya barabar hona chahiye taaki 3×3 block poora circle cover kare. Precision 6 ka height 0.61 km hai (kam), 5 ka 4.9 km (sahi).
 :::
 
@@ -713,21 +713,21 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 @q 10 lakh drivers har 4 second pe location bhejte hain. Inke "nearby drivers" index ke liye sabse practical choice?
 @options
 - Disk-based quadtree jo har update pe rebuild ho
-- In-memory grid cells (geohash/H3 → driver set) ya Redis GEO, city-wise sharded
-- Har update ko Postgres mein UPDATE aur lat/lon pe index
 - Nightly batch job
-@answer 2
+- Har update ko Postgres mein UPDATE aur lat/lon pe index
+- In-memory grid cells (geohash/H3 → driver set) ya Redis GEO, city-wise sharded
+@answer 4
 @explain ~2.5 lakh writes/s ke saath update O(1)-ish chahiye. Cell maps ya Redis GEO sorted set (O(log n)) yahi dete hain; latest location ephemeral hai, history Kafka mein.
 :::
 
 ::: quiz
 @q Redis `GEOADD` mein coordinates ka order kya hai?
 @options
-- latitude, longitude
 - longitude, latitude
+- latitude, longitude
 - geohash string
 - Koi bhi order, Redis khud detect karta hai
-@answer 2
+@answer 1
 @explain `GEOADD key longitude latitude member`. Ye common bug hai; lat/lon ulta diya toh Bengaluru Somalia ke paas pahunch jaayega (ya range error).
 :::
 
@@ -745,21 +745,21 @@ Ek line jo strong lagti hai: "Same geohash prefix ka matlab paas hai, par paas h
 ::: quiz
 @q Yelp jaise static 20 crore places ke liye nearby service ka common design kya hai?
 @options
-- Har request pe poori table scan
 - Har location server memory mein poora geo index (quadtree/geohash, ~5 GB), replicas for reads, periodic rebuild; details business service + cache se
+- Har request pe poori table scan
 - Har place ke liye alag Redis key aur KEYS command
 - Sirf client side filtering
-@answer 2
+@answer 1
 @explain Data mostly static aur read-heavy hai, aur index ek machine ki RAM mein fit hota hai. Replicas read QPS sambhalte hain; naye places periodic rebuild ya CDC se aate hain.
 :::
 
 ::: quiz
 @q Geohash ke peeche kaunsa space-filling curve hai, aur S2 kaunsa use karta hai?
 @options
-- Geohash: Hilbert; S2: Z-order
 - Geohash: Z-order (Morton); S2: Hilbert
+- Geohash: Hilbert; S2: Z-order
 - Dono Hilbert
 - Dono koi curve use nahi karte
-@answer 2
+@answer 1
 @explain Geohash bits interleave karta hai, jo Z-order / Morton curve hai. S2 Hilbert curve use karta hai jiski locality better hai (kam jumps).
 :::

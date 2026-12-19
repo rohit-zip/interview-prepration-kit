@@ -600,11 +600,11 @@ CDN box banate hi teen numbers bolo: "Static aur media traffic ka ~90% bandwidth
 ::: quiz
 @q Mumbai ka user US origin se (RTT ~200 ms) naya HTTPS connection bana ke ek file maangta hai (TCP + TLS 1.3 + request). Pehla byte milne mein roughly kitna time?
 @options
-- ~200 ms
-- ~400 ms
 - ~600 ms
+- ~400 ms
+- ~200 ms
 - ~2 s
-@answer 3
+@answer 1
 @explain TCP handshake 1 RTT, TLS 1.3 handshake 1 RTT, request-response 1 RTT: 3 × 200 ms ≈ 600 ms. Mumbai edge (RTT ~10 ms) se yahi ~30 ms. Isliye CDN latency ka sabse seedha ilaaj hai.
 :::
 
@@ -613,9 +613,9 @@ CDN box banate hi teen numbers bolo: "Static aur media traffic ka ~90% bandwidth
 @options
 - 9% kam
 - Roughly aadhe
-- 10 guna kam
 - Koi farak nahi
-@answer 3
+- 10 guna kam
+@answer 4
 @explain Origin ko sirf misses dikhte hain: 10% se 1%, yaani 10 guna kam. Isliye hit ratio ke chhote sudhaar bhi origin pe bahut bada farak laate hain.
 :::
 
@@ -646,9 +646,9 @@ CDN box banate hi teen numbers bolo: "Static aur media traffic ka ~90% bandwidth
 @options
 - Har deploy pe poora CDN cache purge karna
 - JS ki TTL 10 seconds kar dena
-- File names mein content hash (`app.3f9a1c.js`) + lambi TTL + `immutable`, aur HTML ki chhoti TTL
 - CDN hata dena
-@answer 3
+- File names mein content hash (`app.3f9a1c.js`) + lambi TTL + `immutable`, aur HTML ki chhoti TTL
+@answer 4
 @explain Content badla toh naam badla, toh CDN aur browser dono ke liye nayi file hai, purge ki zaroorat nahi, aur purani files ke liye lambi TTL safe hai. Poora purge origin pe spike laata hai aur browser cache ko chhuta bhi nahi.
 :::
 
@@ -677,11 +677,11 @@ CDN box banate hi teen numbers bolo: "Static aur media traffic ka ~90% bandwidth
 ::: quiz
 @q Signed URL ke signature mein kya zaroor include hona chahiye?
 @options
-- Sirf expiry time
-- Sirf user ka email
 - File ka path aur expiry time
+- Sirf user ka email
+- Sirf expiry time
 - CDN ka IP address
-@answer 3
+@answer 1
 @explain Sirf expiry sign kiya toh wahi signature kisi bhi file ke saath chal jaayega. Path + expiry sign karne se link sirf us file ke liye aur sirf us time tak valid rehta hai. Verify constant-time comparison se karo.
 :::
 
@@ -690,9 +690,9 @@ CDN box banate hi teen numbers bolo: "Static aur media traffic ka ~90% bandwidth
 @options
 - Purane URLs ka redirect
 - JWT ka signature aur expiry check
-- Order place karte waqt inventory decrement ka DB transaction
 - Cache key se tracking params hatana
-@answer 3
+- Order place karte waqt inventory decrement ka DB transaction
+@answer 4
 @explain DB ek region mein hai, toh edge se transaction har call pe door ka round trip aur consistency ki dikkat laata hai. Redirects, token checks aur key normalization request ke apne data se ho jaate hain, wo edge ke liye perfect hain.
 :::
 

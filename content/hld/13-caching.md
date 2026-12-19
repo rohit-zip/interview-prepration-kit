@@ -686,21 +686,21 @@ Cache ke baare mein senior signal: tum khud bolo ki **cache kya break kar sakta 
 @q Ek scraper random product IDs maang raha hai jo exist hi nahi karti. Har request DB tak ja rahi hai. Is problem ka naam aur sabse seedha fix?
 @options
 - Cache stampede; distributed lock
-- Cache penetration; negative caching chhote TTL ke saath (aur Bloom filter)
-- Cache avalanche; TTL jitter
 - Hot key; key replication
-@answer 2
+- Cache avalanche; TTL jitter
+- Cache penetration; negative caching chhote TTL ke saath (aur Bloom filter)
+@answer 4
 @explain Non-existent keys cache mein kabhi nahi aati, toh har baar DB. "Not found" ko bhi chhote TTL ke saath cache karo, valid IDs ka Bloom filter rakho, aur us client ko rate limit karo.
 :::
 
 ::: quiz
 @q Raat 2 baje ek batch job ne 10 lakh keys TTL = 3600 s ke saath load ki. 3 baje DB CPU 100% ho gaya. Sabse sahi preventive fix?
 @options
-- TTL badha ke 7200 kar do
 - TTL mein random jitter jodo, taaki expiry phail jaaye
+- TTL badha ke 7200 kar do
 - Cache hata do
 - Eviction policy `noeviction` kar do
-@answer 2
+@answer 1
 @explain Sab keys ek saath expire hui (avalanche). TTL badhane se problem sirf ek ghanta aage khisak jaati hai. Jitter se expiry time phail jaata hai aur misses DB pe dheere dheere aate hain.
 :::
 
@@ -708,10 +708,10 @@ Cache ke baare mein senior signal: tum khud bolo ki **cache kya break kar sakta 
 @q Open-source Redis ka default `maxmemory-policy` kya hai, aur pure cache ke liye kya rakhoge?
 @options
 - `allkeys-lru` default; wahi theek hai
-- `noeviction` default; cache ke liye `allkeys-lru` ya `allkeys-lfu`
-- `volatile-ttl` default; `noeviction` rakho
 - `allkeys-random` default; `volatile-lru` rakho
-@answer 2
+- `volatile-ttl` default; `noeviction` rakho
+- `noeviction` default; cache ke liye `allkeys-lru` ya `allkeys-lfu`
+@answer 4
 @explain `noeviction` mein memory full hone pe writes error dete hain, jo cache ke liye galat hai. Pure cache ke liye `allkeys-lru` ya `allkeys-lfu` set karo.
 :::
 
@@ -719,10 +719,10 @@ Cache ke baare mein senior signal: tum khud bolo ki **cache kya break kar sakta 
 @q Cache-aside mein "DB update phir delete" ke baad bhi stale value aa gayi. Kaunsa scenario iska kaaran ho sakta hai?
 @options
 - Writer ne delete do baar kiya
-- Ek slow reader ne write se pehle DB se purana value padha aur delete ke baad cache mein set kar diya
-- TTL bahut chhota tha
 - Redis single-threaded hai
-@answer 2
+- TTL bahut chhota tha
+- Ek slow reader ne write se pehle DB se purana value padha aur delete ke baad cache mein set kar diya
+@answer 4
 @explain Reader ka "DB read → cache set" writer ke "DB write → delete" ke beech phail gaya. Fixes: TTL backstop, delayed double delete, versioned compare-and-set, ya leases.
 :::
 
@@ -740,11 +740,11 @@ Cache ke baare mein senior signal: tum khud bolo ki **cache kya break kar sakta 
 ::: quiz
 @q 1,000 threads ek saath same expired key maangte hain. Single-flight loading ke saath ek app instance DB pe kitni queries karega?
 @options
-- 1,000
-- 500
 - 1
+- 500
+- 1,000
 - 0, kyunki stale value return hogi
-@answer 3
+@answer 1
 @explain Single-flight mein pehla thread loader chalata hai aur baaki usi in-flight result (future) ka wait karte hain. Poore cluster mein ek hi query chahiye toh distributed lock ya stale-while-refresh.
 :::
 

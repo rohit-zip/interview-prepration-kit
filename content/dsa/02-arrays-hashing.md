@@ -1043,21 +1043,21 @@ Time: O(m · n) — har element exactly ek baar add hota hai. Space: O(1) extra 
 @q `Map<int[], Integer> map` mein `map.put(new int[]{1, 2}, 5)` ke baad `map.get(new int[]{1, 2})` kya return karega?
 @options
 - 5
-- null
-- Compile error
 - ClassCastException
-@answer 2
+- Compile error
+- null
+@answer 4
 @explain Arrays `Object` ka default `equals()`/`hashCode()` use karte hain jo reference (identity) pe chalta hai. Naya array alag object hai, toh key match nahi hoti. Content-based key ke liye `Arrays.toString()`, `List<Integer>` ya record use karo.
 :::
 
 ::: quiz
 @q One-pass Two Sum mein current element ko HashMap mein complement **check karne ke baad** kyun daalte hain?
 @options
-- Taaki HashMap resize na ho
 - Taaki element khud ke saath pair na ban jaaye
+- Taaki HashMap resize na ho
 - Taaki duplicate values ignore ho jaayein
 - Taaki output sorted order mein aaye
-@answer 2
+@answer 1
 @explain Pehle daal diya toh `nums = [3, 2, 4], target = 6` mein 3 apna hi complement (3) map mein dhoond lega aur `[0, 0]` return hoga. Check pehle, insert baad mein.
 :::
 
@@ -1065,21 +1065,21 @@ Time: O(m · n) — har element exactly ek baar add hota hai. Space: O(1) extra 
 @q Kadane's algorithm mein `best = 0` se start karne par kaunsa input galat answer dega?
 @options
 - [1, 2, 3]
-- [-3, -1, -2]
-- [5, -2, 5]
 - [0, 0, 0]
-@answer 2
+- [5, -2, 5]
+- [-3, -1, -2]
+@answer 4
 @explain All-negative array mein sahi answer −1 hai (non-empty subarray `[-1]`), lekin `best = 0` se start karoge toh 0 aayega. `cur` aur `best` dono `nums[0]` se initialize karo.
 :::
 
 ::: quiz
 @q Boyer-Moore voting ka final candidate bina verify kiye kab guaranteed sahi hota hai?
 @options
-- Hamesha
 - Jab koi element n/2 se zyada baar aata ho
+- Hamesha
 - Jab array sorted ho
 - Jab saare elements distinct hon
-@answer 2
+@answer 1
 @explain Algorithm majority ko tabhi bachata hai jab woh exist kare. Agar guarantee nahi hai (jaise `[1, 2, 3]`, jahan woh 3 dega), toh doosre pass mein candidate ka count check karna padta hai.
 :::
 
@@ -1141,11 +1141,11 @@ Time: O(m · n) — har element exactly ek baar add hota hai. Space: O(1) extra 
 ::: quiz
 @q `for (Integer v : list) { if (v % 2 == 0) list.remove(v); }` ArrayList pe chalane se aam taur pe kya hota hai?
 @options
-- Saare even numbers safely remove ho jaate hain
 - ConcurrentModificationException aata hai (kuch cases mein elements chupke se skip bhi ho jaate hain)
+- Saare even numbers safely remove ho jaate hain
 - Compile error aata hai
 - Infinite loop ban jaata hai
-@answer 2
+@answer 1
 @explain For-each ke peeche fail-fast iterator hai. Loop ke beech collection structurally modify karoge toh agle `next()` pe ConcurrentModificationException. Safe tarika: `list.removeIf(v -> v % 2 == 0)` ya `iterator.remove()`.
 :::
 

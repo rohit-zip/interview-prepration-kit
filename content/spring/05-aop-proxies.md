@@ -844,11 +844,11 @@ Aspect likhte waqt anti-patterns:
 ::: quiz
 @q Plain Spring (Boot nahi, `proxyTargetClass` default false) mein `OrderServiceImpl implements OrderService` pe `@Transactional` hai. Controller constructor `OrderServiceImpl` type maangta hai. Kya hoga?
 @options
-- Sab theek chalega
 - Startup pe error, kyunki JDK proxy sirf `OrderService` interface implement karta hai, `OrderServiceImpl` ka subtype nahi
+- Sab theek chalega
 - Transaction nahi lagega par app chalegi
 - Spring automatically CGLIB pe switch karega
-@answer 2
+@answer 1
 @explain Interface hai toh plain Spring JDK proxy banata hai, aur woh implementation class ka instance nahi. Boot `proxy-target-class=true` default rakh ke isse bachata hai.
 :::
 
@@ -856,10 +856,10 @@ Aspect likhte waqt anti-patterns:
 @q CGLIB proxied bean ka `public final` method `@Transactional` hai aur ek injected field use karta hai. Bahar se call karne pe kya hoga?
 @options
 - Transaction ke saath normal chalega
-- Transaction nahi lagega aur injected field null milega (NPE), kyunki method proxy instance pe chalta hai
 - Startup error
+- Transaction nahi lagega aur injected field null milega (NPE), kyunki method proxy instance pe chalta hai
 - Method do baar chalega
-@answer 2
+@answer 3
 @explain CGLIB final method override nahi kar sakta. Proxy instance Objenesis se bina constructor ke bana, toh uske fields null hain.
 :::
 
@@ -877,11 +877,11 @@ Aspect likhte waqt anti-patterns:
 ::: quiz
 @q Deadlock pe retry karna hai. `@Retryable` aspect transaction ke **andar** laga hai (tx outer). Kya hoga?
 @options
-- Har attempt naye transaction mein, sab theek
 - Saare attempts ek hi (pehle se aborted) transaction mein, toh baad ki attempt bhi commit nahi ho payegi
+- Har attempt naye transaction mein, sab theek
 - Retry kabhi trigger nahi hoga
 - Transaction do baar commit hoga
-@answer 2
+@answer 1
 @explain Retry bahar hona chahiye taaki har attempt fresh transaction le. Tx advisor default sabse andar hota hai; retry ko zyada precedence do.
 :::
 
@@ -899,11 +899,11 @@ Aspect likhte waqt anti-patterns:
 ::: quiz
 @q `@Around` advice mein `pjp.proceed();` call kiya par uska result return nahi kiya, method `return null;` pe khatam. Method `Order` return karta hai. Caller ko kya milega?
 @options
-- Asli `Order`
 - `null`
+- Asli `Order`
 - Exception
 - Proxy object
-@answer 2
+@answer 1
 @explain Around advice ka return value hi caller ko milta hai. `proceed()` ka result return karna zaroori hai.
 :::
 
@@ -911,10 +911,10 @@ Aspect likhte waqt anti-patterns:
 @q Self-invocation ka sabse saaf design-level fix kya hai?
 @options
 - `AopContext.currentProxy()` har jagah
-- Advised method ko ek alag bean mein le jaana aur us bean ko inject karna
-- Method ko `private` bana dena
 - `@Transactional` class level pe lagana
-@answer 2
+- Method ko `private` bana dena
+- Advised method ko ek alag bean mein le jaana aur us bean ko inject karna
+@answer 4
 @explain Alag bean ka proxy inject hota hai, toh call proxy se guzarti hai. Class-level `@Transactional` bhi self-call ko proxy se nahi guzaarta.
 :::
 
@@ -922,10 +922,10 @@ Aspect likhte waqt anti-patterns:
 @q `@Transactional` private method pe laga hai aur public method use call karta hai (public method pe koi annotation nahi). Kya hoga?
 @options
 - Private method transactional hoga
-- Koi transaction nahi: private method proxy override nahi kar sakta, aur call bhi andar se hai
-- Compile error
 - Spring startup pe warning deke private ko public bana dega
-@answer 2
+- Compile error
+- Koi transaction nahi: private method proxy override nahi kar sakta, aur call bhi andar se hai
+@answer 4
 @explain Proxy-based AOP private methods ko kabhi advise nahi karta, aur self-invocation bhi hai. Koi error nahi aata, isliye bug chhupa rehta hai.
 :::
 
@@ -933,9 +933,9 @@ Aspect likhte waqt anti-patterns:
 @q Boot 4 app mein ek CGLIB proxied bean ka class name kaisa dikhega?
 @options
 - `OrderService$Proxy`
-- `OrderService$$SpringCGLIB$$0` jaisa
 - `com.sun.proxy.$Proxy12`
+- `OrderService$$SpringCGLIB$$0` jaisa
 - `OrderService`
-@answer 2
+@answer 3
 @explain Spring ke repackaged CGLIB proxies ke naam mein `$$SpringCGLIB$$` hota hai. `$Proxy` naam JDK dynamic proxies ke hote hain.
 :::

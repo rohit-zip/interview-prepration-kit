@@ -528,10 +528,10 @@ Suggested order agar time kam hai (SDE-2 interviews mein sabse zyada aane wale):
 @q 45 minute ke HLD round mein high-level design roughly kab tak shuru ho jaana chahiye?
 @options
 - Pehle 5 minute mein
-- ~15 minute tak
-- 30 minute ke baad
 - Aakhri 5 minute mein
-@answer 2
+- 30 minute ke baad
+- ~15 minute tak
+@answer 4
 @explain Requirements (~5), estimates (~3), API aur data model (~6) ke baad ~15 minute pe high-level design, taaki deep dives ke liye 12–15 minute bachein.
 :::
 
@@ -550,21 +550,21 @@ Suggested order agar time kam hai (SDE-2 interviews mein sabse zyada aane wale):
 @q Estimates step ka sabse sahi approach kya hai?
 @options
 - Har number 3 decimal places tak exact nikaalo
-- Round numbers, sirf woh estimates jo design decisions badlein, aur har number ke baad uska conclusion
-- Estimates hamesha skip karo
 - Sirf storage nikaalo, QPS nahi
-@answer 2
+- Estimates hamesha skip karo
+- Round numbers, sirf woh estimates jo design decisions badlein, aur har number ke baad uska conclusion
+@answer 4
 @explain Estimation ka maqsad order of magnitude se design choices drive karna hai: "12 writes/s → ek primary kaafi", "18 TB → content S3 mein".
 :::
 
 ::: quiz
 @q Candidate ne 25 minute ek cache deep dive mein lagaye aur high-level design adhoora reh gaya. Ye kaunsa anti-pattern hai?
 @options
-- Buzzword bingo
 - Deep dive se pehle end-to-end design poora na karna (time management)
+- Buzzword bingo
 - Over-communication
 - Requirements over-clarification
-@answer 2
+@answer 1
 @explain Pehle ek working end-to-end design board pe aana chahiye, phir 2–3 crux pe deep dives. Adhoora design + ek bahut deep topic weak signal hai.
 :::
 
@@ -582,11 +582,11 @@ Suggested order agar time kam hai (SDE-2 interviews mein sabse zyada aane wale):
 ::: quiz
 @q L5 (senior) candidate ka sabse distinguishing behaviour kya hai?
 @options
-- Sabse zyada technologies ke naam lena
 - Khud drive karna, har decision pe numbers ke saath trade-offs bolna, aur failure modes / operations cover karna
+- Sabse zyada technologies ke naam lena
 - Requirements skip karke time bachana
 - Interviewer ke har suggestion ko reject karna
-@answer 2
+@answer 1
 @explain Senior candidate interviewer ko guide karta hai, choices ko requirements aur numbers se justify karta hai, aur production concerns (failures, monitoring, migrations) khud laata hai.
 :::
 
@@ -605,9 +605,9 @@ Suggested order agar time kam hai (SDE-2 interviews mein sabse zyada aane wale):
 @q Pastebin mein counter-based base62 keys ka main nuksaan kya hai, aur fix?
 @options
 - Collisions bahut hote hain; fix: lambi keys
-- Keys sequential aur guessable hain; unlisted pastes ke liye counter ko bijective shuffle karo ya random keys use karo
 - Base62 URL-safe nahi hai; fix: base64
+- Keys sequential aur guessable hain; unlisted pastes ke liye counter ko bijective shuffle karo ya random keys use karo
 - Counter kabhi khatam ho jaayega; fix: UUID
-@answer 2
+@answer 3
 @explain Counter ranges collision-free aur fast hain, par agla key predict ho sakta hai. Unlisted/private content ke liye unguessable keys chahiye.
 :::

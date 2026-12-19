@@ -696,10 +696,10 @@ Interviewer poochhe "WebSocket ya SSE?", toh direction aur infrastructure dono p
 @q Ek chat-style LLM app mein browser ko tokens stream karne ka sabse common aur simple tareeka kya hai?
 @options
 - Short polling har 100 ms
-- SSE format mein streaming HTTP response
-- Har token ke liye mobile push notification
 - WebSocket hi ek option hai
-@answer 2
+- Har token ke liye mobile push notification
+- SSE format mein streaming HTTP response
+@answer 4
 @explain One-way stream hai (prompt ek baar, tokens ek direction mein), toh SSE-format streaming response sabse natural hai: plain HTTP, existing infra ke saath chalta hai. WebSocket bhi chal sakta hai, par zaroori nahi.
 :::
 
@@ -708,9 +708,9 @@ Interviewer poochhe "WebSocket ya SSE?", toh direction aur infrastructure dono p
 @options
 - Server ne normal closure bheja
 - Server overloaded hai, baad mein try karo
-- Connection bina close frame ke toot gaya (network drop ya crash)
 - Message size limit cross ho gaya
-@answer 3
+- Connection bina close frame ke toot gaya (network drop ya crash)
+@answer 4
 @explain 1006 wire pe kabhi bheja nahi jaata; ye local signal hai ki connection abnormally toota. 1000 normal hai, 1013 try again later, 1009 message too big.
 :::
 
@@ -750,21 +750,21 @@ Interviewer poochhe "WebSocket ya SSE?", toh direction aur infrastructure dono p
 ::: quiz
 @q Spring Boot STOMP app 3 instances pe chal rahi hai with `enableSimpleBroker("/topic")`. Instance-2 se bheja message instance-1 pe connected user tak nahi pahunchta. Fix?
 @options
-- Instances badha do
-- Sticky sessions on karo
 - In-memory simple broker ki jagah external broker relay (RabbitMQ/ActiveMQ) ya pub/sub use karo
+- Sticky sessions on karo
+- Instances badha do
 - WebSocket ki jagah SSE use karo
-@answer 3
+@answer 1
 @explain Simple broker har instance ki memory mein alag hai, instances ek doosre ke subscribers ko nahi jaante. `enableStompBrokerRelay` ya Redis pub/sub se saare instances ek shared broker se jud jaate hain. Sticky sessions se ye cross-user problem solve nahi hoti.
 :::
 
 ::: quiz
 @q iOS app background mein hai aur user ko naya chat message aaya. Sabse reliable tareeka kya hai?
 @options
-- App ka WebSocket background mein khula rakho
 - APNs push bhejo, app khulne pe server se sync kare
+- App ka WebSocket background mein khula rakho
 - Har minute background short polling
 - SSE stream background mein chalao
-@answer 2
+@answer 1
 @explain Background mein OS app ke sockets aur timers suspend kar deta hai. APNs/FCM OS ka shared connection use karte hain. Push best-effort hai, isliye use wake-up signal maano aur actual messages foreground mein sync karo.
 :::

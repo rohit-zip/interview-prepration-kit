@@ -342,11 +342,11 @@ Agla step jo bol sakte ho: real engines best level ko cache karte hain (top of b
 ::: quiz
 @q AI ne partial fill fix kiya: `incoming.fill(qty); resting.fill(qty); if (qty == resting.remaining()) book.removeBest(opposite);`. Kya hoga?
 @options
-- Sab sahi, tests pass
 - Fully filled resting order hatega nahi (remaining ab 0 hai, qty nahi), book pe 0 quantity ke saath rahega, aur agla match `fill(0)` pe exception dega
+- Sab sahi, tests pass
 - Partial fill pe order hat jaayega
 - Trade galat price pe hoga
-@answer 2
+@answer 1
 @explain Condition fill ke baad chalti hai, jab `remaining` pehle hi ghat chuka. Sahi check `resting.isFilled()` hai.
 :::
 
@@ -365,10 +365,10 @@ Agla step jo bol sakte ho: real engines best level ko cache karte hain (top of b
 @q `new BigDecimal("100.0").equals(new BigDecimal("100.00"))` aur `compareTo` ka result?
 @options
 - `true` aur `0`
-- `false` aur `0`
-- `false` aur `-1`
 - `true` aur `-1`
-@answer 2
+- `false` aur `-1`
+- `false` aur `0`
+@answer 4
 @explain `equals` value aur scale dono dekhta hai (1000 scale 1 vs 10000 scale 2), `compareTo` sirf value. Isliye `HashMap<BigDecimal, ...>` ek price ke do levels bana deta hai aur `TreeMap` nahi.
 :::
 
@@ -387,9 +387,9 @@ Agla step jo bol sakte ho: real engines best level ko cache karte hain (top of b
 @q Cancel ke liye id index engine mein rakha, `submit` pe put aur `cancel` pe remove. Kaunsa test fail hoga?
 @options
 - `cancel_removes_resting_order`
-- `cancel_returns_false_for_filled_or_unknown`, kyunki match se fully fill hua order index mein reh gaya aur uska cancel `true` lautata hai
 - `depth_lists_best_levels_first`
+- `cancel_returns_false_for_filled_or_unknown`, kyunki match se fully fill hua order index mein reh gaya aur uska cancel `true` lautata hai
 - Koi nahi
-@answer 2
+@answer 3
 @explain Order book se do raaste jaata hai: cancel aur poora fill. Index ko dono pe update hona chahiye, isliye wo `OrderBook.removeBest` ke paas rehta hai.
 :::

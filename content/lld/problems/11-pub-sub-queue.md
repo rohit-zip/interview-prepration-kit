@@ -727,10 +727,10 @@ Ab ye HLD hai: log disk pe append-only segments mein, partitions ka leader/follo
 @q Billing group ke 3 workers hain. `poll` mein pehle messages padhe jaate hain (lock ke andar), phir lock chhod ke doosre lock mein pointer aage badhta hai. Kya problem hai?
 @options
 - Koi problem nahi
-- Do workers same offsets padh sakte hain, toh same order do baar bill ho sakta hai
-- Deadlock pakka hai
 - Sirf lag galat dikhega
-@answer 2
+- Deadlock pakka hai
+- Do workers same offsets padh sakte hain, toh same order do baar bill ho sakta hai
+@answer 4
 @explain Read aur advance ke beech gap mein doosra worker bhi purana pointer padh leta hai. Claim ek atomic step hona chahiye: padho aur pointer badhao, ek hi critical section mein.
 :::
 
@@ -738,10 +738,10 @@ Ab ye HLD hai: log disk pe append-only segments mein, partitions ka leader/follo
 @q Alag-alag consumer groups ke threads ek hi `notEmpty` condition pe wait kar rahe hain. Publish ke baad kya use karna chahiye?
 @options
 - `signal()`, kyunki ek message hai
-- `signalAll()`, kyunki har group ko ye message chahiye aur `signal()` galat thread ko jaga sakta hai
 - Koi signal nahi, consumers poll karte rahenge
+- `signalAll()`, kyunki har group ko ye message chahiye aur `signal()` galat thread ko jaga sakta hai
 - `Thread.interrupt()` sab consumers pe
-@answer 2
+@answer 3
 @explain Ek message har group ke liye naya kaam hai. `signal()` sirf ek thread jagata hai; baaki groups ke workers timeout tak soye rahenge. Jab waiters alag wajahon se wait kar rahe hon, `signalAll()` safe hai.
 :::
 
@@ -749,10 +749,10 @@ Ab ye HLD hai: log disk pe append-only segments mein, partitions ka leader/follo
 @q Group `audit` mein 1 worker hai, retry in-place hai (max 3 attempts). Message 5 do baar fail hoke teesri baar pass hota hai. Message 6 ka kya hua?
 @options
 - 6 pehle process ho gaya, 5 baad mein
-- 6 tab tak wait karta hai jab tak 5 resolve na ho, isliye order bana rehta hai
-- 6 DLQ mein chala gaya
 - 6 do baar process hua
-@answer 2
+- 6 DLQ mein chala gaya
+- 6 tab tak wait karta hai jab tak 5 resolve na ho, isliye order bana rehta hai
+@answer 4
 @explain Ek worker messages ek-ek karke deliver karta hai, aur retry usi call ke andar hai. Isliye 5 ke resolve (success ya DLQ) hone tak 6 shuru nahi hota. Trade-off: poison message retries ke dauraan line rokta hai (head-of-line blocking).
 :::
 
@@ -770,11 +770,11 @@ Ab ye HLD hai: log disk pe append-only segments mein, partitions ka leader/follo
 ::: quiz
 @q Kafka-style partitions mein same user ke events order mein chahiye. Partition kaise chunoge?
 @options
-- Round robin
 - `Math.floorMod(key.hashCode(), partitionCount)` with key = userId
+- Round robin
 - Random partition
 - Sabse khaali partition
-@answer 2
+@answer 1
 @explain Same key hamesha same partition pe jaaye tabhi us key ka order bachta hai. `floorMod` isliye kyunki hashCode negative ho sakta hai. Round robin aur random keyless load balancing ke liye theek hain, ordering ke liye nahi.
 :::
 
@@ -782,9 +782,9 @@ Ab ye HLD hai: log disk pe append-only segments mein, partitions ka leader/follo
 @q Consumer crash pe message na khoye, iske liye sabse sahi badlav?
 @options
 - Pointer claim pe hi aage badhao, jaisa abhi hai
-- Claim aur ack alag karo: in-flight with visibility timeout, ack pe commit, timeout pe redelivery; consumers idempotent
 - Har message do baar bhejo
+- Claim aur ack alag karo: in-flight with visibility timeout, ack pe commit, timeout pe redelivery; consumers idempotent
 - Handler ko lock ke andar chalao
-@answer 2
+@answer 3
 @explain Claim pe commit = at-most-once (crash pe message gaya). Ack-based commit + redelivery = at-least-once, jisme duplicates aa sakte hain, isliye idempotency zaroori. Do baar bhejna duplicates ki guarantee hai, durability ki nahi.
 :::

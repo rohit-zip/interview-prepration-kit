@@ -1853,10 +1853,10 @@ Beech ka raasta bhi hai: **sliding window counter** (pichhli aur abhi ki fixed w
 @q Alice ka ORDER_UPDATE: PUSH fail hua, SMS se deliver hua. Limit 3/hour. Uske baad usi ghante mein kitne aur non-critical notifications ja sakte hain?
 @options
 - 1
-- 2
 - 3
+- 2
 - 0
-@answer 2
+@answer 3
 @explain Fallback ek hi notification hai, ek hi token. 3 mein se 1 use hua, 2 bache. Agar fallback ne doosra token liya hota toh sirf 1 bachta, jo galat hai.
 :::
 

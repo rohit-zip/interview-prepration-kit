@@ -831,11 +831,11 @@ class TransferServiceIT {
 ::: quiz
 @q JUnit Jupiter mein do test methods ek hi class ke instance field `List<String> items` ko modify karte hain. Kya ek test ka data doosre mein dikhega (default settings)?
 @options
-- Haan, kyunki ek class ka ek hi instance banta hai
 - Nahi, kyunki default lifecycle mein har test method ke liye nayi instance banti hai
+- Haan, kyunki ek class ka ek hi instance banta hai
 - Sirf tab jab tests alphabetical order mein chalein
 - Haan, agar field `final` ho
-@answer 2
+@answer 1
 @explain Default `Lifecycle.PER_METHOD`: har test nayi instance pe chalta hai, toh instance fields fresh hote hain. Static fields share hote hain. `PER_CLASS` lifecycle mein ek instance hota hai.
 :::
 
@@ -843,10 +843,10 @@ class TransferServiceIT {
 @q `when(repo.find(anyLong(), "active")).thenReturn(x)` chalane pe kya hoga?
 @options
 - Kaam karega, `"active"` exact match hoga
-- `InvalidUseOfMatchersException`, kyunki ek argument pe matcher hai toh sab pe chahiye
-- Compile error
 - Stub silently ignore hoga
-@answer 2
+- Compile error
+- `InvalidUseOfMatchersException`, kyunki ek argument pe matcher hai toh sab pe chahiye
+@answer 4
 @explain Mockito matchers all-or-nothing hain. `"active"` ko `eq("active")` likhna padega.
 :::
 
@@ -865,10 +865,10 @@ class TransferServiceIT {
 @q Controller ka validation aur JSON response test karna hai, service ko mock karke. Sabse sahi choice?
 @options
 - `@SpringBootTest(webEnvironment = RANDOM_PORT)`
-- `@WebMvcTest(MyController.class)` + `@MockitoBean MyService`
-- `@DataJpaTest`
 - Plain unit test, controller ko `new` karke
-@answer 2
+- `@DataJpaTest`
+- `@WebMvcTest(MyController.class)` + `@MockitoBean MyService`
+@answer 4
 @explain `@WebMvcTest` sirf web layer load karta hai (controller, advice, validation, converters, filters) aur `MockMvc` deta hai; service ko `@MockitoBean` se replace karo. Plain `new` controller mein validation aur JSON mapping chalegi hi nahi.
 :::
 
@@ -886,11 +886,11 @@ class TransferServiceIT {
 ::: quiz
 @q `@DataJpaTest` mein do products same SKU (unique constraint) se save kiye, koi `flush()` nahi. Test expect karta hai ki exception aaye. Kya hoga?
 @options
-- `DataIntegrityViolationException` turant `save()` pe
 - Exception nahi aayega, test (expectation ke hisaab se) fail; kyunki SQL flush hi nahi hua aur end pe rollback ho gaya
+- `DataIntegrityViolationException` turant `save()` pe
 - Hibernate dusra save ignore kar dega
 - Test DB lock pe hang ho jaayega
-@answer 2
+@answer 1
 @explain `save()` entity ko persistence context mein rakhta hai; INSERT flush pe jaata hai. Test transaction end pe rollback hua, toh SQL gaya hi nahi aur constraint check hi nahi hua. `em.flush()` ke andar `assertThrows` lagao.
 :::
 
@@ -931,9 +931,9 @@ class TransferServiceIT {
 @q Spring Boot 4 pe upgrade ke baad tests compile nahi ho rahe: `@MockBean` not found. Sahi fix?
 @options
 - Purani Boot test dependency alag se add karo
-- `@MockitoBean` (aur `@SpyBean` ki jagah `@MockitoSpyBean`) use karo, jo Spring Framework ke test module mein hain
-- Saare tests `@SpringBootTest` se hata do
 - Mockito downgrade karo
-@answer 2
+- Saare tests `@SpringBootTest` se hata do
+- `@MockitoBean` (aur `@SpyBean` ki jagah `@MockitoSpyBean`) use karo, jo Spring Framework ke test module mein hain
+@answer 4
 @explain `@MockBean`/`@SpyBean` Boot 3.4 mein deprecate hue aur Boot 4 mein hat gaye. Replacement Framework 6.2+ ke `@MockitoBean`/`@MockitoSpyBean` hain; zyada tar migration bas annotation aur import badalna hai.
 :::

@@ -536,9 +536,9 @@ AI-generated code ka detection abhi bhi mushkil aur noisy hai; platforms zyada t
 @options
 - Workers ka CPU utilization
 - API gateway ka request count
-- Queue mein oldest job ki age (aur queue depth)
 - Postgres connections ki sankhya
-@answer 3
+- Queue mein oldest job ki age (aur queue depth)
+@answer 4
 @explain Workers busy hon toh CPU hamesha high dikhega, isse pata nahi chalta ki kaam kitna pending hai. Queue age/depth seedha batata hai ki users kitna wait kar rahe hain.
 :::
 
@@ -546,32 +546,32 @@ AI-generated code ka detection abhi bhi mushkil aur noisy hai; platforms zyada t
 @q Ek worker job chalate chalate crash ho gaya aur job doosre worker ne dobara chalaya. Galat double scoring se kaun bachata hai?
 @options
 - Kafka ki exactly-once guarantee
-- Result write ka conditional update (status <> 'DONE') aur contest service mein submissionId pe dedupe
-- Har job ke saath distributed lock
 - Client ka Idempotency-Key header
-@answer 2
+- Har job ke saath distributed lock
+- Result write ka conditional update (status <> 'DONE') aur contest service mein submissionId pe dedupe
+@answer 4
 @explain Work queue at-least-once deti hai, duplicates honge. Result side pe idempotent write (pehla result jeetta hai) aur AC events ka dedupe isse safe banate hain. Idempotency-Key sirf duplicate submit requests rokta hai, duplicate execution nahi.
 :::
 
 ::: quiz
 @q Untrusted code ke liye kaunsi isolation sabse mazboot boundary deti hai?
 @options
-- Plain process with setrlimit
-- Default Docker container
 - Firecracker microVM (har job ka apna guest kernel)
+- Default Docker container
+- Plain process with setrlimit
 - Alag Linux user account
-@answer 3
+@answer 1
 @explain MicroVM hardware virtualization use karta hai, har job ka alag kernel. Container aur plain process host kernel share karte hain, toh kernel bug se escape possible hai. gVisor beech ka option hai (user-space kernel).
 :::
 
 ::: quiz
 @q TLE ka faisla kis measurement pe hona chahiye taaki noisy neighbours se verdict flaky na ho?
 @options
-- Wall-clock time, JVM startup ke saath
 - CPU time (solution ka), wall-clock sirf safety timeout ke liye
+- Wall-clock time, JVM startup ke saath
 - Client browser pe measure kiya hua time
 - Queue mein wait + execution ka total time
-@answer 2
+@answer 1
 @explain CPU time doosre processes ke load se kam affect hota hai. Wall-clock ko 2–3x ka safety timeout rakhte hain taaki sleep ya blocking code bhi maara jaaye.
 :::
 

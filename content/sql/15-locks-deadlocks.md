@@ -578,11 +578,11 @@ Padho: dono transactions ke "HOLDS" aur "WAITING FOR" dekho, kaunsa index aur lo
 ::: quiz
 @q Transaction A ke paas ek row ka **shared (S)** lock hai. Transaction B usi row pe kya le sakti hai bina wait kiye?
 @options
-- Exclusive (X) lock
 - Shared (S) lock
+- Exclusive (X) lock
 - Kuch nahi
 - Dono S aur X
-@answer 2
+@answer 1
 @explain S-S compatible hain (kai readers ek saath). X kisi bhi lock ke saath compatible nahi, toh B ko X ke liye A ke commit ka wait karna padega.
 :::
 
@@ -590,21 +590,21 @@ Padho: dono transactions ke "HOLDS" aur "WAITING FOR" dekho, kaunsa index aur lo
 @q MySQL InnoDB (REPEATABLE READ) mein `UPDATE orders SET status = 'X' WHERE note = 'abc'` chala, aur `note` pe koi index nahi hai. Locking pe kya asar?
 @options
 - Sirf matching rows lock hongi
-- InnoDB ko table scan karna padega aur scan ki gayi lagbhag saari rows (aur gaps) lock ho jaayengi, practically poori table
-- Koi lock nahi lagega
 - Sirf table pe IX lock lagega, rows pe nahi
-@answer 2
+- Koi lock nahi lagega
+- InnoDB ko table scan karna padega aur scan ki gayi lagbhag saari rows (aur gaps) lock ho jaayengi, practically poori table
+@answer 4
 @explain InnoDB row locks index records pe lagta hai. Index nahi toh clustered index ka full scan, aur RR mein scan ki har row lock. Isliye UPDATE / DELETE ke WHERE pe index concurrency ke liye bhi zaroori hai.
 :::
 
 ::: quiz
 @q Intention locks (IS / IX) ka main purpose kya hai?
 @options
-- Row level pe deadlock rokna
 - Table level pe sasta signal dena ki andar kuch rows locked hain, taaki table lock maangne wale ko har row check na karni pade
+- Row level pe deadlock rokna
 - Gap locks ko replace karna
 - Optimistic locking implement karna
-@answer 2
+@answer 1
 @explain Row lock se pehle table pe IS/IX lagta hai. Table-level S/X lock maangne wala sirf table level dekh ke conflict jaan leta hai. IX-IX compatible hain, toh alag rows ke updates ek doosre ko nahi rokte.
 :::
 
@@ -634,10 +634,10 @@ Padho: dono transactions ke "HOLDS" aur "WAITING FOR" dekho, kaunsa index aur lo
 @q Flash sale mein stock oversell rokne ka sabse simple aur race-free SQL kaunsa hai?
 @options
 - `SELECT stock ...` phir app mein check, phir `UPDATE products SET stock = <new value>`
-- `UPDATE products SET stock = stock - 1 WHERE product_id = ? AND stock > 0` aur affected rows check
-- `SELECT stock ... FOR SHARE` phir UPDATE
 - READ UNCOMMITTED isolation
-@answer 2
+- `SELECT stock ... FOR SHARE` phir UPDATE
+- `UPDATE products SET stock = stock - 1 WHERE product_id = ? AND stock > 0` aur affected rows check
+@answer 4
 @explain Atomic UPDATE latest committed value pe calculate aur check karta hai, row lock ke saath. 0 rows = stock khatam. Read-then-write lost update deta hai; FOR SHARE ke baad dono ka UPDATE deadlock tak ja sakta hai.
 :::
 
@@ -645,10 +645,10 @@ Padho: dono transactions ke "HOLDS" aur "WAITING FOR" dekho, kaunsa index aur lo
 @q Transaction A row 1 lock karke row 2 maangti hai, aur B row 2 lock karke row 1. Database kya karega?
 @options
 - Dono hamesha ke liye wait karengi
-- Wait-for graph mein cycle detect karke ek transaction ko victim chunke rollback karega; doosri aage badhegi
-- Dono ko commit kar dega
 - Dono rollback
-@answer 2
+- Dono ko commit kar dega
+- Wait-for graph mein cycle detect karke ek transaction ko victim chunke rollback karega; doosri aage badhegi
+@answer 4
 @explain InnoDB turant detect karta hai (error 1213), Postgres `deadlock_timeout` ke baad (40P01). Victim app ko error milta hai aur use poori transaction retry karni chahiye.
 :::
 
@@ -656,10 +656,10 @@ Padho: dono transactions ke "HOLDS" aur "WAITING FOR" dekho, kaunsa index aur lo
 @q Deadlocks se bachne ka sabse effective design rule kaunsa hai?
 @options
 - Hamesha SERIALIZABLE isolation use karo
-- Saare code paths rows ko ek consistent order mein lock karein (jaise chhota id pehle), aur transactions chhoti rakho
 - Indexes hata do
+- Saare code paths rows ko ek consistent order mein lock karein (jaise chhota id pehle), aur transactions chhoti rakho
 - Lock timeout infinite rakho
-@answer 2
+@answer 3
 @explain Consistent ordering circular wait ko hi khatam kar deta hai. Chhoti transactions, sahi indexes aur retry ise complete karte hain. SERIALIZABLE aksar zyada aborts / deadlocks laata hai.
 :::
 

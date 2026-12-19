@@ -347,11 +347,11 @@ Agla step jo bol sakte ho: posting lists ko sorted arrays (ya skip lists) mein r
 ::: quiz
 @q Doc 1 ka body "kafka streams basics" se "redis streams basics" mein update hua. Starter mein `streams` ka score 1 ki jagah 2 aur `kafka` abhi bhi doc 1 ko match karta hai. Sabse sahi explanation?
 @options
-- Tokenizer case-sensitive hai
 - Update pe purane version ke postings hataye nahi gaye; `add` tf ko merge-sum karta hai, toh purane words reh gaye aur common words double gine gaye
+- Tokenizer case-sensitive hai
 - `TreeMap` duplicate keys allow karta hai
 - `synchronized` ki wajah se do threads ne ek saath add kiya
-@answer 2
+@answer 1
 @explain Ek cause, do symptoms. Fix: `store.put(doc)` se purana version lo, uske postings `remove` karo, phir naya `add`.
 :::
 
@@ -359,10 +359,10 @@ Agla step jo bol sakte ho: posting lists ko sorted arrays (ya skip lists) mein r
 @q AI ne Part 1 ke liye `search()` mein `query = query.toLowerCase();` joda. `search_matches_across_case_and_punctuation` ka kya hoga?
 @options
 - Pass, kyunki ab query lowercase hai
-- Fail: index mein abhi bhi `"Java,"` jaise terms hain, normalisation sirf ek side hui
-- Compile error
 - Sirf punctuation wala case fail hoga, case wala pass
-@answer 2
+- Compile error
+- Fail: index mein abhi bhi `"Java,"` jaise terms hain, normalisation sirf ek side hui
+@answer 4
 @explain Index aur query ko ek hi normalisation chahiye. Wo `Tokenizer` mein hona chahiye, jo dono use karte hain. Lowercase query `java` ko index ka `"Java"` ya `"Java,"` nahi milega.
 :::
 
@@ -391,11 +391,11 @@ Agla step jo bol sakte ho: posting lists ko sorted arrays (ya skip lists) mein r
 ::: quiz
 @q Part 2 ke baad `JAV*` query ko kis order mein process karna chahiye?
 @options
-- Pehle tokenizer, phir `*` check
 - Raw piece pe `endsWith("*")` check, `*` hata ke baaki ko tokenizer se normalise, phir dictionary range
+- Pehle tokenizer, phir `*` check
 - `*` ko regex `.*` mein badal ke har term pe `matches`
 - Prefix ko lowercase karne ki zaroorat nahi
-@answer 2
+@answer 1
 @explain Fixed tokenizer `*` ko separator maan ke hata deta hai, toh pehle tokenize kiya toh prefix ki jaankari kho jaati hai. Normalise karna zaroori hai taaki `JAV*` aur `jav*` ek jaise chalein. Regex har term pe O(V) hai.
 :::
 

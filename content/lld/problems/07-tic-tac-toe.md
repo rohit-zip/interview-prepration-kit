@@ -693,11 +693,11 @@ History already commands ki list hai. Har command ko `(player, row, col)` record
 ::: quiz
 @q 4x4 board pe cell (1, 2) kaunsi lines pe hai?
 @options
-- Row 1, column 2, main diagonal
 - Row 1, column 2, anti-diagonal
+- Row 1, column 2, main diagonal
 - Row 1, column 2, dono diagonals
 - Sirf row 1 aur column 2
-@answer 2
+@answer 1
 @explain Main diagonal ke liye `r == c` chahiye (1 ≠ 2). Anti-diagonal ke liye `r + c == N - 1`: 1 + 2 = 3 = 4 - 1. Toh row, column aur anti-diagonal.
 :::
 
@@ -726,11 +726,11 @@ History already commands ki list hai. Har command ko `(player, row, col)` record
 ::: quiz
 @q 3 players ke saath `+1/-1` single-array trick kyun fail hoti hai?
 @options
-- Kyunki 3 players pe board bada chahiye
 - Kyunki teesre player ka koi sign nahi, aur alag players ke marks ek doosre ko cancel kar dete hain
+- Kyunki 3 players pe board bada chahiye
 - Kyunki diagonals 3 ho jaate hain
 - Wo fail nahi hoti
-@answer 2
+@answer 1
 @explain Do players mein +1 aur -1 alag pehchaan dete hain. Teen players mein koi teesra unique value ho bhi toh sum se pata nahi chalta ki line ek hi player ki hai. Per-player counters chahiye.
 :::
 
@@ -738,10 +738,10 @@ History already commands ki list hai. Har command ko `(player, row, col)` record
 @q Bot ki priority "apni jeet > block > centre > first free" mein, agar bot aur opponent dono ek move mein jeet sakte hain, bot kya karega?
 @options
 - Block karega
-- Apni jeet wali cell khelega aur jeet jaayega
 - Centre lega
+- Apni jeet wali cell khelega aur jeet jaayega
 - Random cell
-@answer 2
+@answer 3
 @explain Apni jeet sabse pehle check hoti hai. Jeet gaye toh block ka sawaal hi nahi.
 :::
 
@@ -749,10 +749,10 @@ History already commands ki list hai. Har command ko `(player, row, col)` record
 @q Online game mein `play()` synchronized hai. 10 threads ek saath Asha ki baari mein alag cells pe khelte hain. Result?
 @options
 - 10 marks, kyunki cells alag hain
-- 1 accepted, 9 "not Asha's turn" se reject
-- 0 accepted, deadlock
 - 5-5, alternate
-@answer 2
+- 0 accepted, deadlock
+- 1 accepted, 9 "not Asha's turn" se reject
+@answer 4
 @explain Pehla thread turn check karke move lagata hai aur turn Ravi ko de deta hai, sab ek lock ke andar. Baaki threads ko turn Ravi ka milta hai. Cells alag hone se farak nahi padta.
 :::
 
@@ -760,9 +760,9 @@ History already commands ki list hai. Har command ko `(player, row, col)` record
 @q Redo support karte waqt naya move aane pe redo stack ka kya karna chahiye?
 @options
 - Kuch nahi
-- Clear kar do
-- Redo stack ke saare moves execute kar do
 - Naya move redo stack mein daal do
-@answer 2
+- Redo stack ke saare moves execute kar do
+- Clear kar do
+@answer 4
 @explain Naya move history ki nayi branch bana deta hai; purane undone moves ab valid future nahi hain. Text editors bhi yahi karte hain.
 :::

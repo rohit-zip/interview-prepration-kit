@@ -998,11 +998,11 @@ public class HTrap8 {
 ::: quiz
 @q JDK 25 ka HashMap bucket index kaise nikaalta hai (n = table length)?
 @options
-- `key.hashCode() % n`
-- `Math.abs(key.hashCode()) % n`
 - `(n - 1) & (h ^ (h >>> 16))`, jahan `h = key.hashCode()`
+- `Math.abs(key.hashCode()) % n`
+- `key.hashCode() % n`
 - `(h ^ (h >>> 16)) % (n - 1)`
-@answer 3
+@answer 1
 @explain `hash()` pehle upar ke 16 bits ko XOR se neeche mix karta hai, phir `(n - 1) & hash`. Power-of-two n pe ye mod jaisa hai par sasta, aur negative hash pe bhi valid index deta hai. `%` negative de sakta hai, aur `Math.abs(Integer.MIN_VALUE)` khud negative hai.
 :::
 
@@ -1020,11 +1020,11 @@ public class HTrap8 {
 ::: quiz
 @q Capacity 16 se 32 resize hui. Purane bucket 5 ka node naye table mein kahan ja sakta hai?
 @options
-- Kahin bhi, hash dobara calculate hota hai
-- Sirf 5
 - 5 ya 21
+- Sirf 5
+- Kahin bhi, hash dobara calculate hota hai
 - 5 ya 10
-@answer 3
+@answer 1
 @explain Mask mein sirf `oldCap` (16) wali bit judti hai. `(hash & 16) == 0` toh "lo" list, index 5 hi rehta hai; warna "hi" list, index 5 + 16 = 21. `hashCode()` dobara call nahi hota.
 :::
 
@@ -1065,10 +1065,10 @@ public class QNull {
 @q `HashSet.add(e)` andar kya karta hai?
 @options
 - Apne `Object[]` array mein linear search karke add
-- `map.put(e, PRESENT) == null`, jahan `map` ek `HashMap` hai
-- `map.putIfAbsent(e, e)`
 - `TreeMap` mein insert
-@answer 2
+- `map.putIfAbsent(e, e)`
+- `map.put(e, PRESENT) == null`, jahan `map` ek `HashMap` hai
+@answer 4
 @explain HashSet ke andar `HashMap<E, Object>` hai aur value ek shared dummy `PRESENT` object. `put` purani value lautata hai: pehli baar `null` (toh `add` true), dobara `PRESENT` (toh false).
 :::
 

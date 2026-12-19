@@ -780,21 +780,21 @@ Boot 4 Hibernate ORM 7.x ke saath aata hai, jo Jakarta Persistence 3.2 implement
 @q Ek `@Transactional` method mein `Order o = repo.findById(1).get(); o.setStatus(PAID);` likha, `save()` call nahi kiya. Commit pe kya hoga?
 @options
 - Kuch nahi, `save()` ke bina update nahi hota
-- Dirty checking se UPDATE chalega
-- Exception, entity unsaved hai
 - Sirf second-level cache update hoga
-@answer 2
+- Exception, entity unsaved hai
+- Dirty checking se UPDATE chalega
+@answer 4
 @explain `findById` ne managed entity di. Commit se pehle flush hota hai aur dirty checking snapshot se compare karke UPDATE likhta hai.
 :::
 
 ::: quiz
 @q `Order managed = em.merge(detached); detached.setTotal(999);` ke baad commit. DB mein `total` kya hoga?
 @options
-- 999
 - Merge ke waqt detached mein jo value thi
+- 999
 - null
 - Exception
-@answer 2
+@answer 1
 @explain `merge` detached ki state ek managed copy pe copy karke wahi copy lautata hai. Baad mein detached instance badalne ka managed copy pe koi asar nahi. `managed.setTotal(999)` karna chahiye tha.
 :::
 
@@ -824,10 +824,10 @@ Boot 4 Hibernate ORM 7.x ke saath aata hai, jo Jakarta Persistence 3.2 implement
 @q `spring.jpa.open-in-view=true` (default) ka sabse bada production risk kaunsa hai?
 @options
 - Queries slow compile hoti hain
-- DB connection request ke end tak pakda reh sakta hai, aur lazy loading serialization layer mein N+1 chhupa deti hai
 - Transactions commit nahi hoti
+- DB connection request ke end tak pakda reh sakta hai, aur lazy loading serialization layer mein N+1 chhupa deti hai
 - Second-level cache disable ho jaata hai
-@answer 2
+@answer 3
 @explain OSIV persistence context poori request tak khula rakhta hai; pehli access ke baad connection held, slow calls ke dauraan pool exhaust, aur Jackson ke dauraan lazy loads (transaction ke bahar) chhupa N+1 banate hain.
 :::
 
@@ -845,11 +845,11 @@ Boot 4 Hibernate ORM 7.x ke saath aata hai, jo Jakarta Persistence 3.2 implement
 ::: quiz
 @q Entity mein UUID id constructor mein khud assign hoti hai (koi `@Version` nahi). `repository.save(new Product(...))` pe kya hota hai?
 @options
-- Seedha INSERT
 - `isNew()` false aata hai, toh `merge`: pehle SELECT, phir INSERT
+- Seedha INSERT
 - Exception, id pehle se set hai
 - UPDATE chalega aur 0 rows affect hongi
-@answer 2
+@answer 1
 @explain Spring Data id null na hone pe entity ko existing maanta hai aur `merge` karta hai, jo row dhoondhne ke liye SELECT karta hai. `Persistable` ya `@Version` se fix.
 :::
 
@@ -868,9 +868,9 @@ Boot 4 Hibernate ORM 7.x ke saath aata hai, jo Jakarta Persistence 3.2 implement
 @q `@Modifying @Query("update Order o set o.status = 'EXPIRED' where ...")` chalaya, aur usi transaction mein pehle se loaded `Order` entity ka status padha. Kya milega?
 @options
 - Naya status `EXPIRED`, kyunki query ne update kar diya
-- Purana in-memory status, kyunki bulk update persistence context bypass karta hai
-- Exception
 - null
-@answer 2
+- Exception
+- Purana in-memory status, kyunki bulk update persistence context bypass karta hai
+@answer 4
 @explain Bulk queries seedha DB pe chalti hain; managed entities ko khabar nahi hoti. `clearAutomatically = true` ya `refresh()` se nayi value milegi.
 :::

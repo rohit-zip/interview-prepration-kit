@@ -881,10 +881,10 @@ Resign aur draw offer = naye status values + `Game` pe methods. PGN = history ke
 @q Fool's mate (1. f3 e5 2. g4 Qh4#) mein white ke paas legal moves kitne hain?
 @options
 - 1, king f2 pe ja sakta hai
-- 0, aur king check mein hai, isliye checkmate
-- 0, par king check mein nahi, isliye stalemate
 - 2, g3 pe pawn block kar sakta hai
-@answer 2
+- 0, par king check mein nahi, isliye stalemate
+- 0, aur king check mein hai, isliye checkmate
+@answer 4
 @explain Queen h4 se e1 pe diagonal check hai. f2 attacked hai, baaki king squares apne pieces se bhare, beech mein koi piece nahi aa sakta aur queen ko koi capture nahi kar sakta. Legal moves zero + check = checkmate.
 :::
 
@@ -935,11 +935,11 @@ Resign aur draw offer = naye status values + `Game` pe methods. PGN = history ke
 ::: quiz
 @q Pawn a7 pe, white ka sirf king e1 aur ye pawn, black king h8. White ke kitne legal moves hain?
 @options
-- 6
 - 9
+- 6
 - 5
 - 8
-@answer 2
+@answer 1
 @explain King e1 ke 5 squares (d1, d2, e2, f2, f1) aur pawn ke a8 pe chaar promotion moves (Q, R, B, N) = 9.
 :::
 
@@ -947,10 +947,10 @@ Resign aur draw offer = naye status values + `Game` pe methods. PGN = history ke
 @q `isAttacked()` ko pieces ke `moves()` pe chalaane se kya problem aati?
 @options
 - Kuch nahi, bas thoda slow
-- King ka `moves()` castling ke liye `isAttacked()` bulata hai, jo opponent king ke `moves()` bulata, jo phir `isAttacked()`... infinite recursion, aur pawn ke seedhe moves galti se "attack" gine jaate
-- Knight ke moves galat aate
 - Promotion kaam nahi karta
-@answer 2
+- Knight ke moves galat aate
+- King ka `moves()` castling ke liye `isAttacked()` bulata hai, jo opponent king ke `moves()` bulata, jo phir `isAttacked()`... infinite recursion, aur pawn ke seedhe moves galti se "attack" gine jaate
+@answer 4
 @explain Isliye `attacks()` alag hai: usme castling nahi aur pawn ke sirf diagonal squares hain. Check detection hamesha `attacks()` pe chalta hai.
 :::
 

@@ -1407,9 +1407,9 @@ console.log(Object.keys(derived), Object.hasOwn(derived, 'v'));
 @options
 - `2`
 - `undefined`
-- `1`
 - TypeError
-@answer 3
+- `1`
+@answer 4
 @explain `c.n = 2` ne own property banayi jo prototype ke `n` ko shadow kar rahi thi. `delete` ne sirf own wali hatayi, toh read phir chain pe jaake `p.n` (1) paata hai.
 :::
 
@@ -1427,11 +1427,11 @@ console.log(Object.keys(derived), Object.hasOwn(derived, 'v'));
 ::: quiz
 @q Constructor `function A() { this.x = 1; return 5; }` ke saath `new A()` kya deta hai?
 @options
-- `5`
 - `{ x: 1 }` (A ka instance)
+- `5`
 - `undefined`
 - TypeError
-@answer 2
+@answer 1
 @explain Primitive return ignore hota hai; `new` apna banaya object deta hai. Sirf object (ya function) return karne se result badalta hai.
 :::
 
@@ -1493,10 +1493,10 @@ console.log(Object.keys(derived), Object.hasOwn(derived, 'v'));
 ::: quiz
 @q Naive deep merge mein user JSON `{"__proto__": {"isAdmin": true}}` merge kiya. Uske baad `({}).isAdmin` kya ho sakta hai, aur kyun?
 @options
-- `undefined`, kyunki `JSON.parse` `__proto__` key hata deta hai
 - `true`, kyunki merge `target['__proto__']` (yaani `Object.prototype`) mein likh deta hai
+- `undefined`, kyunki `JSON.parse` `__proto__` key hata deta hai
 - TypeError, kyunki `__proto__` read-only hai
 - `undefined`, kyunki sirf merged object ka prototype badla
-@answer 2
+@answer 1
 @explain `JSON.parse` `"__proto__"` ko own key banata hai. Naive merge `target['__proto__']` padhta hai jo getter se `Object.prototype` deta hai, aur recursion wahan `isAdmin = true` likhta hai. Ab har object inherit karta hai: prototype pollution.
 :::

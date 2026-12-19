@@ -780,11 +780,11 @@ Nayi `EmergencyState`: saari cars ground floor pe jaayein, darwaza khol ke ruk j
 ::: quiz
 @q Ek car floor 0 pe idle hai. Pending: cab stop 8, hall calls 2 UP, 6 UP, 4 DOWN. LOOK ke hisaab se serve order?
 @options
-- 2, 4, 6, 8
 - 2, 6, 8, 4
+- 2, 4, 6, 8
 - 8, 6, 4, 2
 - 4, 2, 6, 8
-@answer 2
+@answer 1
 @explain Car UP sweep mein 2 (UP) aur 6 (UP) pe rukti hai, 4 DOWN ko skip karti hai kyunki upar abhi targets hain, 8 pe cab stop. Phir neeche aate hue 4 (DOWN).
 :::
 
@@ -792,10 +792,10 @@ Nayi `EmergencyState`: saari cars ground floor pe jaayein, darwaza khol ke ruk j
 @q `Elevator.tick()` mein `if (direction == UP && !doorsOpen) ... else if (doorsOpen && direction == DOWN) ...` jaisi 60 line ki chain hai. Naya "fire emergency" mode jodna hai. Sabse saaf refactor?
 @options
 - Ek aur `boolean emergency` flag aur har branch mein check
-- State pattern: har halat ek `ElevatorState` class, `state = state.tick(this)`, aur `EmergencyState` nayi class
 - `tick()` ko `synchronized` bana do
+- State pattern: har halat ek `ElevatorState` class, `state = state.tick(this)`, aur `EmergencyState` nayi class
 - Har car ki subclass: `EmergencyElevator`
-@answer 2
+@answer 3
 @explain Behaviour halat pe depend karta hai aur naye modes aate rehte hain: State pattern ka classic case. Flags badhane se illegal combinations aur jungle badhta hai; subclass se runtime pe mode nahi badal sakte.
 :::
 
@@ -814,10 +814,10 @@ Nayi `EmergencyState`: saari cars ground floor pe jaayein, darwaza khol ke ruk j
 @q Button threads seedha `car.upCalls.add(floor)` karte hain jabki tick thread `upCalls.higher(floor)` padh raha hai (`upCalls` ek `TreeSet` hai). Kya risk hai?
 @options
 - Koi risk nahi, `TreeSet` sorted hai
-- Data race: `TreeSet` thread-safe nahi, corrupt structure ya `ConcurrentModificationException` ho sakta hai. Requests ko queue karo aur sirf tick thread cars badle
-- Sirf performance kam hogi
 - Compile error aayega
-@answer 2
+- Sirf performance kam hogi
+- Data race: `TreeSet` thread-safe nahi, corrupt structure ya `ConcurrentModificationException` ho sakta hai. Requests ko queue karo aur sirf tick thread cars badle
+@answer 4
 @explain `TreeSet` (red-black tree) concurrent writes ke liye nahi bana. Single-writer design: button threads thread-safe inbox mein daalein, tick thread apply kare.
 :::
 
@@ -825,21 +825,21 @@ Nayi `EmergencyState`: saari cars ground floor pe jaayein, darwaza khol ke ruk j
 @q `pressHallButton` mein `if (!pending.contains(call)) { pending.add(call); inbox.add(call); }` likha hai (`pending` concurrent set hai). Problem?
 @options
 - Koi problem nahi, set concurrent hai
-- `contains` aur `add` alag steps hain; do threads dono `false` dekh ke duplicate requests bana sakte hain. `if (pending.add(call)) inbox.add(call)` likho
 - `inbox.add` block ho jaayega
+- `contains` aur `add` alag steps hain; do threads dono `false` dekh ke duplicate requests bana sakte hain. `if (pending.add(call)) inbox.add(call)` likho
 - Set mein `HallCall` record ka `equals` kaam nahi karta
-@answer 2
+@answer 3
 @explain Check-then-act. Concurrent set ka `add` khud atomic check-and-insert hai aur return value batati hai ki naya tha ya nahi. Record ka `equals`/`hashCode` value-based hai, toh dedupe sahi chalta hai.
 :::
 
 ::: quiz
 @q Elevator simulation ko `Thread.sleep(1000)` wale har-car-thread model ki jagah tick-based kyun banaya?
 @options
-- Kyunki Java mein `sleep` deprecated hai
 - Deterministic output, fast tests, aur shared state sirf ek thread badalta hai, toh locks kam
+- Kyunki Java mein `sleep` deprecated hai
 - Kyunki tick model zyada realistic hai aur real lifts mein threads nahi hote
 - Kyunki interview mein threads allowed nahi
-@answer 2
+@answer 1
 @explain Tick model se same inputs pe same events milte hain, demo ek second mein chalta hai, aur cars plain single-threaded objects rehte hain. Concurrency sirf input boundary pe handle hoti hai.
 :::
 

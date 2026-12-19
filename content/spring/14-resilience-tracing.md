@@ -770,11 +770,11 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 ::: quiz
 @q Resilience4j circuit breaker: window COUNT_BASED size 10, `minimumNumberOfCalls` 10, threshold 50%. Pehli 4 calls mein 3 fail hoti hain. State kya hai?
 @options
-- OPEN, kyunki 75% failures
 - CLOSED, kyunki minimum 10 calls abhi hui hi nahi
+- OPEN, kyunki 75% failures
 - HALF_OPEN
 - FORCED_OPEN
-@answer 2
+@answer 1
 @explain `minimumNumberOfCalls` se pehle failure rate calculate hi nahi hota, isliye chhote sample pe circuit nahi khulta. 10 calls ke baad rate dekha jaayega.
 :::
 
@@ -782,10 +782,10 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 @q Circuit OPEN hai. Ek nayi call aati hai aur `waitDurationInOpenState` abhi khatam nahi hua. Kya hoga?
 @options
 - Call downstream jaayegi aur result record hoga
-- Call turant `CallNotPermittedException` ke saath reject, fallback chalega
-- Call queue mein wait karegi
 - Circuit CLOSED ho jaayega
-@answer 2
+- Call queue mein wait karegi
+- Call turant `CallNotPermittedException` ke saath reject, fallback chalega
+@answer 4
 @explain OPEN state ka poora point fail fast hai: downstream ko load nahi aur caller ke threads free. Wait khatam hone ke baad HALF_OPEN mein limited trial calls jaati hain.
 :::
 
@@ -793,10 +793,10 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 @q Method pe `@CircuitBreaker` upar aur `@Retry` neeche likha hai. Resilience4j Spring aspects ke default order mein kaun bahar hai?
 @options
 - CircuitBreaker, kyunki woh upar likha hai
-- Retry; likhne ka order farak nahi karta, default order mein Retry sabse bahar hai
 - Dono ek hi level pe chalte hain
+- Retry; likhne ka order farak nahi karta, default order mein Retry sabse bahar hai
 - Jo pehle bean mein register hua
-@answer 2
+@answer 3
 @explain Default order fixed hai: Retry ( CircuitBreaker ( RateLimiter ( TimeLimiter ( Bulkhead ( method ) ) ) ) ). Badalna ho toh aspect order properties set karo.
 :::
 
@@ -815,10 +815,10 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 @q Payment charge (`POST /charges`) pe read timeout hua. Retry pe sabse badi problem kya hai?
 @options
 - Retry bahut slow hai
-- Pehli call shayad succeed ho chuki thi; bina idempotency key ke retry double charge kar sakta hai
 - Circuit breaker khul jaayega
+- Pehli call shayad succeed ho chuki thi; bina idempotency key ke retry double charge kar sakta hai
 - Timeout pe retry allowed hi nahi hai
-@answer 2
+@answer 3
 @explain Timeout ka matlab "jawab nahi mila", ye nahi ki "kaam nahi hua". Non-idempotent operation pe retry ke liye idempotency key chahiye jisse server duplicate pehchaan sake.
 :::
 
@@ -826,10 +826,10 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 @q Virtual threads on hain. Ek report method har call pe ek heavy DB query chalata hai aur traffic spike pe DB connections khatam ho jaate hain. Framework 7 mein sabse seedha fix?
 @options
 - `@Retryable`
-- `@ConcurrencyLimit` se method ke concurrent executions limit karo
 - Sampling probability kam karo
+- `@ConcurrencyLimit` se method ke concurrent executions limit karo
 - Thread pool bada karo
-@answer 2
+@answer 3
 @explain Virtual threads sasta hai par DB ki capacity nahi. `@ConcurrencyLimit` (semaphore-bulkhead jaisa) ek waqt mein chalne wale executions cap karta hai. Retry load aur badhayega.
 :::
 
@@ -870,9 +870,9 @@ Pipeline: app → **OTLP** → **OpenTelemetry Collector** (batching, sampling, 
 @q Service A ka trace service B tak pahunchta hai par B se C ki call pe toot jaata hai. B mein C ke liye `RestClient.create("http://c")` likha hai. Fix?
 @options
 - C mein sampling 1.0 karo
-- B mein Boot ka auto-configured `RestClient.Builder` inject karke client banao, taaki observation aur `traceparent` propagation lage
-- C ka log level DEBUG karo
 - B mein circuit breaker lagao
-@answer 2
+- C ka log level DEBUG karo
+- B mein Boot ka auto-configured `RestClient.Builder` inject karke client banao, taaki observation aur `traceparent` propagation lage
+@answer 4
 @explain `RestClient.create()` Boot ki observation config ke bina client banata hai, toh outgoing request instrumented nahi aur `traceparent` header nahi jaata. Auto-configured builder ObservationRegistry ke saath aata hai.
 :::

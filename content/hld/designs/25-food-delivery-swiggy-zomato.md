@@ -565,11 +565,11 @@ sequenceDiagram
 ::: quiz
 @q Order status PLACED hai. Rider app se PICKED_UP event aata hai. Sahi behaviour?
 @options
-- Accept karo, rider ne khana utha liya hoga
 - Reject karo: PLACED → PICKED_UP allowed transition nahi hai (restaurant ne accept/ready nahi kiya)
+- Accept karo, rider ne khana utha liya hoga
 - Order cancel kar do
 - Status ko seedha DELIVERED kar do
-@answer 2
+@answer 1
 @explain State machine sirf allowed transitions accept karti hai. Kitchen steps skip nahi ho sakte; aisa event bug, fraud ya out-of-order delivery ka sign hai.
 :::
 
@@ -588,10 +588,10 @@ sequenceDiagram
 @q Rider dispatch mein "batched matching every 10–30 s" ka main fayda?
 @options
 - Kam servers lagte hain
-- Window ke saare orders aur riders ko saath dekh ke globally better assignment (ready-time alignment, batching, fairness), sirf har order ka local nearest nahi
-- Riders ko kam orders milte hain
 - Customer ko ETA nahi dikhana padta
-@answer 2
+- Riders ko kam orders milte hain
+- Window ke saare orders aur riders ko saath dekh ke globally better assignment (ready-time alignment, batching, fairness), sirf har order ka local nearest nahi
+@answer 4
 @explain Greedy nearest-first ek order ke liye achha, system ke liye bura ho sakta hai. Chhoti window mein matching total cost minimize karti hai; few seconds ka wait acceptable hai kyunki khana waise bhi ban raha hai.
 :::
 
@@ -610,20 +610,20 @@ sequenceDiagram
 @q Dinner peak pe sabse bada bottleneck aksar kya hota hai, aur uska fix?
 @options
 - CPU; bas autoscaling
-- Riders ki supply; demand shaping (surge fee, chhota radius, batching, incentives) ke saath pre-scaling aur degradation
-- DNS; CDN lagao
 - Payment gateway; COD band karo
-@answer 2
+- DNS; CDN lagao
+- Riders ki supply; demand shaping (surge fee, chhota radius, batching, incentives) ke saath pre-scaling aur degradation
+@answer 4
 @explain Servers pre-scale ho sakte hain, riders turant nahi badhte. Isliye demand aur supply dono ko shape karna padta hai; systems side pe scheduled pre-scaling aur graceful degradation.
 :::
 
 ::: quiz
 @q Customer ka tracking WebSocket gateway crash se toot gaya. Kya hona chahiye?
 @options
-- Order cancel ho jaata hai
 - Client doosre gateway se reconnect kare aur GET /orders/{id} se current state le; data DB mein safe hai
+- Order cancel ho jaata hai
 - Customer ko app reinstall karna padega
 - Rider ko order dobara pick up karna padega
-@answer 2
+@answer 1
 @explain Gateway sirf ek push layer hai, source of truth orders DB aur location store hain. Reconnect + state fetch se tracking resume; polling fallback bhi.
 :::

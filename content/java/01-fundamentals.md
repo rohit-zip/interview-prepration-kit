@@ -917,10 +917,10 @@ public class Trap8 {
 @q `final List<String> list = new ArrayList<>();` ke baad kaunsi line compile hogi?
 @options
 - `list = new ArrayList<>();`
-- `list.add("x");`
-- `list = null;`
 - Koi bhi nahi
-@answer 2
+- `list = null;`
+- `list.add("x");`
+@answer 4
 @explain `final` variable ko reassign nahi kar sakte, par object mutable hai toh `add` chalega. Final reference ≠ immutable object.
 :::
 
@@ -928,21 +928,21 @@ public class Trap8 {
 @q `Parent p = new Child();` aur dono classes mein `static String who()` hai. `p.who()` kya call karega?
 @options
 - Child.who()
-- Parent.who()
-- Runtime pe decide hoga
 - Compile error
-@answer 2
+- Runtime pe decide hoga
+- Parent.who()
+@answer 4
 @explain Static methods reference ke declared type se compile time pe resolve hote hain. Child ka version Parent wale ko sirf hide karta hai, override nahi.
 :::
 
 ::: quiz
 @q `static int f() { try { return 1; } finally { return 2; } }` kya return karega?
 @options
-- 1
 - 2
+- 1
 - Compile error
 - Exception
-@answer 2
+@answer 1
 @explain `finally` ka `return` try ke return ko override kar deta hai. Isliye `finally` mein return likhna bad practice hai, wo exceptions bhi nigal leta hai.
 :::
 
@@ -971,11 +971,11 @@ public class Trap8 {
 ::: quiz
 @q Java 25 compact source file mein console pe print karne ka sahi tareeka kaunsa hai (bina kisi import ke)?
 @options
-- `println("hi");`
 - `IO.println("hi");`
+- `println("hi");`
 - `Console.println("hi");`
 - `print("hi");`
-@answer 2
+@answer 1
 @explain `java.lang.IO` class `println`, `print` aur `readln` deti hai. Final version (JEP 512) mein ye methods auto static-import nahi hote, isliye `IO.println` likhna padta hai. `System.out.println` bhi chalega.
 :::
 
@@ -983,10 +983,10 @@ public class Trap8 {
 @q `class Config { static final int MAX = 10; static { System.out.println("init"); } }` — `System.out.println(Config.MAX);` kya print karega?
 @options
 - `init` phir `10`
-- Sirf `10`
-- Sirf `init`
 - Compile error
-@answer 2
+- Sirf `init`
+- Sirf `10`
+@answer 4
 @explain `MAX` compile-time constant hai, compiler uski value inline kar deta hai, toh `Config` class initialise hi nahi hoti aur static block nahi chalta.
 :::
 

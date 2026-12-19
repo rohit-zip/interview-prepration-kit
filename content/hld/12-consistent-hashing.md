@@ -557,11 +557,11 @@ Distributed cache ya KV store design mein consistent hashing ko akela mat chhodo
 ::: quiz
 @q Virtual nodes ka main fayda kya hai?
 @options
-- Move hone wali keys ki ginti aadhi ho jaati hai
 - Load even hota hai, failure ka load saare servers mein baant-ta hai, aur servers ko weight de sakte hain
+- Move hone wali keys ki ginti aadhi ho jaati hai
 - Lookup O(1) ho jaata hai
 - Replication ki zaroorat khatam ho jaati hai
-@answer 2
+@answer 1
 @explain Vnodes se har server ka hissa bahut saare chhote arcs ka sum ban jaata hai, toh balance achha. Movement ka average nahi badalta, aur lookup O(log(N × V)) hi rehta hai.
 :::
 
@@ -569,10 +569,10 @@ Distributed cache ya KV store design mein consistent hashing ko akela mat chhodo
 @q Replication factor 3 hai aur har server ke 100 vnodes hain. Key ke clockwise agle 3 vnodes mein se do same physical server ke nikle. Sahi kya hai?
 @options
 - Teeno vnodes pe copies rakh do, vnodes alag hain
-- Same physical server ke repeat vnodes skip karo jab tak 3 alag servers na mil jaayein
 - Replication factor 2 kar do
+- Same physical server ke repeat vnodes skip karo jab tak 3 alag servers na mil jaayein
 - Key ko rehash karo
-@answer 2
+@answer 3
 @explain Same machine pe do copies = machine gayi toh dono gayi. Preference list mein distinct physical servers (aur ideally alag racks / AZs) chahiye.
 :::
 
@@ -591,10 +591,10 @@ Distributed cache ya KV store design mein consistent hashing ko akela mat chhodo
 @q Ring positions ke liye `String.hashCode()` pe `"cache-1#0"`, `"cache-1#1"`... use kiya. Kya problem hogi?
 @options
 - Koi problem nahi, hashCode deterministic hai
-- Milte-julte strings ke hash lagbhag consecutive hain, toh ek server ke vnodes ek jagah dher ho jaate hain aur load bahut uneven
-- Compile error aayega
 - Har JVM pe alag result aayega
-@answer 2
+- Compile error aayega
+- Milte-julte strings ke hash lagbhag consecutive hain, toh ek server ke vnodes ek jagah dher ho jaate hain aur load bahut uneven
+@answer 4
 @explain `String.hashCode()` deterministic hai (spec mein defined), lekin last character ka farak hash mein sirf thoda farak deta hai. Vnodes ek chhote range mein jama ho jaate hain. Demo mein 99,999 / 1,00,000 keys ek server pe. MD5 / Murmur3 / xxHash lo.
 :::
 
@@ -602,10 +602,10 @@ Distributed cache ya KV store design mein consistent hashing ko akela mat chhodo
 @q Jump consistent hash kis situation ke liye theek NAHI hai?
 @options
 - Numbered storage shards jo sirf end pe badhte hain
-- Cache fleet jahan koi bhi beech ka server kabhi bhi crash ho sakta hai
 - Jahan memory bahut kam ho
+- Cache fleet jahan koi bhi beech ka server kabhi bhi crash ho sakta hai
 - Jahan perfect balance chahiye
-@answer 2
+@answer 3
 @explain Jump hash buckets 0..N−1 deta hai aur sirf aakhri bucket add / remove kar sakta hai. Beech ka server gira toh use handle karne ka seedha tareeka nahi; wahan ring + vnodes ya rendezvous better.
 :::
 
@@ -613,10 +613,10 @@ Distributed cache ya KV store design mein consistent hashing ko akela mat chhodo
 @q Redis Cluster keys ko nodes pe kaise distribute karta hai?
 @options
 - Hash ring with 256 vnodes per node
-- 16,384 fixed hash slots (`CRC16(key) % 16384`), slots nodes ko assigned
-- `hash(key) % number_of_nodes`
 - Rendezvous hashing
-@answer 2
+- `hash(key) % number_of_nodes`
+- 16,384 fixed hash slots (`CRC16(key) % 16384`), slots nodes ko assigned
+@answer 4
 @explain Redis Cluster ring use nahi karta. Fixed 16,384 slots hain; resharding mein slots apni keys ke saath ek node se doosre pe migrate hote hain, key ka slot nahi badalta.
 :::
 

@@ -639,11 +639,11 @@ Winner ko `turnOrder` se hata do aur `List<Player> ranking` mein jodo; game tab 
 ::: quiz
 @q Board pe ladder 10→30 aur snake 30→10 hain. Hamara `build()` kya karega?
 @options
-- Allow karega, game mein player 10 aur 30 ke beech ghoomta rahega
 - Reject karega, kyunki ek jump doosre jump ke start pe land kar raha hai
+- Allow karega, game mein player 10 aur 30 ke beech ghoomta rahega
 - Snake ko ignore karega
 - Sirf runtime pe infinite loop detect karega
-@answer 2
+@answer 1
 @explain Rule "jump ka end kisi jump ka start nahi ho sakta" chains aur cycles dono ko build time pe hi rok deta hai, aur har move mein max ek jump guarantee karta hai.
 :::
 
@@ -695,10 +695,10 @@ Winner ko `turnOrder` se hata do aur `List<Player> ranking` mein jodo; game tab 
 @q Snake aur Ladder ke liye alag classes kab banana theek hai?
 @options
 - Hamesha, kyunki OOP mein har noun ek class hai
-- Jab unka behaviour alag ho, jaise poison snake jo turn skip karwaye
-- Kabhi nahi
 - Jab board 100 se bada ho
-@answer 2
+- Kabhi nahi
+- Jab unka behaviour alag ho, jaise poison snake jo turn skip karwaye
+@answer 4
 @explain Sirf data (from, to) alag ho toh ek record + enum kaafi hai. Behaviour alag hone lage toh `CellEffect` jaisa interface aur alag implementations.
 :::
 
@@ -706,9 +706,9 @@ Winner ko `turnOrder` se hata do aur `List<Player> ranking` mein jodo; game tab 
 @q Do devices se same player ka "roll" request ek saath aaya. Double turn rokne ka sabse simple tareeka (single JVM)?
 @options
 - Client pe button disable karna
-- `playTurn()` ko per-game lock (`synchronized`) se serialise karna aur request mein turn number check karna
-- `Random` ko `ThreadLocalRandom` se badalna
 - Board ko `volatile` banana
-@answer 2
+- `Random` ko `ThreadLocalRandom` se badalna
+- `playTurn()` ko per-game lock (`synchronized`) se serialise karna aur request mein turn number check karna
+@answer 4
 @explain Per-game lock ek waqt pe ek turn chalata hai, aur turn number check duplicate request ko reject karta hai (idempotency). Client-side disable kabhi kaafi nahi.
 :::

@@ -1118,11 +1118,11 @@ guest asha
 ::: quiz
 @q `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i));` ka output?
 @options
-- `0 1 2`
 - `3 3 3`
+- `0 1 2`
 - `2 2 2`
 - `undefined` teen baar
-@answer 2
+@answer 1
 @explain Ek hi function-scoped `i` hai jo teeno callbacks share karte hain. Callbacks loop khatam hone ke baad chalte hain, jab `i` 3 hai.
 :::
 
@@ -1141,10 +1141,10 @@ guest asha
 @q `function c() { let n = 0; return () => ++n; } const a = c(), b = c(); a(); a(); console.log(a() + b());`
 @options
 - `2`
-- `4`
 - `3`
+- `4`
 - `5`
-@answer 2
+@answer 3
 @explain `a` aur `b` alag calls se bane, alag environments. `a()` teesri baar 3 deta hai, `b()` pehli baar 1. Total 4.
 :::
 
@@ -1163,10 +1163,10 @@ guest asha
 @q React mein `useEffect(() => { const id = setInterval(() => setCount(count + 1), 1000); return () => clearInterval(id); }, [])`. Count screen pe kya dikhega?
 @options
 - 0, 1, 2, 3... har second badhega
-- 0, phir 1, phir 1 pe atak jaayega
 - Hamesha 0
+- 0, phir 1, phir 1 pe atak jaayega
 - Infinite re-render error
-@answer 2
+@answer 3
 @explain Effect sirf pehle render pe bana, toh callback render #1 ke `count = 0` ka closure hai. Har tick `setCount(1)`; pehli baar badla, phir same value. Fix: `setCount(c => c + 1)` ya `[count]` deps.
 :::
 
@@ -1184,11 +1184,11 @@ guest asha
 ::: quiz
 @q Java mein `int count = 0; Runnable r = () -> count++;` compile kyun nahi hota, jabki JS mein `let count = 0; const r = () => count++;` chal jaata hai?
 @options
-- Java mein lambdas variables capture hi nahi kar sakte
 - Java lambda value copy karta hai aur sirf effectively final locals allow karta hai; JS closure heap pe rakhe live binding ko pakadta hai
+- Java mein lambdas variables capture hi nahi kar sakte
 - JS mein `count` global ban jaata hai
 - Java mein `++` operator lambda mein allowed nahi
-@answer 2
+@answer 1
 @explain Java locals stack frame mein hote hain aur lambda frame se zyada jee sakta hai (doosre thread pe bhi), toh Java copy leta hai aur badalna mana karta hai. JS environment record heap pe hai aur JS single-threaded hai, toh live binding safe hai.
 :::
 
@@ -1196,10 +1196,10 @@ guest asha
 @q V8 mein ek function ke andar `const big = hugeArray; const useBig = () => big.length; const small = () => 1; return small;`. Kya `big` GC ho sakta hai jab tak `small` zinda hai?
 @options
 - Haan, kyunki `small` `big` ko use nahi karta
-- Nahi, kyunki same scope ke closures ek hi context share karte hain aur `big` us context mein hai
-- Haan, kyunki `useBig` return nahi hua
 - Nahi, kyunki `const` kabhi GC nahi hota
-@answer 2
+- Haan, kyunki `useBig` return nahi hua
+- Nahi, kyunki same scope ke closures ek hi context share karte hain aur `big` us context mein hai
+@answer 4
 @explain `useBig` ne `big` use kiya, toh V8 ne use shared context mein rakha. `small` usi context ko reference karta hai, toh `big` zinda rehta hai. Fix: kaam ke baad `big = null` (let ho toh) ya bada data closure scope se bahar rakho.
 :::
 

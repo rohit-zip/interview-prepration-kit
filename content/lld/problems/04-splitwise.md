@@ -841,11 +841,11 @@ Chhote group (n ≤ ~15) ke liye bitmask DP: non-zero balances ke subsets jinka 
 ::: quiz
 @q ₹999.99 ko 4 logon mein `EqualSplit` (remainder pehle participants ko) se baanta. Shares?
 @options
-- 250.00, 250.00, 250.00, 250.00
 - 250.00, 250.00, 250.00, 249.99
+- 250.00, 250.00, 250.00, 250.00
 - 249.99, 249.99, 249.99, 250.02
 - 249.9975 sabko
-@answer 2
+@answer 1
 @explain 99999 paise / 4 = 24999, remainder 3. Pehle teen ko 25000, chauthe ko 24999. Sum exactly 99999.
 :::
 
@@ -853,10 +853,10 @@ Chhote group (n ≤ ~15) ke liye bitmask DP: non-zero balances ke subsets jinka 
 @q ₹50 ko 33.33% / 33.33% / 33.34% mein baantna hai (floor + largest remainder, tie pe list order). Shares?
 @options
 - 16.66, 16.66, 16.67 (ek paisa gayab)
-- 16.67, 16.66, 16.67
-- 16.67, 16.67, 16.66
 - 16.665, 16.665, 16.67
-@answer 2
+- 16.67, 16.67, 16.66
+- 16.67, 16.66, 16.67
+@answer 4
 @explain Raw paise: 1666.5, 1666.5, 1667.0. Floor: 1666, 1666, 1667 = 4999. Ek paisa bacha; remainders 0.5, 0.5, 0: tie mein pehla (ravi) jeeta. Sum 5000.
 :::
 
@@ -874,11 +874,11 @@ Chhote group (n ≤ ~15) ke liye bitmask DP: non-zero balances ke subsets jinka 
 ::: quiz
 @q Greedy simplify ke baare mein kaunsa statement sahi hai?
 @options
-- Ye hamesha absolute minimum transactions deta hai
 - Ye at most n − 1 transactions deta hai; absolute minimum nikalna NP-hard hai
+- Ye hamesha absolute minimum transactions deta hai
 - Ye O(n²) se tez nahi ho sakta
 - Ye sirf tab kaam karta hai jab sab balances barabar hon
-@answer 2
+@answer 1
 @explain Har step ek insaan ko zero karta hai, isliye n − 1 bound. Minimum ke liye zero-sum subsets dhoondhne padte hain, jo subset-sum jaisa hard problem hai.
 :::
 
@@ -908,9 +908,9 @@ Chhote group (n ≤ ~15) ke liye bitmask DP: non-zero balances ke subsets jinka 
 @q Asha ko kabir ko 250 dena hai. Ab ek naya expense: kabir ko asha ko 16.67 dena hai. Pairwise ledger (netting ke saath) kya dikhayega?
 @options
 - "asha pays kabir 250.00" aur "kabir pays asha 16.67"
-- "asha pays kabir 233.33"
-- "kabir pays asha 233.33"
 - "asha pays kabir 266.67"
-@answer 2
+- "kabir pays asha 233.33"
+- "asha pays kabir 233.33"
+@answer 4
 @explain `addDebt(kabir, asha, 16.67)` pehle ulti direction (asha → kabir 250) mein se 16.67 cancel karta hai. Ek pair mein ek hi direction bachti hai: asha pays kabir 233.33.
 :::

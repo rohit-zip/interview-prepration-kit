@@ -1886,11 +1886,11 @@ ListNode reverse(ListNode head) {
 }
 ```
 @options
-- 4 -> 3 -> 2 -> 1
 - null
+- 4 -> 3 -> 2 -> 1
 - 1 -> null
 - Infinite loop
-@answer 2
+@answer 1
 @explain Reversal bilkul sahi hua, lekin loop tab rukta hai jab `cur == null`. Naya head `prev` (4) hai; `return cur;` null deta hai, aur caller ko lagta hai list khaali hai.
 :::
 
@@ -1898,10 +1898,10 @@ ListNode reverse(ListNode head) {
 @q `1 -> 2 -> 3 -> 4 -> 5 -> 6` pe slow aur fast dono head se shuru, aur loop `while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }`. Loop ke baad `slow` kahan hai?
 @options
 - 3
-- 4
-- 5
 - NullPointerException aayega
-@answer 2
+- 5
+- 4
+@answer 4
 @explain (1, 1) → (2, 3) → (3, 5) → (4, null). `fast` null hote hi loop rukta hai, `slow` = 4, yaani even length ka **second** middle. First middle (3) chahiye toh condition `fast.next != null && fast.next.next != null` lo.
 :::
 
@@ -1909,10 +1909,10 @@ ListNode reverse(ListNode head) {
 @q Floyd mein slow 1 step aur fast 2 step chalta hai. Dono cycle ke andar hain aur fast slow se `d` steps peeche hai. Fast slow ko jump karke cross kyun nahi kar sakta?
 @options
 - Kyunki fast hamesha slow se aage hota hai
-- Kyunki har step mein gap exactly 1 kam hota hai, toh woh 0 ko skip nahi kar sakta
-- Kyunki cycle ki length hamesha even hoti hai
 - Kar sakta hai, isliye Floyd kabhi kabhi cycle miss kar deta hai
-@answer 2
+- Kyunki cycle ki length hamesha even hoti hai
+- Kyunki har step mein gap exactly 1 kam hota hai, toh woh 0 ko skip nahi kar sakta
+@answer 4
 @explain Har step pe slow +1 aur fast +2, toh relative speed 1 hai. Gap d, d − 1, ..., 1, 0: ek ek karke ghatta hai, toh 0 pe pahunchna pakka hai. Fast 3 step chalta toh gap 2-2 ghatta aur odd gap pe woh cross kar sakta tha.
 :::
 
@@ -1930,11 +1930,11 @@ ListNode reverse(ListNode head) {
 ::: quiz
 @q "Ek hi pass mein linked list ka end se k-th node do, length pata nahi." Kaunsa pattern?
 @options
-- Slow 1 step, fast 2 step
 - Do pointers, beech mein k nodes ka fixed gap
+- Slow 1 step, fast 2 step
 - Pehle reverse, phir k steps
 - HashMap mein index → node
-@answer 2
+@answer 1
 @explain Fast ko k steps aage bhejo, phir dono saath chalao. Fast null pe pahunche tab slow end se k-th pe hai, kyunki gap kabhi nahi badla. Reverse bhi kaam karta hai lekin list badalta hai aur do pass leta hai; HashMap O(n) space leta hai.
 :::
 

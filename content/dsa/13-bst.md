@@ -1230,10 +1230,10 @@ class Solution {
 @q Level-order mein diye gaye in trees mein se kaunsa valid BST hai (strict, duplicates allowed nahi)?
 @options
 - [5, 3, 8, 1, 6] (6 node 3 ka right child hai)
-- [5, 3, 8, 1, 4, 7, 9]
-- [5, 3, 8, 1, 4, 2, 9] (2 node 8 ka left child hai)
 - [5, 5, 8]
-@answer 2
+- [5, 3, 8, 1, 4, 2, 9] (2 node 8 ka left child hai)
+- [5, 3, 8, 1, 4, 7, 9]
+@answer 4
 @explain Pehle mein 6 root 5 ke left subtree mein hai lekin 5 se bada. Teesre mein 2 root ke right subtree mein hai lekin 5 se chhota. Chauthe mein duplicate 5. Sirf doosre mein har node apne saare ancestors ki range mein hai.
 :::
 
@@ -1241,21 +1241,21 @@ class Solution {
 @q Ek binary tree ka inorder traversal `[1, 4, 3, 7, 9]` hai. Iske baare mein kya keh sakte ho?
 @options
 - Ye valid BST hai
-- Ye valid BST nahi hai
 - Shape dekhe bina kuch nahi keh sakte
+- Ye valid BST nahi hai
 - Valid BST hai agar root 4 ho
-@answer 2
+@answer 3
 @explain Binary tree valid BST hai **agar aur sirf agar** uska inorder strictly increasing ho. Yahan 4 > 3 ek dip hai, toh shape kuch bhi ho, ye BST nahi ho sakta.
 :::
 
 ::: quiz
 @q Khaali plain BST (koi balancing nahi) mein 1, 2, 3, ..., n is sorted order mein insert kiye. Tree ki height aur saare inserts ka total time kya hoga?
 @options
-- Height ~log n, total O(n log n)
 - Height n, total O(n²)
+- Height ~log n, total O(n log n)
 - Height n, total O(n)
 - Height ~log n, total O(n)
-@answer 2
+@answer 1
 @explain Har nayi value ab tak ki sabse badi hai, toh hamesha right-most leaf ke right mein judti hai: tree ek seedhi line (linked list) ban jaata hai. i-th insert i steps leta hai, total 1 + 2 + ... + n = O(n²). Isiliye self-balancing trees (TreeMap) chahiye.
 :::
 
@@ -1263,10 +1263,10 @@ class Solution {
 @q Do children wale node ko delete karte waqt uski value kis value se replace karein taaki BST valid rahe (phir us value ka purana node hata do)?
 @options
 - Right child ki value
-- Right subtree ki sabse chhoti value (inorder successor)
 - Right subtree ki sabse badi value
+- Right subtree ki sabse chhoti value (inorder successor)
 - Left child ki value
-@answer 2
+@answer 3
 @explain Successor left subtree ki har value se bada aur right subtree ki baaki har value se chhota hai, toh us position pe fit hota hai. Right child ki value galat ho sakti hai: agar right child ka left subtree hai, toh usmein right child se chhoti values hain, jo ab right side mein root se chhoti ho jaayengi. (Left subtree ki sabse badi value, yaani predecessor, bhi chalti.)
 :::
 
@@ -1314,10 +1314,10 @@ boolean valid(TreeNode node, int low, int high) {
 @q BST `[6, 2, 8, 0, 4, 7, 9, null, null, 3, 5]` mein p = 0 aur q = 5 ka LCA kya hai?
 @options
 - 6
-- 2
-- 4
 - 0
-@answer 2
+- 4
+- 2
+@answer 4
 @explain 6 pe: 0 aur 5 dono chhote → left. 2 pe: 0 < 2 aur 5 > 2 → raaste yahin alag hote hain, toh LCA 2. (5 node 4 ke neeche hai, lekin 0 node 4 ke subtree mein nahi.)
 :::
 

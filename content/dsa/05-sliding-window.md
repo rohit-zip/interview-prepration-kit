@@ -722,10 +722,10 @@ for (int right = 0; right < n; right++) {
 `right - left + 1` har step pe kya gin raha hai?
 @options
 - `left` se shuru hone wale saare valid subarrays
-- `right` pe khatam hone wale saare valid subarrays
 - Ab tak dekhi gayi windows ki total ginti
+- `right` pe khatam hone wale saare valid subarrays
 - Window mein distinct elements
-@answer 2
+@answer 3
 @explain Shrink ke baad `[left..right]` sabse lambi valid window hai jo `right` pe khatam hoti hai, aur usse chhote saare suffix (`[left+1..right]`, ..., `[right..right]`) bhi valid hain. Ye exactly `right - left + 1` subarrays hain, har ek ka end `right` hai, toh koi double count nahi.
 :::
 
@@ -733,10 +733,10 @@ for (int right = 0; right < n; right++) {
 @q "Kitne subarrays mein exactly k distinct integers hain?" Sabse clean O(n) approach kya hai?
 @options
 - Ek variable window, `while (distinct > k)` shrink, aur `distinct == k` pe `count += right - left + 1`
-- `atMost(k) − atMost(k − 1)`, dono sliding window se
 - Size k ki fixed window
+- `atMost(k) − atMost(k − 1)`, dono sliding window se
 - Sort karke two pointers
-@answer 2
+@answer 3
 @explain Exactly-k monotonic nahi hai, toh ek right ke liye valid starts ek beech ka range hote hain, aur pehla option zyada count kar dega. "At most k" monotonic hai aur Template 3 se countable hai. Exactly k = atMost(k) − atMost(k − 1).
 :::
 
@@ -766,10 +766,10 @@ for (int right = 0; right < n; right++) {
 @q Array mein negative numbers bhi hain. Puchha hai: "kitne subarrays ka sum exactly k hai?" Kaunsa approach lagaoge?
 @options
 - Variable sliding window
-- Prefix sum + HashMap (`count[prefix − k]`)
-- Fixed window of size k
 - Sort + binary search
-@answer 2
+- Fixed window of size k
+- Prefix sum + HashMap (`count[prefix − k]`)
+@answer 4
 @explain Negatives ki wajah se sum monotonic nahi hai, toh sliding window kaam nahi karega. Prefix sum + HashMap har index pe poochta hai "kitne pehle wale prefixes `prefix − k` the?", O(n), negatives se koi farak nahi.
 :::
 
@@ -777,10 +777,10 @@ for (int right = 0; right < n; right++) {
 @q "At most k distinct" window mein state `HashMap<Integer, Integer> cnt` hai. Remove aise likha hai: `cnt.put(x, cnt.get(x) - 1);` aur condition `while (cnt.size() > k)`. Bug kya hai?
 @options
 - Koi bug nahi
-- Count 0 hone par key map mein reh jaati hai, toh `cnt.size()` distinct count se zyada batata hai
-- `put` ki jagah `merge` likhna zaroori hai, warna compile error
 - HashMap ki jagah TreeMap chahiye
-@answer 2
+- `put` ki jagah `merge` likhna zaroori hai, warna compile error
+- Count 0 hone par key map mein reh jaati hai, toh `cnt.size()` distinct count se zyada batata hai
+@answer 4
 @explain Zero-count key ab bhi map mein hai, toh `size()` usko bhi ginta hai. Window bekaar mein zyada sikud jaayegi aur answer galat aayega. Count 0 hone par `cnt.remove(x)` karo, ya alag `distinct` counter rakho.
 :::
 
@@ -798,22 +798,22 @@ for (int right = 0; right < n; right++) {
 ::: quiz
 @q "Array ke dono ends se elements hatao taaki hataaye gaye elements ka sum x ho; minimum kitne hatane padenge?" (saare numbers positive). Sabse achha reframe kya hai?
 @options
-- Har possible left-count aur right-count try karo (O(n²))
 - Beech mein bachi contiguous window ka sum `total − x` hona chahiye; sabse lambi aisi window dhoondo
+- Har possible left-count aur right-count try karo (O(n²))
 - Array sort karke greedy bade elements hatao
 - Size x ki fixed window
-@answer 2
+@answer 1
 @explain Dono ends se hatane ke baad jo bachta hai woh hamesha ek contiguous subarray hai. Minimum hatana = maximum bachana. Positive numbers hain toh "longest window with sum = total − x" seedha sliding window se O(n) mein.
 :::
 
 ::: quiz
 @q "Har size-k window ka maximum batao." Window state ke liye sirf ek `int max` variable kyun kaafi nahi hai?
 @options
-- Kyunki max nikaalna O(log n) hai
 - Kyunki max element window se bahar jaaye toh naya max O(1) mein pata nahi chalta; iske liye monotonic deque chahiye
+- Kyunki max nikaalna O(log n) hai
 - Kyunki int overflow ho jaayega
 - Kaafi hai, ek variable se kaam chal jaata hai
-@answer 2
+@answer 1
 @explain Sum ko remove karna aasaan hai (subtract), max ko nahi. Monotonic deque (Stack & Queue topic) mein candidates decreasing order mein rehte hain, toh front hamesha current window ka max hota hai: total O(n).
 :::
 

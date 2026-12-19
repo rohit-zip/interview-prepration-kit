@@ -743,11 +743,11 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 ::: quiz
 @q Ek Kafka topic ke 6 partitions hain aur ek consumer group mein 8 consumers hain. Kya hoga?
 @options
-- Har consumer ko kuch partitions milenge, throughput 8x
 - 6 consumers ko ek ek partition milega, 2 idle rahenge
+- Har consumer ko kuch partitions milenge, throughput 8x
 - Kafka error dega, consumers partitions se zyada nahi ho sakte
 - Har partition do consumers mein bat jaayega
-@answer 2
+@answer 1
 @explain Group ke andar ek partition ek waqt pe sirf ek consumer ko assign hota hai, toh max parallelism = partition count. Extra consumers idle rehte hain aur kisi ke marne pe kaam aate hain.
 :::
 
@@ -766,10 +766,10 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 @q RF = 3, min.insync.replicas = 2, acks = all. Do brokers (us partition ke do replicas) down ho gaye. Kya hoga?
 @options
 - Writes chalte rahenge, sirf leader pe
-- Writes NotEnoughReplicas error se reject honge, reads chalte rahenge
 - Reads aur writes dono band
+- Writes NotEnoughReplicas error se reject honge, reads chalte rahenge
 - Kafka automatically acks=1 pe switch karega
-@answer 2
+@answer 3
 @explain ISR sirf 1 bacha jo min.insync.replicas = 2 se kam hai, toh acks=all writes reject hote hain (data loss risk lene ke bajaye). Leader zinda hai toh already committed data padha ja sakta hai.
 :::
 
@@ -788,21 +788,21 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 @q Kafka transactions (exactly-once) kis cheez ki guarantee dete hain?
 @options
 - Consumer ke saare external side effects (email, DB) exactly once
-- Kafka se padhna, Kafka mein likhna aur offsets commit karna ek atomic unit mein
-- Globally saare partitions mein ordering
 - Broker kabhi crash nahi hoga
-@answer 2
+- Globally saare partitions mein ordering
+- Kafka se padhna, Kafka mein likhna aur offsets commit karna ek atomic unit mein
+@answer 4
 @explain EOS read-process-write Kafka-to-Kafka pipeline ke liye hai: output records aur consumed offsets saath commit ya abort. Bahar ke side effects ke liye idempotent consumer chahiye.
 :::
 
 ::: quiz
 @q Kaunsa use case log compaction ke liye sabse sahi hai?
 @options
-- Clickstream events jinka poora history analytics ko chahiye
 - Har user ki latest profile state ka changelog
+- Clickstream events jinka poora history analytics ko chahiye
 - Application debug logs
 - Ek job queue jahan har job ek baar process ho
-@answer 2
+@answer 1
 @explain Compaction har key ka sirf latest value rakhta hai, toh "current state per key" ke liye perfect hai. Clickstream aur logs ko poora history chahiye (delete policy with retention).
 :::
 
@@ -810,10 +810,10 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 @q Consumer ki processing ek batch pe max.poll.interval.ms se zyada time le rahi hai. Kya symptom dikhega?
 @options
 - Messages permanently lost
-- Consumer group se nikaala jaata hai, rebalance hota hai aur wahi batch baar baar reprocess ho sakta hai
-- Producer slow ho jaata hai
 - Broker partition delete kar deta hai
-@answer 2
+- Producer slow ho jaata hai
+- Consumer group se nikaala jaata hai, rebalance hota hai aur wahi batch baar baar reprocess ho sakta hai
+@answer 4
 @explain Poll interval cross hone pe consumer ko atka hua maana jaata hai, partition doosre ko milta hai jo last committed offset se wahi batch dobara padhta hai. Fix: max.poll.records kam karo, processing tez karo ya timeout badhao.
 :::
 
@@ -821,10 +821,10 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 @q Kafka mein ek consumer pe ek message permanently fail ho raha hai (invalid JSON). Best approach?
 @options
 - Infinite retry karte raho jab tak theek na ho
-- Message ko DLQ topic mein error details ke saath daalo, offset aage badhao, aur DLQ pe alert lagao
-- Consumer group delete kar do
 - Partition count badhao
-@answer 2
+- Consumer group delete kar do
+- Message ko DLQ topic mein error details ke saath daalo, offset aage badhao, aur DLQ pe alert lagao
+@answer 4
 @explain Permanent errors retry se theek nahi hote, aur Kafka mein atka message poore partition ko block karta hai. DLQ mein daal ke aage badho, alert aur replay tool rakho.
 :::
 
@@ -832,20 +832,20 @@ Senior-level signal: Kafka ko "magic durable pipe" mat bolo. Bolo **kya guarante
 @q Kafka 4.x ke baare mein kaunsi baat sahi hai?
 @options
 - Kafka 4.x ko chalane ke liye ZooKeeper zaroori hai
-- Kafka 4.x sirf KRaft mode mein chalta hai; ZooKeeper mode hata diya gaya
 - KRaft sirf test environments ke liye hai
+- Kafka 4.x sirf KRaft mode mein chalta hai; ZooKeeper mode hata diya gaya
 - Kafka 4.x mein replication hata di gayi
-@answer 2
+@answer 3
 @explain Kafka 4.0 se ZooKeeper support remove ho gaya. Metadata ab Raft-based controller quorum aur internal metadata log mein rehta hai.
 :::
 
 ::: quiz
 @q Tumhe 1 lakh images resize karni hain, har job ka individual ack, retry with delay aur DLQ chahiye, replay ki zaroorat nahi. Sabse natural choice?
 @options
-- Kafka compacted topic
 - SQS queue (ya RabbitMQ) with DLQ / redrive policy
+- Kafka compacted topic
 - Redis pub/sub
 - Ek single Kafka partition
-@answer 2
+@answer 1
 @explain Yeh classic work queue hai: per-message ack, visibility timeout / retry aur DLQ SQS/RabbitMQ mein built-in hain. Kafka bhi kar sakta hai par retry aur per-message ack khud banana padega. Redis pub/sub at-most-once hai.
 :::

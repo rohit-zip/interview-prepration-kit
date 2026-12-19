@@ -986,10 +986,10 @@ Har practice repo page pe "good prompts to try" aur "where the AI tends to be al
 @q Inme se kaunsa prompt sabse narrow aur useful hai ek failing test ke liye?
 @options
 - "Tests are failing, please fix the code."
-- "TestMain.reserve_rejectsWhenStockInsufficient fails: expected IllegalStateException, actual remaining = -1. Code of reserve and available is below. Explain the root cause first, then give only the changed lines as a diff. Don't change the test."
-- "Rewrite InventoryService to be cleaner and fix any bugs you find."
 - "What is wrong with my project?"
-@answer 2
+- "Rewrite InventoryService to be cleaner and fix any bugs you find."
+- "TestMain.reserve_rejectsWhenStockInsufficient fails: expected IllegalStateException, actual remaining = -1. Code of reserve and available is below. Explain the root cause first, then give only the changed lines as a diff. Don't change the test."
+@answer 4
 @explain Isme context (test, exact expected vs actual, code), ek task (root cause), output format (explanation phir diff) aur constraint (test mat badlo) sab hain. Baaki prompts broad hain aur bade, unreviewable changes laate hain.
 :::
 
@@ -1007,11 +1007,11 @@ Har practice repo page pe "good prompts to try" aur "where the AI tends to be al
 ::: quiz
 @q AI ka code `ArrayList<Integer>` pe for-each loop ke andar `list.remove(x)` karta hai. Test `[1, 2, 3]` se even hataata hai aur pass hota hai. Kya conclusion sahi hai?
 @options
-- Code sahi hai, test pass ho gaya
 - Ye input pe CME isliye nahi aaya kyunki second-last element hata aur loop chupchaap khatam hua; `[1, 2, 3, 4]` pe ConcurrentModificationException aayega, `removeIf` lo
+- Code sahi hai, test pass ho gaya
 - `ArrayList` thread-safe nahi hai isliye `Vector` lo
 - Sirf `Integer` ki jagah `int` use karna padega
-@answer 2
+@answer 1
 @explain Second-last element hatne pe cursor size ke barabar ho jaata hai aur `hasNext()` false, toh modCount check hi nahi hota. Doosre inputs pe CME aata hai. Ye threads ka issue nahi, single-threaded structural modification hai; fix `removeIf` ya `Iterator.remove`.
 :::
 

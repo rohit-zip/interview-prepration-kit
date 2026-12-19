@@ -544,22 +544,22 @@ Interviewer aksar ek query aur table size deta hai: "orders (10 crore rows), que
 ::: quiz
 @q `users.email` pe index hai, par `WHERE LOWER(email) = 'a@x.com'` full scan kar raha hai. Sabse sahi fix?
 @options
-- Index drop karke dobara banao
 - `lower(email)` pe expression index banao (ya email ko hamesha lowercase store karo)
+- Index drop karke dobara banao
 - `LIKE` use karo
 - `ANALYZE` chalao
-@answer 2
+@answer 1
 @explain Index `email` ki sorted values pe hai, `LOWER(email)` pe nahi; column pe function lagte hi index bekaar. Expression index wahi expression index karta hai, ya data ko normalize karke store karo aur function hata do.
 :::
 
 ::: quiz
 @q Postgres plan mein `Index Only Scan ... Heap Fetches: 48000` dikh raha hai. Iska sabse likely matlab?
 @options
-- Index corrupt hai
 - Visibility map up to date nahi hai (VACUUM pending), toh Postgres ko rows ki visibility check karne heap pe jaana pad raha hai
+- Index corrupt hai
 - Query covering nahi hai
 - Hash join chal raha hai
-@answer 2
+@answer 1
 @explain Index-only scan tabhi heap skip karta hai jab page visibility map mein all-visible ho. Heap fetches zyada = VACUUM pichhe hai. Autovacuum tune karo ya manual VACUUM.
 :::
 
@@ -567,21 +567,21 @@ Interviewer aksar ek query aur table size deta hai: "orders (10 crore rows), que
 @q Query: `WHERE customer_id = ? AND status = ? ORDER BY created_at DESC LIMIT 20`. Best single index?
 @options
 - `(created_at, customer_id, status)`
-- `(customer_id, status, created_at)`
 - `(status)` aur `(customer_id)` alag alag
+- `(customer_id, status, created_at)`
 - `(created_at)`
-@answer 2
+@answer 3
 @explain ESR: equality columns pehle (customer_id, status), phir sort column (created_at). Seek ke baad rows already sorted hain, toh koi sort nahi aur LIMIT 20 pe ruk jaata hai.
 :::
 
 ::: quiz
 @q MySQL EXPLAIN mein `type = ALL` aur `Extra = Using where` ek 5 crore rows wali table pe. Iska matlab?
 @options
-- Covering index use ho raha hai
 - Full table scan ho raha hai aur rows padhne ke baad filter lag raha hai: likely missing / unusable index
+- Covering index use ho raha hai
 - Query const time mein chal rahi hai
 - Hash join
-@answer 2
+@answer 1
 @explain `ALL` = full table scan, sabse bura access type. Badi table pe yeh red flag hai: index missing hai, ya function / cast / leading wildcard ki wajah se use nahi ho raha.
 :::
 
@@ -589,10 +589,10 @@ Interviewer aksar ek query aur table size deta hai: "orders (10 crore rows), que
 @q `status` column mein 3 values hain aur 90% rows `'delivered'` hain. `WHERE status = 'delivered'` pe planner index ignore karke full scan chunta hai. Kyun?
 @options
 - Planner ka bug hai, force index lagao
-- Low selectivity: 90% rows ke liye har row ka random fetch, ek sequential full scan se mehenga hai
-- Index sirf unique columns pe kaam karta hai
 - Status TEXT hai isliye
-@answer 2
+- Index sirf unique columns pe kaam karta hai
+- Low selectivity: 90% rows ke liye har row ka random fetch, ek sequential full scan se mehenga hai
+@answer 4
 @explain Index thodi rows ke liye faida deta hai. Zyada tar rows chahiye toh sequential scan sasta hai. Yahi planner ka cost model hai. `'pending'` (rare) ke liye wahi index ya ek partial index kaam aayega.
 :::
 
@@ -611,10 +611,10 @@ Interviewer aksar ek query aur table size deta hai: "orders (10 crore rows), que
 @q Random UUID v4 ko InnoDB table ka primary key banane ka main nuksaan kya hai?
 @options
 - UUID unique nahi hote
-- Inserts clustered B+tree mein random jagah jaate hain (page splits, fragmentation, cache misses) aur bada PK har secondary index mein copy hota hai
 - InnoDB UUID support nahi karta
+- Inserts clustered B+tree mein random jagah jaate hain (page splits, fragmentation, cache misses) aur bada PK har secondary index mein copy hota hai
 - Foreign keys nahi ban sakti
-@answer 2
+@answer 3
 @explain InnoDB mein table PK order mein stored hai. Monotonic PK right end pe append hota hai; random PK har insert ko random page pe bhejta hai. Fix: auto-increment / Snowflake / UUIDv7 (time-ordered), binary(16) mein.
 :::
 
@@ -622,10 +622,10 @@ Interviewer aksar ek query aur table size deta hai: "orders (10 crore rows), que
 @q `LIMIT 20 OFFSET 200000` wali pagination page badhne ke saath slow kyun hoti hai, aur fix?
 @options
 - OFFSET index use nahi karta; fix: bada LIMIT
-- Database ko 200020 rows padh ke 200000 phenkni padti hain; fix: keyset pagination (`WHERE id > last_seen_id ORDER BY id LIMIT 20`)
-- Cache miss; fix: Redis
 - Sorting ki wajah se; fix: ORDER BY hatao
-@answer 2
+- Cache miss; fix: Redis
+- Database ko 200020 rows padh ke 200000 phenkni padti hain; fix: keyset pagination (`WHERE id > last_seen_id ORDER BY id LIMIT 20`)
+@answer 4
 @explain OFFSET skip ki hui rows bhi padhta hai. Keyset pagination index se seedha last seen key pe jump karta hai, har page O(log N + page size).
 :::
 

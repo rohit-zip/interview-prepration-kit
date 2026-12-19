@@ -791,10 +791,10 @@ class Solution {
 @q Java mein kisi bhi `int x` ke liye `~x` kiske barabar hai?
 @options
 - `-x`
-- `-x - 1`
-- `-x + 1`
 - `x - 1`
-@answer 2
+- `-x + 1`
+- `-x - 1`
+@answer 4
 @explain Two's complement mein `-x = ~x + 1`, toh `~x = -x - 1`. Jaise `~5 = -6`, `~0 = -1`, `~(-1) = 0`.
 :::
 
@@ -802,10 +802,10 @@ class Solution {
 @q `-16 >> 2` aur `-16 >>> 2` ki values kya hain?
 @options
 - −4 aur −4
-- −4 aur 1073741820
-- 1073741820 aur −4
 - −4 aur 4
-@answer 2
+- 1073741820 aur −4
+- −4 aur 1073741820
+@answer 4
 @explain `>>` arithmetic shift hai: left mein sign bit (1) bharta hai, toh −16 / 4 = −4. `>>>` logical shift hai: left mein 0 bharta hai, toh sign bit chala gaya aur bada positive number bacha (`0x3FFFFFFC` = 1073741820). Positive numbers pe dono same hote hain.
 :::
 
@@ -845,11 +845,11 @@ class Solution {
 ::: quiz
 @q `3 ^ 5 ^ 3 ^ 7 ^ 5` ki value kya hai?
 @options
-- 0
 - 7
+- 0
 - 1
 - 15
-@answer 2
+@answer 1
 @explain XOR mein order matter nahi karta, toh isse `(3 ^ 3) ^ (5 ^ 5) ^ 7` padho. Pairs cancel ho ke 0 bante hain, aur `0 ^ 7 = 7`.
 :::
 

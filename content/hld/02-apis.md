@@ -888,10 +888,10 @@ Agar interviewer poochhe "REST hi kyun?", toh short answer: "Ye client-facing AP
 @q Ek feed API `OFFSET` pagination use karti hai. User page 1 padh raha tha, tabhi feed mein 3 naye posts upar aa gaye. Page 2 kholne pe kya hoga?
 @options
 - Page 2 bilkul sahi aayega
-- Page 1 ke last 3 posts page 2 mein dobara dikhenge
-- Page 2 khaali aayega
 - DB error aayega
-@answer 2
+- Page 2 khaali aayega
+- Page 1 ke last 3 posts page 2 mein dobara dikhenge
+@answer 4
 @explain Naye posts ne saari rows ko 3 position neeche khiska diya, toh `OFFSET 20` ab un rows se shuru hota hai jo pehle page 1 ke end mein thi. Cursor pagination value se chalta hai, position se nahi, isliye ye problem nahi hoti.
 :::
 
@@ -921,10 +921,10 @@ Agar interviewer poochhe "REST hi kyun?", toh short answer: "Ye client-facing AP
 @q gRPC call bina deadline ke bheji aur server hang ho gaya. Default behaviour kya hai?
 @options
 - 30 second baad automatic timeout
-- Client indefinitely wait kar sakta hai, kyunki default koi deadline nahi
 - gRPC turant UNAVAILABLE deta hai
+- Client indefinitely wait kar sakta hai, kyunki default koi deadline nahi
 - Load balancer request doosre server pe bhej deta hai
-@answer 2
+@answer 3
 @explain gRPC mein default deadline nahi hoti. Isliye har call pe `withDeadlineAfter(...)` lagao; deadline aage ki calls mein propagate bhi hoti hai.
 :::
 
@@ -932,21 +932,21 @@ Agar interviewer poochhe "REST hi kyun?", toh short answer: "Ye client-facing AP
 @q React web app ko seedha browser se ek gRPC service call karni hai. Kya chahiye?
 @options
 - Kuch nahi, browsers HTTP/2 support karte hain toh gRPC bhi chalega
-- gRPC-Web (proxy ke saath) ya Connect jaisa browser-friendly protocol
-- WebSocket pe protobuf bhejna mandatory hai
 - Service ko GraphQL mein convert karna padega
-@answer 2
+- WebSocket pe protobuf bhejna mandatory hai
+- gRPC-Web (proxy ke saath) ya Connect jaisa browser-friendly protocol
+@answer 4
 @explain Browser JS ko HTTP/2 frames aur trailers ka control nahi milta, jo gRPC ko chahiye. gRPC-Web (Envoy jaisa proxy translate karta hai, unary + server streaming) ya Connect protocol iska standard workaround hai.
 :::
 
 ::: quiz
 @q GraphQL query 50 orders laati hai aur har order ka customer bhi. Server 51 DB queries chala raha hai. Fix kya hai?
 @options
-- Query depth limit lagao
 - DataLoader / batch loading, taaki saare customers ek `IN (...)` query mein aayein
+- Query depth limit lagao
 - Persisted queries use karo
 - Response ko HTTP cache karo
-@answer 2
+@answer 1
 @explain Ye N+1 problem hai: har order ka customer resolver alag query maar raha hai. DataLoader ek request ke saare customer IDs ikattha karke ek batch query chalata hai. Depth limit aur persisted queries security/caching ke tools hain, N+1 ke nahi.
 :::
 
@@ -954,21 +954,21 @@ Agar interviewer poochhe "REST hi kyun?", toh short answer: "Ye client-facing AP
 @q GraphQL API ki responses CDN pe cache nahi ho rahi. Sabse effective fix kya hai?
 @options
 - Har query ko `POST /graphql` pe hi bhejte raho
-- Persisted queries, taaki request `GET` + hash/ID ban jaaye jo CDN cache kar sake
 - Introspection band karo
+- Persisted queries, taaki request `GET` + hash/ID ban jaaye jo CDN cache kar sake
 - Subscriptions use karo
-@answer 2
+@answer 3
 @explain CDNs POST body ke hisaab se cache nahi karte. Persisted queries (ya APQ) ke saath client query ka hash GET request mein bhejta hai, jo stable URL banta hai aur cache ho sakta hai.
 :::
 
 ::: quiz
 @q Video transcode API ko 3–5 minute lagte hain. `POST /v1/transcodes` ka best response kya hai?
 @options
-- Connection 5 minute khula rakho aur end mein `200`
 - `202 Accepted` + `Location` header mein job status resource ka URL
+- Connection 5 minute khula rakho aur end mein `200`
 - `201 Created` turant, transcoded video ke URL ke saath
 - `503`, client baad mein retry kare
-@answer 2
+@answer 1
 @explain Kaam async hai, toh turant `202` aur ek job resource do jise client poll kare (ya webhook/push se completion bhejo). Lamba khula connection LB/gateway timeouts mein marega, aur `201` jhooth hoga kyunki video abhi bana hi nahi.
 :::
 

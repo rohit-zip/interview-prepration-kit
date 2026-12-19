@@ -823,10 +823,10 @@ Achha Spring service **stateless** hota hai: uske fields sirf `final` injected d
 @q `ShoppingCart` prototype hai aur singleton `CheckoutService` ke constructor mein inject hua. 1000 requests ke baad kitne `ShoppingCart` objects bane (sirf is injection se)?
 @options
 - 1000
-- 1
-- 0, prototype inject nahi ho sakta
 - Har thread ka ek
-@answer 2
+- 0, prototype inject nahi ho sakta
+- 1
+@answer 4
 @explain Singleton ek hi baar bana, us waqt ek prototype instance inject hua. Har request ke liye naya chahiye toh `ObjectProvider.getObject()` ya `@Lookup`.
 :::
 
@@ -844,11 +844,11 @@ Achha Spring service **stateless** hota hai: uske fields sirf `final` injected d
 ::: quiz
 @q Prototype bean ka `@PreDestroy` method kab call hota hai?
 @options
-- Context close hone pe
-- Jab bean garbage collect ho
 - Kabhi nahi, container prototype ko track nahi karta
+- Jab bean garbage collect ho
+- Context close hone pe
 - Har request ke end pe
-@answer 3
+@answer 1
 @explain Container prototype bana ke de deta hai aur bhool jaata hai. Clean-up caller ka kaam hai.
 :::
 
@@ -877,11 +877,11 @@ Achha Spring service **stateless** hota hai: uske fields sirf `final` injected d
 ::: quiz
 @q `@Lazy` sirf `PdfEngine` class pe laga hai, par eager singleton `ReportService` constructor mein `PdfEngine` leta hai. `PdfEngine` kab banega?
 @options
-- Pehli method call pe
 - Startup pe, kyunki `ReportService` ko constructor mein chahiye
+- Pehli method call pe
 - Kabhi nahi
 - Context close pe
-@answer 2
+@answer 1
 @explain Eager bean ki dependency resolve karne ke liye lazy bean bhi startup pe banana padta hai. Injection point pe bhi `@Lazy` lagao taaki proxy inject ho.
 :::
 
@@ -889,20 +889,20 @@ Achha Spring service **stateless** hota hai: uske fields sirf `final` injected d
 @q Singleton `@Service` mein `private int counter;` hai jo har request pe `counter++` hota hai. Load test mein count kam aata hai. Sabse sahi fix?
 @options
 - Bean ko `@Scope("prototype")` bana do
-- `counter` ko `AtomicLong`/`LongAdder` bana do
-- Field ko `volatile` kar do
 - `@PostConstruct` mein counter reset karo
-@answer 2
+- Field ko `volatile` kar do
+- `counter` ko `AtomicLong`/`LongAdder` bana do
+@answer 4
 @explain Singleton saare threads share karte hain; `counter++` atomic nahi hai. `volatile` visibility deta hai, atomicity nahi. Prototype bana dene se counter hi bekaar ho jaayega.
 :::
 
 ::: quiz
 @q Do `SmartLifecycle` beans hain: `A` ka phase 100, `B` ka `Integer.MAX_VALUE`. Shutdown pe pehle kaun stop hoga?
 @options
-- A
 - B
+- A
 - Dono parallel, order undefined
 - Jo pehle bana
-@answer 2
+@answer 1
 @explain Start chhote phase se, stop bade phase se. B sabse last start hua tha, toh sabse pehle stop hoga.
 :::

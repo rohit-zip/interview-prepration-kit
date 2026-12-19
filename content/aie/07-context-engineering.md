@@ -1129,10 +1129,10 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 @q Context window 200k tokens ka hai. Input 199k aur `max_tokens` 8k. Kya hoga?
 @options
 - Kuch nahi, input aur output ke alag windows hote hain
-- Request reject hogi ya jawab jaldi kat jaayega, kyunki input aur output ek hi window share karte hain
 - Model input ka aakhri hissa khud summarise kar dega
+- Request reject hogi ya jawab jaldi kat jaayega, kyunki input aur output ek hi window share karte hain
 - Provider automatically window 400k kar dega
-@answer 2
+@answer 3
 @explain Input + output ek window mein aate hain, toh 1k hi bacha. Isliye budget = window − output reserve. Model ya provider chupke se summarise ya window nahi badhate.
 :::
 
@@ -1161,11 +1161,11 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 ::: quiz
 @q Support chat mein purane turns ka summary bhejte ho. User purana order number poochta hai aur model galat number bolta hai. Sabse achha fix?
 @options
-- Summary hata ke hamesha poori history bhejo, chahe kitni lambi ho
 - IDs, amounts aur decisions ko ek pinned facts list mein alag rakho aur har request mein bhejo
+- Summary hata ke hamesha poori history bhejo, chahe kitni lambi ho
 - Temperature 0 kar do
 - Model ko bolo ki "galat number mat batana"
-@answer 2
+@answer 1
 @explain Summaries exact details girati hain; pinned facts unhe chhoti structured jagah mein bachate hain. Poori history bounded nahi hai, temperature se missing data wapas nahi aata, aur negative instruction se model ko number nahi mil jaata.
 :::
 
@@ -1173,10 +1173,10 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 @q Agent ke tools har request pe ek `HashSet` se list banake bheje jaate hain. Caching pe kya asar?
 @options
 - Koi asar nahi, tools cache nahi hote
-- Tools ka order badal sakta hai, prefix badalta hai, toh cache miss hota hai
-- Cache hit rate badh jaata hai
 - Sirf output cost badhti hai
-@answer 2
+- Cache hit rate badh jaata hai
+- Tools ka order badal sakta hai, prefix badalta hai, toh cache miss hota hai
+@answer 4
 @explain Tool definitions prefix ka hissa hain. Unstable order ka matlab alag bytes, toh pehle hi block pe miss. Tools fixed, sorted order mein bhejo.
 :::
 
@@ -1194,11 +1194,11 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 ::: quiz
 @q Agent ka ek tool 60k tokens ka result lautata hai aur uske baad har request window se bahar ho jaati hai. Sabse achha design fix?
 @options
-- Bada context window wala model, aur kuch nahi
 - Tool result pe cap: summary line, counts, kuch rows, aur poore result ka reference + pagination tool
+- Bada context window wala model, aur kuch nahi
 - Tool result ko context ke beech mein rakho
 - Tool ko hata do
-@answer 2
+@answer 1
 @explain Cap + reference context ko bounded rakhta hai aur agent zaroorat pe aage padh sakta hai. Bada window sirf problem ko aage khiskata hai (aur cost, context rot badhte hain). Position se size ka problem nahi jaata.
 :::
 
@@ -1206,10 +1206,10 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 @q Agent ka context window ke 80% tak pahunch gaya hai aur task abhi baaki hai. Compaction kya karega?
 @options
 - Saari history delete karke task dobara shuru karega
-- Purane steps ko ek structured summary mein badlega aur last kuch steps verbatim rakhega
-- Output tokens kam karega
 - Model ko bada window dega
-@answer 2
+- Output tokens kam karega
+- Purane steps ko ek structured summary mein badlega aur last kuch steps verbatim rakhega
+@answer 4
 @explain Compaction purane steps ko summary mein badal ke context chhota karta hai, recent steps rakh ke. Isse agent chalta rehta hai; details khone ka risk hai, isliye important cheezein notes file mein.
 :::
 
@@ -1217,10 +1217,10 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 @q Retrieval top-k 5 se 30 kiya taaki "kuch miss na ho". Accuracy giri. Sabse sahi explanation?
 @options
 - 30 chunks window se bade hain
-- Irrelevant chunks shor badhate hain, sahi chunk beech mein dab jaata hai, aur lambe input pe model kam reliable hota hai
 - Model sirf pehle 5 chunks padhta hai
+- Irrelevant chunks shor badhate hain, sahi chunk beech mein dab jaata hai, aur lambe input pe model kam reliable hota hai
 - Zyada chunks se temperature badh jaata hai
-@answer 2
+@answer 3
 @explain Zyada context free nahi: context rot aur lost in the middle dono lagte hain. Zyada retrieve karke rerank karo aur kam rakho. Model pehle 5 tak limited nahi hota, aur chunks ka temperature se koi lena-dena nahi.
 :::
 
@@ -1228,9 +1228,9 @@ Main agent ne sub-agent ko bola "ab woh payment wala issue fix karo". Sub-agent 
 @q Main agent sub-agent ko bolta hai "ab woh wala bug fix karo". Sub-agent galat file pe kaam karta hai. Kyun?
 @options
 - Sub-agents hamesha galat hote hain
-- Sub-agent ka apna saaf context hai, usne main agent ki history nahi dekhi, toh "woh wala bug" ka matlab use pata hi nahi
-- Sub-agent ka model chhota hai
 - Prompt caching ne sub-agent ka context bigaad diya
-@answer 2
+- Sub-agent ka model chhota hai
+- Sub-agent ka apna saaf context hai, usne main agent ki history nahi dekhi, toh "woh wala bug" ka matlab use pata hi nahi
+@answer 4
 @explain Saaf context sub-agent ki taakat hai, par isi wajah se use self-contained brief chahiye: goal, files, constraints aur result ka format. Model size ya caching yahan wajah nahi hai.
 :::

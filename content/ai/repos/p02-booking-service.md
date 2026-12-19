@@ -310,10 +310,10 @@ Agla step jo bol sakte ho: `findFreeRooms` abhi bhi har room pe loop karta hai, 
 @q Server clock UTC mein hai, office `Asia/Kolkata` mein. Booking 2026-12-15 05:00 IST se shuru hoti hai. `LocalDate.ofInstant(start, ZoneOffset.UTC)` kya dega?
 @options
 - 2026-12-15
-- 2026-12-14
-- 2026-12-16
 - Exception, kyunki zone alag hain
-@answer 2
+- 2026-12-16
+- 2026-12-14
+@answer 4
 @explain 05:00 IST = 23:30 UTC, 14 December. Isiliye booking pichhle din ke view mein dikhi.
 :::
 
@@ -321,21 +321,21 @@ Agla step jo bol sakte ho: `findFreeRooms` abhi bhi har room pe loop karta hai, 
 @q AI ne `dayView` ke liye `ZoneId.systemDefault()` suggest kiya aur tumhari laptop pe test pass ho gaya. Problem?
 @options
 - Koi problem nahi, test pass hai
-- Result machine ke zone pe depend karta hai; UTC server ya CI pe bug wapas aayega. Office ka zone service ka `officeZone` hai
-- `systemDefault()` deprecated hai
 - Performance kharab hogi
-@answer 2
+- `systemDefault()` deprecated hai
+- Result machine ke zone pe depend karta hai; UTC server ya CI pe bug wapas aayega. Office ka zone service ka `officeZone` hai
+@answer 4
 @explain Laptop IST pe hai isliye pass hua. Business rule "office ka din" hai, machine ka din nahi.
 :::
 
 ::: quiz
 @q Booking 12:00 pe shuru hoti hai, free window 2 ghante. 10:00:00 pe cancel hua. Status?
 @options
-- `LATE_CANCEL`
 - `CANCELLED`
+- `LATE_CANCEL`
 - `IllegalStateException`
 - Depends on the time zone
-@answer 2
+@answer 1
 @explain `now <= start - 2h` → 10:00 <= 10:00 true → free. Boundary inclusive hai, test isi ko check karta hai.
 :::
 
@@ -354,9 +354,9 @@ Agla step jo bol sakte ho: `findFreeRooms` abhi bhi har room pe loop karta hai, 
 @q Part 3 ke baad `cancel_frees_the_slot` (Part 2 ka test) fail ho gaya. Sabse likely cause?
 @options
 - `cancel()` ka boundary galat hai
-- `save()` naye status ke saath purani active entry ko per-room `TreeMap` se nahi hata raha
 - `Metrics` reset nahi hua
+- `save()` naye status ke saath purani active entry ko per-room `TreeMap` se nahi hata raha
 - `TreeMap` thread-safe nahi hai
-@answer 2
+@answer 3
 @explain Cancelled booking `bookings` map mein update ho gayi par index mein purana `CONFIRMED` object reh gaya, toh `findConflict` use abhi bhi dekh raha hai.
 :::

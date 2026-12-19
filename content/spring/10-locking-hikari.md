@@ -789,21 +789,21 @@ Framework 7 ka `@ConcurrencyLimit` (with `@EnableResilientMethods`) yahi cheez a
 @q Account balance 1000, `@Version` laga hai. T1 aur T2 dono version 3 padhte hain. T1 commit karta hai (version 4). T2 apna update flush karta hai. Kya hoga?
 @options
 - T2 ka update T1 ko overwrite karega
-- T2 ka UPDATE 0 rows affect karega aur optimistic lock exception aayega
 - T2 T1 ke commit ka wait karega
+- T2 ka UPDATE 0 rows affect karega aur optimistic lock exception aayega
 - Dono updates merge ho jaayenge
-@answer 2
+@answer 3
 @explain T2 ka `UPDATE ... WHERE id = ? AND version = 3` ab kisi row se match nahi karta (version 4 hai), toh 0 rows; Hibernate `OptimisticLockException` phenkta hai, Spring `ObjectOptimisticLockingFailureException`.
 :::
 
 ::: quiz
 @q Optimistic lock conflict ke liye retry kahan lagana chahiye?
 @options
-- `@Transactional` method ke andar loop mein
 - Proxy ke bahar, taaki har attempt naye transaction mein fresh data padhe
+- `@Transactional` method ke andar loop mein
 - Hibernate config mein
 - Retry ki zaroorat nahi, Hibernate khud karta hai
-@answer 2
+@answer 1
 @explain Conflict ke baad current transaction rollback-only hai aur persistence context stale. Har attempt naya transaction hona chahiye, isliye retry transactional proxy ko bahar se wrap kare.
 :::
 
@@ -822,10 +822,10 @@ Framework 7 ka `@ConcurrencyLimit` (with `@EnableResilientMethods`) yahi cheez a
 @q 5 worker pods ek `jobs` table se pending jobs uthate hain. Workers ek doosre ka wait na karein, iske liye kya use karoge?
 @options
 - `SELECT ... FOR UPDATE`
-- `SELECT ... FOR UPDATE SKIP LOCKED`
 - `SERIALIZABLE` isolation
+- `SELECT ... FOR UPDATE SKIP LOCKED`
 - Har worker ko poori table lock karni chahiye
-@answer 2
+@answer 3
 @explain `SKIP LOCKED` doosre workers ki locked rows skip karta hai, toh har worker ko alag rows milti hain bina wait ke. Plain `FOR UPDATE` mein sab ek hi pehli row pe line lagayenge.
 :::
 
@@ -833,10 +833,10 @@ Framework 7 ka `@ConcurrencyLimit` (with `@EnableResilientMethods`) yahi cheez a
 @q Flash sale mein ek product ke stock pe 2,000 concurrent "buy" requests aati hain. Sabse sahi approach?
 @options
 - Sirf `@Version` aur unlimited retries
-- Atomic `UPDATE product SET stock = stock - 1 WHERE id = ? AND stock > 0` aur 0 rows = sold out
-- `READ_UNCOMMITTED` isolation
 - Distributed Redis lock har request ke liye, bina DB check ke
-@answer 2
+- `READ_UNCOMMITTED` isolation
+- Atomic `UPDATE product SET stock = stock - 1 WHERE id = ? AND stock > 0` aur 0 rows = sold out
+@answer 4
 @explain Itne hot row pe optimistic retries livelock karte hain. Atomic conditional UPDATE ek statement mein check + decrement karta hai, row-level atomicity DB deta hai, aur oversell impossible.
 :::
 
@@ -855,10 +855,10 @@ Framework 7 ka `@ConcurrencyLimit` (with `@EnableResilientMethods`) yahi cheez a
 @q App logs: "Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=40)". DB CPU 15% hai. Sabse likely cause?
 @options
 - DB overloaded hai
-- Connections lambe time tak held hain (lambi transactions, remote calls in tx, OSIV) ya leak hai
-- Pool bahut bada hai
 - Network bandwidth khatam
-@answer 2
+- Pool bahut bada hai
+- Connections lambe time tak held hain (lambi transactions, remote calls in tx, OSIV) ya leak hai
+@answer 4
 @explain DB idle hai, toh bottleneck app ka connection hold time ya leak hai. `usage` timer aur leak detection se path dhoondho; pool badhana symptom chhupata hai.
 :::
 
@@ -888,9 +888,9 @@ Framework 7 ka `@ConcurrencyLimit` (with `@EnableResilientMethods`) yahi cheez a
 @q `max-lifetime` 30 min hai, par network path mein ek firewall 5 min idle TCP connections kaat deta hai, aur keepalive band hai. Kya symptom dikhega?
 @options
 - Kuch nahi
-- Kabhi-kabhi random "connection reset / connection closed" errors jab pool mara hua idle connection deta hai
-- Pool size double ho jaayega
 - Saari queries slow ho jaayengi
-@answer 2
+- Pool size double ho jaayega
+- Kabhi-kabhi random "connection reset / connection closed" errors jab pool mara hua idle connection deta hai
+@answer 4
 @explain Firewall ne idle connection kaat diya par pool ko khabar nahi; agli baar woh connection udhaar diya toh I/O error. `keepalive-time` on karo aur lifetimes ko path ke sabse chhote idle timeout se kam rakho.
 :::

@@ -518,10 +518,10 @@ Delete ka sabse common bug: "index se hata diya, par cache aur archive se nahi".
 @q Twitter search ke liye document partitioning term partitioning se behtar kyun hai?
 @options
 - Document partitioning mein query sirf ek shard pe jaati hai
-- Ek tweet ka write ek shard pe hota hai, AND intersection local rehta hai, aur hot terms ka load saare shards mein bant jaata hai
-- Term partitioning mein inverted index nahi hota
 - Document partitioning ko replicas ki zaroorat nahi
-@answer 2
+- Term partitioning mein inverted index nahi hota
+- Ek tweet ka write ek shard pe hota hai, AND intersection local rehta hai, aur hot terms ka load saare shards mein bant jaata hai
+@answer 4
 @explain Document partitioning ka cost scatter-gather hai (har query sab shards pe), par writes sasti, AND local aur hot term ka load spread. Term partitioning mein "cricket" wala shard event ke time overload hota hai.
 :::
 
@@ -550,11 +550,11 @@ Delete ka sabse common bug: "index se hata diya, par cache aur archive se nahi".
 ::: quiz
 @q Early termination ka risk Top mode mein kya hai, aur common fix?
 @options
-- Koi risk nahi
 - Purana par bahut viral tweet miss ho sakta hai; fix: chhota high-engagement index alag se query karke merge
+- Koi risk nahi
 - Results kabhi sort nahi honge
 - Deleted tweets dikhne lagenge
-@answer 2
+@answer 1
 @explain Newest-first scan budget recent tweets ko favour karta hai. Top mode mein engagement bhi matter karta hai, isliye popular tweets ka alag chhota index candidates add karta hai.
 :::
 
@@ -572,11 +572,11 @@ Delete ka sabse common bug: "index se hata diya, par cache aur archive se nahi".
 ::: quiz
 @q Tweet delete hua. Kaunsi jagah filter karna bhool jaana sabse common bug hai?
 @options
-- Sirf real-time index
 - Result cache aur archive tier, jahan purani copy reh jaati hai
+- Sirf real-time index
 - Kafka topic
 - Client app ka UI
-@answer 2
+@answer 1
 @explain Real-time index mein tombstone set ho jaata hai, par cached result lists aur archive segments mein tweet reh sakta hai. Broker post-filter, archive delete events, aur hydration pe source DB check teeno chahiye.
 :::
 

@@ -1171,11 +1171,11 @@ TypeError: Cannot assign to read only property 'name' of object '#<Object>'
 ::: quiz
 @q `function f() { console.log(n); var n = 5; } f();` kya print karega?
 @options
-- `5`
 - `undefined`
+- `5`
 - `ReferenceError: n is not defined`
 - `ReferenceError: Cannot access 'n' before initialization`
-@answer 2
+@answer 1
 @explain `var n` creation phase mein `undefined` se register ho jaata hai; `= 5` assignment execution phase mein `console.log` ke baad chalta hai.
 :::
 
@@ -1227,21 +1227,21 @@ TypeError: Cannot assign to read only property 'name' of object '#<Object>'
 @q `const cfg = Object.freeze({ db: { port: 1 } }); cfg.db.port = 2;` ke baad `cfg.db.port` kya hai?
 @options
 - `1`, kyunki freeze sab kuch freeze karta hai
-- `2`, kyunki `Object.freeze` shallow hai
 - TypeError, kyunki `cfg` const hai
+- `2`, kyunki `Object.freeze` shallow hai
 - `undefined`
-@answer 2
+@answer 3
 @explain `Object.freeze` sirf top-level properties freeze karta hai. `cfg.db` khud frozen nahi, toh uski property badal gayi. `const` sirf `cfg` ke rebinding ko rokta hai.
 :::
 
 ::: quiz
 @q Sloppy mode mein `function f() { let a = b = 3; } f();` ke baad bahar `typeof a` aur `typeof b`?
 @options
-- `"number"`, `"number"`
 - `"undefined"`, `"number"`
+- `"number"`, `"number"`
 - `"undefined"`, `"undefined"`
 - ReferenceError
-@answer 2
+@answer 1
 @explain `let a = (b = 3)`: `a` local hai, `b` undeclared assignment hai jo sloppy mode mein global ban jaata hai. Strict mode mein `b = 3` ReferenceError deta.
 :::
 
@@ -1260,20 +1260,20 @@ TypeError: Cannot assign to read only property 'name' of object '#<Object>'
 @q `function f(a = b, b = 2) { return a + b; }` ke liye kaunsa sahi hai?
 @options
 - `f()` 4 return karta hai
-- `f()` ReferenceError deta hai, par `f(1)` 3 return karta hai
-- `f()` aur `f(1)` dono ReferenceError dete hain
 - Ye SyntaxError hai
-@answer 2
+- `f()` aur `f(1)` dono ReferenceError dete hain
+- `f()` ReferenceError deta hai, par `f(1)` 3 return karta hai
+@answer 4
 @explain `f()` mein `a` ka default `b` ko padhta hai jab `b` TDZ mein hai. `f(1)` mein `a` ka default evaluate hi nahi hota, `b` 2 hai, result 3.
 :::
 
 ::: quiz
 @q Sloppy mode mein `function t() { if (false) { function g() {} } return typeof g; }` kya return karega?
 @options
-- `"function"`
 - `"undefined"`
+- `"function"`
 - ReferenceError
 - SyntaxError
-@answer 2
+@answer 1
 @explain Annex B ki wajah se sloppy mode mein `g` ka var-jaisa binding function scope mein `undefined` se banta hai, aur block chalne pe hi function assign hota. Block kabhi nahi chala, toh `"undefined"`. Strict mode mein `g` block ke bahar exist hi nahi karta, aur tab bhi `typeof g` `"undefined"` hota, par reason alag.
 :::

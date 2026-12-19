@@ -1194,11 +1194,11 @@ int g(int n) {
 }
 ```
 @options
-- Time O(3^n), Space O(3^n)
 - Time O(3^n), Space O(n)
+- Time O(3^n), Space O(3^n)
 - Time O(n), Space O(n)
 - Time O(n³), Space O(n)
-@answer 2
+@answer 1
 @explain Har call teen calls banati hai aur depth n hai, toh ~3^n calls. Lekin stack pe ek waqt mein sirf ek root-to-leaf path hota hai (ek `g(n - 1)` poora khatam hoke pop hota hai, tab agla shuru), toh space = depth = O(n).
 :::
 
@@ -1246,10 +1246,10 @@ long sumTo(long n, long acc) {
 ```
 @options
 - Sahi answer, kyunki tail call optimise hokar loop ban jaata hai
-- Almost pakka `StackOverflowError`, kyunki Java tail calls optimise nahi karta
-- Compile error, Java tail recursion allow nahi karta
 - `OutOfMemoryError`, kyunki heap bhar jaayega
-@answer 2
+- Compile error, Java tail recursion allow nahi karta
+- Almost pakka `StackOverflowError`, kyunki Java tail calls optimise nahi karta
+@answer 4
 @explain `javac` aur JVM dono tail-call optimisation nahi karte, toh har call naya frame banata hai. 10^7 depth default stack (~512KB–1MB) mein kabhi nahi aati. Fix: isse seedha loop mein badal do (tail recursion ka yahi fayda hai), ya explicit stack. Stack frames thread stack pe hain, heap pe nahi, isliye error `StackOverflowError` hai.
 :::
 

@@ -1282,11 +1282,11 @@ const f = obj.getX;
 console.log(f());
 ```
 @options
-- `1`
 - `undefined`
+- `1`
 - TypeError
 - `null`
-@answer 2
+@answer 1
 @explain `f` sirf function value hai. Plain call pe default binding: sloppy mode mein `this` global object, jispe `x` nahi, toh `undefined`. Strict mode ya class mein `this` `undefined` hota aur TypeError aata.
 :::
 
@@ -1328,9 +1328,9 @@ console.log(f());
 @options
 - `fn.bind(ctx, [1, 2])`
 - `fn.call(ctx, [1, 2])`
-- `fn.call(ctx, 1, 2)`
 - `fn.bind(ctx)([1, 2])`
-@answer 3
+- `fn.call(ctx, 1, 2)`
+@answer 4
 @explain `apply` args array ko spread karke deta hai, `call` ek-ek karke leta hai. `call(ctx, [1, 2])` function ko ek hi argument (array) dega. `bind` turant chalata hi nahi.
 :::
 
@@ -1338,21 +1338,21 @@ console.log(f());
 @q `function Car(m) { this.m = m } const B = Car.bind({ m: 'x' }); const c = new B('y');` ke baad `c.m` aur `c instanceof Car` kya honge?
 @options
 - `'x'`, `false`
-- `'y'`, `true`
-- `'y'`, `false`
 - TypeError: bound functions cannot be constructors
-@answer 2
+- `'y'`, `false`
+- `'y'`, `true`
+@answer 4
 @explain `new` bound `this` ko ignore karke naya object banata hai, toh `c.m = 'y'`. Bound function `new` ke saath original `Car` ko target karta hai, isliye instance `Car` ka hai.
 :::
 
 ::: quiz
 @q Class `Logger` ka method `log()` `this.prefix` use karta hai. `['a'].map(logger.log)` kya karega?
 @options
-- `['[app] a']` return karega
-- `[undefined]` return karega
 - TypeError, kyunki class body strict hai aur `this` `undefined` hai
+- `[undefined]` return karega
+- `['[app] a']` return karega
 - `map` automatically `this` = `logger` set kar dega
-@answer 3
+@answer 1
 @explain `map` callback ko plain call karta hai (ya diye gaye `thisArg` ke saath). Class code strict hai, toh `this` `undefined` aur `this.prefix` pe TypeError. Fix: `map(x => logger.log(x))` ya `map(logger.log, logger)`.
 :::
 
@@ -1361,9 +1361,9 @@ console.log(f());
 @options
 - `window`
 - `undefined`
-- `e.currentTarget`, yaani `button`
 - `e.target`, hamesha
-@answer 3
+- `e.currentTarget`, yaani `button`
+@answer 4
 @explain Normal function handler ko browser `this = currentTarget` (jis element pe listener laga) ke saath call karta hai. `e.target` click hua element hai, jo child bhi ho sakta hai. Arrow handler hota toh `this` lexical hota.
 :::
 

@@ -593,10 +593,10 @@ sequenceDiagram
 @q Zero-copy (sendfile) ka fayda tabhi milta hai jab:
 @options
 - Broker har message ko decompress karke validate kare
-- Disk pe stored format hi network pe bheja jaane wala format ho
-- Har message ke liye alag fsync ho
 - Consumer har message pe alag request bheje
-@answer 2
+- Har message ke liye alag fsync ho
+- Disk pe stored format hi network pe bheja jaane wala format ho
+@answer 4
 @explain Data user space mein aata hi nahi, page cache se seedha socket. Agar broker ko format badalna pade (decompress, convert) toh data user space mein laana padega aur zero-copy khatam. TLS bhi isi wajah se zero-copy rokta hai.
 :::
 
@@ -604,10 +604,10 @@ sequenceDiagram
 @q Consumer ne batch process kiya, offset commit karne se pehle crash ho gaya. Restart (ya rebalance) ke baad kya hoga?
 @options
 - Batch skip ho jaayega
-- Batch dobara deliver hoga (at-least-once), consumer idempotent hona chahiye
-- Broker batch ko DLQ mein daal dega
 - Partition permanently block ho jaayegi
-@answer 2
+- Broker batch ko DLQ mein daal dega
+- Batch dobara deliver hoga (at-least-once), consumer idempotent hona chahiye
+@answer 4
 @explain Naya consumer last committed offset se padhta hai, jo is batch se pehle ka hai. Isliye dobara delivery. Processing idempotent rakho (dedup key, upsert).
 :::
 
@@ -626,20 +626,20 @@ sequenceDiagram
 @q Compacted topic mein ek key ke liye null value (tombstone) likha. Iska matlab?
 @options
 - Record corrupt hai
-- Us key ko delete karna hai; cleaner purani values hatayega aur kuch time baad tombstone bhi
 - Key ki value null set karke hamesha ke liye rakhni hai
+- Us key ko delete karna hai; cleaner purani values hatayega aur kuch time baad tombstone bhi
 - Poora partition clear ho jaayega
-@answer 2
+@answer 3
 @explain Compaction per-key latest value rakhta hai; latest "null" = delete. Tombstone delete.retention.ms tak rehta hai taaki consumers delete event dekh sakein.
 :::
 
 ::: quiz
 @q KRaft mein controller failover ZooKeeper-based design se fast kyun hai?
 @options
-- Kyunki KRaft metadata store hi nahi karta
 - Kyunki controllers Raft quorum hain aur naye leader ke paas metadata log pehle se memory mein hai, reload ki zaroorat nahi
+- Kyunki KRaft metadata store hi nahi karta
 - Kyunki brokers khud apne leader chunte hain
 - Kyunki KRaft sirf ek controller node rakhta hai
-@answer 2
+@answer 1
 @explain Purane design mein naye controller ko ZooKeeper se poora metadata load karna padta tha (bade clusters mein minutes). KRaft mein metadata ek replicated log hai jo sab controllers ke paas already hai.
 :::

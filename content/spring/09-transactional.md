@@ -762,10 +762,10 @@ public Order place(Cart cart) {
 @q `@Transactional` method mein 3 rows insert hui, phir `IOException` (checked) phenka gaya aur method se bahar nikla. Default behaviour?
 @options
 - Rollback
-- Commit, kyunki default rollback sirf `RuntimeException`/`Error` pe hai
-- Transaction open reh jaati hai
 - `UnexpectedRollbackException`
-@answer 2
+- Transaction open reh jaati hai
+- Commit, kyunki default rollback sirf `RuntimeException`/`Error` pe hai
+@answer 4
 @explain Default rollback rule checked exceptions pe commit karta hai. Checked pe rollback ke liye `rollbackFor = Exception.class` chahiye.
 :::
 
@@ -783,22 +783,22 @@ public Order place(Cart cart) {
 ::: quiz
 @q Outer transaction `READ_COMMITTED` pe hai, aur woh inner method call karta hai jis pe `@Transactional(isolation = SERIALIZABLE)` (propagation `REQUIRED`). Inner kis isolation pe chalega?
 @options
-- SERIALIZABLE
 - READ_COMMITTED, kyunki inner existing transaction join karta hai aur uski settings ignore hoti hain
+- SERIALIZABLE
 - Spring error deta hai hamesha
 - DB default
-@answer 2
+@answer 1
 @explain Isolation sirf naye physical transaction pe lagti hai. Join karne wale inner ki isolation by default chupchaap ignore hoti hai (`validateExistingTransaction` on ho toh error).
 :::
 
 ::: quiz
 @q `@Transactional(timeout = 3)` method ke andar ek 10 second ki REST call hai aur uske baad koi DB call nahi. Kya hoga?
 @options
-- 3 second pe thread interrupt hoke exception
 - REST call poore 10 second chalegi; Spring ka timeout JDBC statements pe lagta hai, thread interrupt nahi karta
+- 3 second pe thread interrupt hoke exception
 - REST client ka timeout 3 second ho jaata hai
 - Transaction 3 second pe commit ho jaati hai
-@answer 2
+@answer 1
 @explain Transaction timeout JDBC query timeouts aur deadline checks se kaam karta hai. Non-JDBC kaam ko nahi rokta. HTTP client pe apna timeout lagao, aur remote calls transaction ke bahar rakho.
 :::
 
@@ -828,9 +828,9 @@ public Order place(Cart cart) {
 @q `@Transactional(readOnly = true)` service method mein managed entity pe `setName("x")` kiya, koi exception nahi. Hibernate + Spring setup mein kya hoga?
 @options
 - UPDATE commit pe chalega
-- Change flush nahi hoga, DB mein nahi jaayega
-- Turant exception
 - Sirf second-level cache update hoga
-@answer 2
+- Turant exception
+- Change flush nahi hoga, DB mein nahi jaayega
+@answer 4
 @explain Read-only transaction mein Spring Hibernate session ko flush mode MANUAL aur read-only kar deta hai, toh dirty checking/flush nahi hota. Write karna hai toh write transaction use karo.
 :::

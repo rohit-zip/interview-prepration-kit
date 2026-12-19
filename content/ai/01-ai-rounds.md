@@ -714,11 +714,11 @@ Practice mein **ek hi repo do baar** karna bhi useful hai: pehli baar seekhne ke
 ::: quiz
 @q Failing test `NullPointerException at Map.get(...)` de raha hai. AI `getOrDefault(key, 0)` sujhata hai aur NPE chala jaata hai, par wahi test ab "expected 5, got 0" se fail hota hai. Iska sabse sahi matlab?
 @options
-- Fix ho gaya, test ka expected value 0 kar do
-- Test flaky hai, dobara chalao
 - Crash chhup gaya par root cause baaki hai; dekho key map mein kyun nahi mili
+- Test flaky hai, dobara chalao
+- Fix ho gaya, test ka expected value 0 kar do
 - `HashMap` ko `TreeMap` se badal do
-@answer 3
+@answer 1
 @explain "Got 0" batata hai ki value map mein hai par us key se nahi mil rahi (jaise write path key normalise karta hai, read path nahi). Default dena symptom chhupata hai. Test badalna sabse bura option hai, aur map ka type badalne se key mismatch theek nahi hota.
 :::
 
@@ -736,11 +736,11 @@ Practice mein **ek hi repo do baar** karna bhi useful hai: pehli baar seekhne ke
 ::: quiz
 @q AI ne ek change diya jo failing test pass kar deta hai. Agla kadam kya hona chahiye?
 @options
-- Sirf wahi ek test dobara chalao
 - Diff padho aur poora test suite chalao
+- Sirf wahi ek test dobara chalao
 - Agle part pe chale jao, time kam hai
 - AI se poochho "is this correct?" aur haan aaye toh aage badho
-@answer 2
+@answer 1
 @explain AI ka fix ek test pass karke doosre tod sakta hai. Diff padhna + poora suite chalana sasta aur zaroori hai. AI se "sahi hai?" poochhna verification nahi hai: wo confident tone mein galat bhi haan bol sakta hai.
 :::
 
@@ -781,10 +781,10 @@ Practice mein **ek hi repo do baar** karna bhi useful hai: pehli baar seekhne ke
 @q Kaam pe ek production bug hai aur stack trace mein customer emails hain. AI se help leni hai. Sahi tareeka?
 @options
 - Stack trace jaisa hai waisa kisi bhi public chatbot mein paste karo
-- Company-approved AI tool use karo, aur personal data pehle mask karo
-- AI kabhi use mat karo, policy kuch bhi ho
 - Poora repo zip karke public tool pe upload karo taaki context poora mile
-@answer 2
+- AI kabhi use mat karo, policy kuch bhi ho
+- Company-approved AI tool use karo, aur personal data pehle mask karo
+@answer 4
 @explain Company code aur customer data sirf approved tools mein, aur PII mask karke. Public tools mein paste karna confidentiality breach hai. AI bilkul na use karna zaroori nahi agar company ne approved tool diya hai.
 :::
 

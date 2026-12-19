@@ -1400,21 +1400,21 @@ Mobile app, API gateway aur backend service, teeno har call ko 3 attempts tak de
 @q Ek chat app har turn pe sirf naya user message LLM API ko bhejta hai, history nahi. Kya hoga?
 @options
 - Model server-side history se pichhli baatein yaad rakhega
-- Model ko pichhli baatein pata nahi hongi, kyunki API stateless hai aur har request mein jo bheja wahi context hai
-- API error dega kyunki history required hai
 - Sirf pehle turn ka system prompt yaad rahega
-@answer 2
+- API error dega kyunki history required hai
+- Model ko pichhli baatein pata nahi hongi, kyunki API stateless hai aur har request mein jo bheja wahi context hai
+@answer 4
 @explain Messages-style APIs stateless hain: app ko har turn pe history bhejni padti hai. Server-side "thread" jaise beta features bhi best-effort hain aur replay maangte hain, toh source of truth app hi hai. Request bina history ke bhi valid hai, error nahi aata, bas model bhool jaata hai. System prompt bhi har request mein bhejna padta hai.
 :::
 
 ::: quiz
 @q Streaming response mein `message_delta` events ke `usage.output_tokens` ke baare mein kya sahi hai?
 @options
-- Har event sirf naye tokens ginta hai, toh sab jodo
-- Ye sirf input tokens batata hai
 - Counts cumulative hain, toh last value hi final output count hai
+- Ye sirf input tokens batata hai
+- Har event sirf naye tokens ginta hai, toh sab jodo
 - Usage streaming mein nahi milta, alag API call karni padti hai
-@answer 3
+@answer 1
 @explain `message_delta` ka usage ab tak ka total hai. Jodoge toh output aur cost kai guna dikhega. Input tokens `message_start` mein aate hain, aur streaming mein bhi usage stream ke andar hi milta hai.
 :::
 
@@ -1422,10 +1422,10 @@ Mobile app, API gateway aur backend service, teeno har call ko 3 attempts tak de
 @q SSE parser ek TCP read mein `data: {"type":"content_blo` aur agle read mein `ck_delta",...}` paata hai. Sahi parser kya karega?
 @options
 - Pehle tukde ko ek event maan ke JSON parse karega aur fail hoga
-- Bytes buffer karega aur sirf newline pe poori line process karega, blank line pe event dispatch
-- Har read ko alag event maanega
 - Connection band karke dobara request karega
-@answer 2
+- Har read ko alag event maanega
+- Bytes buffer karega aur sirf newline pe poori line process karega, blank line pe event dispatch
+@answer 4
 @explain Network chunks SSE lines ya events se align nahi hote. Parser buffer rakhta hai, poori lines nikalta hai, aur blank line pe event dispatch karta hai. Har read ko event ya line maanna exactly woh bug hai jo chhote chunks pe kachra deta hai; reconnect ki zaroorat nahi.
 :::
 
@@ -1454,11 +1454,11 @@ Mobile app, API gateway aur backend service, teeno har call ko 3 attempts tak de
 ::: quiz
 @q Full jitter backoff mein attempt 3 ki ceiling 4 s hai. Wait kitna hoga?
 @options
-- Exactly 4 s
 - 0 aur 4 s ke beech ek random value
+- Exactly 4 s
 - 4 s plus 0 se 1 s random
 - Hamesha 1 s, jitter sirf pehle attempt pe
-@answer 2
+@answer 1
 @explain Full jitter = random(0, ceiling). Isse clients ke retries time mein fail jaate hain aur thundering herd nahi banta. Fixed 4 s ya "4 s + chhota jitter" mein retries phir bhi ek saath clump hote hain. Server `retry-after` de toh jitter ki jagah woh maano.
 :::
 
@@ -1500,8 +1500,8 @@ Mobile app, API gateway aur backend service, teeno har call ko 3 attempts tak de
 @options
 - 3
 - 9
-- 27
 - 1, kyunki vendor duplicates hata deta hai
-@answer 3
+- 27
+@answer 4
 @explain Har layer apne neeche wali layer ko 3 baar call karti hai: 3 × 3 × 3 = 27. Ye retry amplification overloaded vendor ko aur giraata hai. Fix: retry sirf ek layer pe, jitter, retry budget aur circuit breaker. Vendor plain message requests ko dedupe nahi karta.
 :::

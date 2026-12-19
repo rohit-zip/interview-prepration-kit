@@ -1281,10 +1281,10 @@ Caused by: java.lang.ArithmeticException: / by zero
 @q `findUser(id)` `CompletableFuture<User>` deta hai aur `findOrders(user)` `CompletableFuture<List<Order>>`. `findUser(7).thenApply(this::findOrders)` ka type kya hai?
 @options
 - `CompletableFuture<List<Order>>`
-- `CompletableFuture<CompletableFuture<List<Order>>>`
-- `List<Order>`
 - Compile error, `thenApply` future return karne wala function nahi leta
-@answer 2
+- `List<Order>`
+- `CompletableFuture<CompletableFuture<List<Order>>>`
+@answer 4
 @explain `thenApply` map hai: function jo bhi return kare, woh naye future ke andar jaata hai, toh future ke andar future. Flatten karne ke liye `thenCompose`.
 :::
 
@@ -1293,9 +1293,9 @@ Caused by: java.lang.ArithmeticException: / by zero
 @options
 - `ForkJoinPool.commonPool()` ka koi worker
 - Woh thread jisne `f` complete kiya tha
-- `main` thread, `thenApply` call ke andar hi
 - Ek naya thread
-@answer 3
+- `main` thread, `thenApply` call ke andar hi
+@answer 4
 @explain Non-async callback already-complete future pe turant caller thread pe chalta hai. Common pool tab hota jab `thenApplyAsync(fn)` hota.
 :::
 
@@ -1313,22 +1313,22 @@ Caused by: java.lang.ArithmeticException: / by zero
 ::: quiz
 @q `qty` `NumberFormatException` se fail hota hai. `qty.exceptionally(ex -> -1).thenApply(n -> n * 10).join()` kya dega?
 @options
-- -1
 - -10
+- -1
 - `CompletionException`
 - 0
-@answer 2
+@answer 1
 @explain `exceptionally` ne pehle hi recover karke -1 diya, aur chain normal ho gayi, toh `thenApply` ne -1 * 10 = -10 kiya. Ulta order (`thenApply` phir `exceptionally`) hota toh -1 aata.
 :::
 
 ::: quiz
 @q `CompletableFuture.runAsync(longTask, pool)` chal raha hai aur tum `cf.cancel(true)` call karte ho. Kya hota hai?
 @options
-- Task ka thread interrupt hota hai aur task ruk jaata hai
 - Future `CancellationException` se complete hota hai, par task chalta rehta hai; thread interrupt nahi hota
+- Task ka thread interrupt hota hai aur task ruk jaata hai
 - `cancel` false return karta hai kyunki task chal raha hai
 - Pool shutdown ho jaata hai
-@answer 2
+@answer 1
 @explain CF ka `cancel` bas `completeExceptionally(new CancellationException())` jaisa hai; Javadoc ke hisaab se `mayInterruptIfRunning` ka koi effect nahi. Running task aur uske side effects chalte rehte hain.
 :::
 
@@ -1368,10 +1368,10 @@ Caused by: java.lang.ArithmeticException: / by zero
 ::: quiz
 @q CF ke saath blocking JDBC calls karni hain. Best option kya hai?
 @options
-- `supplyAsync(() -> query())`, kyunki common pool automatically badh jaata hai
 - `supplyAsync(() -> query(), ioExecutor)` jahan `ioExecutor` ek bounded, named pool hai (ya virtual-thread executor)
+- `supplyAsync(() -> query())`, kyunki common pool automatically badh jaata hai
 - `thenApply` mein `get()` call karke result lo
 - `parallelStream()` use karo
-@answer 2
+@answer 1
 @explain Common pool ki parallelism `cores - 1` hai aur ye JVM-wide shared hai; blocking calls use gher leti hain aur parallel streams ko bhi slow karti hain. I/O ke liye apna executor pass karo, aur callbacks mein block mat karo.
 :::

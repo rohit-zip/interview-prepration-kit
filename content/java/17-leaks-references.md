@@ -1166,11 +1166,11 @@ Quick lookup ke liye [Java Collections cheat sheet](#/cheatsheet/java-collection
 ::: quiz
 @q Kaunsa reference type JVM `OutOfMemoryError` phenkne se pehle clear karna guaranteed karta hai?
 @options
-- `WeakReference`
 - `SoftReference`
+- `WeakReference`
 - `PhantomReference`
 - Strong reference
-@answer 2
+@answer 1
 @explain SoftReference ka Javadoc guarantee deta hai ki softly-reachable objects ke saare soft references OOM se pehle clear honge. Weak references toh agle hi GC pe clear ho jaate hain (pressure ka intezaar nahi), aur strong references kabhi clear nahi hote.
 :::
 
@@ -1202,11 +1202,11 @@ public class QWeak {
 ::: quiz
 @q Zinda object pe `PhantomReference.get()` kya lautata hai?
 @options
-- Wahi object
 - `null`, hamesha
+- Wahi object
 - Object ki copy
 - `IllegalStateException`
-@answer 2
+@answer 1
 @explain Phantom reference ka `get()` hamesha `null` deta hai, taaki object kabhi resurrect na ho sake. Ye sirf notification ke liye hai (ReferenceQueue ke through). Check karna ho ki reference kis object ka hai, toh `refersTo(obj)` (Java 16+).
 :::
 
@@ -1236,10 +1236,10 @@ public class QWeak {
 @q `allProducts` 5 lakh items ki list hai. `TOP.put(category, allProducts.subList(0, 10))` ek static map cache mein daala aur `allProducts` ka reference chhod diya. Kya hoga?
 @options
 - Sirf 10 items memory mein rahenge
-- Poori 5 lakh ki list zinda rahegi, kyunki `subList` parent ka view hai
-- `subList` ek copy hai, toh parent GC ho jaayegi
 - `ConcurrentModificationException`
-@answer 2
+- `subList` ek copy hai, toh parent GC ho jaayegi
+- Poori 5 lakh ki list zinda rahegi, kyunki `subList` parent ka view hai
+@answer 4
 @explain `subList` copy nahi, parent ka view hai aur andar parent ko pakadta hai. Chhota view cache mein gaya toh poora parent atka: purane `substring` leak ka modern roop. Fix: `List.copyOf(allProducts.subList(0, 10))`.
 :::
 
@@ -1258,10 +1258,10 @@ public class QWeak {
 @q `jcmd <pid> GC.heap_dump app.hprof` (bina options ke) kya karta hai?
 @options
 - Saare objects dump karta hai, unreachable bhi, bina GC ke
-- Pehle full GC karta hai aur sirf live objects dump karta hai
-- Sirf class histogram likhta hai
 - Process ko kill karke core dump banata hai
-@answer 2
+- Sirf class histogram likhta hai
+- Pehle full GC karta hai aur sirf live objects dump karta hai
+@answer 4
 @explain jcmd ka help kehta hai: "Request a full GC unless the '-all' option is specified." Default mein live objects. Ulta `jmap -dump` bina `live` ke default mein saare objects dump karta hai. Dono mein app dump ke dauraan rukti hai.
 :::
 
@@ -1269,9 +1269,9 @@ public class QWeak {
 @q `WeakHashMap<User, Profile>` cache mein `Profile` record ka ek field `User owner` hai, jo wahi key object hai. App ne `User` ke saare bahar ke references chhod diye. Entry ka kya hoga?
 @options
 - Agle GC ke baad entry hat jaayegi
-- Entry kabhi nahi hategi, kyunki value key ko strongly pakadti hai
-- Value hategi, key rahegi
 - `WeakHashMap` aisi value allow nahi karta
-@answer 2
+- Value hategi, key rahegi
+- Entry kabhi nahi hategi, kyunki value key ko strongly pakadti hai
+@answer 4
 @explain WeakHashMap values ko strongly rakhta hai. Value (`Profile`) key (`User`) ko refer karti hai, toh key map ke through hi strongly reachable rehti hai aur kabhi weakly reachable nahi hoti. Ye WeakHashMap ka sabse common leak hai. Fix: value mein key ka reference mat rakho (sirf id rakho), ya bounded cache lo.
 :::

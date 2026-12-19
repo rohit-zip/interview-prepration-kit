@@ -1286,10 +1286,10 @@ public class STrap7 {
 @q `CountDownLatch latch = new CountDownLatch(3);` Ek hi thread 5 baar `latch.countDown()` call karta hai. `latch.getCount()` kya hoga?
 @options
 - -2
-- 0
-- 3, kyunki ek thread sirf ek baar count kar sakta hai
 - `IllegalStateException`
-@answer 2
+- 3, kyunki ek thread sirf ek baar count kar sakta hai
+- 0
+@answer 4
 @explain Count 0 pe ruk jaata hai; 0 pe `countDown()` no-op hai. Latch ownership track nahi karta, toh ek thread teeno count ghata sakta hai.
 :::
 
@@ -1329,11 +1329,11 @@ public class STrap7 {
 ::: quiz
 @q Teen parties ka `CyclicBarrier`. Party A `await(300, MILLISECONDS)`, party B `await()` (bina timeout), party C kabhi nahi aati. Kya hoga?
 @options
-- A ko `TimeoutException`, B hamesha ke liye ruka rahega
 - A ko `TimeoutException`, B ko `BrokenBarrierException`
+- A ko `TimeoutException`, B hamesha ke liye ruka rahega
 - Dono ko `TimeoutException`
 - Dono hamesha ke liye ruke rahenge
-@answer 2
+@answer 1
 @explain A ka timeout barrier ko broken kar deta hai aur saare waiters ko jaga deta hai. B ko `BrokenBarrierException` milta hai, chahe uska `await` bina timeout ka tha.
 :::
 
@@ -1352,21 +1352,21 @@ public class STrap7 {
 @q `new Semaphore(1, true)` (fair). Ek thread `acquire()` mein queue mein ruka hai. Permit release hote hi doosra thread `tryAcquire()` (bina timeout) call karta hai. Kya ho sakta hai?
 @options
 - `tryAcquire()` hamesha false dega, kyunki semaphore fair hai
-- `tryAcquire()` permit le sakta hai, kyunki untimed `tryAcquire()` fairness ignore karta hai
-- `IllegalStateException`
 - Dono threads ko permit mil jaayega
-@answer 2
+- `IllegalStateException`
+- `tryAcquire()` permit le sakta hai, kyunki untimed `tryAcquire()` fairness ignore karta hai
+@answer 4
 @explain Javadoc: untimed `tryAcquire()` fair semaphore pe bhi barge karta hai. Fairness respect karni hai toh `tryAcquire(0, TimeUnit.SECONDS)` use karo.
 :::
 
 ::: quiz
 @q Virtual threads use kar rahe ho aur ek payment API ek saath 20 se zyada calls nahi jhel sakti. Sabse sahi tareeka?
 @options
-- 20 virtual threads ka fixed pool banao
 - Har call ke liye virtual thread, aur call ke around `Semaphore(20)` ka acquire/release
+- 20 virtual threads ka fixed pool banao
 - `Thread.sleep()` se calls ke beech gap daalo
 - `synchronized` method, taaki ek waqt pe ek hi call jaaye
-@answer 2
+@answer 1
 @explain Virtual threads pool nahi kiye jaate; concurrency limit ke liye `Semaphore` bana hai. `acquire()` pe ruke virtual threads carrier se unmount ho jaate hain, toh hazaaron waiters bhi sasta hai.
 :::
 

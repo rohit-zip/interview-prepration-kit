@@ -1252,10 +1252,10 @@ System.out.println(n.getAndIncrement() + n.incrementAndGet());
 ```
 @options
 - 11
-- 12
-- 13
 - 10
-@answer 2
+- 13
+- 12
+@answer 4
 @explain `getAndIncrement()` purani value 5 deta hai (n ab 6). `incrementAndGet()` n ko 7 karke 7 deta hai. 5 + 7 = 12.
 :::
 
@@ -1263,21 +1263,21 @@ System.out.println(n.getAndIncrement() + n.incrementAndGet());
 @q `updateAndGet` ka function side-effect-free kyun hona chahiye?
 @options
 - Kyunki woh `synchronized` block ke andar chalta hai
-- Kyunki CAS fail hone pe woh naye value ke saath dobara chal sakta hai
 - Kyunki lambda ke andar exception allowed nahi
+- Kyunki CAS fail hone pe woh naye value ke saath dobara chal sakta hai
 - Kyunki woh alag thread pool mein chalta hai
-@answer 2
+@answer 3
 @explain `updateAndGet` ek CAS loop hai: value beech mein badli toh function dobara apply hota hai. Side effect (HTTP, DB, SMS) kai baar ho jaayega. Exception allowed hai; CAS se pehle aata hai toh value nahi badalti.
 :::
 
 ::: quiz
 @q 8 threads `if (stock.get() > 0) stock.decrementAndGet();` chala rahe hain, `stock` ek `AtomicInteger` hai. Sahi statement?
 @options
-- Safe hai, kyunki dono calls atomic hain
 - Stock negative ho sakta hai, kyunki check aur act alag-alag atomic calls hain
+- Safe hai, kyunki dono calls atomic hain
 - Deadlock ho sakta hai
 - `decrementAndGet` 0 pe ruk jaata hai, toh negative nahi hoga
-@answer 2
+@answer 1
 @explain Har call atomic hai, combination nahi. Do threads 1 padh ke dono decrement kar sakte hain. Fix: `getAndUpdate(s -> s > 0 ? s - 1 : s) > 0` ya CAS loop jisme check aur CAS ek hi value pe hon.
 :::
 
@@ -1285,10 +1285,10 @@ System.out.println(n.getAndIncrement() + n.incrementAndGet());
 @q Lock-free algorithm ki sahi definition?
 @options
 - Har thread bounded steps mein apna kaam poora karta hai
-- Kisi bhi waqt kam se kam ek thread progress karta hai; kisi ek thread ka starve hona possible hai
-- Algorithm mein koi shared variable nahi hota
 - Algorithm kabhi retry nahi karta
-@answer 2
+- Algorithm mein koi shared variable nahi hota
+- Kisi bhi waqt kam se kam ek thread progress karta hai; kisi ek thread ka starve hona possible hai
+@answer 4
 @explain Lock-free = system-wide progress. Har thread ki guarantee wait-free deta hai, jo stronger hai. CAS loops retry karte hain; ek thread baar-baar haar sakta hai, par koi na koi jeetta hai.
 :::
 
@@ -1332,11 +1332,11 @@ System.out.println(ref.compareAndSet(1000, 1001));
 ::: quiz
 @q `ConcurrentHashMap.put` khaali bin mein naya entry kaise daalta hai?
 @options
-- Poore map pe lock leke
 - Us bin ke array slot pe CAS (`casTabAt`) se, bina lock
+- Poore map pe lock leke
 - Segment lock leke, Java 7 jaisa
 - `synchronized` method se
-@answer 2
+@answer 1
 @explain Khaali bin: CAS se node daalo, CAS haara toh loop. Non-empty bin: sirf us bin ke pehle node pe `synchronized`. Size counting `LongAdder` jaise cells se hoti hai.
 :::
 

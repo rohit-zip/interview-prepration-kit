@@ -943,11 +943,11 @@ public class STrap10 {
 ::: quiz
 @q Java 8 mein String pool kahan rehta hai?
 @options
-- PermGen
-- Metaspace
 - Heap
+- Metaspace
+- PermGen
 - Thread stack
-@answer 3
+@answer 1
 @explain Java 7 se pool heap pe hai. PermGen Java 8 mein hata aur Metaspace aaya, par Metaspace class metadata ke liye hai, strings ke liye nahi.
 :::
 
@@ -960,10 +960,10 @@ System.out.println(((p + "c") == "abc") + " " + ((q + "c") == "abc"));
 ```
 @options
 - true true
-- true false
-- false false
 - false true
-@answer 2
+- false false
+- true false
+@answer 4
 @explain `p` constant variable hai, toh `p + "c"` compile time pe `"abc"` literal mein fold ho gaya. `q` normal variable hai, concatenation runtime pe hua aur naya object bana.
 :::
 
@@ -982,10 +982,10 @@ System.out.println(((p + "c") == "abc") + " " + ((q + "c") == "abc"));
 @q `System.out.println(1 + 2 + "3" + 4 + 5);` kya print karega?
 @options
 - 15
-- 3345
-- 12345
 - 339
-@answer 2
+- 12345
+- 3345
+@answer 4
 @explain Left se right: 1 + 2 = 3 (numeric), phir `3 + "3"` = `"33"`, aage sab concatenation: `"334"`, `"3345"`.
 :::
 
@@ -1003,11 +1003,11 @@ System.out.println(((p + "c") == "abc") + " " + ((q + "c") == "abc"));
 ::: quiz
 @q Empty `StringBuilder` mein ek ek karke 17 chars append kiye. Ab `capacity()` kya hogi?
 @options
-- 17
-- 32
 - 34
+- 32
+- 17
 - 24
-@answer 3
+@answer 1
 @explain Default capacity 16 hai. 17th char pe resize hota hai: max(17, 16 * 2 + 2) = 34.
 :::
 

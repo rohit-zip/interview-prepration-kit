@@ -1407,10 +1407,10 @@ public class QLazy {
 @q `Stream.of(1, 2, 3, 4, 5).filter(x -> x > 2).findFirst()` mein `filter` ki lambda kitni baar chalegi?
 @options
 - 1
-- 3
-- 5
 - 0, kyunki findFirst lazy hai
-@answer 2
+- 5
+- 3
+@answer 4
 @explain Elements ek-ek karke aate hain: 1 (fail), 2 (fail), 3 (pass). `findFirst` short-circuiting hai, toh 3 milte hi pipeline ruk jaati hai; 4 aur 5 kabhi filter tak nahi pahunchte. Result `Optional[3]`.
 :::
 
@@ -1440,10 +1440,10 @@ public class QLazy {
 @q `emps.stream().collect(Collectors.groupingBy(Emp::dept, Collectors.counting()))` ka type kya hai?
 @options
 - `Map<String, Integer>`
-- `Map<String, Long>`
-- `Map<String, List<Emp>>`
 - `Map<String, int>`
-@answer 2
+- `Map<String, List<Emp>>`
+- `Map<String, Long>`
+@answer 4
 @explain `counting()` hamesha `Long` deta hai. Isliye `Map<String, Integer>` mein assign karna compile error hai, aur do counts ko `==` se compare karna 127 se upar galat answer deta hai (boxed objects ka reference compare).
 :::
 
@@ -1472,10 +1472,10 @@ public class QLazy {
 ::: quiz
 @q `Stream.of("x", null).toList()` ke baare mein kya sahi hai?
 @options
-- NPE, kyunki `toList()` nulls reject karta hai
-- Mutable `ArrayList` milta hai
 - Unmodifiable list milti hai jisme `null` allowed hai
+- Mutable `ArrayList` milta hai
+- NPE, kyunki `toList()` nulls reject karta hai
 - `IllegalStateException`
-@answer 3
+@answer 1
 @explain `Stream.toList()` (Java 16) unmodifiable list deta hai (`add` pe UOE) par nulls allow karta hai: `[x, null]`. `Collectors.toUnmodifiableList()` null pe NPE deta, aur `Collectors.toList()` aaj mutable `ArrayList` deta hai (bina guarantee ke).
 :::

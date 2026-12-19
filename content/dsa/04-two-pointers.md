@@ -1350,11 +1350,11 @@ class Solution {
 ::: quiz
 @q Container With Most Water mein `height[l] = 3` aur `height[r] = 8` hai. Agla step kya hona chahiye?
 @options
-- `r--`, kyunki badi deewar ko khiskane se height badh sakti hai
 - `l++`, kyunki `l` ke saath koi bhi andar wala container current wale se bada nahi ho sakta
+- `r--`, kyunki badi deewar ko khiskane se height badh sakti hai
 - Dono pointers ek saath khiskao
 - Beech ki saari lines `l` ke saath check karo
-@answer 2
+@answer 1
 @explain Area chhoti deewar (3) se limit hai. `l` ko kisi andar wali line ke saath jodo toh width ghategi aur height 3 se upar nahi jaayegi. Toh `l` ka kaam khatam, `l++`.
 :::
 
@@ -1362,10 +1362,10 @@ class Solution {
 @q Dutch national flag (Sort Colors) mein `nums[mid] == 2` pe `swap(mid, high)` ke baad `high--` karte hain, lekin `mid++` nahi. Kyun?
 @options
 - `mid++` karne se array ke bahar chale jaayenge
-- Swap ke baad `mid` pe jo element aaya woh unknown region se aaya hai, use abhi check karna baaki hai
 - Algorithm ko stable banane ke liye
+- Swap ke baad `mid` pe jo element aaya woh unknown region se aaya hai, use abhi check karna baaki hai
 - Kyunki 2 hamesha `mid` pe hi rehna chahiye
-@answer 2
+@answer 3
 @explain `[mid, high]` unknown region hai. `high` se aaya element 0, 1 ya 2 kuch bhi ho sakta hai, toh agli iteration mein `mid` usi ko dobara dekhta hai. `low` wale swap mein aisa nahi hota, kyunki wahan se aane wala element pehle se dekha hua 1 hai.
 :::
 
@@ -1416,10 +1416,10 @@ while (l < r) {
 @q "Ek **unsorted** array mein do numbers ke **original indices** return karo jinka sum target hai." Sabse achha approach?
 @options
 - Sort + opposite ends
-- HashMap complement lookup
-- Dutch national flag
 - Read/write pointers
-@answer 2
+- Dutch national flag
+- HashMap complement lookup
+@answer 4
 @explain Sort karte hi original indices bigad jaate hain. HashMap ek pass mein O(n) time mein index ke saath answer deta hai. Two pointers tab best hai jab input pehle se sorted ho (Two Sum II).
 :::
 
@@ -1438,21 +1438,21 @@ while (l < r) {
 @q Trapping Rain Water (two pointers) mein `height[l] < height[r]` hai. Index `l` pe kitna paani rukega?
 @options
 - `rightMax − height[l]`
-- `leftMax − height[l]` (leftMax update karne ke baad), kyunki right side pe kam se kam leftMax jitni oonchi deewar pakki hai
-- `height[r] − height[l]`
 - `max(leftMax, rightMax) − height[l]`
-@answer 2
+- `height[r] − height[l]`
+- `leftMax − height[l]` (leftMax update karne ke baad), kyunki right side pe kam se kam leftMax jitni oonchi deewar pakki hai
+@answer 4
 @explain Hamesha chhoti side khiskti hai, isliye `leftMax ≤ height[r]` rehta hai, aur `l` ke right ka asli max kam se kam `height[r]` hai. Toh level = `min(leftMax, asliRightMax) = leftMax`. Right ka exact max jaanne ki zaroorat nahi.
 :::
 
 ::: quiz
 @q Sorted array mein count karna hai ki kitne pairs `(i < j)` ka sum target se kam hai. `a[l] + a[r] < target` mila. Is ek check se kitne pairs ek saath confirm ho jaate hain?
 @options
-- 1
 - `r − l`
+- 1
 - `r − l + 1`
 - `n − r`
-@answer 2
+@answer 1
 @explain `a[l]` ko `l + 1 .. r` ke kisi bhi element ke saath jodo, sum `a[l] + a[r]` se zyada nahi hoga (sorted hai). Woh `r − l` pairs hain. Phir `l++`, kyunki `a[l]` ke saare valid partners gin liye.
 :::
 

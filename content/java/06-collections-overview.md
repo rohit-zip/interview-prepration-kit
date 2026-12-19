@@ -866,9 +866,9 @@ public class CTrap8 {
 @options
 - `Stack`
 - `Vector`
-- `ArrayDeque`
 - `LinkedList`
-@answer 3
+- `ArrayDeque`
+@answer 4
 @explain `ArrayDeque` circular array hai: `push`/`pop`/`peek` amortised O(1), bina synchronization ke aur bina per-node objects ke. `Stack` legacy hai (`Vector` extend karta hai, synchronized, aur index methods se LIFO tootta hai); uska Javadoc khud `Deque` recommend karta hai.
 :::
 
@@ -898,11 +898,11 @@ public class QSet {
 }
 ```
 @options
-- [a, b, c, d]
 - [b, a, c, d]
+- [a, b, c, d]
 - [a, c, b, d]
 - Order unspecified hai
-@answer 2
+@answer 1
 @explain LinkedHashSet insertion order rakhta hai, aur pehle se maujood element dobara add karne pe uski position nahi badalti. Toh `b` pehle hi rahega aur `d` end mein judega.
 :::
 
@@ -944,22 +944,22 @@ public class QView {
 }
 ```
 @options
-- 2 2
-- 3 3
 - 3 2
+- 3 3
+- 2 2
 - UnsupportedOperationException
-@answer 3
+@answer 1
 @explain `Collections.unmodifiableList` sirf ek read-only view hai, toh source mein juda `c` usme dikhta hai (size 3). `List.copyOf` ne us waqt ki independent copy bana li thi (size 2). `src.add` legal hai kyunki `src` khud ek normal ArrayList hai.
 :::
 
 ::: quiz
 @q Java 21 ka `SequencedCollection` inme se kaun implement NAHI karta?
 @options
-- `ArrayList`
-- `ArrayDeque`
 - `HashSet`
+- `ArrayDeque`
+- `ArrayList`
 - `TreeSet`
-@answer 3
+@answer 1
 @explain HashSet ka koi defined encounter order nahi, toh wo sequenced nahi hai. `List` aur `Deque` seedhe `SequencedCollection` extend karte hain, aur `TreeSet` `SortedSet` ke through `SequencedSet` hai. `LinkedHashSet` bhi `SequencedSet` hai.
 :::
 

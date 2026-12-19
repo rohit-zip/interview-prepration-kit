@@ -438,11 +438,11 @@ Common follow-ups:
 ::: quiz
 @q Autocomplete ka serving index ~15 GB hai. Shuruaati design mein kya best hai?
 @options
-- Har prefix ko consistent hashing se 100 shards mein baanto
 - Har serving node pe full copy in RAM, replicas ke saath
+- Har prefix ko consistent hashing se 100 shards mein baanto
 - SQL table mein LIKE 'prefix%' queries
 - Har request pe Spark job
-@answer 2
+@answer 1
 @explain 15 GB ek machine ki RAM mein aaraam se aata hai. Full replica ka matlab koi cross-node call nahi, simple LB, predictable latency. Shard tab karo jab size machine se bada ho.
 :::
 
@@ -450,21 +450,21 @@ Common follow-ups:
 @q Trending detect karne ka sabse sahi signal kya hai?
 @options
 - Kisi query ka all-time total count
-- Last window ka count uske normal baseline rate se bahut zyada hona
-- Query ki length
 - Alphabetical order
-@answer 2
+- Query ki length
+- Last window ka count uske normal baseline rate se bahut zyada hona
+@answer 4
 @explain Absolute count se "facebook", "youtube" hamesha trending dikhenge. Trending ka matlab hai normal se achanak spike, isliye baseline se ratio dekho.
 :::
 
 ::: quiz
 @q Personalized suggestions ke saath CDN caching ka sahi approach kya hai?
 @options
-- Personalized responses bhi public CDN pe cache karo, TTL chhota rakho
 - Non-personalized responses CDN pe; personal part alag private endpoint ya client-side merge
+- Personalized responses bhi public CDN pe cache karo, TTL chhota rakho
 - CDN band kar do
 - User ID ko URL path mein daal ke cache karo
-@answer 2
+@answer 1
 @explain Public cache mein personal data = privacy leak ka risk aur hit ratio bhi zero. Shared global part cache karo, personal part alag se merge.
 :::
 
@@ -483,10 +483,10 @@ Common follow-ups:
 @q Real-time mein har search pe trie update kyun nahi karte?
 @options
 - Java mein trie update possible nahi
-- Har search pe saare prefix nodes ke top-K update = bahut writes aur locks; batch + trending overlay sasta aur stable hai
-- Kyunki CDN invalidate nahi hota
 - Kyunki query logs store nahi hote
-@answer 2
+- Kyunki CDN invalidate nahi hota
+- Har search pe saare prefix nodes ke top-K update = bahut writes aur locks; batch + trending overlay sasta aur stable hai
+@answer 4
 @explain Ek 20-char query 20 nodes ke top-K lists ko chhooti hai. Lakhon searches/s pe yeh contention aur noisy ranking deta hai. Immutable index + stream overlay better hai.
 :::
 
@@ -494,9 +494,9 @@ Common follow-ups:
 @q Ek naye index build ne galti se sab suggestions khaali kar diye. Sabse achha bachav kya hota?
 @options
 - Kabhi index rebuild mat karo
-- Build validation gates (size delta, golden prefixes), canary nodes, aur versioned rollback
 - CDN TTL ko 1 saal kar do
+- Build validation gates (size delta, golden prefixes), canary nodes, aur versioned rollback
 - Serving nodes ko DB se direct query karne do
-@answer 2
+@answer 3
 @explain Versioned immutable snapshots ka fayda hi yeh hai: validate karo, canary pe dekho, galat ho toh purana version wapas load.
 :::

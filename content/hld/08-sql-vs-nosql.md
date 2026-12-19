@@ -693,10 +693,10 @@ Interviewer "SQL ya NoSQL?" pooche toh ek sentence mein reframe karo: "Ye access
 @q Product catalog mein har category ke attributes alag hain (laptop ki RAM, saree ka fabric), par orders aur payments ke saath transactions bhi chahiye. Sabse balanced pehla choice kya hai?
 @options
 - Har category ki alag table
-- PostgreSQL, core fields columns mein aur flexible attributes JSONB column mein (GIN index ke saath)
-- Cassandra, kyunki schema flexible hai
 - Redis hashes
-@answer 2
+- Cassandra, kyunki schema flexible hai
+- PostgreSQL, core fields columns mein aur flexible attributes JSONB column mein (GIN index ke saath)
+@answer 4
 @explain JSONB flexible attributes deta hai aur GIN index se un pe query hoti hai, jabki transactions, joins aur constraints Postgres mein bache rehte hain. Cassandra mein transactions aur ad-hoc queries nahi milenge, aur Redis primary catalog store ke liye sahi nahi.
 :::
 
@@ -747,11 +747,11 @@ Interviewer "SQL ya NoSQL?" pooche toh ek sentence mein reframe karo: "Ye access
 ::: quiz
 @q DynamoDB ke baare mein kaunsa statement sahi hai?
 @options
-- GSI se strongly consistent reads milte hain
-- DynamoDB mein transactions bilkul nahi hote
 - Base table pe strongly consistent read ka option hai (double read cost), GSIs sirf eventually consistent hain
+- DynamoDB mein transactions bilkul nahi hote
+- GSI se strongly consistent reads milte hain
 - Partition key low-cardinality honi chahiye taaki data ek jagah rahe
-@answer 3
+@answer 1
 @explain Default reads eventually consistent hain, base table pe strongly consistent read possible hai. GSIs hamesha eventually consistent. TransactWriteItems limited items ke saath transactions deta hai. Partition key high-cardinality honi chahiye, warna hot partitions.
 :::
 
@@ -759,10 +759,10 @@ Interviewer "SQL ya NoSQL?" pooche toh ek sentence mein reframe karo: "Ye access
 @q Ek service order Postgres mein likhti hai aur turant Elasticsearch mein bhi index karti hai. Kabhi kabhi search mein order missing milta hai. Root cause aur fix?
 @options
 - Elasticsearch slow hai; bada cluster lo
-- Dual-write problem: dono writes ke beech failure; sirf Postgres mein likho aur Elasticsearch ko CDC / outbox se update karo
-- Postgres ka isolation level badhao
 - Elasticsearch ko source of truth bana do
-@answer 2
+- Postgres ka isolation level badhao
+- Dual-write problem: dono writes ke beech failure; sirf Postgres mein likho aur Elasticsearch ko CDC / outbox se update karo
+@answer 4
 @explain App se do stores mein likhna atomic nahi hai; beech mein crash ya error se dono alag ho jaate hain. Ek source of truth (Postgres) mein likho, aur derived stores CDC (Debezium) ya outbox pattern se update karo. Elasticsearch ko kabhi bhi Postgres se rebuild kar sakte ho.
 :::
 
@@ -771,9 +771,9 @@ Interviewer "SQL ya NoSQL?" pooche toh ek sentence mein reframe karo: "Ye access
 @options
 - SQL support nahi hota
 - Transactions nahi hote
-- Har write ko replicas ke quorum ka wait karna padta hai, toh latency zyada (khaas kar cross-region), aur hot rows pe contention/retries
 - Data ek hi machine pe rehta hai
-@answer 3
+- Har write ko replicas ke quorum ka wait karna padta hai, toh latency zyada (khaas kar cross-region), aur hot rows pe contention/retries
+@answer 4
 @explain Distributed SQL consensus (Raft/Paxos) se strong consistency aur scale deta hai, par har write ko majority ka ACK chahiye. Region ke paar quorum ho toh latency bahut badh jaati hai, aur ek hi hot row pe kai transactions retries laate hain.
 :::
 

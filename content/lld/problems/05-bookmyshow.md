@@ -839,11 +839,11 @@ Observer ([lld-09](#/topic/lld-09)): `interface BookingListener { void onConfirm
 ::: quiz
 @q User ne A1, A2, A3 maangi; A2 kisi aur ne hold kar rakhi hai. Hamara system kya karega?
 @options
-- A1 aur A3 hold karke A2 ke liye waitlist
 - Poora request reject, A1 aur A3 bhi free rehti hain
+- A1 aur A3 hold karke A2 ke liye waitlist
 - A1 hold, phir A2 pe exception, A1 hold reh jaati hai
 - A2 ka hold tod ke teeno is user ko de dega
-@answer 2
+@answer 1
 @explain Hold all-or-nothing hai: show lock ke andar pehle saari seats check hoti hain, ek bhi taken ho toh `SeatUnavailableException` aur koi state nahi badla. Option 3 wahi bug hai jo per-seat locking + bina rollback ke aata hai.
 :::
 
@@ -861,11 +861,11 @@ Observer ([lld-09](#/topic/lld-09)): `interface BookingListener { void onConfirm
 ::: quiz
 @q Do alag shows (6 PM aur 9 PM) ki bookings ke beech kya relation hai hamare design mein?
 @options
-- Dono ek global lock share karte hain
 - Dono ke alag `Show.lock`, toh ek doosre ko block nahi karti
+- Dono ek global lock share karte hain
 - 9 PM wali booking 6 PM wali ke khatam hone ka wait karti hai
 - Repository ka `ConcurrentHashMap` dono ko serialise karta hai
-@answer 2
+@answer 1
 @explain Lock per show hai. `ConcurrentHashMap` sirf map access ko safe banata hai, booking logic ko serialise nahi karta.
 :::
 
@@ -873,10 +873,10 @@ Observer ([lld-09](#/topic/lld-09)): `interface BookingListener { void onConfirm
 @q Weekend surge aur "Tuesday offer" dono pricing rules chahiye. Sabse saaf design?
 @options
 - `BookingService` mein `if (weekend) ... else if (tuesday) ...`
-- Har rule ek `PricingStrategy` decorator jo andar wali strategy ko wrap kare
-- `Seat` record mein price field aur har din update karo
 - `SeatType` enum mein har din ka price
-@answer 2
+- `Seat` record mein price field aur har din update karo
+- Har rule ek `PricingStrategy` decorator jo andar wali strategy ko wrap kare
+@answer 4
 @explain Decorators stack hote hain: `new TuesdayOffer(new WeekendSurgePricing(new SeatTypePricing(base), 20))`. Naya rule = nayi class (OCP). Option 1 har rule pe service badalta hai.
 :::
 
@@ -884,10 +884,10 @@ Observer ([lld-09](#/topic/lld-09)): `interface BookingListener { void onConfirm
 @q 10 threads `CountDownLatch` ke baad ek saath A3+A4 hold karte hain. Correct output kya hona chahiye?
 @options
 - 10 granted, 0 rejected
-- 1 granted, 9 rejected
-- 0 granted, 10 rejected (deadlock)
 - Har run mein alag
-@answer 2
+- 0 granted, 10 rejected (deadlock)
+- 1 granted, 9 rejected
+@answer 4
 @explain Check aur hold ek hi show lock ke andar hain, toh pehla thread jo lock le, wahi jeetega; baaki ko seats HELD dikhengi. Kaun jeeta ye har run alag ho sakta hai, par count hamesha 1/9, isliye hum sirf count print karte hain.
 :::
 

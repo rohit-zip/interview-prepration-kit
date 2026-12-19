@@ -492,11 +492,11 @@ Har node pe local storage write-heavy hai, isliye **LSM tree** ([hld-09](#/topic
 ::: quiz
 @q N = 3 ke saath kaunsa setting ek node down hone pe bhi reads aur writes dono chalne deta hai aur normal operation mein latest write padhta hai?
 @options
-- R = 1, W = 1
 - R = 2, W = 2
+- R = 1, W = 1
 - R = 3, W = 1
 - R = 1, W = 3
-@answer 2
+@answer 1
 @explain R + W = 4 > 3, toh overlap guaranteed, aur 2 ki zaroorat hai toh ek node down chalega. R = 3 ya W = 3 ek node down pe fail. R = W = 1 overlap nahi deta.
 :::
 
@@ -526,10 +526,10 @@ Har node pe local storage write-heavy hai, isliye **LSM tree** ([hld-09](#/topic
 @q Do replicas ke beech 1 TB data mein kuch keys ka fark dhoondhna hai, minimum network ke saath. Kya use karoge?
 @options
 - Saari keys ek doosre ko bhejo
-- Merkle trees: root compare, phir sirf alag subtrees mein neeche
-- Bloom filter exchange
 - Read repair ka wait karo
-@answer 2
+- Bloom filter exchange
+- Merkle trees: root compare, phir sirf alag subtrees mein neeche
+@answer 4
 @explain Merkle tree same ranges ke liye sirf ek hash exchange se pata chal jaata hai ki sab sync hai, aur fark sirf mismatched leaves tak le jaata hai. Read repair sirf padhi gayi keys theek karta hai.
 :::
 
@@ -537,10 +537,10 @@ Har node pe local storage write-heavy hai, isliye **LSM tree** ([hld-09](#/topic
 @q Ek replica delete ke waqt 2 hafte down tha. Wapas aane ke baad deleted key phir se dikhne lagi. Root cause?
 @options
 - Bloom filter ka false positive
-- Tombstone grace period ke baad compaction se hat gaya, aur repair ne down replica ki purani value phaila di
 - Vector clock overflow
+- Tombstone grace period ke baad compaction se hat gaya, aur repair ne down replica ki purani value phaila di
 - Hinted handoff zyada chala
-@answer 2
+@answer 3
 @explain Tombstones grace period tak hi rehte hain. Usse lamba down replica purani value rakhta hai aur tombstone ke bina sab replicas use "missing data" samajh ke repair kar dete hain. Fix: grace period se pehle repair ya node replace.
 :::
 
@@ -558,10 +558,10 @@ Har node pe local storage write-heavy hai, isliye **LSM tree** ([hld-09](#/topic
 ::: quiz
 @q Shopping cart namespace ke liye kaunsa conflict resolution sabse sahi hai?
 @options
-- LWW with timestamps
 - Vector clocks with siblings (ya OR-set CRDT), taaki concurrent adds lose na hon
+- LWW with timestamps
 - Pehli write jeetti hai
 - Conflicts ignore karo
-@answer 2
+@answer 1
 @explain LWW concurrent "add to cart" mein ek item chupchaap hata dega. Vector clocks concurrency detect karke dono versions dete hain aur client union karta hai; OR-set CRDT ye merge automatically karta hai.
 :::

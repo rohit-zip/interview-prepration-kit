@@ -919,11 +919,11 @@ public class VTrap7 {
 ::: quiz
 @q Do threads ek `volatile int count` pe 10 lakh baar `count++` karte hain. Final value?
 @options
-- Hamesha 2000000, kyunki volatile har write sabko dikhata hai
 - Aksar 2000000 se kam, kyunki `count++` atomic nahi hai
+- Hamesha 2000000, kyunki volatile har write sabko dikhata hai
 - Hamesha 1000000
 - Compile error: volatile pe `++` allowed nahi
-@answer 2
+@answer 1
 @explain Volatile visibility aur ordering deta hai, atomicity nahi. `count++` read-add-write hai; do threads same value padh ke likhein toh update kho jaata hai. Fix: `AtomicInteger` ya `synchronized`.
 :::
 
@@ -931,10 +931,10 @@ public class VTrap7 {
 @q Writer: `data = 42; ready = true;` (sirf `ready` volatile hai). Reader: `if (ready) System.out.println(data);`. Reader ne `ready == true` dekha. Kya print hoga?
 @options
 - 42 ya 0, koi guarantee nahi kyunki `data` volatile nahi
-- Hamesha 42
-- Hamesha 0
 - `IllegalMonitorStateException`
-@answer 2
+- Hamesha 0
+- Hamesha 42
+@answer 4
 @explain Piggybacking: `data` ka write program order mein volatile write se pehle hai, volatile write us read se happens-before hai jisne `true` dekha, aur transitivity se `data = 42` reader ko dikhega.
 :::
 
@@ -960,11 +960,11 @@ if (instance == null) {
 return instance;
 ```
 @options
-- Do alag instances ban jaayenge
-- Deadlock
 - Lock ke bina padhne wale thread ko non-null reference mil sakta hai jiske fields abhi default values pe hain
+- Deadlock
+- Do alag instances ban jaayenge
 - Compile error
-@answer 3
+@answer 1
 @explain Doosra check lock ke andar hai, toh do instances nahi bante. Par fast path pe reader aur writer ke beech happens-before nahi, toh reference ka publish constructor ke writes se pehle dikh sakta hai: half-built object. Fix: `volatile`, ya holder idiom.
 :::
 
@@ -972,10 +972,10 @@ return instance;
 @q `static volatile int[] arr = new int[10];` Thread A `arr[3] = 7;` karta hai. Thread B baad mein `arr[3]` padhta hai. Sahi statement?
 @options
 - B ko 7 dikhna guaranteed hai, kyunki array volatile hai
-- B ko 7 dikhne ki koi guarantee nahi; volatile sirf reference pe hai, elements pe nahi
-- Ye compile nahi hoga
 - `arr[3] = 7` ek volatile write hai
-@answer 2
+- Ye compile nahi hoga
+- B ko 7 dikhne ki koi guarantee nahi; volatile sirf reference pe hai, elements pe nahi
+@answer 4
 @explain `arr[3] = 7` = `arr` ka volatile read + element ka plain write. Koi volatile write nahi, toh happens-before nahi. Element-level guarantee ke liye `AtomicIntegerArray` ya VarHandle use karo.
 :::
 

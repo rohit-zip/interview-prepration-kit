@@ -993,11 +993,11 @@ boolean book(String seat, String user) {
 }
 ```
 @options
-- Koi dikkat nahi, `ConcurrentHashMap` thread-safe hai
-- `ConcurrentModificationException` aayega
 - Do users dono ko `true` mil sakta hai: check-then-act atomic nahi
+- `ConcurrentModificationException` aayega
+- Koi dikkat nahi, `ConcurrentHashMap` thread-safe hai
 - Deadlock ho jaayega
-@answer 3
+@answer 1
 @explain Har call alag se thread-safe hai, par `containsKey` aur `put` ke beech doosra thread bhi check pass kar sakta hai. Fix: `return seats.putIfAbsent(seat, user) == null;` jo check aur write ek atomic step mein karta hai.
 :::
 
@@ -1006,20 +1006,20 @@ boolean book(String seat, String user) {
 @options
 - Test mein `Thread.sleep(10_000)`
 - TTL 1 ms rakho aur `Thread.sleep(2)`
-- `TimeSource` inject karo; test mein manual clock ko `advance()` se 9999 ms, phir 1 ms aage badhao
 - Test hi mat likho, demo mein dikha do
-@answer 3
+- `TimeSource` inject karo; test mein manual clock ko `advance()` se 9999 ms, phir 1 ms aage badhao
+@answer 4
 @explain Injected clock se test fast, deterministic aur exact boundary pe hota hai. Sleep wale tests slow hain aur CI pe flaky (scheduler delay), aur boundary kabhi precisely test nahi hoti.
 :::
 
 ::: quiz
 @q KV store mein "namespace mein max N live keys" wala rule kis class mein hona chahiye?
 @options
-- `Main` mein, put se pehle check
-- `KvService` mein, namespace ke getter se map size padh ke
 - `Namespace.put` mein, kyunki entries aur `maxKeys` dono uske paas hain
+- `KvService` mein, namespace ke getter se map size padh ke
+- `Main` mein, put se pehle check
 - `InMemoryNamespaceRepository` mein
-@answer 3
+@answer 1
 @explain Information Expert: rule wahan jahan data hai. `Namespace` mein rakhne se koi caller rule bypass nahi kar sakta, aur lock bhi wahi object deta hai jiske andar check aur write dono atomic hote hain. Repository sirf storage hai.
 :::
 
@@ -1061,8 +1061,8 @@ boolean book(String seat, String user) {
 @options
 - `null` return karo
 - `System.out.println("error")` karke empty string return karo
-- `NamespaceNotFoundException` (unchecked, domain exception) phenko, message mein namespace ka naam
 - `catch (Exception e) {}` se andar hi sambhal lo
-@answer 3
+- `NamespaceNotFoundException` (unchecked, domain exception) phenko, message mein namespace ka naam
+@answer 4
 @explain Unknown namespace caller ki galti ya config issue hai, aur chupke se null/empty dena bug ko aage dhakel deta hai. Specific exception + context wala message fail-fast hai, aur driver usko pakad ke saaf output de sakta hai. (Key nahi mili toh `Optional.empty()` theek hai, kyunki wo normal result hai.)
 :::

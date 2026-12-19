@@ -1083,11 +1083,11 @@ public class ThreadLocalTrap {
 ::: quiz
 @q 8-core machine (`availableProcessors() == 8`) pe `ForkJoinPool.commonPool().getParallelism()` ki default value?
 @options
-- 8
 - 7
+- 8
 - 16
 - 1
-@answer 2
+@answer 1
 @explain Default `availableProcessors() - 1` (minimum 1), kyunki parallel kaam shuru karne wala caller thread bhi tasks chalata hai. System property ya `setParallelism()` se badal sakte ho.
 :::
 
@@ -1144,22 +1144,22 @@ return l + r;
 ::: quiz
 @q Ek Spring service parallel stream ke andar har element ke liye 500 ms ki blocking HTTP call karti hai. Sabse sahi asar?
 @options
-- Koi asar nahi, ForkJoinPool blocked threads ke liye hamesha naye threads banata hai
 - Common pool ke workers block ho jaate hain; doosre parallel streams aur bina executor wale `CompletableFuture` async tasks bhi atak jaate hain
+- Koi asar nahi, ForkJoinPool blocked threads ke liye hamesha naye threads banata hai
 - Sirf ye stream slow hogi, baaki app pe koi asar nahi
 - JVM `IllegalStateException` throw karega
-@answer 2
+@answer 1
 @explain Common pool JVM-wide shared hai aur blocked I/O pe compensation ki koi guarantee nahi. Workers sleep/socket read mein atke toh poora pool starve hota hai. I/O ke liye dedicated executor ya virtual threads use karo.
 :::
 
 ::: quiz
 @q Parallel stream ke results ko original encounter order mein print karna hai. Kya use karoge?
 @options
-- `forEach`
 - `forEachOrdered`
+- `forEach`
 - `peek`
 - `findAny`
-@answer 2
+@answer 1
 @explain `forEach` parallel mein order ki koi guarantee nahi deta. `forEachOrdered` encounter order maanta hai (thoda parallelism khokar). List chahiye toh `toList()` bhi order bachata hai.
 :::
 
@@ -1167,10 +1167,10 @@ return l + r;
 @q `IntStream.range(0, n).parallel().map(f).sequential().filter(p).sum()`. Kya chalega?
 @options
 - `map` parallel, `filter` sequential
-- Poori pipeline sequential, kyunki last call `sequential()` hai
-- Poori pipeline parallel, kyunki pehli call `parallel()` hai
 - `IllegalStateException`
-@answer 2
+- Poori pipeline parallel, kyunki pehli call `parallel()` hai
+- Poori pipeline sequential, kyunki last call `sequential()` hai
+@answer 4
 @explain Ek stream pipeline ka ek hi execution mode hota hai. `parallel()`/`sequential()` bas flag set karte hain, aur terminal operation ke waqt jo last value hai wahi poori pipeline pe lagti hai.
 :::
 
@@ -1178,9 +1178,9 @@ return l + r;
 @q 2 crore `int` ka array in-place sort karne ke liye fork/join task likhna hai (koi result return nahi). Kaunsi class extend karoge?
 @options
 - `RecursiveTask<int[]>`
-- `RecursiveAction`
 - `Thread`
+- `RecursiveAction`
 - `CompletableFuture<Void>`
-@answer 2
+@answer 3
 @explain In-place kaam jiska koi result nahi, uske liye `RecursiveAction` (`compute()` void hai). Result chahiye hota (sum, max) toh `RecursiveTask<V>`. Production mein seedha `Arrays.parallelSort` lo.
 :::

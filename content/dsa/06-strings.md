@@ -833,10 +833,10 @@ for (int i = 0; i < n; i++) res += 'x';
 @q Isomorphic check mein sirf ek map (`s → t`) rakha hai. Kaunsa pair galti se `true` dega, jabki strings isomorphic nahi hain?
 @options
 - "egg", "add"
-- "ab", "cc"
-- "foo", "bar"
 - "paper", "title"
-@answer 2
+- "foo", "bar"
+- "ab", "cc"
+@answer 4
 @explain Map banega a → c, b → c: koi conflict nahi, lekin do alag letters ek hi letter pe gaye. Ise pakadne ke liye ulta map (`t → s`) chahiye. "foo"/"bar" ek map bhi pakad leta hai (o → a, phir o → r), aur baaki do pairs sach mein isomorphic hain.
 :::
 
@@ -865,11 +865,11 @@ for (int i = 0; i < n; i++) res += 'x';
 ::: quiz
 @q `String s = "interview";` Toh `s.substring(2, 5)` kya return karega?
 @options
-- "nte"
 - "ter"
+- "nte"
 - "terv"
 - "te"
-@answer 2
+@answer 1
 @explain End index exclusive hai: indices 2, 3, 4 = 't', 'e', 'r'. Length hamesha `end − start` = 3.
 :::
 
@@ -888,21 +888,21 @@ for (int i = 0; i < n; i++) res += 'x';
 @q "Check karo ki `goal` string `s` ka rotation hai ya nahi" (jaise "abcde" → "cdeab"). Sabse clean idea kya hai?
 @options
 - Dono strings sort karke compare karo
-- Lengths barabar hon aur `(s + s).contains(goal)`
-- `int[26]` counts compare karo
 - Har rotation `substring` se banao aur compare karo, total O(n)
-@answer 2
+- `int[26]` counts compare karo
+- Lengths barabar hon aur `(s + s).contains(goal)`
+@answer 4
 @explain `s + s` mein `s` ke saare rotations substrings ke roop mein hote hain. Sort aur counts sirf anagram check karte hain, order nahi (`"abc"` vs `"acb"`). Har rotation banana O(n²) hai, O(n) nahi.
 :::
 
 ::: quiz
 @q Input `"A man, a plan"` pe frequency count ke liye `cnt[c - 'a']++` (with `int[] cnt = new int[26]`) har character pe chala diya. Kya hoga?
 @options
-- Sahi counts aayenge
 - Uppercase aur space/comma pe galat (negative) index, `ArrayIndexOutOfBoundsException`
+- Sahi counts aayenge
 - Compile error
 - Sirf uppercase letters ignore ho jaayenge
-@answer 2
+@answer 1
 @explain `'A' - 'a'` = -32 aur `' ' - 'a'` = -65: negative index, crash. Ya toh pehle filter + `toLowerCase` karo, ya `int[128]` lo aur seedha `c` ko index banao.
 :::
 

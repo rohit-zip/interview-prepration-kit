@@ -1553,20 +1553,20 @@ System.out.println(r.area());
 @options
 - Precondition strengthen karna (zyada strict input validation)
 - Postcondition weaken karna (kam guarantee dena)
-- Precondition weaken karna (base se zyada inputs accept karna)
 - Valid inputs pe naya unchecked exception phenkna
-@answer 3
+- Precondition weaken karna (base se zyada inputs accept karna)
+@answer 4
 @explain Subtype zyada maang nahi sakta aur kam de nahi sakta. Zyada inputs accept karna (precondition weaken) aur zyada guarantee dena (postcondition strengthen) safe hai, kyunki base ke callers ki koi assumption nahi tootti.
 :::
 
 ::: quiz
 @q `@Service class OrderService { OrderService(MySqlOrderRepository repo) {...} }`. Kaunsa statement sahi hai?
 @options
-- DIP aur DI dono follow ho rahe hain
 - DI ho raha hai, DIP nahi
+- DIP aur DI dono follow ho rahe hain
 - DIP ho raha hai, DI nahi
 - Na DI, na DIP
-@answer 2
+@answer 1
 @explain Dependency bahar se constructor mein aa rahi hai, toh DI hai. Par high-level service concrete MySQL class pe depend karti hai, abstraction pe nahi, toh DIP nahi. Fix: `OrderRepository` interface order module mein.
 :::
 
@@ -1574,21 +1574,21 @@ System.out.println(r.area());
 @q Spring mein `PaymentService(Map<String, PaymentProcessor> processors)` inject kiya. `@Component class UpiProcessor` ke liye map ki key kya hogi?
 @options
 - `UpiProcessor` ke `method()` ki value, jaise `"UPI"`
-- Bean name, yaani `"upiProcessor"`
-- Fully qualified class name
 - Insertion index, jaise `"0"`
-@answer 2
+- Fully qualified class name
+- Bean name, yaani `"upiProcessor"`
+@answer 4
 @explain Map injection mein key bean name hoti hai; default bean name class ka simple naam pehla letter lowercase karke. Business key chahiye toh `List` inject karke apna map banao.
 :::
 
 ::: quiz
 @q *Clean Architecture* ke hisaab se SRP ka sabse accurate roop kaunsa hai?
 @options
-- Har class mein sirf ek public method ho
 - Ek module sirf ek actor ke prati responsible ho
+- Har class mein sirf ek public method ho
 - Class 200 lines se chhoti ho
 - Har class ka ek interface ho
-@answer 2
+@answer 1
 @explain "Reason to change" ka matlab hai kiske kehne pe code badalta hai. Ek class do actors (finance, HR) ki service kare toh ek ka change doosre ko tod sakta hai. Method ya line count SRP ka paimana nahi.
 :::
 
@@ -1607,10 +1607,10 @@ System.out.println(r.area());
 @q DIP follow karte hue `ReportPublisher` interface kahan aur kaisa hona chahiye?
 @options
 - Infra module mein, S3 SDK ke methods (`putObject(bucket, key, bytes)`) mirror karte hue
-- Reporting (policy) module mein, policy ki language mein (`publish(name, csv)`)
-- Har implementation ke package mein apni copy
 - Interface ki zaroorat nahi, `S3ReportPublisher` seedha inject karo
-@answer 2
+- Har implementation ke package mein apni copy
+- Reporting (policy) module mein, policy ki language mein (`publish(name, csv)`)
+@answer 4
 @explain Inversion ka matlab hai ki abstraction policy ki ho aur detail use implement kare. Interface SDK ki shape ka ho toh policy ab bhi S3 ke concepts mein sochti hai, aur inversion adhoora reh jaata hai.
 :::
 

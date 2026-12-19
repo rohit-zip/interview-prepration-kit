@@ -661,10 +661,10 @@ ORDER BY g.issue, p.product_id;
 @q `SELECT NULL INTERSECT SELECT NULL;` kya dega?
 @options
 - 0 rows, kyunki `NULL = NULL` UNKNOWN hai
-- 1 row, jisme NULL hai
-- 2 rows
 - Error
-@answer 2
+- 2 rows
+- 1 row, jisme NULL hai
+@answer 4
 @explain Set operations NULL ko NULL ke barabar maante hain, DISTINCT aur GROUP BY ki tarah. `=` wala UNKNOWN rule yahan nahi lagta. Isi wajah se EXCEPT mein NOT IN wala NULL trap nahi hai.
 :::
 
@@ -695,9 +695,9 @@ ORDER BY g.issue, p.product_id;
 @options
 - Sales ke top 2 aur saare Marketing wale aayenge
 - Poore result pe ORDER BY aur LIMIT lagega
-- Error: ORDER BY clause UNION ALL ke baad aana chahiye
 - ORDER BY ignore ho jaayega, baaki chalega
-@answer 3
+- Error: ORDER BY clause UNION ALL ke baad aana chahiye
+@answer 4
 @explain Compound query mein ORDER BY / LIMIT sirf end mein, poore result pe. Ek part ko limit karna ho toh SQLite mein use derived table mein lapeto: `SELECT ... FROM (SELECT ... ORDER BY ... LIMIT 2) AS s UNION ALL ...`.
 :::
 

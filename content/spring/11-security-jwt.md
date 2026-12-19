@@ -884,22 +884,22 @@ Spring Security 7 ne bahut saare purane deprecated APIs hata diye, aur multi-fac
 ::: quiz
 @q Controller mein `SecurityContextHolder` se user mil raha hai, par usi request se call hue `@Async` method mein `getAuthentication()` null hai. Sabse sahi fix?
 @options
-- `SecurityContextHolder` strategy `MODE_GLOBAL` kar do
 - Async executor ko `DelegatingSecurityContextAsyncTaskExecutor` se wrap karo
+- `SecurityContextHolder` strategy `MODE_GLOBAL` kar do
 - `@Async` method pe `@PreAuthorize` lagao
 - Strategy `MODE_INHERITABLETHREADLOCAL` kar do, pools ke saath ye perfect hai
-@answer 2
+@answer 1
 @explain Delegating wrapper submit ke waqt context capture karke worker thread pe set karta hai aur baad mein clear karta hai. `MODE_GLOBAL` sab users ko ek context deta hai, aur inheritable mode reused pool threads pe purana context chhod deta hai.
 :::
 
 ::: quiz
 @q JWT ke liye `.requestMatchers("/api/admin/**").hasRole("ADMIN")` lagaya, token mein `"scope": "admin"` hai, aur default `oauth2ResourceServer().jwt()` config hai. Result?
 @options
-- 200, kyunki scope aur role same cheez hain
 - 403, kyunki authority `SCOPE_admin` banti hai jabki rule `ROLE_ADMIN` maangta hai
+- 200, kyunki scope aur role same cheez hain
 - 401, kyunki token invalid hai
 - 500, converter missing hai
-@answer 2
+@answer 1
 @explain Default `JwtGrantedAuthoritiesConverter` `scope`/`scp` claim ko `SCOPE_` prefix ke saath authorities banata hai. `hasRole("ADMIN")` `ROLE_ADMIN` dhoondhta hai. User authenticated hai par permission nahi, toh 403.
 :::
 
@@ -917,11 +917,11 @@ Spring Security 7 ne bahut saare purane deprecated APIs hata diye, aur multi-fac
 ::: quiz
 @q JWT payload ke baare mein kaunsi baat sahi hai?
 @options
-- Payload encrypted hota hai, sirf server padh sakta hai
 - Payload Base64URL encoded hai; koi bhi padh sakta hai, par badla toh signature fail hoga
+- Payload encrypted hota hai, sirf server padh sakta hai
 - Payload ko badlo toh signature automatically update hota hai
 - Payload mein password rakhna safe hai agar HS256 use ho
-@answer 2
+@answer 1
 @explain JWS sirf integrity deta hai, confidentiality nahi. Decode karna trivial hai; badalne pe `header.payload` ka signature match nahi karega.
 :::
 
@@ -929,10 +929,10 @@ Spring Security 7 ne bahut saare purane deprecated APIs hata diye, aur multi-fac
 @q Microservices mein 12 services JWT verify karti hain, aur token sirf auth server issue karta hai. Best choice?
 @options
 - HS256, ek secret sab services mein environment variable se
-- RS256/ES256 with JWKS endpoint, services public key se verify karein
-- Koi signature nahi, sirf HTTPS kaafi hai
 - Har service apna alag HS256 secret, auth server sab se sign kare
-@answer 2
+- Koi signature nahi, sirf HTTPS kaafi hai
+- RS256/ES256 with JWKS endpoint, services public key se verify karein
+@answer 4
 @explain Asymmetric signing mein services sirf verify kar sakti hain, sign nahi. Public keys JWKS se fetch hoti hain aur `kid` ke saath rotation aasaan hai. Shared HS256 secret har service ko token forge karne ki taakat deta hai.
 :::
 
@@ -962,9 +962,9 @@ Spring Security 7 ne bahut saare purane deprecated APIs hata diye, aur multi-fac
 @q `MessageDigest.isEqual` ko signature compare karne ke liye kyun use kiya jaata hai, `Arrays.equals` ki jagah?
 @options
 - Ye tez hai
-- Ye constant-time hai, toh timing se attacker signature byte-by-byte guess nahi kar sakta
-- `Arrays.equals` byte arrays compare nahi kar sakta
 - Ye Base64 decoding bhi karta hai
-@answer 2
+- `Arrays.equals` byte arrays compare nahi kar sakta
+- Ye constant-time hai, toh timing se attacker signature byte-by-byte guess nahi kar sakta
+@answer 4
 @explain `Arrays.equals` pehle mismatch pe return kar deta hai; response time ka farak naap ke attacker sahi prefix dhoondh sakta hai. `MessageDigest.isEqual` poora array compare karta hai, chahe mismatch kahin bhi ho.
 :::

@@ -880,21 +880,21 @@ Bada badlav, honestly bolo. Ek trip mein kai riders, driver ki capacity (seats),
 @q Rider ne 1.0x surge pe book kiya. Trip ke beech area mein surge 1.8x ho gaya. Hamare design mein fare kis multiplier se banega?
 @options
 - 1.8x, kyunki end pe latest surge lagta hai
-- 1.0x, kyunki surge booking pe `Trip` mein lock hota hai
-- Dono ka average
 - Surge sirf driver ko milta hai
-@answer 2
+- Dono ka average
+- 1.0x, kyunki surge booking pe `Trip` mein lock hota hai
+@answer 4
 @explain `SurgePolicy` request ke waqt chalti hai aur result `Trip.surgePercent` (final) mein jaata hai. `endTrip` wahi value `FareStrategy` ko deta hai.
 :::
 
 ::: quiz
 @q Trip lifecycle ASSIGNED → STARTED → COMPLETED, ASSIGNED → CANCELLED ke liye 4 State classes ki jagah enum + `canMoveTo` kyun chuna?
 @options
-- Enum se code fast chalta hai
 - Har state mein behaviour same hai, sirf legal transitions alag hain; ek table poori lifecycle ek jagah dikhata hai
+- Enum se code fast chalta hai
 - State pattern Java mein deprecated hai
 - Enum thread-safe hota hai, classes nahi
-@answer 2
+@answer 1
 @explain State pattern tab kaam ka hai jab har state mein operations alag behave karein. Yahan bas "ye transition allowed hai ya nahi" ka sawaal hai, jo `switch` table mein saaf dikhta hai. Behaviour alag hone lage (offer timeout, cancel fee) tab classes.
 :::
 
@@ -902,21 +902,21 @@ Bada badlav, honestly bolo. Ek trip mein kai riders, driver ki capacity (seats),
 @q Ek fare ka hisaab: SEDAN rate card base Rs 50, Rs 12/km, Rs 2/min, minimum Rs 80. Trip 6 km, 15 min, surge 150%. Fare?
 @options
 - Rs 152
-- Rs 228
 - Rs 80
+- Rs 228
 - Rs 183
-@answer 2
+@answer 3
 @explain 50 + 12 × 6 + 2 × 15 = 152, × 1.5 = 228, jo minimum 80 se zyada hai.
 :::
 
 ::: quiz
 @q Driver ki location har 4 second update hoti hai aur matching thread use padhta hai. Sabse sahi approach?
 @options
-- `x` aur `y` alag `volatile double` fields
 - Immutable `Location` record ek `volatile` field mein
+- `x` aur `y` alag `volatile double` fields
 - Har read/write pe global lock
 - Location ko `ArrayList` mein append karo
-@answer 2
+@answer 1
 @explain Alag fields mein reader naya x aur purana y dekh sakta hai (torn read). Immutable record ka reference ek atomic write hai, aur `volatile` visibility deta hai. Lock ki zaroorat nahi.
 :::
 

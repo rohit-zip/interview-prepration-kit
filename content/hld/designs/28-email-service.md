@@ -502,21 +502,21 @@ Outbound pe hum: har mail DKIM sign karte hain (keys periodically rotate), apne 
 @q Ek mail ka visible From: "support@bank.com" hai, par SPF aur DKIM dono kisi aur domain ke liye pass hote hain. Kaunsa mechanism ise pakadta hai?
 @options
 - MX record
-- DMARC alignment check
-- STARTTLS
 - Greylisting
-@answer 2
+- STARTTLS
+- DMARC alignment check
+@answer 4
 @explain DMARC check karta hai ki visible From domain SPF ya DKIM ke authenticated domain se aligned hai. Yahan alignment fail hai, aur bank ki DMARC policy reject/quarantine bolegi.
 :::
 
 ::: quiz
 @q Remote domain ka server ghante bhar se down hai. Hamari outbound mails ka kya hona chahiye?
 @options
-- Turant bounce kar do
 - Per-domain queue mein rakh ke exponential backoff se kuch dinon tak retry, phir bounce
+- Turant bounce kar do
 - Doosre domain pe bhej do
 - Har second retry karte raho
-@answer 2
+@answer 1
 @explain Connection failure temporary maana jaata hai. Backoff se retry (aur per-domain concurrency limit) remote server ko flood nahi karta; retries khatam hone par sender ko bounce notification.
 :::
 
@@ -524,20 +524,20 @@ Outbound pe hum: har mail DKIM sign karte hain (keys periodically rotate), apne 
 @q Gmail jaise system mein search index ka sabse practical partitioning?
 @options
 - Ek global index, term se partitioned
-- Per-user index, user_id se sharded
 - Koi index nahi, har search pe saari mails scan
+- Per-user index, user_id se sharded
 - Sender domain se partitioned index
-@answer 2
+@answer 3
 @explain Har query ek mailbox tak limited hai. Per-user index chhote posting lists, natural privacy isolation aur simple deletion deta hai.
 :::
 
 ::: quiz
 @q Mobile client ne "Send" dabaya, network timeout hua aur app ne retry kiya. Recipient ko do mails jaane se kaun rokta hai?
 @options
-- DKIM signature
 - Send API pe Idempotency-Key, jiske duplicate pe server pehla result lautata hai
+- DKIM signature
 - SPF record
 - Spam filter
-@answer 2
+@answer 1
 @explain Server idempotency key ke saath pehla messageId store karta hai; same key ka retry naya message nahi banata. DKIM/SPF authentication ke liye hain, dedupe ke liye nahi.
 :::

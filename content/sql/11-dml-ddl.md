@@ -683,9 +683,9 @@ RETURNING product_id, product_name, stock;
 @options
 - TRUNCATE WHERE clause leta hai
 - MySQL mein TRUNCATE transaction ke andar rollback ho sakta hai
-- DELETE row-by-row chalta hai aur row triggers fire karta hai; TRUNCATE saari rows ek saath hatata hai aur usually identity reset karta hai
 - SQLite mein TRUNCATE DELETE se tez hai
-@answer 3
+- DELETE row-by-row chalta hai aur row triggers fire karta hai; TRUNCATE saari rows ek saath hatata hai aur usually identity reset karta hai
+@answer 4
 @explain TRUNCATE mein WHERE nahi hota, MySQL mein woh DDL hai (implicit commit, no rollback), aur SQLite mein TRUNCATE command hi nahi hai (`DELETE FROM t` hi optimize hota hai).
 :::
 
@@ -693,21 +693,21 @@ RETURNING product_id, product_name, stock;
 @q Do concurrent requests "row ho toh counter badhao, warna 1 se banao" ko SELECT, phir INSERT/UPDATE se kar rahi hain. Problem kya hai aur fix?
 @options
 - Koi problem nahi, SELECT hamesha latest data dikhata hai
-- Dono ko row nahi milti, dono INSERT karte hain, ek unique key pe fail. Fix: atomic UPSERT (`ON CONFLICT DO UPDATE`)
-- Deadlock hoga. Fix: index hatao
 - Problem sirf SQLite mein hai
-@answer 2
+- Deadlock hoga. Fix: index hatao
+- Dono ko row nahi milti, dono INSERT karte hain, ek unique key pe fail. Fix: atomic UPSERT (`ON CONFLICT DO UPDATE`)
+@answer 4
 @explain Check-then-act race hai. UPSERT unique constraint ke saath ek atomic statement mein insert ya update karta hai. Isliye conflict target pe unique index hona zaroori hai.
 :::
 
 ::: quiz
 @q SQLite mein `INSERT OR REPLACE` aur `INSERT ... ON CONFLICT DO UPDATE` mein important farak kya hai?
 @options
-- Koi farak nahi, dono same hain
 - REPLACE conflict wali row ko delete karke nayi insert karta hai, toh na diye gaye columns default pe aa jaate hain aur CASCADE se children bhi ud sakte hain
+- Koi farak nahi, dono same hain
 - REPLACE sirf PRIMARY KEY pe kaam karta hai, UNIQUE pe nahi
 - ON CONFLICT sirf Postgres mein hai
-@answer 2
+@answer 1
 @explain REPLACE = delete + insert. Partial update chahiye toh `ON CONFLICT (...) DO UPDATE SET ...` use karo, jo existing row ko update karta hai.
 :::
 

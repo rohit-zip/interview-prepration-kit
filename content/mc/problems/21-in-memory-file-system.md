@@ -1169,21 +1169,21 @@ Write-ahead log: har write command (normalised absolute paths ke saath) pehle ek
 @q `mv /docs /docs/archive` (dono directories exist karti hain). Kya hona chahiye?
 @options
 - `docs` `archive` ke andar chala jaaye
-- Reject: target `/docs/archive/docs` source `/docs` ke subtree mein hai
 - `AlreadyExistsException`
+- Reject: target `/docs/archive/docs` source `/docs` ke subtree mein hai
 - `archive` bahar aa jaaye aur `docs` uske andar
-@answer 2
+@answer 3
 @explain `archive` existing directory hai, toh target `/docs/archive/docs`. Ye `/docs` ke segments se shuru hota hai, yaani apne hi subtree mein move: cycle banegi aur subtree root se kat jaayega. Isliye `IllegalOperationException`.
 :::
 
 ::: quiz
 @q Subtree check string se kiya: `target.toString().startsWith(src.toString())`. `/a` aur `/ab` dono directories hain. `mv /a /ab` pe kya hoga?
 @options
-- Sahi move: `/a` ban jaata hai `/ab/a`
 - Galat reject: target `"/ab/a"` string `"/a"` se shuru hota hai, jabki `/ab` `/a` ke andar hai hi nahi
+- Sahi move: `/a` ban jaata hai `/ab/a`
 - Cycle ban jaati hai
 - `AlreadyExistsException`
-@answer 2
+@answer 1
 @explain String prefix ko `/ab` aur `/a/...` mein farak nahi dikhta, toh valid move reject ho jaata hai. Segments ki list pe prefix check karo (`parts.subList(0, n).equals(other.parts)`): `[ab, a]` ka pehla segment `ab` hai, `a` nahi.
 :::
 
@@ -1202,10 +1202,10 @@ Write-ahead log: har write command (normalised absolute paths ke saath) pehle ek
 @q Ek method `readLock().lock()` ke baad `if (missing) { writeLock().lock(); ... }` karta hai (`ReentrantReadWriteLock`). Kya hoga?
 @options
 - Lock upgrade ho jaayega
-- Thread hamesha ke liye ruk jaayega: write lock ke liye saare read locks chhootne chahiye, aur ek uska apna hai
-- `IllegalMonitorStateException`
 - Dono locks mil jaayenge kyunki lock reentrant hai
-@answer 2
+- `IllegalMonitorStateException`
+- Thread hamesha ke liye ruk jaayega: write lock ke liye saare read locks chhootne chahiye, aur ek uska apna hai
+@answer 4
 @explain Reentrant ka matlab same type ka lock dobara lena hai. Read se write upgrade supported nahi; thread apne hi read lock ka intezaar karta hai. Write lock shuru se lo.
 :::
 
@@ -1224,9 +1224,9 @@ Write-ahead log: har write command (normalised absolute paths ke saath) pehle ek
 @q Working directory ko `Shell` (session) mein kyun rakha, `FileSystem` mein kyun nahi?
 @options
 - `FileSystem` mein rakhne se memory zyada lagti
-- Har user ka apna cwd hota hai; shared field mein ek user ka `cd` doosre ke relative paths badal deta
-- `FileSystem` ko relative paths samajhne hi nahi chahiye kyunki wo thread-safe nahi hai
 - Kyunki `cd` read operation hai
-@answer 2
+- `FileSystem` ko relative paths samajhne hi nahi chahiye kyunki wo thread-safe nahi hai
+- Har user ka apna cwd hota hai; shared field mein ek user ka `cd` doosre ke relative paths badal deta
+@answer 4
 @explain cwd session ki state hai, tree ki nahi. `Shell` per user/thread hai aur relative paths ko absolute mein badal ke `FileSystem` ko deta hai; `FileSystem` shared aur thread-safe rehta hai.
 :::

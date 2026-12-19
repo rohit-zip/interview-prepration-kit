@@ -879,11 +879,11 @@ ORDER BY revenue DESC, root_category ASC;
 ::: quiz
 @q `WITH a AS (SELECT 1 AS x), WITH b AS (SELECT 2 AS y) SELECT * FROM a, b;` chalane pe kya hoga?
 @options
-- 1 row: x = 1, y = 2
 - Syntax error, kyunki `WITH` sirf ek baar likha jaata hai
+- 1 row: x = 1, y = 2
 - 2 rows
 - Sirf `a` chalega, `b` ignore hoga
-@answer 2
+@answer 1
 @explain Ek statement mein `WITH` ek hi baar aata hai, aur uske baad saare CTEs comma se alag: `WITH a AS (...), b AS (...)`. Doosra `WITH` hatao toh 1 row milegi.
 :::
 
@@ -913,21 +913,21 @@ ORDER BY revenue DESC, root_category ASC;
 @q `employees(emp_id, manager_id)` mein kisi manager ki poori team (neeche ke saare levels) nikaalni hai. Recursive member ka sahi JOIN kaunsa hai, agar CTE ka naam `team` hai?
 @options
 - `JOIN team t ON e.emp_id = t.manager_id`
-- `JOIN team t ON e.manager_id = t.emp_id`
 - `JOIN team t ON e.emp_id = t.emp_id`
+- `JOIN team t ON e.manager_id = t.emp_id`
 - `JOIN team t ON e.manager_id = t.manager_id`
-@answer 2
+@answer 3
 @explain Neeche jaana hai, toh naye employee `e` ka manager woh hona chahiye jo pichle round mein aaya: `e.manager_id = t.emp_id`. Option 1 ulti direction hai: woh har round mein manager ka manager laata hai (chain upar).
 :::
 
 ::: quiz
 @q Ek graph mein cycle hai (1 → 2 → 1). `reach(node)` CTE (sirf ek column) mein `UNION ALL` ki jagah `UNION` likha. Kya hoga?
 @options
-- Ab bhi infinite loop
 - Loop ruk jaayega, kyunki dobara aaya node 1 duplicate row hai aur phenk diya jaata hai
+- Ab bhi infinite loop
 - Error, recursive CTE mein UNION allowed nahi
 - Sirf node 1 aayega
-@answer 2
+@answer 1
 @explain UNION har nayi row ko ab tak ki saari rows se compare karke duplicate hata deta hai, toh round 2 mein node 1 dobara nahi judta aur agla round khaali hai. Lekin row mein `hops` jaisa badalta column ho toh rows alag ho jaati hain aur UNION kuch nahi rokta.
 :::
 
@@ -935,10 +935,10 @@ ORDER BY revenue DESC, root_category ASC;
 @q PostgreSQL 12+ mein ek CTE jo main query mein sirf ek baar use hua hai, usko engine by default kaise treat karta hai?
 @options
 - Hamesha pehle materialize karta hai (optimization fence)
-- Main query mein inline kar deta hai, jab tak `MATERIALIZED` na likha ho
-- Ek permanent view bana deta hai
 - Har row ke liye dobara chalata hai
-@answer 2
+- Ek permanent view bana deta hai
+- Main query mein inline kar deta hai, jab tak `MATERIALIZED` na likha ho
+@answer 4
 @explain Postgres 11 tak har CTE materialize hota tha. 12 se single-reference, side-effect free CTE inline hota hai, taaki outer filters andar push ho sakein. `AS MATERIALIZED` / `AS NOT MATERIALIZED` se control milta hai.
 :::
 
@@ -957,10 +957,10 @@ ORDER BY revenue DESC, root_category ASC;
 @q MySQL mein recursive CTE se breadcrumb path bana rahe ho. Anchor mein `category_name AS path` likha (column `VARCHAR(30)` hai). Strict mode mein teesre level pe query "Data too long" error de rahi hai. Kyun?
 @options
 - MySQL recursive CTE mein string concat allow nahi karta
-- Recursive CTE ke column ka type anchor se tay hota hai, toh `path` 30 characters ka ban gaya
-- `' > '` separator invalid hai
 - Recursion depth limit cross ho gayi
-@answer 2
+- `' > '` separator invalid hai
+- Recursive CTE ke column ka type anchor se tay hota hai, toh `path` 30 characters ka ban gaya
+@answer 4
 @explain MySQL mein recursive CTE ke column types sirf anchor (non-recursive part) se aate hain. Path lamba hua toh 30 characters mein fit nahi hota: strict mode mein error, non-strict mein chupchaap kat jaata hai. Fix: anchor mein `CAST(category_name AS CHAR(1000)) AS path`.
 :::
 

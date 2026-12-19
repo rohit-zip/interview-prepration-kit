@@ -1258,10 +1258,10 @@ public class ClassInitDeadlock {
 @q Do threads `ReentrantLock.lock()` pe ek doosre ke saath deadlock mein hain. Thread dump mein unka state kya dikhega?
 @options
 - BLOCKED (on object monitor)
-- WAITING (parking)
 - RUNNABLE
+- WAITING (parking)
 - TERMINATED
-@answer 2
+@answer 3
 @explain `java.util.concurrent` locks `LockSupport.park` se wait karte hain, toh state WAITING (parking) hai. BLOCKED sirf `synchronized` monitor ke wait ka state hai. Dump ke end mein `Found one Java-level deadlock` phir bhi aata hai, "waiting for ownable synchronizer" ke saath.
 :::
 
@@ -1302,21 +1302,21 @@ public class ClassInitDeadlock {
 @q `new ReentrantLock(true)` (fair) pe kaunsa call lock free hote hi queue mein khade threads ko skip kar sakta hai?
 @options
 - `lock()`
-- `tryLock()`
-- `tryLock(0, TimeUnit.SECONDS)`
 - `lockInterruptibly()`
-@answer 2
+- `tryLock(0, TimeUnit.SECONDS)`
+- `tryLock()`
+@answer 4
 @explain Javadoc: fair lock pe bhi bina-timeout wala `tryLock()` lock free ho toh turant le leta hai, chahe doosre threads wait kar rahe hon (barging). Fairness maanni ho toh `tryLock(0, TimeUnit.SECONDS)`.
 :::
 
 ::: quiz
 @q Dining philosophers mein `Semaphore(4)` (5 philosophers ke liye) se "waiter" banaya: fork uthane se pehle permit lo. Deadlock kyun nahi hota?
 @options
-- Semaphore forks ko fair bana deta hai
 - Ek waqt pe max 4 log forks pakad sakte hain, toh 5 forks mein se kam se kam ek ko dono forks milte hain aur cycle poori nahi hoti
+- Semaphore forks ko fair bana deta hai
 - Semaphore interrupt bhejta hai
 - Semaphore mutual exclusion hata deta hai
-@answer 2
+@answer 1
 @explain 5 ki cycle ke liye saare 5 philosophers ka ek-ek fork pakadna zaroori hai. 4 log aur 5 forks: pigeonhole se kam se kam ek ke paas dono forks aayenge, woh khaake forks chhodega. Circular wait ban hi nahi sakta.
 :::
 

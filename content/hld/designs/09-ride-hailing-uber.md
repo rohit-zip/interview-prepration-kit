@@ -589,10 +589,10 @@ Trip flow kabhi payment ke liye block nahi hota: rider gaadi se utar chuka hai, 
 @q Live driver locations ke liye sabse suitable storage kya hai?
 @options
 - Har ping ek naya row relational DB mein
-- In-memory geo index sharded by region, plus a Kafka stream for consumers
-- Object storage
 - Sirf driver app ke andar
-@answer 2
+- Object storage
+- In-memory geo index sharded by region, plus a Kafka stream for consumers
+@answer 4
 @explain Location har kuch second mein overwrite hoti hai aur sirf latest chahiye. RAM mein grid index fast update aur query deta hai; stream baaki consumers (surge, history) ke liye.
 :::
 
@@ -611,10 +611,10 @@ Trip flow kabhi payment ke liye block nahi hota: rider gaadi se utar chuka hai, 
 @q Do dispatch workers ek saath same driver ko alag riders ke liye chunte hain. Best protection?
 @options
 - Driver app khud decide kare
-- Driver state pe compare-and-set: AVAILABLE se OFFERED tabhi jab abhi AVAILABLE ho
-- Har request ke beech 1 second sleep
 - Ek hi dispatch worker poori duniya ke liye
-@answer 2
+- Har request ke beech 1 second sleep
+- Driver state pe compare-and-set: AVAILABLE se OFFERED tabhi jab abhi AVAILABLE ho
+@answer 4
 @explain CAS se sirf ek transition succeed hota hai; doosra worker fail dekh ke agla candidate le leta hai. Global single worker scale nahi karta.
 :::
 
@@ -622,31 +622,31 @@ Trip flow kabhi payment ke liye block nahi hota: rider gaadi se utar chuka hai, 
 @q Trip DRIVER_ARRIVED state mein hai aur driver "complete" bhejta hai (start skip karke). Conditional update kya karega?
 @options
 - Trip complete kar dega
-- 0 rows update honge kyunki expected status IN_PROGRESS nahi hai; 409 return
 - Trip ko MATCHING mein bhej dega
+- 0 rows update honge kyunki expected status IN_PROGRESS nahi hai; 409 return
 - Rider ko refund de dega
-@answer 2
+@answer 3
 @explain Har transition expected current state check karta hai. Invalid transition apply hi nahi hota, isse state machine ke bugs design se rukte hain.
 :::
 
 ::: quiz
 @q Rider ne fare estimate pe 1.2x surge dekha, booking tak surge 1.8x ho gaya. Kya charge hona chahiye?
 @options
-- 1.8x, latest surge
 - 1.2x, kyunki fareEstimateId price ko TTL ke andar lock karta hai
+- 1.8x, latest surge
 - 1.0x, surge hamesha ignore
 - Random
-@answer 2
+@answer 1
 @explain Upfront pricing mein quote id us waqt ka price lock karta hai (kuch minute ke liye). Expire hone pe naya estimate lena padta hai.
 :::
 
 ::: quiz
 @q TripCompleted event Kafka se do baar deliver hua. Double charge kaise rukega?
 @options
-- Kafka exactly-once hai, aisa hoga hi nahi
 - Payment service tripId ko idempotency key ki tarah use karta hai
+- Kafka exactly-once hai, aisa hoga hi nahi
 - Rider khud refund maange
 - Trip service event bhejna band kare
-@answer 2
+@answer 1
 @explain At-least-once delivery mein duplicates normal hain. Charge ka idempotency key tripId hai, toh doosri baar same result milta hai, naya charge nahi.
 :::

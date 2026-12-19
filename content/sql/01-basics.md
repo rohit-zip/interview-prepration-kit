@@ -776,11 +776,11 @@ LIMIT 5;
 ::: quiz
 @q `WHERE a = 1 OR b = 2 AND c = 3` ko DB kaise padhta hai?
 @options
-- `(a = 1 OR b = 2) AND c = 3`
 - `a = 1 OR (b = 2 AND c = 3)`
+- `(a = 1 OR b = 2) AND c = 3`
 - Left se right, bina kisi precedence ke
 - Syntax error, brackets zaroori hain
-@answer 2
+@answer 1
 @explain `AND` ki precedence `OR` se zyada hai, toh `b = 2 AND c = 3` pehle judta hai. Mix karte waqt hamesha brackets lagao.
 :::
 
@@ -798,11 +798,11 @@ LIMIT 5;
 ::: quiz
 @q `first_name LIKE '_a%'` inme se kisse match karega?
 @options
-- Arjun
 - Rahul
+- Arjun
 - Priya
 - Neha
-@answer 2
+@answer 1
 @explain `_` exactly ek character hai aur `%` kuch bhi. Toh pattern ka matlab hai "doosra letter 'a' ho". Rahul mein R ke baad 'a' hai.
 :::
 
@@ -822,9 +822,9 @@ LIMIT 5;
 @options
 - SELECT
 - ORDER BY
-- WHERE
 - LIMIT
-@answer 3
+- WHERE
+@answer 4
 @explain Order hai FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. WHERE, SELECT se pehle chalta hai, isliye WHERE mein SELECT ka alias use nahi ho sakta.
 :::
 
@@ -832,10 +832,10 @@ LIMIT 5;
 @q Standard `LIMIT 10 OFFSET 20` ko MySQL ke short syntax mein kaise likhoge?
 @options
 - `LIMIT 10, 20`
-- `LIMIT 20, 10`
-- `TOP 10 OFFSET 20`
 - `FETCH 10 SKIP 20`
-@answer 2
+- `TOP 10 OFFSET 20`
+- `LIMIT 20, 10`
+@answer 4
 @explain MySQL ke `LIMIT a, b` mein pehla number offset hai aur doosra count. Ulta likhna bahut common bug hai.
 :::
 

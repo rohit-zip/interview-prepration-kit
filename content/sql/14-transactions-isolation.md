@@ -387,11 +387,11 @@ Rules of thumb:
 ::: quiz
 @q Durability (commit ke baad crash mein data na khoye) mainly kaise implement hoti hai?
 @options
-- Har commit pe saare data pages disk pe likh ke
 - Write-ahead log: changes pehle log mein, commit pe log ka fsync; data pages baad mein, crash ke baad log se redo
+- Har commit pe saare data pages disk pe likh ke
 - Data ko replica pe bhej ke
 - Undo log se
-@answer 2
+@answer 1
 @explain WAL sequential append hai, toh commit tez. Data pages checkpoint pe baad mein jaate hain. Crash recovery log se committed changes redo karti hai. Undo log atomicity / MVCC ke liye hai.
 :::
 
@@ -409,11 +409,11 @@ Rules of thumb:
 ::: quiz
 @q Non-repeatable read aur phantom read mein farak?
 @options
-- Koi farak nahi
 - Non-repeatable read mein ek existing row ki value badli; phantom mein ek condition ke result set mein nayi rows aayi ya gayab hui
+- Koi farak nahi
 - Phantom sirf DELETE se hota hai
 - Non-repeatable read sirf SERIALIZABLE mein hota hai
-@answer 2
+@answer 1
 @explain Isliye existing rows ke locks non-repeatable read rok sakte hain, par phantom ke liye range / gap / predicate locks ya snapshot chahiye.
 :::
 
@@ -421,10 +421,10 @@ Rules of thumb:
 @q MVCC ka sabse bada fayda kya hai?
 @options
 - Writes ko block nahi karna padta kabhi bhi
-- Readers writers ko aur writers readers ko block nahi karte, kyunki reader apne snapshot ki purani version padhta hai
-- Disk space bachata hai
 - Deadlocks impossible ho jaate hain
-@answer 2
+- Disk space bachata hai
+- Readers writers ko aur writers readers ko block nahi karte, kyunki reader apne snapshot ki purani version padhta hai
+@answer 4
 @explain Row ki kai versions rehti hain. Writers abhi bhi same row ke doosre writers ko block karte hain, aur purani versions ki cleanup (VACUUM / purge) ka kharcha hai.
 :::
 
@@ -432,10 +432,10 @@ Rules of thumb:
 @q PostgreSQL SERIALIZABLE level pe app ko kya handle karna hi padega?
 @options
 - Kuch nahi, database sab sambhal leta hai
-- Serialization failure (SQLSTATE 40001) pe poori transaction ko retry karna
-- Har table ko manually lock karna
 - Autocommit on rakhna
-@answer 2
+- Har table ko manually lock karna
+- Serialization failure (SQLSTATE 40001) pe poori transaction ko retry karna
+@answer 4
 @explain SSI conflicts detect karke ek transaction abort karta hai. Retry poori transaction ka hona chahiye (naya snapshot, reads dobara), aur side effects commit ke baad.
 :::
 
@@ -454,21 +454,21 @@ Rules of thumb:
 @q Spring mein `@Transactional` method ke andar payment gateway ko HTTP call (3 second) karna kyun bura hai?
 @options
 - HTTP calls transaction mein allowed nahi
-- Transaction 3+ second khuli rehti hai: locks aur DB connection pakde rehte hain, pool khatam ho sakta hai, aur rollback se HTTP call undo nahi hoti
 - Spring error deta hai
+- Transaction 3+ second khuli rehti hai: locks aur DB connection pakde rehte hain, pool khatam ho sakta hai, aur rollback se HTTP call undo nahi hoti
 - Isolation level badal jaata hai
-@answer 2
+@answer 3
 @explain Transaction mein sirf DB kaam. External calls pehle ya commit ke baad, aur DB + message ko atomic chahiye toh outbox pattern.
 :::
 
 ::: quiz
 @q Ek transaction mein `SAVEPOINT s1` ke baad ek UPDATE fail hua aur `ROLLBACK TO SAVEPOINT s1` kiya. Ab kya hoga?
 @options
-- Poori transaction rollback ho gayi
 - Sirf savepoint ke baad ke changes undo hue; pehle ke changes abhi bhi transaction mein hain aur COMMIT kar sakte ho
+- Poori transaction rollback ho gayi
 - Transaction commit ho gayi
 - Savepoint ke pehle ke changes undo hue
-@answer 2
+@answer 1
 @explain Savepoint partial rollback deta hai. Spring ka `Propagation.NESTED` yahi use karta hai, jabki `REQUIRES_NEW` alag physical transaction kholta hai.
 :::
 

@@ -1138,11 +1138,11 @@ Number[] arr = new Integer[1];   // E
 ::: quiz
 @q `List<? extends Number> nums = new ArrayList<Integer>();` ke baad inme se kaunsi line compile hoti hai?
 @options
-- `nums.add(1);`
-- `nums.add(Integer.valueOf(1));`
 - `nums.add(null);`
+- `nums.add(Integer.valueOf(1));`
+- `nums.add(1);`
 - `nums.add((Number) 1);`
-@answer 3
+@answer 1
 @explain `? extends Number` ka asli type anjaan hai (`List<Double>` bhi ho sakti thi), isliye compiler koi `Number`/`Integer` add nahi karne deta. `null` har reference type ka member hai, toh sirf wahi add hota hai. Padhna (`Number n = nums.get(0)`) aur `remove`/`clear` chalte hain.
 :::
 
@@ -1184,10 +1184,10 @@ public class QErasure {
 @q Inme se kaunsa expression compile hota hai?
 @options
 - `new List<String>[10]`
-- `new List<?>[10]`
-- `new ArrayList<int>()`
 - `new T[10]` (generic class ke andar)
-@answer 2
+- `new ArrayList<int>()`
+- `new List<?>[10]`
+@answer 4
 @explain Array creation ko reifiable component type chahiye. `List<?>` reifiable hai, `List<String>` aur `T` nahi ("generic array creation"). `ArrayList<int>` isliye nahi kyunki type arguments reference types hone chahiye ("unexpected type ... required: reference, found: int").
 :::
 
@@ -1205,11 +1205,11 @@ public class QErasure {
 ::: quiz
 @q `class Holder<T extends Number & Comparable<T>> { T value; }` mein `value` field ka erased type kya hai?
 @options
-- `Object`
 - `Number`
+- `Object`
 - `Comparable`
 - `Number & Comparable`
-@answer 2
+@answer 1
 @explain Erasure pehle bound ka hota hai, aur multiple bounds mein class (yahan `Number`) pehle aani chahiye. Isiliye `Collections.max` mein `Object` ko pehla bound rakha gaya, taaki erased return type `Object` rahe.
 :::
 

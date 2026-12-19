@@ -1048,11 +1048,11 @@ Comment ko vote chahiye par reputation nahi: `Votable` interface (`applyVote`) n
 ::: quiz
 @q Answer pe alice ka DOWN vote pada hai. Ab wo UP dabati hai (policy: answer upvote +8, downvote −1). Score aur author reputation mein kya badlega?
 @options
-- Score +1, author +8
 - Score +2, author +9
+- Score +1, author +8
 - Score +2, author +8
 - Score +1, author +7
-@answer 2
+@answer 1
 @explain Switch: score `UP − DOWN` = 1 − (−1) = +2. Reputation `effect(UP) − effect(DOWN)` = 8 − (−1) = +9. Purana effect ulta karna zaroori hai.
 :::
 
@@ -1105,9 +1105,9 @@ Comment ko vote chahiye par reputation nahi: `Votable` interface (`applyVote`) n
 @options
 - Kuch nahi, `AtomicInteger` already thread-safe hai
 - Deadlock
-- Final sum aksar sahi aayega (add commutative hai), par vote ab ek atomic unit nahi: unlock aur rep update ke beech exception/crash hua toh score aur reputation hamesha ke liye mismatch, aur reader score naya + rep purani dekh sakta hai
 - Score galat ho jaayega
-@answer 3
+- Final sum aksar sahi aayega (add commutative hai), par vote ab ek atomic unit nahi: unlock aur rep update ke beech exception/crash hua toh score aur reputation hamesha ke liye mismatch, aur reader score naya + rep purani dekh sakta hai
+@answer 4
 @explain `AtomicInteger` sirf apne number ko atomic rakhta hai. Invariant "score aur reputation dono votes ke effects ka sum" multi-field hai, toh vote ka poora update (map, score, rep) ek hi critical section mein rakho.
 :::
 
@@ -1115,9 +1115,9 @@ Comment ko vote chahiye par reputation nahi: `Votable` interface (`applyVote`) n
 @q Tags input `["Spring Boot", "spring-boot", " JAVA"]` normalise (trim, lowercase, spaces → `-`, dedupe) karne ke baad?
 @options
 - `[spring boot, spring-boot, java]`
-- `[spring-boot, java]`
-- `[spring-boot, spring-boot, java]`
 - `InvalidInputException`
-@answer 2
+- `[spring-boot, spring-boot, java]`
+- `[spring-boot, java]`
+@answer 4
 @explain "Spring Boot" → `spring-boot`, jo doosre tag ke barabar hai; `LinkedHashSet` duplicate hata deta hai aur order rakhta hai. " JAVA" → `java`. 2 distinct tags, 1–5 ke andar.
 :::

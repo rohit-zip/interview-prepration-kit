@@ -1192,11 +1192,11 @@ List pehle se dikh rahi hai, user tab pe wapas aaya (window focus), background r
 ::: quiz
 @q RTK ke `createSlice` reducer mein `state.items.push(item)` likhna kyun theek hai?
 @options
-- Redux ab mutable state allow karta hai
 - Immer draft pe ye changes record karke naya immutable state banata hai
+- Redux ab mutable state allow karta hai
 - `push` ek special Redux method hai
 - Ye theek nahi hai, bug hai
-@answer 2
+@answer 1
 @explain RTK reducers Immer ke draft pe chalte hain. "Mutation" syntax sirf draft pe hai; Immer usse naya immutable object banata hai. Bas ya toh draft mutate karo ya naya state return karo, dono ek saath nahi.
 :::
 

@@ -1233,21 +1233,21 @@ public class FTrap7 {
 @q Tumhari team ek purani `LegacySmsClient` class ko `NotificationSender` interface ke peeche wrap karti hai, taaki baaki code `send(user, message)` hi call kare. Ye kaunsa pattern hai?
 @options
 - Facade
-- Adapter
-- Composite
 - Bridge
-@answer 2
+- Composite
+- Adapter
+@answer 4
 @explain Interface pehle se tay hai (`NotificationSender`) aur ek maujooda class ko usme fit kiya ja raha hai: ye Adapter hai. Facade tab hota jab kai classes ke upar ek naya, simpler interface banaya jaata.
 :::
 
 ::: quiz
 @q Safe composite design mein `add(child)` kahan declare hota hai?
 @options
-- Component interface mein, aur Leaf usme exception phenkta hai
 - Sirf Composite class mein
+- Component interface mein, aur Leaf usme exception phenkta hai
 - Leaf class mein
 - Client mein, ek static helper ki tarah
-@answer 2
+@answer 1
 @explain Safe composite mein child management sirf Composite ke paas hai, toh leaf pe `add` likhna compile hi nahi hota. Component mein `add` rakhna aur leaf se exception phenkna transparent design hai.
 :::
 
@@ -1285,11 +1285,11 @@ public class Q3 {
 ::: quiz
 @q `Folder.size()` children ka size jod ke return karta hai, aur ek folder doosre folder ke andar ho sakta hai. Ye traversal kaunsa order hai?
 @options
-- Pre-order: pehle khud, phir children
 - Post-order: pehle children ka result, phir combine
+- Pre-order: pehle khud, phir children
 - Level-order (BFS)
 - In-order
-@answer 2
+@answer 1
 @explain Folder ka size tab tak pata nahi jab tak saare children ka size na aa jaaye, toh children pehle aur combine baad mein: post-order. Tree ko print karna (pehle folder ka naam, phir children) pre-order hota hai.
 :::
 
@@ -1307,11 +1307,11 @@ public class Q3 {
 ::: quiz
 @q Inme se kaunsa sign batata hai ki tumhara facade god object ban raha hai?
 @options
-- Wo apne request/response types define karta hai
 - Uske constructor mein 15 dependencies hain aur methods checkout, returns, reviews jaise unrelated use cases cover karte hain
+- Wo apne request/response types define karta hai
 - Wo payment fail hone pe stock release karta hai
 - Client usse ek hi method call karta hai
-@answer 2
+@answer 1
 @explain Bahut saari dependencies aur unrelated use cases ka ek class mein hona god object ka sign hai. Fix: use case ya bounded context ke hisaab se alag facades, aur rules domain mein. Apne types define karna aur compensation karna achhe facade ki nishaani hai.
 :::
 

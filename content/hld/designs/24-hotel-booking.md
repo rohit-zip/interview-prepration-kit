@@ -554,11 +554,11 @@ stateDiagram-v2
 ::: quiz
 @q 3 Deluxe rooms, 12 users ek saath same 2-night stay book karte hain. Sahi implementation ke baad kya hona chahiye?
 @options
-- 12 confirmed, hotel baad mein dekh lega
 - Exactly 3 confirmed (overbooking 0), 9 SOLD_OUT, koi partial night booking nahi
+- 12 confirmed, hotel baad mein dekh lega
 - 6 confirmed kyunki 2 nights hain
 - Random number, concurrency mein guarantee nahi
-@answer 2
+@answer 1
 @explain Har booking dono nights ek transaction mein conditional check ke saath leti hai. 3 rooms = 3 winners. Fail hone wali booking koi night decrement nahi chhodti.
 :::
 
@@ -577,10 +577,10 @@ stateDiagram-v2
 @q Conditional UPDATE over all nights chalaya, 3-night stay ke liye rows affected = 2 aaya. Kya karna chahiye?
 @options
 - Commit karo, 2 nights bhi theek hai
-- Rollback karo aur SOLD_OUT return karo, kyunki ek night pe jagah nahi thi
-- Teesri night ke liye alag transaction chalao
 - Retry same statement until 3
-@answer 2
+- Teesri night ke liye alag transaction chalao
+- Rollback karo aur SOLD_OUT return karo, kyunki ek night pe jagah nahi thi
+@answer 4
 @explain Rows affected kam hai matlab kisi night pe condition fail hui. All-or-nothing ke liye rollback; partial commit se user ke paas aadhi stay bachegi.
 :::
 
@@ -598,11 +598,11 @@ stateDiagram-v2
 ::: quiz
 @q Search results mein hotel available dikha, booking pe SOLD_OUT aaya. Yeh design bug hai?
 @options
-- Haan, search hamesha strongly consistent hona chahiye
 - Nahi, search cached availability dikhata hai (eventual); booking pe final atomic check source of truth hai. SOLD_OUT rate monitor karo
+- Haan, search hamesha strongly consistent hona chahiye
 - Haan, booking service ko search cache padhna chahiye
 - Nahi, kyunki hotels hamesha overbook karte hain
-@answer 2
+@answer 1
 @explain Look-to-book 1000:1 pe har search pe DB hit mehenga hai. Stale search acceptable hai, galat booking nahi. High SOLD_OUT rate = cache lag, alert.
 :::
 

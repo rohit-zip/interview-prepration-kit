@@ -804,10 +804,10 @@ Senior signal: "Mitigation pehle, debugging baad mein." Interviewer ko sunna hai
 @q Kisi developer ne `http_requests_total` metric pe `user_id` label jod diya (5 crore users). Kya hoga?
 @options
 - Kuch nahi, labels free hain
-- Har user ke liye alag time series bani: cardinality explosion, TSDB memory aur bill phat jaayenge
-- Prometheus label ko apne aap ignore kar dega
 - Sirf dashboards thode slow honge
-@answer 2
+- Prometheus label ko apne aap ignore kar dega
+- Har user ke liye alag time series bani: cardinality explosion, TSDB memory aur bill phat jaayenge
+@answer 4
 @explain Series count = label values ka product, toh user_id se series crores mein. Per-user detail logs/traces mein rakho, metrics mein sirf bounded labels.
 :::
 
@@ -815,10 +815,10 @@ Senior signal: "Mitigation pehle, debugging baad mein." Interviewer ko sunna hai
 @q Counter metric `payment_errors_total` ki value 48,000 hai. Alert kis cheez pe lagana chahiye?
 @options
 - Value 10,000 se zyada ho toh
-- `rate(payment_errors_total[5m])` ya error ratio pe, kyunki counter ka raw value sirf cumulative total hai
-- Counter ko har minute reset karke uski value pe
 - Counter pe alert lag hi nahi sakta
-@answer 2
+- Counter ko har minute reset karke uski value pe
+- `rate(payment_errors_total[5m])` ya error ratio pe, kyunki counter ka raw value sirf cumulative total hai
+@answer 4
 @explain Counter restart tak badhta hi rehta hai; 48,000 teen mahine ka total bhi ho sakta hai. Rate ya ratio dekho. Manual reset galat hai, `rate()` resets khud handle karta hai.
 :::
 
@@ -858,32 +858,32 @@ Senior signal: "Mitigation pehle, debugging baad mein." Interviewer ko sunna hai
 ::: quiz
 @q Head sampling (1%) ke saath ek rare bug (0.05% requests fail) ke traces kyun nahi mil rahe? Kya fix hai?
 @options
-- Trace IDs collide ho rahe hain; 256-bit IDs use karo
 - Head sampling shuru mein decide karta hai, toh 99% error traces drop; collector mein tail sampling lagao jo errors aur slow traces 100% rakhe
+- Trace IDs collide ho rahe hain; 256-bit IDs use karo
 - traceparent header galat hai; X-B3 headers use karo
 - Sampling ko 0.1% kar do
-@answer 2
+@answer 1
 @explain Head sampling ko pata hi nahi ki trace fail hoga. Tail sampling trace complete hone ke baad decide karta hai, toh errors aur slow traces hamesha rakhe ja sakte hain.
 :::
 
 ::: quiz
 @q `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01` mein `00f067aa0ba902b7` kya hai?
 @options
-- Trace ID
 - Parent span ID (calling service ka span)
+- Trace ID
 - Sampling flags
 - Tenant ID
-@answer 2
+@answer 1
 @explain Format: version-traceid(32 hex)-parentspanid(16 hex)-flags. 4bf92f... trace id hai, 00f067aa... parent span id, 01 = sampled.
 :::
 
 ::: quiz
 @q Histogram aur summary mein se latency ke liye generally histogram kyun chuna jaata hai?
 @options
-- Histogram exact percentiles deta hai
 - Histogram ke buckets kai instances mein jode ja sakte hain, toh poori service ka percentile nikal sakta hai; summary ke per-instance quantiles aggregate nahi hote
+- Histogram exact percentiles deta hai
 - Summary Prometheus mein supported nahi hai
 - Histogram kam memory leta hai hamesha
-@answer 2
+@answer 1
 @explain Histogram approx hai (bucket boundaries jitna), par mergeable hai. Summary per instance accurate quantiles deta hai jinka average ya sum meaningful nahi.
 :::

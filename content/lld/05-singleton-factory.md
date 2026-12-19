@@ -1435,11 +1435,11 @@ public class Q2 {
 ::: quiz
 @q Double-checked locking mein `instance` field `volatile` nahi hai. Sabse sahi risk kya hai?
 @options
-- Do alag instances ban sakte hain
 - Doosre thread ko non-null reference mil sakta hai jabki object ke fields abhi default values pe hon
+- Do alag instances ban sakte hain
 - Deadlock ho jaayega
 - Code compile nahi hoga
-@answer 2
+@answer 1
 @explain Doosra check lock ke andar hai, toh do instances nahi bante. Par fast-path wala thread bina lock ke padhta hai; reordering ki wajah se use half-constructed object dikh sakta hai. `volatile` happens-before deta hai. Poori kahani mt-03 mein.
 :::
 
@@ -1474,10 +1474,10 @@ public class Q4 {
 @q Ek `@Configuration` class mein same `SequentialIds` class ke do `@Bean` methods hain: `orderIds()` aur `refundIds()`. `ctx.getBean("orderIds") == ctx.getBean("refundIds")` kya dega?
 @options
 - true, kyunki default scope singleton hai
-- false, kyunki singleton scope ka matlab ek instance per bean definition per container hai
-- Startup pe exception: ek class ka ek hi singleton bean ho sakta hai
 - true, agar class ka constructor private ho
-@answer 2
+- Startup pe exception: ek class ka ek hi singleton bean ho sakta hai
+- false, kyunki singleton scope ka matlab ek instance per bean definition per container hai
+@answer 4
 @explain Spring ka singleton class-level nahi, bean-definition-level hai. Do bean definitions = do objects, chahe class same ho. Do alag contexts mein bhi alag objects honge.
 :::
 
@@ -1485,10 +1485,10 @@ public class Q4 {
 @q Inme se GoF Factory Method ka example kaunsa hai?
 @options
 - `Integer.valueOf(42)`
-- `ArrayList` aur `HashSet` apna apna iterator dene ke liye `iterator()` implement karte hain, aur for-each loop sirf `iterator()` call karta hai
 - `switch (channel)` se sender banane wala `SenderFactory.create()`
+- `ArrayList` aur `HashSet` apna apna iterator dene ke liye `iterator()` implement karte hain, aur for-each loop sirf `iterator()` call karta hai
 - `Runtime.getRuntime()`
-@answer 2
+@answer 3
 @explain Factory Method mein creator ka code ek overridable creation method call karta hai aur subtype decide karta hai kaunsa product bane. `Integer.valueOf` static factory method hai, `switch` wala simple factory, aur `Runtime.getRuntime()` singleton accessor.
 :::
 
@@ -1496,10 +1496,10 @@ public class Q4 {
 @q Registry factory (`Map<String, Supplier<NotificationSender>>`) mein naya `WHATSAPP` channel jodna hai. Minimum change kya hai?
 @options
 - `SenderFactory` ke `switch` mein naya `case`
-- Nayi `WhatsAppSender` class + wiring code mein ek registration entry; factory class untouched
 - Har client mein `if (channel.equals("WHATSAPP"))`
+- Nayi `WhatsAppSender` class + wiring code mein ek registration entry; factory class untouched
 - `NotificationSender` interface mein naya method
-@answer 2
+@answer 3
 @explain Registry factory kisi concrete class ka naam nahi jaanti, toh naya type sirf nayi class aur ek registration line hai. Yahi Open/Closed: extension ke liye khula, modification ke liye band.
 :::
 
@@ -1507,10 +1507,10 @@ public class Q4 {
 @q `OrderService` andar `IdGen.getInstance().next()` call karta hai, aur unit test mein fixed id chahiye. Sabse achha refactor kaunsa hai?
 @options
 - Har test se pehle reflection se `IdGen.instance` field reset karo
-- `IdGenerator` interface banao, `OrderService` use constructor mein le; production wiring ek instance pass kare, test fake
 - `getInstance()` ko `synchronized` kar do
+- `IdGenerator` interface banao, `OrderService` use constructor mein le; production wiring ek instance pass kare, test fake
 - `IdGen` ko enum bana do
-@answer 2
+@answer 3
 @explain Problem global access aur hidden dependency hai, thread-safety nahi. Constructor injection se dependency signature mein dikhti hai, production mein ek shared instance rehta hai, aur test mein fake ek line mein jaata hai.
 :::
 

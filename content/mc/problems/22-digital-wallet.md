@@ -1064,11 +1064,11 @@ Observer ([lld-09](#/topic/lld-09)): `TransactionListener.onPosted(txn)`, par lo
 ::: quiz
 @q Carol 555.55 ka pehla top-up karti hai (10%, max 100, `RoundingMode.DOWN`). Cashback?
 @options
-- 55.56
 - 55.55
+- 55.56
 - 55.555
 - 56.00
-@answer 2
+@answer 1
 @explain 555.55 × 10 / 100 = 55.555. DOWN scale 2 pe 55.55. HALF_UP hota toh 55.56; wallet promise se zyada nahi deta, isliye DOWN.
 :::
 
@@ -1087,10 +1087,10 @@ Observer ([lld-09](#/topic/lld-09)): `TransactionListener.onPosted(txn)`, par lo
 @q Alice (daily debit limit 5000) ne aaj 4250.75 bheje hain. Ab 1000 bhejna chahti hai. Aur kal subah?
 @options
 - Aaj allow, kyunki per-txn limit 5000 hai
-- Aaj reject (4250.75 + 1000 = 5250.75 > 5000); kal subah allow, kyunki clock ke zone ka naya din usage reset karta hai
-- Dono din reject
 - Aaj allow, kal reject
-@answer 2
+- Dono din reject
+- Aaj reject (4250.75 + 1000 = 5250.75 > 5000); kal subah allow, kyunki clock ke zone ka naya din usage reset karta hai
+@answer 4
 @explain Daily limit sum pe lagti hai, per-txn alag rule hai. Usage `(day, used)` clock ke zone ke `LocalDate` pe reset hota hai.
 :::
 
@@ -1120,9 +1120,9 @@ Observer ([lld-09](#/topic/lld-09)): `TransactionListener.onPosted(txn)`, par lo
 @q Do wallets ke balances `AtomicReference<BigDecimal>` mein hain. Transfer = sender pe CAS, phir receiver pe CAS. Main problem?
 @options
 - `AtomicReference` `BigDecimal` store nahi kar sakta
-- Dono CAS milke atomic nahi: beech mein total galat dikhta hai, aur doosra CAS fail hone pe rollback race-prone hai
-- CAS hamesha lock se slow hota hai
 - Isse deadlock hota hai
-@answer 2
+- CAS hamesha lock se slow hota hai
+- Dono CAS milke atomic nahi: beech mein total galat dikhta hai, aur doosra CAS fail hone pe rollback race-prone hai
+@answer 4
 @explain Single-variable CAS ek variable ka invariant bachata hai. Transfer ka invariant (sum same, dono ya koi nahi) do variables pe hai. Java mein multi-variable CAS nahi, toh dono wallets ke locks (order mein).
 :::

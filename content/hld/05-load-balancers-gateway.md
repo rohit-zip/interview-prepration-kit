@@ -676,10 +676,10 @@ L4 ya L7 confuse ho toh simple rule: HTTP-aware kuch bhi chahiye (path routing, 
 @q Tumhe `/api/orders/**` ko order service aur `/api/users/**` ko user service pe bhejna hai. Kaunsa load balancer chahiye?
 @options
 - L4 load balancer
-- L7 load balancer
-- DNS round robin
 - Koi bhi, dono path dekh sakte hain
-@answer 2
+- DNS round robin
+- L7 load balancer
+@answer 4
 @explain Path HTTP request ke andar hota hai, jo sirf L7 LB parse karta hai. L4 sirf IP aur port dekhta hai.
 :::
 
@@ -687,10 +687,10 @@ L4 ya L7 confuse ho toh simple rule: HTTP-aware kuch bhi chahiye (path routing, 
 @q gRPC service Kubernetes ClusterIP ke peeche hai. Pods 3 se 6 kiye, par naye 3 pods ko lagbhag zero traffic mil raha hai. Sabse likely reason?
 @options
 - Naye pods ki readiness probe fail ho rahi hai
-- ClusterIP L4 hai aur connection level pe balance karta hai, aur gRPC long-lived HTTP/2 connections reuse karta hai
-- gRPC sirf ek pod se baat kar sakta hai
 - Round robin algorithm naye pods ko skip karta hai
-@answer 2
+- gRPC sirf ek pod se baat kar sakta hai
+- ClusterIP L4 hai aur connection level pe balance karta hai, aur gRPC long-lived HTTP/2 connections reuse karta hai
+@answer 4
 @explain Purane connections purane pods pe chipke hain aur naye connections ban hi nahi rahe. Fix: L7 proxy (per-request balancing), client-side LB, ya server pe max connection age.
 :::
 
@@ -708,11 +708,11 @@ L4 ya L7 confuse ho toh simple rule: HTTP-aware kuch bhi chahiye (path routing, 
 ::: quiz
 @q Tumhare paas 12 LB nodes ka fleet hai aur sab least-connections use karte hain. Load ek server se doosre pe ping-pong karta dikh raha hai. Kaunsa change sabse zyada madad karega?
 @options
-- Round robin pe switch karna
 - Power of two random choices
+- Round robin pe switch karna
 - IP hash
 - Health check interval badhana
-@answer 2
+@answer 1
 @explain Har node ka stale view sabko ek hi "sabse khaali" server pe bhejta hai (herding). P2C mein har node do random servers compare karta hai, toh bheed bikhar jaati hai aur load phir bhi even rehta hai.
 :::
 
@@ -720,10 +720,10 @@ L4 ya L7 confuse ho toh simple rule: HTTP-aware kuch bhi chahiye (path routing, 
 @q Product service ki readiness probe payment gateway ko bhi check karti hai. Payment gateway 5 minute ke liye slow ho gaya. Kya hoga?
 @options
 - Sirf payment wale endpoints fail honge
-- Saare pods unready ho jaayenge aur LB product pages pe bhi 503 dega
-- Pods restart ho jaayenge aur problem khud theek ho jaayegi
 - Kuch nahi, readiness sirf startup pe check hoti hai
-@answer 2
+- Pods restart ho jaayenge aur problem khud theek ho jaayegi
+- Saare pods unready ho jaayenge aur LB product pages pe bhi 503 dega
+@answer 4
 @explain Ek shared dependency ki slowness se saare instances rotation se bahar ho gaye, aur jo endpoints payment use nahi karte wo bhi gir gaye. Readiness mein sirf instance-specific cheezein rakho; dependency failure circuit breaker se handle karo.
 :::
 
@@ -763,10 +763,10 @@ L4 ya L7 confuse ho toh simple rule: HTTP-aware kuch bhi chahiye (path routing, 
 ::: quiz
 @q Inme se kaunsa mainly east-west (service-to-service) traffic ka concern hai?
 @options
-- CDN
-- API gateway
 - Service mesh
+- API gateway
+- CDN
 - GeoDNS
-@answer 3
+@answer 1
 @explain Service mesh services ke aapas ke calls pe mTLS, client-side LB, retries aur telemetry deta hai. API gateway, CDN aur GeoDNS bahar se aane wale (north-south) traffic ke liye hain.
 :::

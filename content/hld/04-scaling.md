@@ -658,11 +658,11 @@ Availability poochi jaaye toh math dikhao: "Teen components series mein, 99.99, 
 ::: quiz
 @q 100 requests mein se 98 ko 10 ms aur 2 ko 5 s lage. Kaunsa statement sahi hai?
 @options
-- Average ~110 ms hai, aur ye typical user experience dikhata hai
 - p50 = 10 ms aur p99 = 5 s; average misleading hai
+- Average ~110 ms hai, aur ye typical user experience dikhata hai
 - p99 = 110 ms
 - p50 = 2.5 s
-@answer 2
+@answer 1
 @explain Average 109.8 ms aata hai jo kisi user ne experience nahi kiya. Median 10 ms hai aur slowest 1% (p99) ko 5 s laga. Isliye SLOs percentiles pe hote hain.
 :::
 
@@ -691,11 +691,11 @@ Availability poochi jaaye toh math dikhao: "Teen components series mein, 99.99, 
 ::: quiz
 @q Request ko teen components se guzarna hai: LB (99.99%), app tier (99.95%), DB (99.9%). Total availability roughly?
 @options
-- 99.99%
-- 99.95%
 - 99.84%
+- 99.95%
+- 99.99%
 - 99.9%
-@answer 3
+@answer 1
 @explain Series mein multiply: 0.9999 × 0.9995 × 0.999 ≈ 0.9984. Total sabse kamzor link (99.9%) se bhi kam hai, yaani ~14 ghante downtime per saal.
 :::
 
@@ -714,10 +714,10 @@ Availability poochi jaaye toh math dikhao: "Teen components series mein, 99.99, 
 @q Ek Spring Boot service ke 5 instances hain aur usme bina lock ke `@Scheduled(cron = "0 0 2 * * *")` job hai. Raat 2 baje kya hoga?
 @options
 - Job ek baar chalegi, Spring khud coordinate karta hai
-- Job 5 baar chalegi, har instance pe ek baar
-- Job kisi pe nahi chalegi
 - Sirf load balancer wala instance chalayega
-@answer 2
+- Job kisi pe nahi chalegi
+- Job 5 baar chalegi, har instance pe ek baar
+@answer 4
 @explain `@Scheduled` in-process hai, har instance apna scheduler chalata hai. Fix: ShedLock jaisa distributed lock, ya alag scheduler service; aur job idempotent rakho.
 :::
 

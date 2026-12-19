@@ -470,10 +470,10 @@ Aur limits ke bahar wale requests ko jaldi aur sasta reject karna bhi zaroori ha
 @q Distributed rate limiter mein ek request pe 3 rules check karne hain. Sabse achha tareeka?
 @options
 - 3 alag Redis calls, sequentially
-- Ek Lua script jo teeno rules atomically check aur increment kare (keys same hash slot mein)
-- Teeno rules ke liye rules service ko call karo
 - Counters app server ki local memory mein, koi sharing nahi
-@answer 2
+- Teeno rules ke liye rules service ko call karo
+- Ek Lua script jo teeno rules atomically check aur increment kare (keys same hash slot mein)
+@answer 4
 @explain Ek round trip, atomic decision. Hash tag se ek client ki saari keys ek slot mein rehti hain taaki Redis Cluster multi-key script chala sake. Sirf local memory se global limit lag hi nahi sakti.
 :::
 
@@ -492,32 +492,32 @@ Aur limits ke bahar wale requests ko jaldi aur sasta reject karna bhi zaroori ha
 @q OTP-send endpoint pe limiter ka Redis down hai. Sahi behaviour?
 @options
 - Fail-open, saare requests allow
-- Fail-closed: reject (429/503), kyunki limit tootne ka nuksaan (SMS cost, abuse) bada hai
 - Request queue mein daal do jab tak Redis wapas na aaye
+- Fail-closed: reject (429/503), kyunki limit tootne ka nuksaan (SMS cost, abuse) bada hai
 - Rules service se poochho
-@answer 2
+@answer 3
 @explain Fail mode per rule hona chahiye. General API traffic pe fail-open (availability first), par OTP/login/payments jaise sensitive endpoints pe fail-closed.
 :::
 
 ::: quiz
 @q Redis Lua script use karne ka main reason kya hai?
 @options
-- Lua Java se tez hai
 - Script atomically chalti hai, toh read-compute-write ke beech koi doosra client counter nahi badal sakta
+- Lua Java se tez hai
 - Isse Redis persistent ho jaata hai
 - Isse cross-slot keys allow ho jaati hain
-@answer 2
+@answer 1
 @explain Redis script ko ek unit ki tarah chalata hai, beech mein koi command interleave nahi hoti. Cross-slot keys tab bhi allowed nahi hain; hash tags chahiye.
 :::
 
 ::: quiz
 @q Global limit 100/min hai, traffic 3 regions mein. Low latency ke saath kaunsa approach sahi hai?
 @options
-- Har request pe ek central region ka Redis
 - Per-region counters, limit split ya async-synced counts ke saath
+- Har request pe ek central region ka Redis
 - Har gateway apni memory mein 100/min
 - Limit hata do
-@answer 2
+@answer 1
 @explain Central Redis har request pe cross-region RTT deta hai. Har gateway ko poori limit dene se limit × gateways nikal jaayega. Per-region counters local latency dete hain aur error bounded rehta hai.
 :::
 
@@ -525,10 +525,10 @@ Aur limits ke bahar wale requests ko jaldi aur sasta reject karna bhi zaroori ha
 @q Naya rate-limit rule production mein lagana hai, galat value se poori API band hone ka darr hai. Best practice?
 @options
 - Seedha ENFORCE karo, galat ho toh hotfix
-- Pehle SHADOW mode mein chalao (sirf metrics), phir ENFORCE; validation aur rollback ready rakho
-- Rules code mein hardcode karo
 - Sirf weekend pe lagao
-@answer 2
+- Rules code mein hardcode karo
+- Pehle SHADOW mode mein chalao (sirf metrics), phir ENFORCE; validation aur rollback ready rakho
+@answer 4
 @explain Shadow mode batata hai kitna traffic block hota, bina kisi ko block kiye. Validation (jaise limit 0 reject) aur versioned rules se fast rollback.
 :::
 
@@ -536,9 +536,9 @@ Aur limits ke bahar wale requests ko jaldi aur sasta reject karna bhi zaroori ha
 @q Mobile carrier ke NAT ki wajah se hazaron users ek IP se aa rahe hain. Rate limiting ka sahi design?
 @options
 - Sirf IP-based strict limits
-- Authenticated traffic pe user/API key se limit, IP limits generous aur unauthenticated endpoints ke liye
 - IP limits bilkul mat lagao
+- Authenticated traffic pe user/API key se limit, IP limits generous aur unauthenticated endpoints ke liye
 - Har IP ko alag region pe bhejo
-@answer 2
+@answer 3
 @explain IP pe strict limit ek NAT ke peeche saare legit users ko block karegi. Identity (user, API key) behtar dimension hai; IP limits login/signup jaise unauthenticated paths ke liye generous rakho.
 :::

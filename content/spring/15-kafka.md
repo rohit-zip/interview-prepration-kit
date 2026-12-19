@@ -931,11 +931,11 @@ Testing tips: async assertions ke liye kabhi `Thread.sleep` mat lagao, Awaitilit
 ::: quiz
 @q Spring Kafka mein `DefaultErrorHandler` ko bina kisi config ke use kiya. Listener ek record pe hamesha exception phenkta hai. Kya hoga?
 @options
-- Record hamesha ke liye retry hota rahega aur partition ruki rahegi
-- Record ek baar fail hote hi `<topic>.DLT` mein chala jaayega
 - Record 10 baar try hoga, phir log hoke skip ho jaayega aur offset commit hoga
+- Record ek baar fail hote hi `<topic>.DLT` mein chala jaayega
+- Record hamesha ke liye retry hota rahega aur partition ruki rahegi
 - Container band ho jaayega
-@answer 3
+@answer 1
 @explain Default backoff `FixedBackOff(0, 9)` hai: 9 retries, total 10 attempts, bina wait ke. Phir default recoverer record ko log karke skip karta hai. DLT ke liye `DeadLetterPublishingRecoverer` khud configure karna padta hai.
 :::
 
@@ -943,21 +943,21 @@ Testing tips: async assertions ke liye kabhi `Thread.sleep` mat lagao, Awaitilit
 @q Kaunsa setup per-key ordering ko sabse zyada risk mein daalta hai?
 @options
 - `DefaultErrorHandler` with exponential backoff
-- `@RetryableTopic` with 3 retry topics
-- `AckMode.RECORD`
 - `enable.idempotence=true`
-@answer 2
+- `AckMode.RECORD`
+- `@RetryableTopic` with 3 retry topics
+@answer 4
 @explain Retry topics mein fail hua record main topic se hat jaata hai aur main partition aage badhta hai. Us key ka agla event pehle process ho sakta hai jabki purana retry topic mein wait kar raha hai. Blocking retries partition rokte hain, isliye ordering bachi rehti hai.
 :::
 
 ::: quiz
 @q Consumer ne record process kiya (DB mein payment save), aur offset commit hone se pehle pod kill ho gaya. Restart ke baad kya hoga?
 @options
-- Record kabhi nahi aayega, Kafka ne use delivered maan liya
 - Record dobara aayega; consumer idempotent nahi hai toh double payment
+- Record kabhi nahi aayega, Kafka ne use delivered maan liya
 - Kafka khud duplicate detect karke drop karega kyunki idempotence on hai
 - Record DLT mein chala jaayega
-@answer 2
+@answer 1
 @explain Committed offset purana hai, toh naya owner wahi record phir se padhega. Ye at-least-once ka normal behaviour hai. Producer idempotence ka isse koi lena dena nahi. Fix: event id pe idempotent consumer.
 :::
 
@@ -976,10 +976,10 @@ Testing tips: async assertions ke liye kabhi `Thread.sleep` mat lagao, Awaitilit
 @q `@Transactional` method mein pehle `orderRepository.save(order)` aur phir `kafkaTemplate.send("orders", ...)` hai. Commit ke time DB unique constraint fail hua. Result?
 @options
 - Kafka send bhi rollback ho jaata hai kyunki dono same transaction mein hain
-- Order DB mein nahi hai par event Kafka pe publish ho chuka hai
-- Kuch publish nahi hota kyunki `send()` commit ka wait karta hai
 - Spring `ChainedTransactionManager` khud use kar leta hai
-@answer 2
+- Kuch publish nahi hota kyunki `send()` commit ka wait karta hai
+- Order DB mein nahi hai par event Kafka pe publish ho chuka hai
+@answer 4
 @explain DB transaction Kafka send ko control nahi karta. Send pehle hi broker ko chala gaya (ya jaane wala hai), DB commit baad mein fail hua: ghost event. Isi dual-write problem ka fix outbox pattern hai.
 :::
 
@@ -987,10 +987,10 @@ Testing tips: async assertions ke liye kabhi `Thread.sleep` mat lagao, Awaitilit
 @q Service A Kafka transactions use karke `orders-priced` pe likhti hai. Service B (consumer) ke config mein kya zaroori hai taaki aborted records na dikhein?
 @options
 - `enable.auto.commit=false`
-- `isolation.level=read_committed`
-- `acks=all`
 - `transaction-id-prefix` set karna
-@answer 2
+- `acks=all`
+- `isolation.level=read_committed`
+@answer 4
 @explain Default `read_uncommitted` consumer aborted transactions ke records bhi padh leta hai. `read_committed` sirf committed transactions ka data dikhata hai. `transaction-id-prefix` producer side ka setting hai.
 :::
 
@@ -1008,11 +1008,11 @@ Testing tips: async assertions ke liye kabhi `Thread.sleep` mat lagao, Awaitilit
 ::: quiz
 @q Idempotent consumer ke liye dedupe key kya honi chahiye?
 @options
-- Kafka offset
-- Partition number + offset
 - Producer ka diya hua unique event id
+- Partition number + offset
+- Kafka offset
 - Record ka timestamp
-@answer 3
+@answer 1
 @explain Wahi event replay, producer retry ya outbox relay ke resend se **naye offset** pe aa sakta hai, toh offset pe dedupe kaam nahi karta. Event id producer pe ek baar banti hai aur har copy mein same rehti hai.
 :::
 

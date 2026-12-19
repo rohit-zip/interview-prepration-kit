@@ -674,11 +674,11 @@ Time: O(m × n) build, O(1) har query. Space: O(m × n) — `(m + 1) × (n + 1)`
 ::: quiz
 @q Subarray Sum Equals K ke prefix + HashMap solution se `map.put(0, 1)` hata diya. Kya hoga?
 @options
-- Kuch nahi, answer same rahega
 - Index 0 se shuru hone wale subarrays count nahi honge
+- Kuch nahi, answer same rahega
 - `k = 0` pe infinite loop
 - Negative numbers pe exception aayega
-@answer 2
+@answer 1
 @explain Index 0 se shuru hone wale subarray ka sum `cur − P[0] = cur − 0` hai, toh uske liye map mein prefix 0 pehle se hona chahiye. Seed empty prefix ko represent karta hai. Bina seed ke `[3], k = 3` ka answer 0 aayega, jabki sahi 1 hai.
 :::
 
@@ -686,10 +686,10 @@ Time: O(m × n) build, O(1) har query. Space: O(m × n) — `(m + 1) × (n + 1)`
 @q Java mein `System.out.println(-7 % 3);` kya print karega?
 @options
 - 2
-- -1
-- 1
 - -2
-@answer 2
+- 1
+- -1
+@answer 4
 @explain Java mein `%` ka result dividend (yahan −7) ka sign leta hai, toh −1. Modulo-based prefix questions mein isko `((x % k) + k) % k` ya `Math.floorMod(x, k)` se `[0, k−1]` mein laao, warna same remainder class ke prefixes alag keys ban jaate hain.
 :::
 
@@ -707,22 +707,22 @@ Time: O(m × n) build, O(1) har query. Space: O(m × n) — `(m + 1) × (n + 1)`
 ::: quiz
 @q "Longest subarray with sum = k" ke liye HashMap mein kya store karna chahiye?
 @options
-- prefix sum → kitni baar dekha (count)
 - prefix sum → pehli baar kis index pe dekha (kabhi overwrite nahi)
+- prefix sum → kitni baar dekha (count)
 - prefix sum → aakhri baar kis index pe dekha (har baar overwrite)
 - prefix sum → boolean
-@answer 2
+@answer 1
 @explain Subarray length `i − j` hai, jahan `j` matching prefix ka index hai. Length maximum chahiye toh `j` jitna purana ho utna achha, isliye first index, seed `{0: −1}`. Shortest ke liye ulta: last index rakho. Count ke liye frequency.
 :::
 
 ::: quiz
 @q Difference array mein "range `[l, r]` ke har element mein `v` jodo" wala update kaise karte hain (`diff` ka size n + 1 hai)?
 @options
-- `diff[l] += v; diff[r] -= v;`
 - `diff[l] += v; diff[r + 1] -= v;`
+- `diff[l] += v; diff[r] -= v;`
 - `diff[l - 1] += v; diff[r] -= v;`
 - `diff[l] += v; diff[r + 1] += v;`
-@answer 2
+@answer 1
 @explain Prefix sum lene pe `+v` index `l` se aage behta hai aur `r + 1` pe `−v` usko rok deta hai, toh sirf `[l, r]` mein `v` judta hai. `diff[r] -= v` likhoge toh index `r` chhoot jaayega. Size n + 1 isliye ki `r = n − 1` pe `r + 1` out of bounds na ho.
 :::
 
@@ -730,10 +730,10 @@ Time: O(m × n) build, O(1) har query. Space: O(m × n) — `(m + 1) × (n + 1)`
 @q 2D prefix `P` ka size `(m + 1) × (n + 1)` hai, `P[i][j]` = `(0, 0)` se `(i−1, j−1)` tak ka sum. Rectangle `(r1, c1)` se `(r2, c2)` (inclusive) ka sum kya hai?
 @options
 - `P[r2][c2] − P[r1][c2] − P[r2][c1] + P[r1][c1]`
-- `P[r2+1][c2+1] − P[r1][c2+1] − P[r2+1][c1] + P[r1][c1]`
-- `P[r2+1][c2+1] − P[r1][c2+1] − P[r2+1][c1] − P[r1][c1]`
 - `P[r2+1][c2+1] − P[r1+1][c1+1]`
-@answer 2
+- `P[r2+1][c2+1] − P[r1][c2+1] − P[r2+1][c1] − P[r1][c1]`
+- `P[r2+1][c2+1] − P[r1][c2+1] − P[r2+1][c1] + P[r1][c1]`
+@answer 4
 @explain Poora block minus upar ki strip minus left ki strip. Corner `P[r1][c1]` dono strips mein tha, toh do baar ghat gaya, isliye ek baar wapas jodna padta hai (inclusion–exclusion). Option 3 mein corner teen baar ghat raha hai.
 :::
 
@@ -758,10 +758,10 @@ System.out.println(seen.getOrDefault(cur, 0));
 ```
 @options
 - 1
-- 0
 - Compile error
+- 0
 - ClassCastException
-@answer 2
+@answer 3
 @explain `getOrDefault(Object, V)` ka key parameter `Object` hai, toh code compile ho jaata hai. `int cur` box hoke `Integer` banta hai, aur `Integer.valueOf(5).equals(5L)` false hai, toh key match nahi hoti aur default 0 aata hai. Prefix sums `long` mein rakho toh lookup bhi `long` se karo.
 :::
 

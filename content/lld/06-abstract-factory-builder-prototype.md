@@ -1486,10 +1486,10 @@ class ReportService {
 @q `PaymentProvider` (abstract factory) mein `charges()`, `refunds()`, `webhooks()` hain, aur Razorpay aur Stripe ki do concrete factories. Kaunsa change **saari** existing concrete factories ko touch karega?
 @options
 - PayU ki nayi family add karna
-- Har provider ke liye naya product `payouts()` add karna
-- `PaymentService` mein logging add karna
 - Stripe ka webhook secret badalna
-@answer 2
+- `PaymentService` mein logging add karna
+- Har provider ke liye naya product `payouts()` add karna
+@answer 4
 @explain Naya product type = abstract factory interface mein naya method = har concrete factory mein implementation. Nayi family sirf ek nayi class hai. Yahi Abstract Factory ka trade-off hai: families ke axis pe open, product types ke axis pe mehenga.
 :::
 
@@ -1537,11 +1537,11 @@ public class Q4 {
 }
 ```
 @options
-- `Page[number=0, size=500]` print hoga, kyunki builder bypass ho gaya
 - `IllegalArgumentException: size > 50`, kyunki compact constructor har `new` pe chalta hai
+- `Page[number=0, size=500]` print hoga, kyunki builder bypass ho gaya
 - Compile error: record ka canonical constructor builder ke bahar call nahi ho sakta
 - `size` chupchaap 50 pe clamp ho jaayega
-@answer 2
+@answer 1
 @explain Builder bypass hua, par validation compact constructor mein hai, jo har creation pe chalta hai. Isiliye records ke saath guard constructor mein rakhte hain, builder mein nahi. Canonical constructor ko private bhi nahi kar sakte, toh `new` hamesha available hai.
 :::
 
@@ -1574,10 +1574,10 @@ public class Q5 {
 @q Spring mein `@Scope("prototype") class Counter` ko constructor se singleton `ReportService` mein inject kiya. `run()` har baar `counter.next()` return karta hai (`++n`). `run()` teen baar call karo toh?
 @options
 - `1 1 1`
-- `1 2 3`
-- `3 3 3`
 - Startup pe `BeanCreationException`, prototype singleton mein inject nahi hota
-@answer 2
+- `3 3 3`
+- `1 2 3`
+@answer 4
 @explain Singleton ek baar bana, toh prototype bhi ek hi baar inject hua; teeno calls same `Counter` pe. Har call pe naya chahiye toh `ObjectProvider<Counter>.getObject()` ya `@Lookup` (tab `1 1 1`).
 :::
 
@@ -1592,10 +1592,10 @@ public class Cart {
 ```
 @options
 - Ek khaali `ArrayList`
-- `null`
-- Compile error
 - `UnsupportedOperationException`
-@answer 2
+- Compile error
+- `null`
+@answer 4
 @explain `@Builder` field initializer ko ignore karta hai (compile pe warning bhi deta hai), toh builder se bane object mein `items` `null` hai. Default chahiye toh field pe `@Builder.Default` lagao.
 :::
 

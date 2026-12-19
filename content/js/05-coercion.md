@@ -1276,9 +1276,9 @@ console.log(arr.length, arr);
 @options
 - `'obj'` aur `'obj'`
 - `'42'` aur `'42'`
-- `'obj'` aur `'42'`
 - `'42'` aur `'obj'`
-@answer 3
+- `'obj'` aur `'42'`
+@answer 4
 @explain Template literal hint `string` bhejta hai → `toString` pehle → `'obj'`. Binary `+` hint `default` bhejta hai → `valueOf` pehle → 42, phir string concat → `'42'`.
 :::
 
@@ -1287,9 +1287,9 @@ console.log(arr.length, arr);
 @options
 - `'0'`
 - `[]`
-- `0n`
 - `new Boolean(false)`
-@answer 3
+- `0n`
+@answer 4
 @explain Falsy list: `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined`, `NaN`. `'0'` non-empty string hai, `[]` aur `new Boolean(false)` objects hain, teeno truthy.
 :::
 

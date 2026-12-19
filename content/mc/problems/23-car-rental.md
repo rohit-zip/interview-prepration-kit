@@ -1134,10 +1134,10 @@ Abhi search har vehicle scan karta hai (`O(V log n)`). Pehle index: `Map<(branch
 @q `TreeMap<Instant, Slot>` calendar mein naye `[s, e)` ka overlap check karne ke liye kaunse do lookups kaafi hain?
 @options
 - `firstEntry()` aur `lastEntry()`
-- `floorEntry(s)` aur `ceilingEntry(s)`
-- `headMap(e)` ka poora scan
 - `get(s)` aur `get(e)`
-@answer 2
+- `headMap(e)` ka poora scan
+- `floorEntry(s)` aur `ceilingEntry(s)`
+@answer 4
 @explain Slots non-overlapping hain. Jo `s` pe ya pehle shuru hua (floor) wahi `s` ke baad tak chal sakta hai; jo `s` pe ya baad shuru hua (ceiling) wahi `e` se pehle shuru ho sakta hai. Baaki sab in dono se door hain.
 :::
 
@@ -1155,21 +1155,21 @@ Abhi search har vehicle scan karta hai (`O(V log n)`). Pehle index: `Map<(branch
 ::: quiz
 @q Cancellation policy: start se ≥ 24h pehle free, warna price ka 25%. Booking Sat 08:00 ki hai, price 1800.00. Cancel Fri 20:00 pe. Fee?
 @options
-- 0.00
 - 450.00
+- 0.00
 - 1800.00
 - 360.00
-@answer 2
+@answer 1
 @explain Start sirf 12 ghante door hai, cutoff 24h, toh fee lagegi: 1800 × 25% = 450.00. Fri 08:00 ya usse pehle cancel hota toh free.
 :::
 
 ::: quiz
 @q Weekend surcharge ka din kis zone mein dekhna chahiye, aur kyun?
 @options
-- UTC mein, kyunki `Instant` UTC hai
-- Server ke default zone mein
 - Branch ke `ZoneId` mein, kyunki weekend local calendar ka concept hai; IST Sat 00:00 = UTC Fri 18:30
+- Server ke default zone mein
+- UTC mein, kyunki `Instant` UTC hai
 - Customer ke phone ke zone mein, hamesha
-@answer 3
+@answer 1
 @explain `Instant` zone-free moment hai; din/weekday sirf kisi zone mein define hota hai. Branch ka zone lo, server ka default kabhi nahi (deploy region badla toh bill badal jaayega).
 :::

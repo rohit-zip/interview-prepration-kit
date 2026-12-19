@@ -825,9 +825,9 @@ for (int i = 0; i < n; i++)
 @options
 - Time O(n), Space O(n)
 - Time O(2^n), Space O(2^n)
-- Time O(2^n), Space O(n)
 - Time O(n^2), Space O(1)
-@answer 3
+- Time O(2^n), Space O(n)
+@answer 4
 @explain Recursion tree mein ~2^n calls hain, toh time O(2^n). Lekin ek time pe stack pe sirf ek root-to-leaf path hota hai jiski max length n hai, toh space O(n).
 :::
 
@@ -850,11 +850,11 @@ System.out.println(a == b);
 ::: quiz
 @q `int x = 100000 * 100000;` chalne ke baad x mein kya hoga?
 @options
-- 10000000000
-- Compile error
 - Ek galat (overflowed) value, bina kisi error ke
+- Compile error
+- 10000000000
 - ArithmeticException
-@answer 3
+@answer 1
 @explain int multiplication silently wrap hota hai (x = 1410065408). Sahi value ke liye `(long) 100000 * 100000` likho, cast multiply se pehle.
 :::
 
@@ -873,10 +873,10 @@ System.out.println(a == b);
 @q `List<Integer> list = new ArrayList<>(List.of(5, 7, 1)); list.remove(1);` ke baad list kya hogi?
 @options
 - [5, 7]
-- [5, 1]
-- [7, 1]
 - Compile error
-@answer 2
+- [7, 1]
+- [5, 1]
+@answer 4
 @explain `remove(int index)` overload exact match hai, toh index 1 (value 7) hatta hai. Value 1 hataani ho toh `list.remove(Integer.valueOf(1))`.
 :::
 
@@ -894,11 +894,11 @@ System.out.println(a == b);
 ::: quiz
 @q Binary search mein `int mid = (lo + hi) / 2;` ki jagah `lo + (hi - lo) / 2` kyun likhte hain?
 @options
-- Kyunki yeh fast hai
 - Kyunki `lo + hi` int overflow karke negative ho sakta hai
+- Kyunki yeh fast hai
 - Kyunki `(lo + hi) / 2` hamesha round up karta hai
 - Dono mein koi fark nahi
-@answer 2
+@answer 1
 @explain Jab lo aur hi dono ~10^9 ke paas hon toh `lo + hi` `Integer.MAX_VALUE` cross kar jaata hai. `hi - lo` kabhi overflow nahi karta, isliye `lo + (hi - lo) / 2` safe hai.
 :::
 

@@ -1072,10 +1072,10 @@ class Solution {
 @q Closed intervals `[3, 9]` aur `[9, 12]` ka intersection kya hai?
 @options
 - Koi intersection nahi
-- `[9, 9]`
-- `[3, 12]`
 - `[9, 12]`
-@answer 2
+- `[3, 12]`
+- `[9, 9]`
+@answer 4
 @explain Intersection = `[max(3, 9), min(9, 12)]` = `[9, 9]`. `lo <= hi` hai, toh ye valid hai: single point 9 dono mein hai. Half-open hote toh `lo < hi` chahiye hota aur koi intersection nahi hota.
 :::
 
@@ -1094,10 +1094,10 @@ class Solution {
 @q Meetings half-open hain (`[start, end)`). Sweep line mein events `(time, delta)` hain: start pe +1, end pe −1. Same time wale events ka kya order hona chahiye taaki minimum rooms sahi aaye?
 @options
 - +1 pehle, phir −1
-- −1 pehle, phir +1
-- Koi farak nahi padta
 - Jo input mein pehle aaya
-@answer 2
+- Koi farak nahi padta
+- −1 pehle, phir +1
+@answer 4
 @explain Jo meeting 10 baje khatam hui uska room 10 baje shuru hone wali meeting le sakti hai. +1 pehle process kiya toh ek pal ke liye nakli overlap dikhega: `[1,5)` aur `[5,9)` pe galat answer 2 aayega, jabki 1 room kaafi hai. `(time, delta)` ascending sort mein −1 apne aap pehle aata hai.
 :::
 
@@ -1108,10 +1108,10 @@ Arrays.sort(points, /* comparator */);
 ```
 @options
 - `(a, b) -> a[1] - b[1]`
-- `(a, b) -> Integer.compare(a[1], b[1])`
 - `(a, b) -> (int) (a[1] - b[1])`
+- `(a, b) -> Integer.compare(a[1], b[1])`
 - `(a, b) -> Math.abs(a[1]) - Math.abs(b[1])`
-@answer 2
+@answer 3
 @explain `a[1] - b[1]` int mein overflow karta hai: `2147483647 - (-2147483646)` negative ban jaata hai aur sort ulta ho jaata hai. `(int)` cast se kuch nahi badalta, kyunki subtraction pehle hi int mein ho chuka. `Math.abs` wala order hi galat hai. `Integer.compare` kabhi overflow nahi karta.
 :::
 
@@ -1119,10 +1119,10 @@ Arrays.sort(points, /* comparator */);
 @q 10^5 intervals hain jinke coordinates 10^9 tak jaate hain, aur 10^5 query times. Har time t pe kitne intervals active hain, ye sabse achha kaise nikaaloge?
 @options
 - 10^9 size ka difference array
-- Starts aur ends ko alag sort karo, har query pe do binary searches
 - Har query pe saare intervals scan karo
+- Starts aur ends ko alag sort karo, har query pe do binary searches
 - Har interval ke saare points ek HashMap mein daalo
-@answer 2
+@answer 3
 @explain `active(t) = count(starts <= t) − count(ends < t)`. Sort O(n log n), har query O(log n). 10^9 ka array memory mein nahi aayega, scan O(n · q) = 10^10 hai, aur har point daalna bhi 10^9 ke order ka kaam hai.
 :::
 
@@ -1151,11 +1151,11 @@ Arrays.sort(points, /* comparator */);
 ::: quiz
 @q Same input `[[1,2],[2,3],[3,4],[4,5]]`: Minimum Arrows (closed, touching ek arrow se phootta hai) ka answer aur Non-overlapping Intervals (touching allowed, minimum removals) ka answer kya hai?
 @options
-- 2 aur 0
+- 1 aur 3
 - 4 aur 0
 - 2 aur 2
-- 1 aur 3
-@answer 1
+- 2 aur 0
+@answer 4
 @explain Arrows: x = 2 pe `[1,2]` aur `[2,3]` phootte hain, x = 4 pe `[3,4]` aur `[4,5]`: 2 arrows. Non-overlapping mein touching chalta hai, toh chaaron saath reh sakte hain: 0 removals. Same greedy, sirf `>` aur `>=` ka farak.
 :::
 

@@ -601,21 +601,21 @@ Ek strong line: "Main search index ko primary store nahi banaunga. Postgres sour
 @q `SELECT * FROM products WHERE title LIKE '%shoes%'` pe title ka B-tree index kyun madad nahi karta?
 @options
 - B-tree strings index nahi karta
-- Leading wildcard ki wajah se match string ke beech kahin bhi ho sakta hai, sorted order kaam nahi aata, full scan
-- LIKE operator kabhi index use nahi karta, prefix ke saath bhi nahi
 - Index sirf numbers pe kaam karta hai
-@answer 2
+- LIKE operator kabhi index use nahi karta, prefix ke saath bhi nahi
+- Leading wildcard ki wajah se match string ke beech kahin bhi ho sakta hai, sorted order kaam nahi aata, full scan
+@answer 4
 @explain `LIKE 'shoes%'` (prefix) index range scan kar sakta hai, par `'%shoes%'` nahi. Isliye full-text ke liye inverted index (GIN, Lucene) chahiye.
 :::
 
 ::: quiz
 @q Postings: `java -> [1, 2, 3, 5]`, `spring -> [1, 4, 5]`. `java AND spring` ka result?
 @options
-- [1, 2, 3, 4, 5]
 - [1, 5]
+- [1, 2, 3, 4, 5]
 - [2, 3]
 - [4]
-@answer 2
+@answer 1
 @explain Sorted lists ka two-pointer intersection: 1 dono mein, 5 dono mein. OR hota toh union [1, 2, 3, 4, 5].
 :::
 
@@ -623,10 +623,10 @@ Ek strong line: "Main search index ko primary store nahi banaunga. Postgres sour
 @q Multi-term AND query mein lists ko kis order mein intersect karna chahiye?
 @options
 - Sabse lambi list pehle
-- Sabse chhoti (rarest term, lowest df) list pehle
 - Query mein jo order hai wahi
+- Sabse chhoti (rarest term, lowest df) list pehle
 - Alphabetical order
-@answer 2
+@answer 3
 @explain Rarest term se shuru karne pe intermediate result shuru se chhota rehta hai, aur baaki lists mein sirf utne candidates check karne padte hain.
 :::
 
@@ -634,10 +634,10 @@ Ek strong line: "Main search index ko primary store nahi banaunga. Postgres sour
 @q Index time pe stemming lagayi par query time pe analyzer nahi lagaya. User ne "Running" search kiya. Kya hoga?
 @options
 - Sab theek, search engine khud samajh lega
-- Query term `Running` index ke `run` se match nahi karega, results miss
 - Sirf ranking thodi badlegi
+- Query term `Running` index ke `run` se match nahi karega, results miss
 - Index corrupt ho jaayega
-@answer 2
+@answer 3
 @explain Index mein term `run` hai. Query ko bhi same analyzer (lowercase + stem) se guzarna chahiye, warna exact term mismatch.
 :::
 
@@ -678,10 +678,10 @@ Ek strong line: "Main search index ko primary store nahi banaunga. Postgres sour
 @q Lucene mein ek document update hone pe kya hota hai?
 @options
 - Postings lists mein in-place edit
-- Purana doc tombstone (deleted bitmap) mark hota hai aur naya version naye segment mein add hota hai; merge pe purana physically hatta hai
-- Poora index rebuild hota hai
 - Update supported hi nahi
-@answer 2
+- Poora index rebuild hota hai
+- Purana doc tombstone (deleted bitmap) mark hota hai aur naya version naye segment mein add hota hai; merge pe purana physically hatta hai
+@answer 4
 @explain Segments immutable hain. Update = delete + add; background merge deleted docs purge karta hai.
 :::
 
@@ -689,20 +689,20 @@ Ek strong line: "Main search index ko primary store nahi banaunga. Postgres sour
 @q Document-partitioned sharding mein ek search query ka flow kya hai?
 @options
 - Query sirf ek shard pe jaati hai jo term own karta hai
-- Coordinator query saare shards pe bhejta hai, har shard local top-K deta hai, coordinator merge karke global top-K (scatter-gather)
-- Har shard poore documents coordinator ko bhejta hai
 - Query randomly ek shard pe jaati hai
-@answer 2
+- Har shard poore documents coordinator ko bhejta hai
+- Coordinator query saare shards pe bhejta hai, har shard local top-K deta hai, coordinator merge karke global top-K (scatter-gather)
+@answer 4
 @explain Har shard ke paas docs ka hissa hai, toh sab se poochhna padta hai. Query-then-fetch mein pehle sirf ids + scores, phir final top-K ka content.
 :::
 
 ::: quiz
 @q Typeahead (autocomplete) ke liye sabse suitable structure?
 @options
-- Inverted index + BM25 har keystroke pe poore documents pe
 - Trie / FST jisme har prefix node pe top-K popular suggestions precomputed hon
+- Inverted index + BM25 har keystroke pe poore documents pe
 - HyperLogLog
 - Sirf SQL LIKE 'prefix%'
-@answer 2
+@answer 1
 @explain Typeahead ka latency budget bahut tight hai aur output popular queries hain. Prefix → precomputed top-K seedha return; full-text ranking Enter dabane pe.
 :::

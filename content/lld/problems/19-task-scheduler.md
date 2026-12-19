@@ -761,10 +761,10 @@ Ye DAG scheduler hai: har task ki `remainingDeps` count, A complete pe dependent
 @q Fixed-rate task, period 1000 ms, pehla run t=1000 pe, har run 300 ms leta hai. Teesra run kab?
 @options
 - 2600
-- 3000
-- 3300
 - 2300
-@answer 2
+- 3300
+- 3000
+@answer 4
 @explain Fixed-rate planned start se anchored hai: 1000, 2000, 3000. Run ka 300 ms next time pe asar nahi daalta (jab tak wo period se chhota hai). Fixed-delay hota toh runs 1000, 2300, 3600 pe hote.
 :::
 
@@ -783,10 +783,10 @@ Ye DAG scheduler hai: har task ki `remainingDeps` count, A complete pe dependent
 @q Do tasks same `runAt` aur same priority ke hain. Unka order deterministic kaise rakhoge?
 @options
 - `PriorityQueue` stable hai, kuch nahi karna
-- Comparator mein teesra key: submission sequence number (`AtomicLong`)
-- `HashMap` mein store karo
 - Random order theek hai
-@answer 2
+- `HashMap` mein store karo
+- Comparator mein teesra key: submission sequence number (`AtomicLong`)
+@answer 4
 @explain Binary heap stable nahi; equal keys ka order guaranteed nahi. Monotonic `seq` se FIFO tie-break milta hai, aur tests/demo deterministic rehte hain.
 :::
 
@@ -805,10 +805,10 @@ Ye DAG scheduler hai: har task ki `remainingDeps` count, A complete pe dependent
 @q Cancel ko `queue.remove(entry)` ki jagah status CAS + lazy deletion se karne ka main fayda?
 @options
 - Cancelled task phir bhi ek baar chalta hai
-- `PriorityQueue.remove` O(n) hai aur lock pakad ke chalta; CAS O(1) hai aur dispatch ke saath race ka faisla bhi wahi karta hai
 - Memory kam lagti hai
+- `PriorityQueue.remove` O(n) hai aur lock pakad ke chalta; CAS O(1) hai aur dispatch ke saath race ka faisla bhi wahi karta hai
 - Isse task priority badh jaati hai
-@answer 2
+@answer 3
 @explain CAS ek step mein cancel aur dispatch ke beech winner tay karta hai, aur queue scan nahi chahiye. Trade-off: cancelled entries thodi der memory mein rehti hain; zaroorat ho toh periodic purge.
 :::
 
@@ -826,10 +826,10 @@ Ye DAG scheduler hai: har task ki `remainingDeps` count, A complete pe dependent
 ::: quiz
 @q Teen app instances same in-memory scheduler chala rahe hain aur sabke paas same tasks hain. Kya hoga, aur fix?
 @options
-- Har task ek hi baar chalega, JVM coordinate karta hai
 - Har task teen baar; fix: DB mein tasks aur lease-based claim (`SKIP LOCKED` / conditional update), jobs idempotent
+- Har task ek hi baar chalega, JVM coordinate karta hai
 - Fix: `synchronized` lagao
 - Fix: `volatile` lagao
-@answer 2
+@answer 1
 @explain JVM locks process ke bahar kaam nahi karte. Distributed scheduling mein ek shared store se claim + lease chahiye, aur crash/retry ki wajah se at-least-once hi realistic hai, isliye idempotent jobs.
 :::

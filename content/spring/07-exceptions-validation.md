@@ -766,10 +766,10 @@ Rules jo production mein bachate hain:
 @q `CreateUserRequest` mein field `AddressRequest address;` hai (koi annotation nahi), aur `AddressRequest.city` pe `@NotBlank`. Controller mein `@Valid @RequestBody CreateUserRequest`. Client `address.city = ""` bhejta hai. Kya hoga?
 @options
 - 400, `address.city` must not be blank
-- Request pass ho jaayegi, nested constraints check nahi honge
-- 500, `ConstraintViolationException`
 - Startup pe error
-@answer 2
+- 500, `ConstraintViolationException`
+- Request pass ho jaayegi, nested constraints check nahi honge
+@answer 4
 @explain Cascade explicit hai: parent field pe `@Valid` lage bina nested object ke constraints validate nahi hote.
 :::
 
@@ -778,20 +778,20 @@ Rules jo production mein bachate hain:
 @options
 - 400 Bad Request
 - 422 Unprocessable Entity
-- 500, kyunki `ConstraintViolationException` ki koi default 4xx mapping nahi
 - 200, validation sirf controllers pe chalti hai
-@answer 3
+- 500, kyunki `ConstraintViolationException` ki koi default 4xx mapping nahi
+@answer 4
 @explain AOP-based method validation `ConstraintViolationException` phenkta hai, jise koi standard resolver 4xx nahi banata, toh default 500. Advice mein map karna padta hai.
 :::
 
 ::: quiz
 @q Framework 6.1+ mein, controller class pe `@Validated` NAHI hai, aur method `list(@RequestParam @Max(100) int size)` hai. `size=500` bheja. Kaunsa exception aayega?
 @options
-- `MethodArgumentNotValidException`
 - `HandlerMethodValidationException`
+- `MethodArgumentNotValidException`
 - `ConstraintViolationException`
 - `MethodArgumentTypeMismatchException`
-@answer 2
+@answer 1
 @explain Parameter pe seedhe constraint hai aur class-level `@Validated` nahi, toh Spring MVC ki built-in method validation chalti hai, jo `HandlerMethodValidationException` (400) deti hai.
 :::
 
@@ -809,11 +809,11 @@ Rules jo production mein bachate hain:
 ::: quiz
 @q `@Validated(OnCreate.class) @RequestBody ProductRequest req` likha. `name` pe sirf `@NotBlank` hai (koi group nahi). Khaali `name` bheja toh?
 @options
-- 400, `name` must not be blank
 - Pass ho jaayega, kyunki `name` ka constraint `Default` group mein hai aur sirf `OnCreate` validate hua
+- 400, `name` must not be blank
 - Startup error
 - 500
-@answer 2
+@answer 1
 @explain Groups diye toh sirf wahi groups validate hote hain. Bina group wale constraints `Default` mein hain; `Default.class` bhi pass karo ya `OnCreate extends Default` banao.
 :::
 

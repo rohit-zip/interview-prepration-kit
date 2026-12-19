@@ -1118,21 +1118,21 @@ Naye prompt ne eval set pe 83% se 92% kiya (12 cases). Ship kar dein?
 @q Ek endpoint ke 20 latency samples ka mean 2.6 s hai, par p95 6.4 s. SLO "p95 < 3 s" hai. Kya conclusion hai?
 @options
 - SLO pass hai kyunki mean 3 s se kam hai
-- SLO fail hai; tail slow calls ki wajah dhoondhni chahiye
-- 20 samples pe percentile nahi nikal sakte, toh kuch nahi keh sakte
 - p95 hamesha mean ka double hota hai, toh ye normal hai
-@answer 2
+- 20 samples pe percentile nahi nikal sakte, toh kuch nahi keh sakte
+- SLO fail hai; tail slow calls ki wajah dhoondhni chahiye
+@answer 4
 @explain SLO p95 pe hai, aur p95 6.4 s hai, toh fail. Mean tail ko chhupata hai. 20 samples pe p95 nikal sakte ho (p99 ke liye zyada chahiye), aur p95 aur mean ka koi fixed ratio nahi.
 :::
 
 ::: quiz
 @q Illustrative model: TTFT 1.2 s, 60 tokens/sec, aur model jawab se pehle 600 hidden thinking tokens banata hai. User ko pehla dikhne wala token kab dikhega?
 @options
-- 1.2 s
-- 10 s
 - 11.2 s
+- 10 s
+- 1.2 s
 - 0.6 s
-@answer 3
+@answer 1
 @explain Thinking tokens bhi generate hote hain: 600 / 60 = 10 s, plus TTFT 1.2 s = 11.2 s. 1.2 s tab hota jab thinking na ho. Isi wajah se user-facing chat pe reasoning effort sochke rakhte hain.
 :::
 
@@ -1161,11 +1161,11 @@ Naye prompt ne eval set pe 83% se 92% kiya (12 cases). Ship kar dein?
 ::: quiz
 @q Self-hosted open-weight model ke liye nodes peak traffic ke hisaab se size kiye, peak average ka 3x hai, aur minimum 2 nodes hain. Kya expect karna chahiye?
 @options
-- GPUs hamesha 100% busy rahenge, toh per-token cost sabse kam
 - Average utilisation lagbhag 33% ya usse kam, toh effective per-token cost full-utilisation number se kaafi zyada
+- GPUs hamesha 100% busy rahenge, toh per-token cost sabse kam
 - Self-host hamesha API se sasta padega kyunki weights free hain
 - Peak ka traffic pe koi asar nahi
-@answer 2
+@answer 1
 @explain Peak ke liye size karne pe average pe zyaadatar capacity khaali rehti hai, aur khaali GPU ka bhi bill aata hai. Weights free hain par GPUs aur ops nahi, aur kam volume pe hosted API aksar sasta hota hai.
 :::
 
@@ -1173,10 +1173,10 @@ Naye prompt ne eval set pe 83% se 92% kiya (12 cases). Ship kar dein?
 @q Ek coding benchmark ke baare mein pata chala ki models original human-written fix reproduce kar dete hain aur kai test cases sahi solutions ko reject karte hain. Iska model selection pe kya matlab hai?
 @options
 - Benchmark score capability ka bharosemand measure hai
-- Score contamination aur flawed tests se bigad sakta hai; apne task pe eval karo
-- Sirf open-weight models ke scores galat hain
 - Benchmark tabhi galat hai jab model chhota ho
-@answer 2
+- Sirf open-weight models ke scores galat hain
+- Score contamination aur flawed tests se bigad sakta hai; apne task pe eval karo
+@answer 4
 @explain Fix yaad hona contamination ka sign hai, aur galat test cases score ko kuch aur hi napwate hain. Ye har tarah ke model pe lagta hai, size ya licence se farak nahi padta. Isliye decision apne labelled data pe lo.
 :::
 
@@ -1184,20 +1184,20 @@ Naye prompt ne eval set pe 83% se 92% kiya (12 cases). Ship kar dein?
 @q 12-case eval set pe naya prompt 83.3% se 91.7% le gaya. Sabse sahi interpretation?
 @options
 - Ye bada, statistically pakka improvement hai, ship karo
-- Ye ek hi case ka farak hai (har case 8.3 points); misses padho aur set bada karke dobara check karo
-- Eval sets pe percentages ka matlab nahi hota
 - 12 cases kaafi hain agar unme sab categories hon
-@answer 2
+- Eval sets pe percentages ka matlab nahi hota
+- Ye ek hi case ka farak hai (har case 8.3 points); misses padho aur set bada karke dobara check karo
+@answer 4
 @explain 12 cases pe ek case = 8.3 points, toh ye farak noise ho sakta hai. Misses ka pattern dekho aur close decision ke liye zyada (realistic) cases lo. Percentages kaam ke hain, bas chhote sets pe sirf bade farak pe bharosa karo.
 :::
 
 ::: quiz
 @q Production mein model id kahan aur kaise rakhna chahiye?
 @options
-- Code mein hard-coded "latest" alias, taaki hamesha naya model mile
 - Config mein exact pinned version per feature, aur change se pehle evals
+- Code mein hard-coded "latest" alias, taaki hamesha naya model mile
 - Har request pe random model, taaki load bate
 - User ke browser mein, taaki user khud chune
-@answer 2
+@answer 1
 @explain Pinned version behaviour ko chupchaap badalne se rokta hai, config switch aur rollback ko deploy-free banata hai, aur evals change ko safe banate hain. "latest" alias bina eval ke behaviour badal deta hai, random model quality unpredictable karta hai, aur browser mein model choice/keys rakhna security aur cost dono ka risk hai.
 :::

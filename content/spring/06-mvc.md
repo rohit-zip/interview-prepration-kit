@@ -849,11 +849,11 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 ::: quiz
 @q Interceptor A ka `preHandle` `true` deta hai, interceptor B ka `false`. Kya chalega?
 @options
-- Controller, phir A aur B ka `postHandle`
 - Sirf A ka `afterCompletion`; controller aur koi `postHandle` nahi
+- Controller, phir A aur B ka `postHandle`
 - A aur B dono ka `afterCompletion`
 - Kuch nahi, aur 500 error
-@answer 2
+@answer 1
 @explain `preHandle` `false` pe chain rukti hai. `triggerAfterCompletion` sirf un interceptors pe chalta hai jinka `preHandle` successfully `true` laut chuka tha, yaani A. B ka nahi, aur controller/`postHandle` kisi ka nahi.
 :::
 
@@ -872,10 +872,10 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 @q `@RestController` method ke response mein header lagane ke liye interceptor ka `postHandle` use kiya, par header nahi aaya. Sabse sahi fix?
 @options
 - `afterCompletion` mein header lagao
-- `ResponseBodyAdvice` ya `preHandle` mein header lagao
 - Interceptor ka order badlo
+- `ResponseBodyAdvice` ya `preHandle` mein header lagao
 - `@ResponseStatus` lagao
-@answer 2
+@answer 3
 @explain `@ResponseBody` ke saath body (aur commit) `handle()` ke andar hi ho jaata hai, toh `postHandle`/`afterCompletion` tak der ho chuki hai. `ResponseBodyAdvice` converter likhne se pehle chalta hai; `preHandle` handler se pehle.
 :::
 
@@ -883,10 +883,10 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 @q Custom access-log filter `@Component` hai, koi `@Order` nahi. Unauthenticated (401) requests log mein nahi dikh rahi. Kyun?
 @options
 - `OncePerRequestFilter` 401 requests skip karta hai
-- Default order lowest precedence hai, toh ye Spring Security (order -100) ke baad chalta hai, aur Security ne chain rok di
-- Filters sirf successful requests pe chalte hain
 - `@Component` filters register hi nahi hote
-@answer 2
+- Filters sirf successful requests pe chalte hain
+- Default order lowest precedence hai, toh ye Spring Security (order -100) ke baad chalta hai, aur Security ne chain rok di
+@answer 4
 @explain Bina order ka filter `LOWEST_PRECEDENCE` pe aata hai. Security ka filter pehle chala, 401 likha, aur `chain.doFilter` call nahi kiya, toh access-log filter tak request pahunchi hi nahi.
 :::
 
@@ -905,10 +905,10 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 @q `spring.threads.virtual.enabled=true` karne ke baad load test mein connection-timeout errors aane lage. Sabse likely wajah?
 @options
 - Virtual threads JDBC support nahi karte
-- 200-thread ka natural limit hat gaya; bahut saare concurrent requests chhote HikariCP pool pe wait kar rahe hain
 - Tomcat virtual threads ke saath HTTP/1.1 nahi chalata
+- 200-thread ka natural limit hat gaya; bahut saare concurrent requests chhote HikariCP pool pe wait kar rahe hain
 - Virtual threads har request pe naya DB connection kholte hain
-@answer 2
+@answer 3
 @explain Virtual threads concurrency badhate hain par DB capacity nahi. Pehle 200 platform threads throttle the; ab hazaaron requests ek saath pool se connection maangti hain aur `connectionTimeout` hit hota hai. Explicit concurrency limits aur pool sizing chahiye.
 :::
 
@@ -916,10 +916,10 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 @q Framework 7 mein `@GetMapping(path = "/{id}", version = "1.1+")` ka kya matlab hai?
 @options
 - Sirf version 1.1 ke liye
-- Version 1.1 aur usse baad ke saare versions, jab tak koi aur specific mapping na ho
-- Version 1.1 se pehle ke saare versions
 - Ye syntax valid nahi hai
-@answer 2
+- Version 1.1 se pehle ke saare versions
+- Version 1.1 aur usse baad ke saare versions, jab tak koi aur specific mapping na ho
+@answer 4
 @explain `+` baseline batata hai: ye mapping 1.1 se shuru hoke aage ke versions bhi serve karti hai, jab tak kisi naye version ke liye alag mapping na ho. Isse har release pe har endpoint duplicate nahi karna padta.
 :::
 
@@ -937,10 +937,10 @@ Simple rule (2026 mein): **default Spring MVC rakho, I/O-heavy ho toh virtual th
 ::: quiz
 @q WebFlux app mein ek handler ke andar blocking JDBC call (200 ms) hai. Load pe kya hoga?
 @options
-- Kuch nahi, Reactor use automatically background thread pe daal dega
 - Event loop threads block honge, aur kuch hi concurrent requests poore server ko dheema kar dengi
+- Kuch nahi, Reactor use automatically background thread pe daal dega
 - Sirf us request ki latency badhegi, baaki pe asar nahi
 - Compile error aayega
-@answer 2
+@answer 1
 @explain WebFlux mein CPU cores jitne event loop threads hote hain. Blocking call un mein se ek ko 200 ms rok deta hai; kuch aisi requests sab event loops jam kar deti hain. Blocking code ko `Schedulers.boundedElastic()` pe shift karna padta hai, ya MVC + virtual threads chuno.
 :::

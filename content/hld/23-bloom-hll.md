@@ -670,10 +670,10 @@ Common follow-up: "Bloom filter bhar gaya, FP rate 1% se 20% ho gaya, ab?" Jawab
 @q 1% false positive rate ke liye Bloom filter ko roughly kitne bits per item chahiye?
 @options
 - ~1 bit
-- ~9.6 bits
-- ~64 bits
 - Item ke size jitne bytes
-@answer 2
+- ~64 bits
+- ~9.6 bits
+@answer 4
 @explain m/n = −ln(0.01)/(ln 2)² ≈ 9.6 bits per item, k ≈ 7. Item ka size matter nahi karta kyunki item store hi nahi hota.
 :::
 
@@ -692,10 +692,10 @@ Common follow-up: "Bloom filter bhar gaya, FP rate 1% se 20% ho gaya, ab?" Jawab
 @q Cassandra / RocksDB jaise LSM stores mein Bloom filters ka main fayda kya hai?
 @options
 - Writes ko fast karna
-- Point reads mein un SSTables ka disk read skip karna jinme key pakka nahi hai
-- Compaction ko band karna
 - Range scans ko sorted rakhna
-@answer 2
+- Compaction ko band karna
+- Point reads mein un SSTables ka disk read skip karna jinme key pakka nahi hai
+@answer 4
 @explain Har SSTable ka filter memory mein hota hai; "definitely not" wali SSTables padhni hi nahi padti, toh read amplification bahut kam.
 :::
 
@@ -703,21 +703,21 @@ Common follow-up: "Bloom filter bhar gaya, FP rate 1% se 20% ho gaya, ab?" Jawab
 @q Redis HyperLogLog ka approximate memory aur standard error kya hai?
 @options
 - 1 MB, 0.01%
-- ~12 KB, ~0.81%
-- 64 bytes, 5%
 - Cardinality ke proportional memory, 0% error
-@answer 2
+- 64 bytes, 5%
+- ~12 KB, ~0.81%
+@answer 4
 @explain Redis 16,384 registers (p = 14) × 6 bits ≈ 12 KB rakhta hai; standard error 1.04/√16384 ≈ 0.81%, cardinality kitni bhi ho.
 :::
 
 ::: quiz
 @q Hourly unique-visitor HyperLogLogs se daily unique visitors kaise nikaaloge?
 @options
-- 24 hourly counts ko jod do
 - 24 hourly HLLs ko register-wise max se merge karo, phir count
+- 24 hourly counts ko jod do
 - Hourly counts ka average × 24
 - Ye possible nahi, daily ke liye alag raw ids chahiye
-@answer 2
+@answer 1
 @explain Counts jodne se jo user kai ghante aaya woh kai baar gina jaayega. HLL merge (register-wise max, Redis PFMERGE) exact union HLL deta hai.
 :::
 
@@ -747,10 +747,10 @@ Common follow-up: "Bloom filter bhar gaya, FP rate 1% se 20% ho gaya, ab?" Jawab
 @q Ek signup system Bloom filter use karta hai. Filter ne "maybe taken" bola. Sahi action?
 @options
 - Username reject kar do
-- DB se confirm karo, kyunki ye false positive ho sakta hai; final guard DB unique constraint hai
 - Filter ko reset kar do
+- DB se confirm karo, kyunki ye false positive ho sakta hai; final guard DB unique constraint hai
 - User ko random username de do
-@answer 2
+@answer 3
 @explain "Maybe" ka matlab confirmed nahi. Bloom filter sirf "definitely not" pe DB call bachata hai; correctness DB se aati hai.
 :::
 

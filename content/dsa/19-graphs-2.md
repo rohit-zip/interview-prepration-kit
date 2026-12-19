@@ -1289,11 +1289,11 @@ Prim: Time O(n²) — n rounds, har round do O(n) scans. Space O(n). Kruskal: Ti
 ::: quiz
 @q 6 nodes ke directed graph pe Kahn's algorithm chalaya. Queue khaali ho gayi aur order mein sirf 4 nodes aaye. Iska matlab kya hai?
 @options
-- Graph disconnected hai
 - Graph mein directed cycle hai; bache hue 2 nodes kisi cycle pe (ya uske peeche) atke hain
+- Graph disconnected hai
 - Algorithm mein bug hai, Kahn hamesha saare nodes deta hai
 - Bache hue 2 nodes ki in-degree shuru se 0 thi
-@answer 2
+@answer 1
 @explain Disconnected DAG pe bhi Kahn saare nodes deta hai, kyunki har hisse ke source nodes ki in-degree 0 hoti hai. Node tabhi atakta hai jab uski in-degree kabhi 0 na ho: cycle ka har node apne pichhle node ka intezaar karta hai, toh koi shuru hi nahi ho paata. Jin nodes ki in-degree shuru se 0 hai woh toh pehle hi queue mein jaate hain.
 :::
 
@@ -1301,10 +1301,10 @@ Prim: Time O(n²) — n rounds, har round do O(n) scans. Space O(n). Kruskal: Ti
 @q Directed graph pe three-colour DFS chal raha hai. u explore karte hue edge `u → v` mili, aur v **BLACK** hai. Kya karna chahiye?
 @options
 - Cycle mil gaya, true return karo
-- Kuch nahi: v ka kaam pehle hi poora ho chuka, ye cycle nahi (bas do raaston se same node)
-- v ko WHITE karke dobara explore karo
 - u ko turant BLACK kar do
-@answer 2
+- v ko WHITE karke dobara explore karo
+- Kuch nahi: v ka kaam pehle hi poora ho chuka, ye cycle nahi (bas do raaston se same node)
+@answer 4
 @explain Cycle tab hai jab v **GREY** ho, yaani current DFS path pe ho (back edge). BLACK ka matlab v aur uske saare descendants pehle hi explore ho chuke, aur un mein koi cycle nahi mila. A→B→D, A→C→D jaisa diamond yahi case hai. Plain `visited` yahan fake cycle bolta, isi liye teen rang chahiye.
 :::
 
@@ -1345,10 +1345,10 @@ Prim: Time O(n²) — n rounds, har round do O(n) scans. Space O(n). Kruskal: Ti
 @q Dijkstra mein PQ se `{7, u}` nikla, lekin `dist[u]` abhi 5 hai. Sahi action kya hai?
 @options
 - `dist[u] = 7` kar do
-- Entry skip karo: ye stale hai, u pehle hi 5 ke saath process ho chuka
-- u ke padosiyon ko 7 se relax karo
 - Exception: PQ corrupt ho gaya hai
-@answer 2
+- u ke padosiyon ko 7 se relax karo
+- Entry skip karo: ye stale hai, u pehle hi 5 ke saath process ho chuka
+@answer 4
 @explain Java ki PriorityQueue mein decrease-key nahi hai, toh distance ghatne pe hum nayi entry daalte hain aur purani padi rehti hai (lazy deletion). `d > dist[u]` matlab ye purani entry hai, `{5, u}` pehle hi nikal ke kaam kar chuki. Skip na kiya toh answer phir bhi sahi aata hai, lekin u ke padosi bekaar dobara scan hote hain.
 :::
 
@@ -1366,11 +1366,11 @@ Prim: Time O(n²) — n rounds, har round do O(n) scans. Space O(n). Kruskal: Ti
 ::: quiz
 @q Grid ke har cell pe ek arrow hai. Arrow ki direction mein jaana free hai, kisi aur direction mein jaane ka cost 1. Top-left se bottom-right tak minimum cost ke liye sabse fit algorithm?
 @options
-- Plain BFS
 - 0-1 BFS (deque: 0-cost edge aage, 1-cost edge peeche)
+- Plain BFS
 - Bellman-Ford
 - Floyd-Warshall
-@answer 2
+@answer 1
 @explain Weights sirf 0 aur 1 hain, toh 0-1 BFS O(V + E) mein kaam karta hai. Plain BFS moves ki ginti minimize karta hai, cost nahi. Dijkstra bhi sahi answer deta hai, bas log factor extra. Bellman-Ford O(V · E) bahut slow hai, aur Floyd-Warshall saare pairs ke liye O(V³) hai, jabki yahan ek hi source chahiye.
 :::
 
@@ -1389,10 +1389,10 @@ Prim: Time O(n²) — n rounds, har round do O(n) scans. Space O(n). Kruskal: Ti
 @q Prim aur Dijkstra dono PriorityQueue use karte hain. Padosi v ke liye PQ mein kya push hota hai?
 @options
 - Dono mein source se total distance `d + w`
-- Prim mein sirf edge ka weight `w`; Dijkstra mein source se total distance `d + w`
-- Prim mein `d + w`; Dijkstra mein sirf `w`
 - Dono mein sirf `w`
-@answer 2
+- Prim mein `d + w`; Dijkstra mein sirf `w`
+- Prim mein sirf edge ka weight `w`; Dijkstra mein source se total distance `d + w`
+@answer 4
 @explain Prim ka sawaal hai "tree se v tak sabse sasti **edge** kaunsi", toh sirf w. Dijkstra ka sawaal hai "source se v tak sabse sasta **raasta**", toh d + w. Prim mein `d + w` likha toh woh shortest-path tree banega, jo MST nahi hota.
 :::
 

@@ -820,10 +820,10 @@ ORDER BY payment_methods DESC, customer_id ASC;
 @q Ek table mein 10 rows hain aur 4 rows ka `bonus` NULL hai. `SELECT COUNT(*), COUNT(bonus)` kya dega?
 @options
 - 10, 10
-- 10, 6
-- 6, 6
 - 10, 4
-@answer 2
+- 6, 6
+- 10, 6
+@answer 4
 @explain `COUNT(*)` har row ginta hai (10). `COUNT(bonus)` sirf non-NULL values ginta hai, toh 10 − 4 = 6.
 :::
 
@@ -831,10 +831,10 @@ ORDER BY payment_methods DESC, customer_id ASC;
 @q `bonus` column mein teen values hain: 100, NULL, 200. `AVG(bonus)` kya hai?
 @options
 - 100
-- 150
-- NULL
 - 300
-@answer 2
+- NULL
+- 150
+@answer 4
 @explain AVG NULL ko poori tarah skip karta hai: (100 + 200) / 2 = 150. NULL ko 0 maanna hai toh `AVG(COALESCE(bonus, 0))` likho, tab answer 100 aayega.
 :::
 
@@ -852,11 +852,11 @@ ORDER BY payment_methods DESC, customer_id ASC;
 ::: quiz
 @q "Woh departments jinme 5 se zyada employees hain." Kaunsa clause sahi hai?
 @options
-- `WHERE COUNT(*) > 5 GROUP BY dept_id`
 - `GROUP BY dept_id HAVING COUNT(*) > 5`
+- `WHERE COUNT(*) > 5 GROUP BY dept_id`
 - `GROUP BY dept_id WHERE COUNT(*) > 5`
 - `WHERE dept_id > 5 GROUP BY dept_id`
-@answer 2
+@answer 1
 @explain Group ki ginti pe filter HAVING karta hai, jo GROUP BY ke baad chalta hai. WHERE row-level hai aur grouping se pehle chalta hai, toh usme aggregate allowed nahi. Chautha option departments ki ginti nahi, `dept_id` ki value filter kar raha hai.
 :::
 
@@ -864,10 +864,10 @@ ORDER BY payment_methods DESC, customer_id ASC;
 @q `SELECT SUM(salary) FROM employees WHERE dept_id = 999;` (koi row match nahi karti) kya return karega?
 @options
 - Ek row jisme 0 hai
-- Ek row jisme NULL hai
 - Zero rows (empty result)
+- Ek row jisme NULL hai
 - Error
-@answer 2
+@answer 3
 @explain Bina GROUP BY ki aggregate query hamesha ek row deti hai. Khaali set pe `COUNT` 0 deta hai, lekin `SUM`, `AVG`, `MIN`, `MAX` NULL dete hain. 0 chahiye toh `COALESCE(SUM(salary), 0)`.
 :::
 

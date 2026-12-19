@@ -1803,11 +1803,11 @@ while (lo < hi) {
 ::: quiz
 @q `int[] a = {10, 20, 30, 40};` ke liye `Arrays.binarySearch(a, 25)` kya return karta hai?
 @options
-- -2
 - -3
+- -2
 - 2
 - 1
-@answer 2
+@answer 1
 @explain 25 nahi mila. Uska insertion point 2 hai (pehla element jo 25 se bada hai, yaani 30, index 2 pe). Return value `-(insertionPoint) - 1 = -3`. Decode: `-(-3) - 1 = 2`.
 :::
 
@@ -1815,10 +1815,10 @@ while (lo < hi) {
 @q "Array ko k contiguous parts mein baanto taaki sabse bade part ka sum minimum ho." Sabse pehle kaunsa approach socho?
 @options
 - Sliding window
-- Binary search on answer + greedy feasibility check
-- Sort karke two pointers
 - Prefix sum + HashMap
-@answer 2
+- Sort karke two pointers
+- Binary search on answer + greedy feasibility check
+@answer 4
 @explain "Minimise the maximum" binary search on answer ka classic signal hai. Answer space = `[max element, total sum]`, `feasible(x)` = greedy se gino kitne parts lagenge jab har part ka sum ≤ x ho, aur check karo ki ≤ k. Sort karna toh contiguous parts ka matlab hi bigaad dega.
 :::
 
@@ -1836,22 +1836,22 @@ while (lo < hi) {
 ::: quiz
 @q Find Minimum in Rotated Sorted Array mein hum `nums[mid]` ko `nums[hi]` se compare karte hain, `nums[lo]` se nahi. Kyun?
 @options
-- `nums[lo]` se compare karne pe overflow hota hai
 - Bina rotate hue array (jaise `[1, 2, 3, 4, 5]`) pe `nums[lo]` wala comparison galat side bhej deta hai
+- `nums[lo]` se compare karne pe overflow hota hai
 - `nums[hi]` wala comparison O(1) hai, `nums[lo]` wala O(n)
 - Koi farak nahi, dono hamesha same answer dete hain
-@answer 2
+@answer 1
 @explain Unrotated array pe `nums[mid] > nums[lo]` true hota hai, toh "left sorted hai, right jao" wali soch minimum (index 0) se door le jaati hai. Right end ke saath `nums[mid] < nums[hi]` ka matlab saaf hai: `[mid..hi]` sorted, min mid ya left mein.
 :::
 
 ::: quiz
 @q Matrix ki har row sorted hai aur har column bhi sorted hai, lekin rows aapas mein overlap karti hain. Staircase search kis corner se shuru karoge?
 @options
-- Top-left
 - Top-right
+- Top-left
 - Center
 - Bottom-right
-@answer 2
+@answer 1
 @explain Top-right se left jaao toh values ghatti hain, neeche jaao toh badhti hain, toh har comparison ek poori row ya column khatam karta hai: O(m + n). Bottom-left bhi chalta hai (mirror). Top-left aur bottom-right pe dono directions mein values ek jaisi badalti hain, decide nahi kar sakte.
 :::
 
@@ -1859,10 +1859,10 @@ while (lo < hi) {
 @q `int lo = 1_500_000_000, hi = 2_000_000_000;` ke saath `int mid = (lo + hi) / 2;` ka kya hoga?
 @options
 - `mid = 1750000000`
-- `lo + hi` overflow hoke negative ban jaata hai, mid galat (negative) aata hai
-- Compile error
 - `ArithmeticException` throw hota hai
-@answer 2
+- Compile error
+- `lo + hi` overflow hoke negative ban jaata hai, mid galat (negative) aata hai
+@answer 4
 @explain `lo + hi = 3.5 × 10^9` int ki limit (≈ 2.147 × 10^9) se bada hai, toh silently wrap hoke negative ho jaata hai. Java int overflow pe exception nahi deta. Fix: `lo + (hi - lo) / 2`, ya `(lo + hi) >>> 1`, ya `long`.
 :::
 

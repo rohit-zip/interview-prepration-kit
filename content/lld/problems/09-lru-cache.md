@@ -802,10 +802,10 @@ Ab ye LLD nahi, HLD hai: Redis/Memcached cluster, consistent hashing ([hld-12](#
 @q LRU cache (capacity 3) mein `put a, put b, put c, get a, put d` chalaya. Kaunsi key evict hogi?
 @options
 - a
-- b
-- c
 - d
-@answer 2
+- c
+- b
+@answer 4
 @explain `get a` ne `a` ko most-recent bana diya, toh recency order (purana pehle) `b, c, a` hai. `put d` pe sabse purana `b` jaata hai. FIFO hota toh `a` jaata, kyunki FIFO reads ko ignore karta hai.
 :::
 
@@ -813,10 +813,10 @@ Ab ye LLD nahi, HLD hai: Redis/Memcached cluster, consistent hashing ([hld-12](#
 @q Ek developer cache pe `ReentrantReadWriteLock` lagata hai: `get` read lock mein, `put` write lock mein. LRU list `get` mein reorder hoti hai. Kya hoga?
 @options
 - Sab theek, reads parallel aur safe hain
-- Do concurrent `get` linked list ke pointers ek saath badal ke list corrupt kar sakte hain
 - Deadlock pakka hai
+- Do concurrent `get` linked list ke pointers ek saath badal ke list corrupt kar sakte hain
 - Sirf hit counter galat hoga, list safe hai
-@answer 2
+@answer 3
 @explain Read lock kai threads ko ek saath andar aane deta hai. LRU `get` node ko unlink karke head pe lagata hai, jo ek write hai. Do readers ek saath pointers badlein toh nodes kho sakte hain ya cycle ban sakti hai. `get` ko bhi exclusive lock chahiye, isliye RW lock yahan faayda nahi deta.
 :::
 
@@ -846,10 +846,10 @@ Ab ye LLD nahi, HLD hai: Redis/Memcached cluster, consistent hashing ([hld-12](#
 @q Segmented cache (4 segments, total capacity 100, har segment 25) ke baare mein kaunsi baat sahi hai?
 @options
 - Ye exact global LRU deta hai, bas tez
-- Har segment apna LRU chalata hai, toh global recency approx hai, aur ek hot segment doosron ke khaali hote hue bhi evict kar sakta hai
-- Segments ko ek global lock bhi chahiye taaki size 100 rahe
 - Isme ReadWriteLock zaroori hai
-@answer 2
+- Segments ko ek global lock bhi chahiye taaki size 100 rahe
+- Har segment apna LRU chalata hai, toh global recency approx hai, aur ek hot segment doosron ke khaali hote hue bhi evict kar sakta hai
+@answer 4
 @explain Striping contention kam karta hai par LRU ko per-segment bana deta hai. Total size phir bhi 100 se upar nahi jaata kyunki har segment apni 25 ki limit enforce karta hai, global lock ki zaroorat nahi. Trade-off: skewed keys pe ek segment jaldi bhar ke evict karta hai.
 :::
 

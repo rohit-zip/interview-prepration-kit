@@ -1099,11 +1099,11 @@ User ne model ke sahi jawab pe pucha "are you sure?", aur model ne maafi maang k
 ::: quiz
 @q Logits `[3.2, 2.9, 2.1]` hain. Temperature 1.0 se 0.2 karne pe kya hoga?
 @options
-- Saare tokens ki probability barabar ho jaayegi
 - Top token ki probability badhegi aur distribution sharp hoga
+- Saare tokens ki probability barabar ho jaayegi
 - Model ka knowledge badh jaayega aur galtiyan kam hongi
 - Sabse kam logit wale token ki probability badhegi
-@answer 2
+@answer 1
 @explain Logits ko 0.2 se divide karne pe unke gaps 5 guna bade ho jaate hain, toh softmax ke baad top token aur dominant (greedy ki taraf). Flat distribution T > 1 pe hota hai. Temperature knowledge nahi badalta: agar top token galat hai toh low T pe woh consistently galat hoga.
 :::
 
@@ -1112,20 +1112,20 @@ User ne model ke sahi jawab pe pucha "are you sure?", aur model ne maafi maang k
 @options
 - Sirf pehla
 - Pehle do (cumulative 0.80)
-- Pehle teen (cumulative 0.95)
 - Chaaron
-@answer 3
+- Pehle teen (cumulative 0.95)
+@answer 4
 @explain Top-p sabse chhota set rakhta hai jiska cumulative sum p tak pahunche. Pehle do ka sum 0.80 hai, jo 0.90 se kam hai, toh teesra bhi chahiye (0.95). Chautha (0.05) tail hai aur kat jaata hai. Phir bache hue renormalise hote hain.
 :::
 
 ::: quiz
 @q Team ko same prompt pe temperature 0 ke saath bhi alag outputs mil rahe hain. Sabse sahi explanation kya hai?
 @options
-- Provider jaan-boojh ke random noise jodta hai
 - Inference bit-for-bit deterministic nahi: batch size se floating point reduction ka order badalta hai, near-tie pe alag token
+- Provider jaan-boojh ke random noise jodta hai
 - Temperature 0 asal mein temperature 1 ki tarah kaam karta hai
 - Prompt cache ki wajah se purana jawab aata hai
-@answer 2
+@answer 1
 @explain Float addition associative nahi aur kernels batch-invariant nahi, toh server load ke saath logits ke last bits badalte hain; near-tie pe ek token alag aur baaki text alag. Provider jaan-boojh ke noise nahi daalta, temperature 0 greedy hai, aur prompt caching output ko change nahi karta (sirf prefill reuse karta hai).
 :::
 
@@ -1134,9 +1134,9 @@ User ne model ke sahi jawab pe pucha "are you sure?", aur model ne maafi maang k
 @options
 - Ek baar real model chala ke `assertEquals("billing", reply)`
 - Temperature 0 set karke exact output snapshot store karna
-- Unit tests mein fake model, aur quality ke liye labelled set pe kai runs ka parsed-label pass rate threshold ke saath
 - Test hata do, kyunki LLM output test ho hi nahi sakta
-@answer 3
+- Unit tests mein fake model, aur quality ke liye labelled set pe kai runs ka parsed-label pass rate threshold ke saath
+@answer 4
 @explain Exact string asserts flaky hote hain (formatting aur non-determinism), aur temperature 0 bhi repeatable nahi. Apna code fake model se deterministic test hota hai, aur model ki quality eval ki tarah percentage mein naapi jaati hai. LLM output test ho sakta hai, bas properties aur rates pe.
 :::
 
@@ -1200,8 +1200,8 @@ User ne model ke sahi jawab pe pucha "are you sure?", aur model ne maafi maang k
 @options
 - Hallucination
 - Over-refusal
-- Sycophancy
 - Position bias
-@answer 3
+- Sycophancy
+@answer 4
 @explain Sycophancy = user se sehmat hone ka jhukaav, jo preference training ka side effect hai; pushback pe model apna jawab badal deta hai. Hallucination ghada hua content hai, over-refusal legitimate request ko mana karna, aur position bias options ke order se biased hona.
 :::

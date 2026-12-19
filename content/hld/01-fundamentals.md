@@ -534,11 +534,11 @@ Status codes ke peeche ki reasoning bolo, sirf code nahi. "Seat already booked h
 ::: quiz
 @q Kaunsa DNS record naam ko IPv6 address se map karta hai?
 @options
-- A
 - AAAA
+- A
 - CNAME
 - SRV
-@answer 2
+@answer 1
 @explain AAAA IPv6 ke liye hai, A IPv4 ke liye. CNAME alias hai aur SRV service ka host + port batata hai.
 :::
 
@@ -546,10 +546,10 @@ Status codes ke peeche ki reasoning bolo, sirf code nahi. "Seat already booked h
 @q Root DNS server `www.example.com` ki query pe kya return karta hai?
 @options
 - Final IP address
-- `.com` TLD servers ka referral
-- example.com ke authoritative server ka IP
 - NXDOMAIN
-@answer 2
+- example.com ke authoritative server ka IP
+- `.com` TLD servers ka referral
+@answer 4
 @explain Root sirf ye batata hai ki `.com` ke TLD servers kaun hain. TLD phir authoritative NS ka referral deta hai, aur final answer authoritative server deta hai.
 :::
 
@@ -589,11 +589,11 @@ Status codes ke peeche ki reasoning bolo, sirf code nahi. "Seat already booked h
 ::: quiz
 @q HTTP/3 kis transport pe chalta hai?
 @options
-- TCP
 - QUIC over UDP
+- TCP
 - SCTP
 - WebSocket
-@answer 2
+@answer 1
 @explain HTTP/3 QUIC pe chalta hai jo UDP ke upar bana hai. Isse TCP ka head-of-line blocking hat jaata hai aur TLS 1.3 handshake transport ke saath merge ho jaata hai.
 :::
 
@@ -622,10 +622,10 @@ Status codes ke peeche ki reasoning bolo, sirf code nahi. "Seat already booked h
 ::: quiz
 @q TLS mein asymmetric crypto mainly kis kaam aata hai?
 @options
-- Saara HTTP data encrypt karne mein
 - Server ki identity verify karne aur shared key establish karne mein
+- Saara HTTP data encrypt karne mein
 - Data compress karne mein
 - TCP handshake mein
-@answer 2
+@answer 1
 @explain Asymmetric crypto slow hai, isliye sirf authentication (certificate + signature) aur key exchange (ECDHE) mein use hota hai. Bulk data fast symmetric ciphers (AES-GCM, ChaCha20) se encrypt hota hai.
 :::

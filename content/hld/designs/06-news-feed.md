@@ -578,11 +578,11 @@ Practical: app foreground mein ho tab long interval polling ya existing realtime
 ::: quiz
 @q Ek author ke 8 crore followers hain. Pure fan-out on write ke saath uska ek post publish karne pe sabse badi dikkat kya hogi?
 @options
-- Post DB mein save nahi hoga
 - Crores feed-cache writes, fan-out lag aur hot shards
+- Post DB mein save nahi hoga
 - Followers ko post turant dikh jaayega, jo galat hai
 - Feed read slow ho jaayega
-@answer 2
+@answer 1
 @explain Push ka write cost followers count ke barabar hai: 8 crore inserts. Isse queue mein backlog, minutes ka delay aur cache shards pe load aata hai. Isiliye celebrities ke liye pull (hybrid).
 :::
 
@@ -611,11 +611,11 @@ Practical: app foreground mein ho tab long interval polling ya existing realtime
 ::: quiz
 @q Chronological feed mein cursor sirf `createdAt` timestamp pe banaya. Kya bug aa sakta hai?
 @options
-- Koi bug nahi
 - Same timestamp wale posts page boundary pe skip ya repeat ho sakte hain
+- Koi bug nahi
 - Naye posts kabhi nahi dikhenge
 - Cursor bahut bada ho jaayega
-@answer 2
+@answer 1
 @explain Timestamp unique nahi hai. Cursor `(ts, postId)` jaisi unique, totally ordered key pe hona chahiye, tie-break id se.
 :::
 
@@ -624,9 +624,9 @@ Practical: app foreground mein ho tab long interval polling ya existing realtime
 @options
 - 500 error return karo
 - User ko khaali feed dikhao
-- Chronological feed fallback ke roop mein bhejo
 - Ranking complete hone tak request hold karo
-@answer 3
+- Chronological feed fallback ke roop mein bhejo
+@answer 4
 @explain Graceful degradation: unranked feed khaali feed ya error se bahut behtar hai. Ranking ke liye ek strict latency budget aur fallback hona chahiye.
 :::
 
@@ -645,9 +645,9 @@ Practical: app foreground mein ho tab long interval polling ya existing realtime
 @q 30 din se inactive user ke liye best strategy kya hai?
 @options
 - Har post uske feed mein push karte raho
-- Uske liye fan-out skip karo, feed expire hone do, login pe pull se rebuild karo
-- Uska account delete kar do
 - Uska feed DB mein permanently store karo
-@answer 2
+- Uska account delete kar do
+- Uske liye fan-out skip karo, feed expire hone do, login pe pull se rebuild karo
+@answer 4
 @explain Inactive users pe push = waste writes aur memory. Lazy rebuild on login unka cost sirf tab deta hai jab woh actually padhein.
 :::

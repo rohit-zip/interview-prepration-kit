@@ -568,10 +568,10 @@ Primary engine crash ho gaya, trading hours chal rahe hain. Kya karein?
 @q Book mein SELL 100 x 30 (order A, pehle aaya) aur SELL 100 x 20 (order B, baad mein) hain. BUY LIMIT 100 x 40 aata hai. Kya hoga?
 @options
 - A se 20, B se 20
-- A se 30, B se 10
-- B se 20, A se 20
 - Pura 40 book mein rest karega
-@answer 2
+- B se 20, A se 20
+- A se 30, B se 10
+@answer 4
 @explain Same price pe time priority: A pehle aaya, toh A poora (30) bharega, phir B se bacha 10. B ke 10 book mein rehte hain.
 :::
 
@@ -590,21 +590,21 @@ Primary engine crash ho gaya, trading hours chal rahe hain. Kya karein?
 @q Engine ne broker ko FILL bhej diya, phir event log mein likhne se pehle crash ho gaya. Is problem ko kaunsa rule rokta hai?
 @options
 - Market orders ko disable karna
-- Input event durable (quorum replicas) hone ke baad hi output release karna
-- Har order ko DB mein sync likhna
 - Brokers ko retry na karne dena
-@answer 2
+- Har order ko DB mein sync likhna
+- Input event durable (quorum replicas) hone ke baad hi output release karna
+@answer 4
 @explain Log first, output baad. Tab recovery ke baad bhi woh event log mein hoga aur replay same fill banayega, toh broker aur exchange ka state match karega.
 :::
 
 ::: quiz
 @q Hot standby engine bina koi state transfer kiye primary jaisa state kaise rakhta hai?
 @options
-- Primary har second apna memory dump bhejta hai
 - Dono same sequenced input consume karte hain aur engine deterministic hai
+- Primary har second apna memory dump bhejta hai
 - Dono ek shared database padhte hain
 - Standby brokers se directly orders leta hai
-@answer 2
+@answer 1
 @explain Determinism ka sabse bada fayda: same input sequence → same state. Standby bas output publish nahi karta jab tak promote na ho.
 :::
 
@@ -622,11 +622,11 @@ Primary engine crash ho gaya, trading hours chal rahe hain. Kya karein?
 ::: quiz
 @q Broker ka connection toota aur reconnect ke baad usne wahi order dobara bhej diya. Double order se kaun bachata hai?
 @options
-- Sequencer ka global seq
 - Broker ka clOrdId (idempotency key) jiska duplicate gateway reject karta hai
+- Sequencer ka global seq
 - Market data feed
 - Price band check
-@answer 2
+@answer 1
 @explain clOrdId broker ka unique id hai. Exchange use track karta hai aur same clOrdId ka doosra NEW_ORDER duplicate maan ke reject karta hai.
 :::
 

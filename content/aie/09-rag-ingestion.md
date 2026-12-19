@@ -1430,11 +1430,11 @@ Contextual retrieval ke prompt mein chunk pehle rakha, phir poora document, phir
 ::: quiz
 @q PDF se nikle har chunk mein "ExampleShop | Internal" aur "Page N of 40" hai. Retrieval pe iska sabse likely asar?
 @options
-- Chunks ek-doosre jaise dikhne lagte hain aur footer sentences ke beech ghus jaata hai, toh irrelevant chunks top-k mein aate hain
 - Sirf storage thoda badhega
+- Chunks ek-doosre jaise dikhne lagte hain aur footer sentences ke beech ghus jaata hai, toh irrelevant chunks top-k mein aate hain
 - Koi asar nahi, embedding model boilerplate ignore karta hai
 - BM25 un lines ko automatically stop words maan leta hai
-@answer 1
+@answer 2
 @explain Repeat hone wala text har chunk ke embedding ko ek common direction mein kheenchta hai, aur page break pe footer sentence tod deta hai; isliye cleaning mein boilerplate removal aur reflow. Model ko pata nahi ki kaunsa text boilerplate hai, BM25 bhi apne aap nahi hataata, aur asar storage se kahin zyada quality pe hai.
 :::
 
@@ -1496,11 +1496,11 @@ Contextual retrieval ke prompt mein chunk pehle rakha, phir poora document, phir
 ::: quiz
 @q Ingestion queue at-least-once delivery deta hai. Same document ka v7 event do baar aaya aur v6 baad mein. Worker kaisa hona chahiye?
 @options
-- Idempotent: upsert by key aur version check, toh duplicate v7 ack ho jaaye aur v6 ignore ho
-- Har message process karo, aakhri wala jeetega
 - v6 aate hi error throw karo taaki queue retry kare
+- Har message process karo, aakhri wala jeetega
+- Idempotent: upsert by key aur version check, toh duplicate v7 ack ho jaaye aur v6 ignore ho
 - Queue ko exactly-once bana do, worker ko kuch nahi karna
-@answer 1
+@answer 3
 @explain Version check ke saath idempotent upsert duplicate aur late purane events dono sambhalta hai. "Aakhri jeetega" mein v6 baad mein aaya toh purani policy wapas aa jaayegi. v6 pe error se woh baar-baar retry hoga aur dead letter bharega. Exactly-once delivery pe bharosa mat karo; idempotency worker ki zimmedari hai.
 :::
 

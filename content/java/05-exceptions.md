@@ -1200,9 +1200,9 @@ public class Q2 {
 @options
 - B ke close ka exception, baaki lost
 - A ke close ka exception, baaki lost
-- "body" wala exception, jisme B aur A ke close exceptions suppressed hain (isi order mein)
 - "body" wala exception, close exceptions discard
-@answer 3
+- "body" wala exception, jisme B aur A ke close exceptions suppressed hain (isi order mein)
+@answer 4
 @explain Body ka exception primary rehta hai. Close reverse order mein hote hain (pehle B, phir A), aur dono ke exceptions `addSuppressed()` se primary mein isi order mein judte hain; `getSuppressed()` se dono milte hain.
 :::
 
@@ -1228,21 +1228,21 @@ try {
 @q Spring `@Transactional` method (default settings) ek **checked** exception phenk ke bahar nikalta hai. Kya hoga?
 @options
 - Transaction rollback hoga
-- Transaction commit hoga
-- Spring exception ko `UnexpectedRollbackException` mein badal dega
 - Startup pe hi error aayega
-@answer 2
+- Spring exception ko `UnexpectedRollbackException` mein badal dega
+- Transaction commit hoga
+@answer 4
 @explain Default rollback rule sirf `RuntimeException` aur `Error` ke liye hai. Checked exception pe transaction commit hota hai. Rollback chahiye toh `rollbackFor = Exception.class` lagao ya unchecked exception use karo.
 :::
 
 ::: quiz
 @q Static initialiser mein `NumberFormatException` aaya. Us class ko **doosri baar** access karne pe kya milega?
 @options
-- Dobara `ExceptionInInitializerError`
-- `NumberFormatException`
 - `NoClassDefFoundError: Could not initialize class ...`
+- `NumberFormatException`
+- Dobara `ExceptionInInitializerError`
 - `ClassNotFoundException`
-@answer 3
+@answer 1
 @explain Pehli baar `ExceptionInInitializerError` aata hai aur class erroneous mark ho jaati hai. Initialisation dobara try nahi hoti, toh har agli access pe `NoClassDefFoundError: Could not initialize class ...`. Asli wajah pehle EIIE ke cause mein hai.
 :::
 
@@ -1260,21 +1260,21 @@ try {
 ::: quiz
 @q `CompletableFuture.supplyAsync(...)` ka supplier `IllegalStateException` phenkta hai. `future.join()` kya phenkega?
 @options
-- `IllegalStateException` directly
-- `ExecutionException` jiska cause `IllegalStateException` hai
 - `CompletionException` jiska cause `IllegalStateException` hai
+- `ExecutionException` jiska cause `IllegalStateException` hai
+- `IllegalStateException` directly
 - Kuch nahi, `null` return karega
-@answer 3
+@answer 1
 @explain `join()` unchecked `CompletionException` phenkta hai aur `get()` checked `ExecutionException`; dono mein asli exception `getCause()` mein hota hai.
 :::
 
 ::: quiz
 @q Ek exception class jo bahut baar control-flow ke liye banti hai, uski stack trace cost kaise hataoge?
 @options
-- `serialVersionUID` hata ke
 - `super(message, null, false, false)` wala protected constructor use karke
+- `serialVersionUID` hata ke
 - Exception ko `Error` extend karwa ke
 - `printStackTrace()` call na karke
-@answer 2
+@answer 1
 @explain Java 7 ka `Throwable(String, Throwable, boolean enableSuppression, boolean writableStackTrace)` constructor `writableStackTrace = false` pe stack walk skip karta hai. Cost constructor ke `fillInStackTrace()` mein hai, print mein nahi. Behtar ye hai ki normal flow ke liye exceptions use hi na karo.
 :::

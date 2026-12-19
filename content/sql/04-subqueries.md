@@ -1153,22 +1153,22 @@ ORDER BY c.customer_id;
 ::: quiz
 @q Inme se kaunsi subquery **correlated** hai?
 @options
-- `WHERE salary > (SELECT AVG(salary) FROM employees)`
-- `WHERE dept_id IN (SELECT dept_id FROM departments WHERE location = 'Pune')`
 - `WHERE salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.dept_id = e.dept_id)`
+- `WHERE dept_id IN (SELECT dept_id FROM departments WHERE location = 'Pune')`
+- `WHERE salary > (SELECT AVG(salary) FROM employees)`
 - `FROM (SELECT dept_id, COUNT(*) AS n FROM employees GROUP BY dept_id) AS t`
-@answer 3
+@answer 1
 @explain Teesri subquery outer query ke column `e.dept_id` ko use karti hai, toh use akele nahi chala sakte aur logically woh outer ki har row ke liye dobara chalti hai. Baaki teeno independent hain, ek baar chalti hain.
 :::
 
 ::: quiz
 @q `customers` mein 12 customers hain. Aarav ke 5 orders hain. `SELECT name FROM customers WHERE customer_id IN (SELECT customer_id FROM orders)` ke result mein Aarav kitni baar aayega?
 @options
-- 5
 - 1
+- 5
 - 0
 - 12
-@answer 2
+@answer 1
 @explain IN semi-join hai: outer ki har row sirf ek baar check hoti hai, "kya yeh id list mein hai?" List mein id 5 baar ho toh bhi Aarav ek baar aata hai. `customers JOIN orders` mein 5 baar aata.
 :::
 
@@ -1199,9 +1199,9 @@ ORDER BY c.customer_id;
 @options
 - `x > (SELECT MIN(...) ...)`
 - `x IN (subquery)`
-- `x > (SELECT MAX(...) ...)`
 - `x NOT IN (subquery)`
-@answer 3
+- `x > (SELECT MAX(...) ...)`
+@answer 4
 @explain "Sabse bada" = MAX se bhi bada. `> ANY` hota toh MIN. Dhyan rahe: khaali subquery pe `> ALL` TRUE deta hai jabki MAX NULL deta hai, toh edge case mein dono alag hain.
 :::
 

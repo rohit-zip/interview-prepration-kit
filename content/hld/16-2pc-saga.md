@@ -751,11 +751,11 @@ Senior signal: compensations ko "rollback" mat bolo, aur unke **business meaning
 ::: quiz
 @q Coordinator recovery pe dekhta hai ki tx ka koi decision log mein nahi hai. Kya karna safe hai?
 @options
-- Commit, kyunki participants prepared hain
 - Abort (presumed abort), kyunki commit decision kabhi kisi ko bheja hi nahi gaya
+- Commit, kyunki participants prepared hain
 - Participants se dobara vote lo aur majority se decide karo
 - Kuch mat karo, participants khud handle karenge
-@answer 2
+@answer 1
 @explain Decision bhejne se pehle log hota hai. Log mein nahi hai toh COMMIT kisi participant tak nahi gaya, aur abort karna consistent hai.
 :::
 
@@ -774,10 +774,10 @@ Senior signal: compensations ko "rollback" mat bolo, aur unke **business meaning
 @q Saga ke steps: create order, reserve stock, charge payment. Payment fail hua. Compensations ka sahi order?
 @options
 - Cancel order, phir release stock
-- Release stock, phir cancel order
-- Sirf cancel order
 - Payment refund, release stock, cancel order
-@answer 2
+- Sirf cancel order
+- Release stock, phir cancel order
+@answer 4
 @explain Sirf completed steps compensate hote hain, aur ulte order mein: pehle reserve stock ka undo, phir create order ka. Payment complete hi nahi hua, toh refund nahi.
 :::
 
@@ -796,10 +796,10 @@ Senior signal: compensations ko "rollback" mat bolo, aur unke **business meaning
 @q 6–8 steps, timeouts, branching aur ek "order kis step pe hai" dashboard chahiye. Kaunsa saga style best hai?
 @options
 - Choreography, kyunki koi central component nahi
-- Orchestration (workflow engine ya own state machine)
-- 2PC
 - Koi saga nahi, sirf retries
-@answer 2
+- 2PC
+- Orchestration (workflow engine ya own state machine)
+@answer 4
 @explain Complex flows mein orchestration ek jagah flow, state, timeouts aur visibility deta hai. Choreography itne steps pe event spaghetti aur debugging ki problem banti hai.
 :::
 
@@ -818,10 +818,10 @@ Senior signal: compensations ko "rollback" mat bolo, aur unke **business meaning
 @q Inventory Service ne stock reserve karke DB commit kiya, aur `StockReserved` event publish karne se pehle crash ho gayi. Saga atak gaya. Sahi fix?
 @options
 - Event pehle publish karo, phir DB commit
-- Transactional outbox: event ko usi DB transaction mein outbox table mein likho, relay baad mein publish kare
 - 2PC between DB and Kafka har baar
+- Transactional outbox: event ko usi DB transaction mein outbox table mein likho, relay baad mein publish kare
 - Retry ki zaroorat nahi, saga timeout pe khud theek hoga
-@answer 2
+@answer 3
 @explain Yeh dual write problem hai. Outbox se state change aur event ek hi local transaction mein atomic ho jaate hain; relay at-least-once publish karta hai, aur consumers idempotent hote hain.
 :::
 
@@ -829,9 +829,9 @@ Senior signal: compensations ko "rollback" mat bolo, aur unke **business meaning
 @q Saga aur 2PC ka sabse sahi comparison kaunsa hai?
 @options
 - Dono isolation dete hain, saga fast hai
-- 2PC atomic aur isolated par blocking aur kam available; saga available aur scalable par isolation nahi deta aur compensations chahiye
 - Saga blocking hai, 2PC nahi
+- 2PC atomic aur isolated par blocking aur kam available; saga available aur scalable par isolation nahi deta aur compensations chahiye
 - 2PC sirf NoSQL mein kaam karta hai
-@answer 2
+@answer 3
 @explain 2PC locks ke saath atomic commit deta hai, keemat blocking aur availability. Saga local commits se chalta hai, keemat isolation anomalies aur compensation logic.
 :::

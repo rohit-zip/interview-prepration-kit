@@ -429,11 +429,11 @@ Schema design round mein interviewer ka checklist kuch aisa hota hai: entities s
 ::: quiz
 @q `courses(course_id PK, title, instructor_id, instructor_phone)` mein kya problem hai?
 @options
-- 2NF violation
 - 3NF violation: `instructor_phone` key pe `instructor_id` ke through (transitively) depend karta hai
+- 2NF violation
 - BCNF theek hai, 3NF bhi theek
 - 1NF violation
-@answer 2
+@answer 1
 @explain `course_id → instructor_id → instructor_phone`: non-key column doosre non-key column pe depend kar raha hai. Instructor ke phone ka fact `instructors` table mein jaana chahiye.
 :::
 
@@ -441,21 +441,21 @@ Schema design round mein interviewer ka checklist kuch aisa hota hai: entities s
 @q Naya course launch karna hai par abhi koi student enrolled nahi, aur data ek hi `student × course` sheet mein hai jisme student_id key ka hissa hai. Isko kya kehte hain?
 @options
 - Update anomaly
-- Insert anomaly
 - Delete anomaly
+- Insert anomaly
 - Phantom read
-@answer 2
+@answer 3
 @explain Ek cheez (course) ka fact doosri cheez (student) ke bina store nahi ho sakta. Normalize karke `courses` alag table banane se fix.
 :::
 
 ::: quiz
 @q Kaunsi situation mein table 3NF mein hoti hai par BCNF mein nahi?
 @options
-- Jab koi non-key column composite key ke ek hisse pe depend kare
 - Jab ek FD `X → A` ho jahan X superkey nahi par A prime attribute hai (overlapping candidate keys)
+- Jab koi non-key column composite key ke ek hisse pe depend kare
 - Jab column mein comma-separated values hon
 - Jab table ka sirf ek column ho
-@answer 2
+@answer 1
 @explain 3NF "A prime hai" ki chhoot deta hai, BCNF nahi. Example: `(student, course) → instructor` aur `instructor → course`: instructor superkey nahi, course prime hai.
 :::
 
@@ -463,10 +463,10 @@ Schema design round mein interviewer ka checklist kuch aisa hota hai: entities s
 @q BCNF decomposition ka ek known nuksaan kya ho sakta hai?
 @options
 - Join lossy ho jaata hai
-- Kuch functional dependencies kisi ek table mein nahi bachti, toh unhe simple constraint se enforce nahi kar sakte (dependency preservation lost)
-- Tables 1NF tod deti hain
 - Foreign keys nahi ban sakti
-@answer 2
+- Tables 1NF tod deti hain
+- Kuch functional dependencies kisi ek table mein nahi bachti, toh unhe simple constraint se enforce nahi kar sakte (dependency preservation lost)
+@answer 4
 @explain Lossless join hamesha mil sakta hai. Par BCNF hamesha dependency-preserving nahi hota; 3NF hota hai. Isliye kabhi kabhi practical choice 3NF pe rukna hai.
 :::
 
@@ -496,10 +496,10 @@ Schema design round mein interviewer ka checklist kuch aisa hota hai: entities s
 @q Star schema ke baare mein kaunsa sahi hai?
 @options
 - Yeh OLTP ke liye fully normalized schema hai
-- Beech mein ek fact table (measurements, bahut rows) aur uske around denormalized dimension tables; analytics / warehouses ke liye
-- Isme sirf ek table hoti hai
 - Dimension tables mein numbers aur fact table mein descriptions hote hain
-@answer 2
+- Isme sirf ek table hoti hai
+- Beech mein ek fact table (measurements, bahut rows) aur uske around denormalized dimension tables; analytics / warehouses ke liye
+@answer 4
 @explain Fact = events / numbers (sales amount, quantity) with dimension keys. Dimensions = descriptive attributes, jaan-bujh ke denormalized taaki ek join mein slice-dice ho. Dimensions normalize karo toh snowflake schema.
 :::
 

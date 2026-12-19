@@ -733,11 +733,11 @@ management:
 ::: quiz
 @q Readiness group mein `readinessState` aur `db` hain. Graceful shutdown shuru hua, DB UP hai. `/actuator/health/readiness` kya lautayega?
 @options
-- UP, HTTP 200
 - OUT_OF_SERVICE, HTTP 503
+- UP, HTTP 200
 - DOWN, HTTP 500
 - UNKNOWN, HTTP 200
-@answer 2
+@answer 1
 @explain Shutdown pe readiness REFUSING_TRAFFIC hoti hai jo OUT_OF_SERVICE map hoti hai, aur woh UP se zyada severe hai. OUT_OF_SERVICE ka HTTP code 503 hai.
 :::
 
@@ -745,21 +745,21 @@ management:
 @q Team ne liveness probe `/actuator/health` pe lagaya jisme `db` aur `redis` indicators hain. Redis 30 second ke liye down hua. Sabse likely nateeja?
 @options
 - Kuch nahi, liveness sirf JVM dekhta hai
-- Saare pods ka liveness fail, Kubernetes sab containers restart karta hai
-- Sirf ek pod restart hota hai
 - Readiness fail hota hai, liveness nahi
-@answer 2
+- Sirf ek pod restart hota hai
+- Saare pods ka liveness fail, Kubernetes sab containers restart karta hai
+@answer 4
 @explain Poora health endpoint sab components aggregate karta hai, toh Redis DOWN = health DOWN = har pod ka liveness fail. Liveness group mein sirf `livenessState` rakho.
 :::
 
 ::: quiz
 @q `http.server.requests` metric pe team `userId` tag jodna chahti hai taaki per-user latency dikhe. Sahi response?
 @options
-- Theek hai, Prometheus sab handle kar leta hai
 - Nahi, unbounded tag har user ke liye nayi time series banayega; per-user detail traces/logs mein lo
+- Theek hai, Prometheus sab handle kar leta hai
 - Theek hai agar `userId` hash kar diya jaaye
 - Sirf staging mein theek hai
-@answer 2
+@answer 1
 @explain Hash karne se bhi distinct values utni hi rehti hain. Cardinality explosion se app aur Prometheus dono ki memory phatti hai.
 :::
 
@@ -777,11 +777,11 @@ management:
 ::: quiz
 @q `registry.gauge("cache.size", new ConcurrentHashMap<>(), Map::size)` likha, map ka koi aur reference nahi rakha. Kuch der baad gauge kya dikhayega?
 @options
-- Hamesha 0
 - `NaN`, kyunki gauge weak reference rakhta hai aur map GC ho gaya
+- Hamesha 0
 - Exception
 - Sahi size
-@answer 2
+@answer 1
 @explain Gauge observed object ko weakly reference karta hai. Strong reference apne bean ke field mein rakho.
 :::
 
@@ -789,10 +789,10 @@ management:
 @q Actuator management port 8081 pe hai, app 8080 pe. Kubernetes probes ke liye best setup?
 @options
 - Probes 8081 pe `/actuator/health/liveness` hit karein
-- `add-additional-paths: true` se `/livez` `/readyz` 8080 pe, probes wahan
-- Probes `/actuator/heapdump` pe
 - Probes ki zaroorat nahi, Kubernetes khud detect karta hai
-@answer 2
+- Probes `/actuator/heapdump` pe
+- `add-additional-paths: true` se `/livez` `/readyz` 8080 pe, probes wahan
+@answer 4
 @explain Probe ko asli serving port test karna chahiye. Management port zinda ho aur app port atka ho, toh 8081 wala probe galat green dega.
 :::
 
@@ -800,10 +800,10 @@ management:
 @q `env` endpoint values masked dikhata hai. Phir bhi `heapdump` ko public rakhna kyun khatarnak hai?
 @options
 - Heap dump bada hota hai bas
-- Heap dump raw memory hai: decrypted passwords, tokens aur PII usme plain mil sakte hain, masking wahan apply nahi hoti
-- Heap dump sirf class names deta hai
 - Heap dump se app band ho jaati hai
-@answer 2
+- Heap dump sirf class names deta hai
+- Heap dump raw memory hai: decrypted passwords, tokens aur PII usme plain mil sakte hain, masking wahan apply nahi hoti
+@answer 4
 @explain Masking sirf `env`/`configprops` ke responses pe hai. Heap mein jo objects hain woh as-is dump hote hain. Production mein heapdump band ya strictly internal rakho.
 :::
 

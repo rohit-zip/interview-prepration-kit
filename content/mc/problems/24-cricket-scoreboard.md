@@ -961,11 +961,11 @@ Sab read model mein: `InningsCard.runRate()` = runs × 6 / legalBalls, `required
 ::: quiz
 @q Over ki deliveries: `1 Wd 4 Nb 0 2`. Is over ke baad bowler ke overs (pehle 0.0 the) kya dikhenge?
 @options
-- 1.0
-- 0.6
 - 0.4
+- 0.6
+- 1.0
 - 0.5
-@answer 3
+@answer 1
 @explain Legal balls sirf `1`, `4`, `0`, `2` = 4. Wide aur no-ball count nahi hote. Overs = 4 / 6 = 0, remainder 4 → "0.4". "0.6" kabhi dikhta hi nahi: 6th legal ball pe "1.0" ho jaata hai.
 :::
 
@@ -974,9 +974,9 @@ Sab read model mein: `InningsCard.runRate()` = runs × 6 / legalBalls, `required
 @options
 - 17.50
 - 7.00
-- 10.50
 - 1.75
-@answer 3
+- 10.50
+@answer 4
 @explain Economy = runs × 6 / legal balls = 42 / 4 = 10.50. `7 / 0.4` = 17.50 galat hai kyunki "0.4" ka matlab 4 balls hai, 0.4 over nahi (asal mein 4/6 = 0.667 over).
 :::
 
@@ -1005,11 +1005,11 @@ Sab read model mein: `InningsCard.runRate()` = runs × 6 / legalBalls, `required
 ::: quiz
 @q Over ki 6th legal ball: striker a1, non-striker a2, a1 ne 1 run liya. Agle over ki pehli ball kaun khelega?
 @options
-- a2
 - a1
+- a2
 - Naya batter
 - Jo bowler chune
-@answer 2
+@answer 1
 @explain Single pe swap (a2 strike pe), phir over end pe swap (a1 wapas strike pe). Do swaps ek doosre ko cancel karte hain.
 :::
 
@@ -1028,9 +1028,9 @@ Sab read model mein: `InningsCard.runRate()` = runs × 6 / legalBalls, `required
 @q Scorer har ball ke baad naya immutable `Scorecard` banake `volatile` field mein daalta hai. Viewer thread bina lock ke `snapshot()` padhta hai. Kya guaranteed hai?
 @options
 - Kuch nahi, bina lock ke read hamesha unsafe hai
-- Viewer ko ya purana ya naya poora snapshot milta hai, kabhi aadha nahi; aur volatile se latest publish dikhta hai
-- Viewer har ball ka snapshot zaroor dekhega
 - Sirf `AtomicReference` se ye safe hota, `volatile` se nahi
-@answer 2
+- Viewer har ball ka snapshot zaroor dekhega
+- Viewer ko ya purana ya naya poora snapshot milta hai, kabhi aadha nahi; aur volatile se latest publish dikhta hai
+@answer 4
 @explain Volatile write → read happens-before deta hai, aur object publish se pehle poora bana aur kabhi badalta nahi, toh torn read impossible. Par viewer beech ke snapshots skip kar sakta hai (wo jab padhta hai tab ka latest milta hai). `AtomicReference` andar se yahi volatile semantics hai; CAS ki zaroorat tab jab kai writers hon.
 :::

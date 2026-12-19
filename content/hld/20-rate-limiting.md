@@ -713,32 +713,32 @@ Achha closing: "Main token bucket per API key lagaunga, state Redis mein ek Lua 
 @q Do gateway instances Redis se GET karte hain (count 99, limit 100), dono allow karke INCR karte hain. Is bug ka sahi fix?
 @options
 - Gateway instances ki sankhya 1 kar do
-- Check aur update ko atomic banao: INCR ka result compare karo ya Lua script
-- Redis ka TTL badha do
 - Client side rate limiting lagao
-@answer 2
+- Redis ka TTL badha do
+- Check aur update ko atomic banao: INCR ka result compare karo ya Lua script
+@answer 4
 @explain Yeh check-then-act race hai. Redis INCR atomic hai aur naya value lautaata hai; multi-step logic Lua script mein atomically chalta hai.
 :::
 
 ::: quiz
 @q Redis mein INCR aur phir alag EXPIRE command chalane mein kya risk hai?
 @options
-- INCR atomic nahi hai
 - Beech mein client crash hua toh key bina TTL ke reh sakti hai aur user hamesha blocked
+- INCR atomic nahi hai
 - EXPIRE counter ko reset kar deta hai
 - Koi risk nahi
-@answer 2
+@answer 1
 @explain Do alag commands ke beech failure se key ko expiry kabhi nahi milegi. Dono ko ek Lua script mein rakho.
 :::
 
 ::: quiz
 @q Real users page load pe 20 API calls ek saath bhejte hain, phir shaant rehte hain. Average limit 5 req/s chahiye. Sabse suitable algorithm?
 @options
-- Fixed window, 5 per second
 - Token bucket with rate 5/s aur burst capacity ~20–30
+- Fixed window, 5 per second
 - Leaky bucket queue with rate 5/s
 - Sliding window log, 5 per second
-@answer 2
+@answer 1
 @explain Token bucket controlled bursts allow karta hai aur average rate enforce karta hai. Leaky bucket burst ko delay karega (page slow), strict windows burst reject karenge.
 :::
 
@@ -746,10 +746,10 @@ Achha closing: "Main token bucket per API key lagaunga, state Redis mein ek Lua 
 @q Rate limit exceed hone pe sabse sahi HTTP response kaunsa hai?
 @options
 - 403 Forbidden
-- 429 Too Many Requests with Retry-After header
-- 500 Internal Server Error
 - 200 OK with error in body
-@answer 2
+- 500 Internal Server Error
+- 429 Too Many Requests with Retry-After header
+@answer 4
 @explain 429 specifically rate limiting ke liye hai, aur Retry-After client ko batata hai kab dobara try kare. 403 permission ke liye hai.
 :::
 

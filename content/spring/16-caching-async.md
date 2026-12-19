@@ -834,11 +834,11 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 ::: quiz
 @q `ProductService.getPage()` andar `this.findById(id)` call karta hai, aur `findById` pe `@Cacheable("products")` hai. Controller sirf `getPage()` call karta hai. Kya hoga?
 @options
-- `findById` ka result cache hoga aur dusri call pe hit hoga
 - Cache kabhi use nahi hoga, har baar DB call hogi
+- `findById` ka result cache hoga aur dusri call pe hit hoga
 - Spring startup pe error dega
 - Sirf CGLIB proxy ke saath cache kaam karega
-@answer 2
+@answer 1
 @explain Self-invocation: `this.findById()` proxy se nahi guzarta, toh `CacheInterceptor` chalta hi nahi. JDK aur CGLIB dono proxies ke saath yahi hota hai. Fix: annotation bahar se call hone wale method pe, ya `findById` alag bean mein.
 :::
 
@@ -857,10 +857,10 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q `@Cacheable(cacheNames = "users", sync = true, unless = "#result == null")` mein kya galat hai?
 @options
 - Kuch nahi, ye valid combination hai
-- `sync = true` ke saath `unless` support nahi hota
-- `sync = true` sirf Redis ke saath chalta hai
 - `unless` mein `#result` use nahi kar sakte
-@answer 2
+- `sync = true` sirf Redis ke saath chalta hai
+- `sync = true` ke saath `unless` support nahi hota
+@answer 4
 @explain `sync = true` ki limits: ek hi cache, same method pe aur cache operations nahi, aur `unless` support nahi. `condition` chal sakta hai. `#result` normal `unless` mein valid hai.
 :::
 
@@ -868,10 +868,10 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q `@CacheEvict(key = "#id")` + `@Transactional` update method hai. Kabhi kabhi update ke baad bhi purani value TTL tak dikhti hai. Sabse sahi explanation?
 @options
 - Redis eviction policy LRU hai
-- Evict commit se pehle ho gaya, beech mein ek reader ne DB se purani value padh ke cache mein daal di
 - `@CacheEvict` exception pe chalta hai
+- Evict commit se pehle ho gaya, beech mein ek reader ne DB se purani value padh ke cache mein daal di
 - Spring cache keys case-insensitive hain
-@answer 2
+@answer 3
 @explain Evict-before-commit race. Reader ko uncommitted nayi value nahi dikhti, woh purani value cache kar deta hai. Transaction-aware cache manager (put/evict after commit) ya after-commit evict, plus TTL.
 :::
 
@@ -879,10 +879,10 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q Spring Boot app (virtual threads off) mein `spring.task.execution.pool.max-size=50` set kiya, baaki defaults. Load pe kitne `@Async` threads chalenge?
 @options
 - 50
-- 8, kyunki queue unbounded hai aur max size tabhi kaam aata hai jab queue full ho
 - Unlimited, har task naya thread
+- 8, kyunki queue unbounded hai aur max size tabhi kaam aata hai jab queue full ho
 - 1
-@answer 2
+@answer 3
 @explain Boot default: core 8, queue capacity unbounded. `ThreadPoolExecutor` core ke upar threads sirf queue full hone pe banata hai, aur unbounded queue kabhi full nahi hoti. `queue-capacity` bhi set karo tab max-size matter karega.
 :::
 
@@ -901,10 +901,10 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q `void` `@Async` method ne `RuntimeException` phenka. Default behaviour?
 @options
 - Caller ke thread pe exception rethrow hota hai
-- Exception `AsyncUncaughtExceptionHandler` ko jaata hai, jo default mein bas log karta hai
-- Spring method ko 3 baar retry karta hai
 - Application crash ho jaati hai
-@answer 2
+- Spring method ko 3 baar retry karta hai
+- Exception `AsyncUncaughtExceptionHandler` ko jaata hai, jo default mein bas log karta hai
+@answer 4
 @explain `void` method ke paas exception wapas bhejne ka raasta nahi. Spring `SimpleAsyncUncaughtExceptionHandler` se log karta hai. Custom handler `AsyncConfigurer` se do, ya `CompletableFuture` return karo.
 :::
 
@@ -912,21 +912,21 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q Async task ke logs mein trace id nahi aa raha. Sabse sahi fix?
 @options
 - `@Async` method ko `synchronized` bana do
-- Executor pe `TaskDecorator` (jaise `ContextPropagatingTaskDecorator`) lagao jo context capture karke pool thread pe set aur restore kare
 - `InheritableThreadLocal` mode pool ke saath use karo
+- Executor pe `TaskDecorator` (jaise `ContextPropagatingTaskDecorator`) lagao jo context capture karke pool thread pe set aur restore kare
 - Log level DEBUG kar do
-@answer 2
+@answer 3
 @explain MDC/trace context ThreadLocal hai. `TaskDecorator` submit time pe capture aur execution time pe set/restore karta hai. Inheritable mode pool threads ke saath galat hai: context thread banate waqt chipak jaata hai aur baad ke tasks mein leak hota hai.
 :::
 
 ::: quiz
 @q Caffeine cache se mila `ProductDto` (mutable) ek controller ne response banate waqt modify kar diya (discount apply). Kya hoga?
 @options
-- Kuch nahi, Caffeine har get pe copy deta hai
 - Cache ke andar ka object hi badal gaya, agle saare callers ko modified value milegi
+- Kuch nahi, Caffeine har get pe copy deta hai
 - Caffeine `UnsupportedOperationException` phenkega
 - Agla get miss hoga
-@answer 2
+@answer 1
 @explain Caffeine reference store karta hai, copy nahi. Caller ka mutation cached object ko corrupt karta hai. Redis har read pe deserialize karke nayi copy deta hai, isliye wahan ye bug nahi dikhta. Cached values immutable rakho.
 :::
 
@@ -934,9 +934,9 @@ Redis mein JDK-serialized purani class ke objects pade hain, nayi class ka `seri
 @q 4 pods pe `@Scheduled(cron = "0 0 1 * * *")` wala billing job hai. Kya hoga, aur fix?
 @options
 - Spring khud ek pod choose karta hai, koi problem nahi
-- Job har pod pe chalega (4 baar); ShedLock jaisa distributed lock ya leader election lagao
-- Cron 5 fields ka hona chahiye, isliye job nahi chalega
 - Job sirf pehle start hue pod pe chalega
-@answer 2
+- Cron 5 fields ka hona chahiye, isliye job nahi chalega
+- Job har pod pe chalega (4 baar); ShedLock jaisa distributed lock ya leader election lagao
+@answer 4
 @explain `@Scheduled` har JVM mein independently chalta hai. Cluster mein ek hi run chahiye toh ShedLock (DB/Redis lock), leader election, ya Kubernetes CronJob. Spring cron mein 6 fields hain (seconds first), toh ye expression valid hai: roz 01:00.
 :::

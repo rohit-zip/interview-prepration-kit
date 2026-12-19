@@ -1182,11 +1182,11 @@ empty list settled? false -> the request would hang forever
 ::: quiz
 @q `const p = new Promise(r => { console.log('A'); r(); console.log('B'); }); p.then(() => console.log('C')); console.log('D');` Output?
 @options
-- A B C D
 - A B D C
+- A B C D
 - D A B C
 - A D B C
-@answer 2
+@answer 1
 @explain Executor sync chalta hai (A, B; resolve ke baad bhi code chalta hai), phir sync `D`, phir microtask mein `C`.
 :::
 

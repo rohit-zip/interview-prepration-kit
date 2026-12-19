@@ -1160,10 +1160,10 @@ export function Footer() {
 @q Purane model (Cache Components off) mein ek page bina kisi option ke `fetch()` karta hai aur koi request-time API use nahi karta. Production mein kya hoga?
 @options
 - Har request pe fetch chalega
-- Fetch build pe ek baar chalega aur page static prerender ho jaayega
-- Build error aayega
 - Fetch browser mein chalega
-@answer 2
+- Build error aayega
+- Fetch build pe ek baar chalega aur page static prerender ho jaayega
+@answer 4
 @explain Next 15+ mein fetch Data Cache mein store nahi hota, par route mein dynamic API nahi hai toh `next build` route ko prerender kar deta hai, aur fetch usi waqt chalta hai. Har request ke liye `cache: 'no-store'` chahiye.
 :::
 
@@ -1236,10 +1236,10 @@ export function Footer() {
 ::: quiz
 @q Self-hosted Next.js ke 3 replicas hain (default filesystem cache). Ek replica pe `revalidatePath('/products/42')` chala. Kya hoga?
 @options
-- Teeno replicas ka cache turant invalidate
 - Sirf us replica ka cache invalidate; baaki purana page apni window tak serve karte rahenge
+- Teeno replicas ka cache turant invalidate
 - CDN aur teeno replicas purge
 - Error, kyunki revalidatePath multi-instance mein allowed nahi
-@answer 2
+@answer 1
 @explain Default cache per instance hai. Consistent invalidation ke liye shared cache handler aur distributed tag coordination chahiye; CDN ki copy alag se purge karni padti hai.
 :::

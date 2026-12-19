@@ -1539,9 +1539,9 @@ for (Runnable r : listeners) r.run();
 @options
 - `once` phir `audit`
 - `once` phir `ConcurrentModificationException`
-- Sirf `once`, bina exception ke
 - Compile error
-@answer 3
+- Sirf `once`, bina exception ke
+@answer 4
 @explain Remove ke baad list ka size 1 hai aur iterator ka cursor bhi 1, toh `hasNext()` false deta hai aur loop khatam: `audit` chupchaap skip, `next()` call hi nahi hua toh CME bhi nahi. Teen listeners hote toh CME aata. Dono bugs ka fix ek hai: `CopyOnWriteArrayList` ya copy pe iterate.
 :::
 
@@ -1583,30 +1583,30 @@ for (Runnable r : listeners) r.run();
 @options
 - Exception publisher ke thread pe aayega
 - Stderr pe stack trace print hoga
-- Exception `Future` ke andar capture hoke chupchaap gayab ho jaayega
 - JVM crash ho jaayegi
-@answer 3
+- Exception `Future` ke andar capture hoke chupchaap gayab ho jaayega
+@answer 4
 @explain `submit` task ko `FutureTask` mein wrap karta hai jo exception pakad ke rakh leta hai; sirf `get()` pe `ExecutionException` milta. `execute` hota toh worker thread ka uncaught exception handler stack trace print karta. Async listener ke andar khud `try/catch` + logging rakho.
 :::
 
 ::: quiz
 @q Vending machine ke state objects (`Idle`, `HasMoney`, `SoldOut`) ko saari machines ke beech shared singletons kab bana sakte ho?
 @options
-- Hamesha, State pattern mein states hamesha singleton hote hain
 - Jab state objects mein koi per-machine data na ho, aur balance/stock jaisa saara data context mein ho
+- Hamesha, State pattern mein states hamesha singleton hote hain
 - Sirf jab system mein ek hi machine ho
 - Kabhi nahi, har transition pe naya object banana zaroori hai
-@answer 2
+@answer 1
 @explain State objects agar sirf behaviour rakhte hain aur data context (`VendingMachine`) se lete hain, toh ek instance sabke liye kaafi hai. State mein apna data ho (jaise dispensing ka timer), toh per-context instance chahiye.
 :::
 
 ::: quiz
 @q `Order` class mein `paid`, `shipped`, `cancelled` teen booleans hain aur kabhi kabhi order shipped aur cancelled dono dikhta hai. Sabse sahi fix?
 @options
-- Ek aur boolean `delivered` jod do
 - Ek `Status` enum + allowed transitions ki table, invalid move pe `IllegalStateException`
+- Ek aur boolean `delivered` jod do
 - Saare setters `synchronized` kar do
 - Har boolean ko `AtomicBoolean` bana do
-@answer 2
+@answer 1
 @explain Teen booleans 8 combinations banate hain jinme se kai invalid hain; problem modelling ki hai, thread-safety ki nahi. Ek enum ek waqt pe ek hi status rakhta hai, aur transition table SHIPPED se CANCEL jaise moves ko reject karti hai.
 :::

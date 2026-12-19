@@ -1174,10 +1174,10 @@ public class Q1 {
 @q `CountingSet extends HashSet` mein `add` aur `addAll` dono override karke count badhaya. `addAll(List.of("a", "b", "c"))` ke baad count 6 aata hai. Asli wajah?
 @options
 - `HashSet` duplicates allow karta hai
-- Inherited `addAll` andar har element ke liye `add()` call karta hai, jo dynamic dispatch se overridden `add` hai
 - `List.of` har element do baar deta hai
+- Inherited `addAll` andar har element ke liye `add()` call karta hai, jo dynamic dispatch se overridden `add` hai
 - `addCount` field `volatile` nahi hai
-@answer 2
+@answer 3
 @explain Ye fragile base class problem hai: subclass parent ke implementation detail (self-use: `addAll` → `add`) pe chupchaap depend kar gayi. Composition (Set ko field mein rakhna) se ye coupling khatam hoti hai.
 :::
 
@@ -1185,10 +1185,10 @@ public class Q1 {
 @q `sealed interface Vehicle permits Bike, Car` hai, aur kai jagah bina `default` ke pattern-matching `switch (vehicle)` likhe hain. Tum `record Bus(...) implements Vehicle` jodte ho aur `permits` mein daal ke project recompile karte ho. Kya hoga?
 @options
 - Sab compile hoga, `Bus` pe switch `null` return karega
-- Jin `switch` mein `Bus` ka case nahi, wo compile error denge: switch does not cover all possible input values
 - Compiler khud ek `default` branch add kar dega
+- Jin `switch` mein `Bus` ka case nahi, wo compile error denge: switch does not cover all possible input values
 - Sirf runtime pe `ClassCastException` aayega
-@answer 2
+@answer 3
 @explain Sealed hierarchy pe `switch` exhaustive hona chahiye, aur compiler ye `permits` list se check karta hai. Naya type jodte hi har incomplete `switch` compile error deta hai, jo tumhe har us jagah le jaata hai jahan naya case sochna hai. Isliye aise `switch` mein `default` mat lagao.
 :::
 
@@ -1207,10 +1207,10 @@ public class Q1 {
 @q Kaunsi line Law of Demeter todti hai?
 @options
 - `order.total()`
-- `order.getCustomer().getWallet().debit(amount)`
-- `items.stream().filter(i -> i.qty() > 0).count()`
 - `this.repository.save(order)`
-@answer 2
+- `items.stream().filter(i -> i.qty() > 0).count()`
+- `order.getCustomer().getWallet().debit(amount)`
+@answer 4
 @explain Caller customer ke andar ke wallet tak pahunch ke usko badal raha hai, yaani poora object graph jaanta hai. Behtar: `order.chargeCustomer(amount)` ya customer ko khud batao. Stream chaining violation nahi, wahan ek hi pipeline aur nayi values hain.
 :::
 
@@ -1228,10 +1228,10 @@ public class Q1 {
 ::: quiz
 @q Inheritance ka sabse sahi reason kaunsa hai?
 @options
-- Parent ke do helper methods reuse karne hain
 - Child sach mein parent ka subtype hai, har jagah substitute ho sakta hai, aur parent extension ke liye design kiya gaya hai
+- Parent ke do helper methods reuse karne hain
 - Parent ke `protected` fields directly access karne hain
 - Constructor likhne se bachna hai
-@answer 2
+@answer 1
 @explain Inheritance type relation hai, code-sharing shortcut nahi. Sirf reuse ke liye extend karoge toh parent ke internals se coupling (fragile base class) aur galat type relation (`Stack extends Vector`) milega. Reuse ke liye composition.
 :::

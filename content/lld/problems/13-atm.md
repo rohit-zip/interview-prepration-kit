@@ -937,10 +937,10 @@ Tab Command pattern ([lld-10](#/topic/lld-10)) ka sahi waqt hai: `WithdrawComman
 @q ATM ke `AtmState` interface ke default methods `InvalidOperationException` phenkte hain. Isse kya faayda hai?
 @options
 - Har state ko saare methods override karne padte hain, toh koi bhool nahi hoti
-- Har state sirf apne allowed operations override karta hai; "not allowed" ka behaviour ek jagah hai
-- Exceptions se ATM fast chalta hai
 - Isse states ko `Atm` ka reference nahi chahiye
-@answer 2
+- Exceptions se ATM fast chalta hai
+- Har state sirf apne allowed operations override karta hai; "not allowed" ka behaviour ek jagah hai
+@answer 4
 @explain Default methods reject karte hain, toh `OutOfServiceState` ek line ki class ban jaati hai aur `AuthenticatedState` sirf balance/withdraw/deposit/eject override karta hai. Naya operation add karne pe default reject milta hai, sirf jahan allowed ho wahan override.
 :::
 
@@ -958,11 +958,11 @@ Tab Command pattern ([lld-10](#/topic/lld-10)) ka sahi waqt hai: `WithdrawComman
 ::: quiz
 @q Do ATMs pe joint account ke do cards se ek saath withdraw. Balance 5000, dono 3000 maangte hain. `Account.debit` CAS loop use karta hai. Kya hoga?
 @options
-- Dono successful, balance -1000
 - Ek successful (balance 2000), doosra `InsufficientFundsException`
+- Dono successful, balance -1000
 - Dono fail, kyunki CAS conflict hua
 - Deadlock
-@answer 2
+@answer 1
 @explain Dono 5000 padhte hain, par `compareAndSet(5000, 2000)` sirf ek ka pass hota hai. Haara hua thread loop mein nayi value 2000 padhta hai, check fail hota hai, exception. CAS loop retry karta hai, deadlock ka sawaal nahi kyunki koi lock nahi.
 :::
 
@@ -970,10 +970,10 @@ Tab Command pattern ([lld-10](#/topic/lld-10)) ka sahi waqt hai: `WithdrawComman
 @q Withdraw flow mein bank debit fail hua (insufficient funds). Cassette ke saath kya hona chahiye?
 @options
 - Kuch nahi, notes already nikal chuke
-- Reserved notes `putBack` se cassette mein wapas, aur FAILED transaction log
-- ATM out of service ho jaaye
 - Bank ko credit request bhejo
-@answer 2
+- ATM out of service ho jaaye
+- Reserved notes `putBack` se cassette mein wapas, aur FAILED transaction log
+@answer 4
 @explain Notes sirf reserve hue the, hardware ne diye nahi. Compensation step unhe wapas cassette ki ginti mein jodta hai. Failure log mein jaata hai taaki disputes mein record rahe. Bank credit tab chahiye jab debit ho chuka ho aur dispense fail ho.
 :::
 
@@ -991,11 +991,11 @@ Tab Command pattern ([lld-10](#/topic/lld-10)) ka sahi waqt hai: `WithdrawComman
 ::: quiz
 @q Interviewer daily limit (40,000 per day) add karwata hai. `Account` abhi `AtomicLong balance` pe CAS karta hai. Sabse sahi badlav?
 @options
-- Ek aur `AtomicLong withdrawnToday` add karo aur dono pe alag CAS
 - Balance aur aaj ka total ek saath guard karo: per-account lock, ya dono ek immutable record mein `AtomicReference` pe CAS
+- Ek aur `AtomicLong withdrawnToday` add karo aur dono pe alag CAS
 - Limit ATM pe check karo
 - `static synchronized` debit
-@answer 2
+@answer 1
 @explain Invariant ab do values pe hai. Do alag CAS ke beech doosra thread ghus sakta hai (balance kata, limit check fail, ab rollback?). Ek lock ya ek atomic reference dono ko ek saath badalta hai. ATM pe check karne se doosre ATM se limit bypass hogi.
 :::
 

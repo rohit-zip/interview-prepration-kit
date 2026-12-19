@@ -1374,11 +1374,11 @@ Low-traffic topic pe `retention.ms` = 1 ghanta set kiya. Ek din baad bhi purane 
 ::: quiz
 @q Ek segment file ka naam `00000000000003481206.log` hai. Isse kya pata chalta hai?
 @options
-- Segment mein 3,481,206 records hain
-- Segment 3,481,206 bytes ka hai
 - Segment ka pehla record offset 3,481,206 pe hai
+- Segment 3,481,206 bytes ka hai
+- Segment mein 3,481,206 records hain
 - Segment 3,481,206 ms pehle bana tha
-@answer 3
+@answer 1
 @explain Segment file ka naam uska base offset hota hai, 20 digits zero-padded. Isi se broker floor lookup karke kisi offset ka segment dhoondhta hai.
 :::
 
@@ -1408,10 +1408,10 @@ Low-traffic topic pe `retention.ms` = 1 ghanta set kiya. Ek din baad bhi purane 
 @q Producer record ki key `null` hai aur `partitioner.class` set nahi hai. Kafka 4.x Java client partition kaise chunega?
 @options
 - Hamesha partition 0
-- Har record ke liye random partition
 - Sticky: ek partition mein `batch.size` bhar jaane tak records, phir doosra partition
+- Har record ke liye random partition
 - Strict round-robin, har record agle partition mein
-@answer 3
+@answer 2
 @explain Built-in partitioner null key ke liye uniform sticky partitioning karta hai (KIP-794), jo bade batches banata hai aur adaptive mode mein slow brokers se bachta hai. Strict round-robin `RoundRobinPartitioner` se milta hai, jo batching kharab karta hai.
 :::
 

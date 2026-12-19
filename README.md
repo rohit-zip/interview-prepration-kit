@@ -345,3 +345,6 @@ copied — every question links out to LeetCode.
   skew checks, PSI/KL drift, downsampling correction, a fraud design) and **Python for Java developers** (Python vs
   Java side by side, NumPy broadcasting and NumPy 2 changes, pandas 3 with Copy-on-Write, an end-to-end logistic
   regression). ~12,500 lines, 69 Java + 25 Python runnable demos, 174 flashcards, 90 quizzes.
+- **Quiz rebalance:** the app does not shuffle options, and older chapters had 53% of correct answers on option 2
+  (73–77% in HLD, LLD and Spring). 929 answers in 227 files were moved to other positions (only the option order
+  changed), giving 25% per position with no file above 33%; the checker now warns if a file drifts back.

@@ -900,9 +900,9 @@ Kya galat hai?
 @options
 - G1
 - ZGC
-- Serial
 - Parallel
-@answer 3
+- Serial
+@answer 4
 @explain Default selection "server-class" machine pe G1 deta hai, warna Serial. 1 CPU server-class nahi hai, toh `-XX:+PrintCommandLineFlags` ne `-XX:+UseSerialGC` dikhaya. Containers mein 1 CPU limit pe yahi hota hai.
 :::
 
@@ -969,10 +969,10 @@ public class QClean {
 }
 ```
 @options
-- `Cleaner.create()` sirf daemon threads pe kaam karta hai
 - Lambda `this` capture karta hai, toh object kabhi phantom reachable nahi hota
+- `Cleaner.create()` sirf daemon threads pe kaam karta hai
 - `register` ko constructor mein call nahi kar sakte
 - `id` final hai isliye
-@answer 2
+@answer 1
 @explain Cleaner action ko strongly hold karta hai, aur action (`this.id` padhne ki wajah se) object ko. Object kabhi unreachable nahi hota, toh action kabhi nahi chalta. Cleaner ka Javadoc yahi warn karta hai; state ek alag static class/record mein rakho.
 :::

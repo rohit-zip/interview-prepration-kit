@@ -599,21 +599,21 @@ Problem: user ne checkout page pe Rs 26,499 dekha, place order tak price badal g
 @q Inventory decrement ka sabse safe tarika kaunsa hai?
 @options
 - SELECT available, app mein check, phir UPDATE available = new value
-- UPDATE ... SET available = available - q WHERE sku = ? AND available >= q, rows affected check karo
-- Redis mein decrement, DB baad mein async
 - Har request pe poori inventory table lock karo
-@answer 2
+- Redis mein decrement, DB baad mein async
+- UPDATE ... SET available = available - q WHERE sku = ? AND available >= q, rows affected check karo
+@answer 4
 @explain Conditional update atomic hai: DB khud race resolve karta hai. Read-check-write mein do requests same value padh ke dono bech sakti hain. Redis-only mein failover pe decrements kho sakte hain. Table lock throughput maar deta hai.
 :::
 
 ::: quiz
 @q Add-to-cart pe stock reserve karne ka main nuksaan?
 @options
-- Cart service slow ho jaati hai
 - Abandoned carts stock block karke asli buyers ko out-of-stock dikhate hain
+- Cart service slow ho jaati hai
 - Payment fail ho jaata hai
 - Coupons kaam nahi karte
-@answer 2
+@answer 1
 @explain Bahut log carts chhod dete hain. Reserve place-order pe TTL ke saath karo taaki stock sirf serious buyers ke liye aur sirf kuch minute block ho.
 :::
 
@@ -631,11 +631,11 @@ Problem: user ne checkout page pe Rs 26,499 dekha, place order tak price badal g
 ::: quiz
 @q Client ne POST /orders bheja, response nahi mila, same Idempotency-Key ke saath retry kiya. Sahi behaviour?
 @options
-- Naya order banao, purana cancel karo
-- 500 error do
 - Pehle wale order ka same response (orderId, status) return karo, koi naya reserve/payment nahi
+- 500 error do
+- Naya order banao, purana cancel karo
 - Client ko dobara checkout session banane bolo
-@answer 3
+@answer 1
 @explain Idempotency ka matlab: same request, same result, side effects ek baar. Unique constraint ya idempotency store existing order dhoondh ke wahi response deta hai.
 :::
 

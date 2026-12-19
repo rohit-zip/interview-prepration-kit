@@ -1134,9 +1134,9 @@ ORDER BY customer_id;
 @options
 - 0
 - 1
-- NULL
 - Error
-@answer 3
+- NULL
+@answer 4
 @explain Legal ki ek hi (NULL-extended) row hai, `e.gender` NULL hai, condition TRUE nahi hui, aur ELSE nahi hai toh CASE NULL deta hai. Sirf NULLs ka SUM = NULL. `ELSE 0` likhte toh 0 aata.
 :::
 
@@ -1145,20 +1145,20 @@ ORDER BY customer_id;
 @options
 - NULL
 - 5
-- 0
 - 7
-@answer 3
+- 0
+@answer 4
 @explain `NULLIF(5, 5)` = NULL (dono barabar hain). COALESCE left se pehli non-NULL dhoondhta hai: NULL, NULL, phir 0. Wahin ruk gaya, 7 tak gaya hi nahi.
 :::
 
 ::: quiz
 @q PostgreSQL mein `SELECT day, orders / visits FROM daily_stats;` chalaya, aur ek din `visits = 0` hai. Kya hoga?
 @options
-- Us row mein NULL aayega
-- Us row mein 0 aayega
 - Poori query `division by zero` error se fail hogi
+- Us row mein 0 aayega
+- Us row mein NULL aayega
 - Woh row result se hat jaayegi
-@answer 3
+@answer 1
 @explain Postgres (aur SQL Server) divide by zero pe error deta hai. SQLite aur MySQL NULL de dete hain, isliye playground mein yeh bug dikhta nahi. Fix: `orders * 1.0 / NULLIF(visits, 0)`.
 :::
 
@@ -1176,11 +1176,11 @@ ORDER BY customer_id;
 ::: quiz
 @q `company` mein 2021 mein 4 log join hue. SQLite mein `SELECT COUNT(*) FROM employees WHERE strftime('%Y', hire_date) = 2021;` kya dega?
 @options
-- 4
 - 0
+- 4
 - 28
 - Error
-@answer 2
+@answer 1
 @explain `strftime` TEXT lautata hai (`'2021'`), aur SQLite text `'2021'` ko number `2021` ke barabar nahi maanta. Isliye 0 rows. `= '2021'` likho, ya `CAST(strftime('%Y', hire_date) AS INTEGER) = 2021`.
 :::
 

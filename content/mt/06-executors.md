@@ -1374,9 +1374,9 @@ execute() returned normally
 @options
 - Queue mein wait karega
 - Naya 5th thread banega
-- `RejectedExecutionException`, kyunki 4 threads busy hain aur queue full hai
 - Pehla task cancel karke uski jagah chalega
-@answer 3
+- `RejectedExecutionException`, kyunki 4 threads busy hain aur queue full hai
+@answer 4
 @explain Task 1-2 core threads, 3-4 queue, 5-6 extra threads (max 4 tak). 7th ke liye na queue mein jagah hai na thread ki limit bachi, toh default `AbortPolicy` `RejectedExecutionException` phenkti hai.
 :::
 
@@ -1427,11 +1427,11 @@ execute() returned normally
 ::: quiz
 @q `shutdownNow()` ke baare mein kaunsa statement sahi hai?
 @options
-- Ye saare tasks poore hone tak block karta hai
-- Ye running tasks ko forcefully kill karta hai, chahe woh interrupt ignore karein
 - Ye running threads ko interrupt bhejta hai aur queue ke kabhi-na-shuru-hue tasks ki list lautata hai
+- Ye running tasks ko forcefully kill karta hai, chahe woh interrupt ignore karein
+- Ye saare tasks poore hone tak block karta hai
 - Ye queue ke tasks bhi chala deta hai, bas naye tasks reject karta hai
-@answer 3
+@answer 1
 @explain `shutdownNow()` wait nahi karta (uske liye `awaitTermination`), aur interrupt best effort hai: interrupt ignore karne wala task chalta rahega. Queue ke tasks drain hoke `List<Runnable>` mein milte hain. Option 4 `shutdown()` ka behaviour hai.
 :::
 
@@ -1440,9 +1440,9 @@ execute() returned normally
 @options
 - Exception log hoga aur agle period pe task phir chalega
 - Executor ke saare tasks band ho jaayenge
-- Is task ke aage ke saare runs chupchaap ruk jaayenge; exception sirf `ScheduledFuture.get()` se milega
 - JVM exit kar jaayegi
-@answer 3
+- Is task ke aage ke saare runs chupchaap ruk jaayenge; exception sirf `ScheduledFuture.get()` se milega
+@answer 4
 @explain Javadoc: execution exception phenke toh subsequent executions suppressed hote hain aur future exceptionally complete hota hai. Na log, na retry. Isliye periodic task ki body hamesha `try/catch` mein.
 :::
 
@@ -1468,10 +1468,10 @@ Future<String> outer = pool.submit(() -> {
 outer.get();
 ```
 @options
-- "x" turant milega
-- `RejectedExecutionException`
 - Deadlock: outer ek-matra thread pakad ke inner ka wait karta hai, inner queue mein thread ka
+- `RejectedExecutionException`
+- "x" turant milega
 - Inner task caller thread pe chal jaayega
-@answer 3
+@answer 1
 @explain Thread starvation deadlock: koi lock nahi, par inner task ko chalne ke liye thread chahiye aur woh thread outer ke `get()` mein atka hai. Fix: alag pool, `CompletableFuture` composition, ya `get` pe timeout.
 :::

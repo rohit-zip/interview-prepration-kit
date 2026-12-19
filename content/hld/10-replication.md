@@ -538,11 +538,11 @@ Senior signal: replication ko CAP ke saath jodo, bina lecture ke. "Async replica
 ::: quiz
 @q Developer ne production pe galti se `DROP TABLE payments` chala diya. Do async read replicas hain. Kya hoga?
 @options
-- Replicas pe table bachi rahegi, wahan se restore kar lo
 - Command replicas pe bhi replicate ho jaayegi aur table wahan se bhi chali jaayegi
+- Replicas pe table bachi rahegi, wahan se restore kar lo
 - Async replicas DDL replicate nahi karte
 - Replicas automatically backup bana lete hain
-@answer 2
+@answer 1
 @explain Replication har change copy karta hai, galtiyan bhi, aur async mein bhi ye milliseconds mein ho jaata hai. Bachne ke liye PITR backups (base backup + WAL archive) ya ek delayed replica chahiye.
 :::
 
@@ -561,21 +561,21 @@ Senior signal: replication ko CAP ke saath jodo, bina lecture ke. "Async replica
 @q User ne comment post kiya, page refresh kiya, aur comment nahi dikha. Thodi der baad dikh gaya. Kaunsi guarantee tooti?
 @options
 - Monotonic reads
-- Read-your-writes
-- Consistent prefix reads
 - Linearizable writes
-@answer 2
+- Consistent prefix reads
+- Read-your-writes
+@answer 4
 @explain User ko apni khud ki write nahi dikhi, kyunki read lagging replica pe gaya. Fix: apna data leader se padho, write ke baad kuch seconds leader pe route karo, ya LSN-based wait. Monotonic reads tab tootti jab data dikh ke phir gayab hota.
 :::
 
 ::: quiz
 @q MySQL semi-sync replication mein replica ne `rpl_semi_sync_source_timeout` tak ACK nahi bheja. Default behaviour kya hai?
 @options
-- Source writes hamesha ke liye block kar deta hai
 - Source async replication pe gir jaata hai aur commits chalte rehte hain
+- Source writes hamesha ke liye block kar deta hai
 - Transaction rollback ho jaata hai
 - Replica automatically promote ho jaata hai
-@answer 2
+@answer 1
 @explain Timeout ke baad source chupchaap async pe aa jaata hai taaki writes na rukein, aur replica wapas catch up kare toh semi-sync phir shuru. Matlab us window mein "no data loss" ki guarantee nahi thi; is state ka alert rakhna chahiye.
 :::
 
@@ -593,11 +593,11 @@ Senior signal: replication ko CAP ke saath jodo, bina lecture ke. "Async replica
 ::: quiz
 @q Async replication wale cluster mein leader crash hua aur ek follower promote hua. Kaunsa risk sabse real hai?
 @options
-- Naye leader pe saare indexes rebuild karne padenge
 - Leader ki aakhri kuch committed writes jo follower tak nahi pahunchi thi, kho jaayengi
+- Naye leader pe saare indexes rebuild karne padenge
 - Saare followers ka data delete ho jaayega
 - Reads permanently stale ho jaayengi
-@answer 2
+@answer 1
 @explain Async mein client ko OK mil chuka tha, lekin write follower tak nahi gayi thi. Promote hone ke baad woh writes exist nahi karti, aur purane leader ke wapas aane pe usually discard hoti hain. Isliye ek semi-sync/sync standby rakhte hain.
 :::
 
@@ -605,10 +605,10 @@ Senior signal: replication ko CAP ke saath jodo, bina lecture ke. "Async replica
 @q Network partition ke baad purana leader zinda hai aur naya leader bhi ban gaya. Dono writes le rahe hain. Isse kya kehte hain, aur ek standard bachaav?
 @options
 - Replication lag; zyada replicas lagao
-- Split brain; fencing tokens ya lease ke saath fencing
-- Hinted handoff; nodetool repair
 - Sloppy quorum; W badhao
-@answer 2
+- Hinted handoff; nodetool repair
+- Split brain; fencing tokens ya lease ke saath fencing
+@answer 4
 @explain Do leaders = split brain. Fencing (STONITH, ya badhte epoch/fencing tokens jinse purane leader ki writes reject hon) aur TTL-based leader lease (lease khoya toh khud writes band) iske standard bachaav hain. Consensus protocols majority se ise impossible bana dete hain.
 :::
 
@@ -638,9 +638,9 @@ Senior signal: replication ko CAP ke saath jodo, bina lecture ke. "Async replica
 @q Spring mein `@Transactional(readOnly = true)` routing laga di, phir bhi saari queries primary pe ja rahi hain. Sabse likely wajah?
 @options
 - Replicas readOnly transactions support nahi karte
-- `LazyConnectionDataSourceProxy` nahi lagaya, toh connection readOnly flag set hone se pehle hi le liya gaya
-- HikariCP do pools allow nahi karta
 - `readOnly` sirf JPA queries pe lagta hai
-@answer 2
+- HikariCP do pools allow nahi karta
+- `LazyConnectionDataSourceProxy` nahi lagaya, toh connection readOnly flag set hone se pehle hi le liya gaya
+@answer 4
 @explain Routing `determineCurrentLookupKey()` connection lete waqt chalta hai. Transaction manager connection pehle le leta hai aur readOnly flag baad mein set hota hai, toh lookup ko hamesha "primary" dikhta hai. Lazy proxy connection ko pehli query tak taal deta hai.
 :::

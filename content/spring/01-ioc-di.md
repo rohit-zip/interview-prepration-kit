@@ -870,21 +870,21 @@ Asli Spring isme kya jodta hai? `BeanDefinition` (scope, lazy, init methods), po
 @q `@Configuration(proxyBeanMethods = false)` class mein `@Bean PaymentClient client() { return new PaymentClient(pool()); }` likha hai aur `pool()` bhi ek `@Bean` method hai. Kya hoga?
 @options
 - `client` ko container ka singleton `pool` milega
-- `pool()` ek plain Java call hai, ek naya `ConnectionPool` banega jo container ke bahar hai
-- Startup error aayega
 - `pool` prototype ban jaayega
-@answer 2
+- Startup error aayega
+- `pool()` ek plain Java call hai, ek naya `ConnectionPool` banega jo container ke bahar hai
+@answer 4
 @explain Lite mode mein koi CGLIB interception nahi, toh method call normal Java call hai aur har baar naya object. Fix: `client(ConnectionPool pool)` parameter se lo.
 :::
 
 ::: quiz
 @q `PaymentGateway` ke do beans hain: `razorpayGateway` (`@Primary`) aur `stripeGateway`. Constructor parameter `@Qualifier("stripeGateway") PaymentGateway gw` ko kya milega?
 @options
-- `razorpayGateway`, kyunki `@Primary` sabse strong hai
 - `stripeGateway`
+- `razorpayGateway`, kyunki `@Primary` sabse strong hai
 - `NoUniqueBeanDefinitionException`
 - Dono ka `List`
-@answer 2
+@answer 1
 @explain `@Qualifier` candidates ko pehle hi filter kar deta hai, `@Primary` sirf tab kaam aata hai jab filter ke baad bhi kai candidates bachein.
 :::
 
@@ -947,21 +947,21 @@ Asli Spring isme kya jodta hai? `BeanDefinition` (scope, lazy, init methods), po
 @q `@Configuration` classes ko `@Bean` methods ke beech singleton guarantee kaise milti hai?
 @options
 - Java compiler `@Bean` methods ko cache karta hai
-- Spring config class ka CGLIB subclass banata hai jo `@Bean` method calls intercept karke container se bean lauta deta hai
-- Har `@Bean` method `synchronized` ho jaata hai
 - `@Bean` methods ko static bana diya jaata hai
-@answer 2
+- Har `@Bean` method `synchronized` ho jaata hai
+- Spring config class ka CGLIB subclass banata hai jo `@Bean` method calls intercept karke container se bean lauta deta hai
+@answer 4
 @explain Full mode mein enhanced subclass pehle container mein existing singleton dhoondhta hai. Isliye full mode config class `final` nahi ho sakti.
 :::
 
 ::: quiz
 @q Ek optional `SmsSender` dependency constructor se leni hai, aur bean na ho toh kuch skip karna hai, plus resolution lazy chahiye. Best choice?
 @options
-- `@Autowired SmsSender sms` field
 - `ObjectProvider<SmsSender>` constructor parameter
+- `@Autowired SmsSender sms` field
 - `context.getBean(SmsSender.class)` method ke andar
 - `@Primary SmsSender`
-@answer 2
+@answer 1
 @explain `ObjectProvider` lazy hai aur `ifAvailable`/`getIfAvailable` deta hai. `getBean` service locator hai aur bean na ho toh exception.
 :::
 

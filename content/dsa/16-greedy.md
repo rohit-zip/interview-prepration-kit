@@ -1339,9 +1339,9 @@ class Solution {
 @options
 - `costA` ascending
 - `min(costA, costB)` ascending
-- `costA − costB` ascending
 - `costA + costB` descending
-@answer 3
+- `costA − costB` ascending
+@answer 4
 @explain Sabko B bhejo, phir n logon ko A shift karo. Shift karne ka cost `costA − costB` hai, toh sabse chhote n differences wale A mein jaayein. Sirf `costA` se sort karne pe aisa insaan A mein ja sakta hai jo B mein aur bhi sasta tha.
 :::
 
@@ -1350,9 +1350,9 @@ class Solution {
 @options
 - 2 jumps, jo sahi hai
 - 4 jumps; sahi answer 3
-- 3 jumps; sahi answer 2
 - Last index tak pahunchta hi nahi
-@answer 3
+- 3 jumps; sahi answer 2
+@answer 4
 @explain Naive: 0 → 2 (value 1) → 3 → 4, yaani 3 jumps. Sahi: 0 → 1 → 4, 2 jumps. Index 0 se chhota jump (index 1 pe) lena better tha kyunki wahan se reach 4 hai. BFS-levels wala greedy poori range ka max reach dekhta hai, ek path nahi.
 :::
 
@@ -1404,10 +1404,10 @@ class Solution {
 @q Queue Reconstruction by Height mein log `[height, k]` hain. Insert-at-index-k wali trick ke liye sort order kya hona chahiye?
 @options
 - Height ascending, k ascending
-- Height descending, k ascending
-- Height descending, k descending
 - Sirf k ascending
-@answer 2
+- Height descending, k descending
+- Height descending, k ascending
+@answer 4
 @explain Lambe log pehle daalo, kyunki chhote log unke k ko affect nahi karte. Same height pe chhota k pehle, kyunki same height wale bhi gine jaate hain aur chhote k wale ko aage hona hai. Phir har insaan index k pe insert hota hai.
 :::
 

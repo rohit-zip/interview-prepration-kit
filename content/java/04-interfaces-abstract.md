@@ -918,9 +918,9 @@ public class Q1 {
 @options
 - `protected` method
 - Instance field jo har object ka alag ho
-- `private` method jo default methods share karein
 - Constructor
-@answer 3
+- `private` method jo default methods share karein
+@answer 4
 @explain Java 9 se interfaces mein `private` (instance aur static) methods allowed hain, taaki default methods common code share kar sakein. Fields hamesha `public static final` hote hain, constructor aur `protected` methods allowed nahi.
 :::
 
@@ -951,9 +951,9 @@ public class Q4 {
 @options
 - child child
 - parent parent
-- parent child
 - child parent
-@answer 3
+- parent child
+@answer 4
 @explain Fields polymorphic nahi hote: `p.name` static type `Parent` ka field padhta hai. Method overridden hai, toh `getName()` runtime pe `Child` ka chalta hai jo `Child.name` lautata hai.
 :::
 

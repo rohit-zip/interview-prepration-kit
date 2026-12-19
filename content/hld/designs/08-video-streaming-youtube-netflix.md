@@ -584,10 +584,10 @@ Interview mein "QoE metrics" (startup time, rebuffering ratio, bitrate) naam len
 @q Transcoding ke liye video ko chunks mein todte waqt boundaries kahan honi chahiye?
 @options
 - Har exact 1 MB pe
-- GOP / keyframe boundaries pe
-- Random positions pe
 - Sirf audio silence pe
-@answer 2
+- Random positions pe
+- GOP / keyframe boundaries pe
+@answer 4
 @explain Encoded video keyframes se decode hota hai. GOP-aligned chunks independently encode aur baad mein bina glitch ke jud sakte hain.
 :::
 
@@ -605,22 +605,22 @@ Interview mein "QoE metrics" (startup time, rebuffering ratio, bitrate) naam len
 ::: quiz
 @q Netflix apne naye show ke release pe ISP traffic spike ko kaise handle karta hai?
 @options
-- Release ke waqt origin servers badha ke
 - Off-peak hours mein Open Connect appliances (ISPs ke andar) pe content proactively fill karke
+- Release ke waqt origin servers badha ke
 - Sab users ko 240p de ke
 - Release ko regions mein stagger karke hi
-@answer 2
+@answer 1
 @explain Curated catalog pehle se pata hota hai, toh popular content ko raat mein ISP-embedded caches pe push kar dete hain. Peak pe traffic local serve hota hai.
 :::
 
 ::: quiz
 @q Ek video viral hua aur view counter DB row pe lock contention aa gaya. Sahi redesign kya hai?
 @options
-- Row pe optimistic locking
-- Bada DB server
 - Playback events → Kafka → stream aggregation → counter store mein batched increments
+- Bada DB server
+- Row pe optimistic locking
 - View count dikhana band karo
-@answer 3
+@answer 1
 @explain Per-view row update scale nahi karta. Events ko aggregate karke batch increments karo; fraud filtering bhi isi stage pe hoti hai, aur display approximate ho sakta hai.
 :::
 
@@ -628,9 +628,9 @@ Interview mein "QoE metrics" (startup time, rebuffering ratio, bitrate) naam len
 @q Re-encode ke baad purane segments CDN pe atke na rahein, iska sabse simple tareeka?
 @options
 - Har segment ka TTL 1 second
-- Segment URLs mein version/hash rakho, naye encode ke naye URLs
-- Har deploy pe poora CDN purge
 - CDN use mat karo
-@answer 2
+- Har deploy pe poora CDN purge
+- Segment URLs mein version/hash rakho, naye encode ke naye URLs
+@answer 4
 @explain Immutable, versioned URLs ke saath lambi TTL safe hai aur invalidation ki zaroorat hi nahi padti. Manifest naye URLs ki taraf point karta hai.
 :::

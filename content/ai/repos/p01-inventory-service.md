@@ -311,10 +311,10 @@ Agla step jo bol sakte ho: `expireStale()` abhi bhi har call pe O(R) hai, kyunki
 @q Hold 10:00 pe bana, TTL 15 minute. 10:15:00 pe `expireStale()` chala. Sahi behaviour (spec: `now >= t + ttl`)?
 @options
 - Hold zinda rehta hai, 10:15:01 pe expire hoga
-- Hold expire hota hai
-- Depends on the time zone
 - Hold tabhi expire hoga jab `available()` bulaya jaaye
-@answer 2
+- Depends on the time zone
+- Hold expire hota hai
+@answer 4
 @explain `now` = 10:15 aur `t + ttl` = 10:15, toh `now >= t + ttl` true. `isAfter` wala code yahan galat jawab deta.
 :::
 
@@ -333,10 +333,10 @@ Agla step jo bol sakte ho: `expireStale()` abhi bhi har call pe O(R) hai, kyunki
 @q AI ne `release()` ke liye ye fix diya: loop ko `try { ... } catch (ConcurrentModificationException e) { }` mein wrap karo. Problem?
 @options
 - Kuch nahi, test pass ho jaayega
-- Exception nigal liya, aur do-line wala silent-skip bug abhi bhi hai; cause (live list) theek nahi hua
-- `catch` checked exception ke liye hi hota hai
 - Performance kharab hogi
-@answer 2
+- `catch` checked exception ke liye hi hota hai
+- Exception nigal liya, aur do-line wala silent-skip bug abhi bhi hai; cause (live list) theek nahi hua
+@answer 4
 @explain Symptom chhupa, cause wahi. Do-line case mein exception aata hi nahi, wahan bhi line chhoot rahi hai.
 :::
 

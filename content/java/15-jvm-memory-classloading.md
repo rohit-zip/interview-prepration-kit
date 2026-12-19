@@ -1123,9 +1123,9 @@ public class QInit {
 @options
 - B D 7 2
 - D B 7 2
-- B 7 2
 - 7 2
-@answer 3
+- B 7 2
+@answer 4
 @explain Array banana kisi class ko initialize nahi karta. `Derived.shared` field `Base` mein declare hai, toh sirf `Base` initialize hoti hai ("B"); `Derived` ka static block nahi chalta. Phir `7` aur `2`.
 :::
 
@@ -1165,11 +1165,11 @@ public class QInit {
 ::: quiz
 @q Custom class loader likhte waqt parent delegation bachaye rakhne ke liye kaunsa method override karna chahiye?
 @options
-- `loadClass(String)`
 - `findClass(String)`
+- `loadClass(String)`
 - `defineClass(...)`
 - `getParent()`
-@answer 2
+@answer 1
 @explain `ClassLoader.loadClass` khud delegation karta hai: `findLoadedClass` → parent → aur aakhir mein `findClass`. Tum sirf `findClass` override karke batao ki tumhari classes ke bytes kahan se aayenge, aur `defineClass` call karo. `defineClass` final hai; `loadClass` override karna sirf child-first jaisi special policy ke liye hai.
 :::
 
@@ -1187,10 +1187,10 @@ public class QInit {
 ::: quiz
 @q `System.out.println(String.class.getClassLoader());` kya print karta hai?
 @options
-- `jdk.internal.loader.ClassLoaders$AppClassLoader@...`
-- `jdk.internal.loader.ClassLoaders$PlatformClassLoader@...`
 - `null`
+- `jdk.internal.loader.ClassLoaders$PlatformClassLoader@...`
+- `jdk.internal.loader.ClassLoaders$AppClassLoader@...`
 - `bootstrap`
-@answer 3
+@answer 1
 @explain `String` `java.base` mein hai, jo bootstrap loader load karta hai. Bootstrap loader JVM ke andar native code hai, uska koi Java object nahi, isliye `getClassLoader()` `null` lautata hai.
 :::

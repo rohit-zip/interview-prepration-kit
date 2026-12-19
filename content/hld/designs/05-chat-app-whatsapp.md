@@ -550,11 +550,11 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 ::: quiz
 @q Sender ko single tick (server ack) kab bhejna chahiye?
 @options
-- Gateway ko frame milte hi
 - Message durable store mein quorum write hone ke baad
+- Gateway ko frame milte hi
 - Recipient device ke deliveredAck ke baad
 - Push notification bhejne ke baad
-@answer 2
+@answer 1
 @explain Ack ek promise hai ki message lost nahi hoga. Memory mein rakh ke ack diya aur crash hua toh tick jhooth bolega. Device ack double tick ke liye hai.
 :::
 
@@ -562,10 +562,10 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 @q Ek conversation mein messages ka order sabke liye same rakhne ka sahi tareeka?
 @options
 - Sender ke phone ka timestamp
-- Har conversation ka server-allocated monotonic sequence number
-- Server ka wall-clock timestamp
 - Pura system ek global counter
-@answer 2
+- Server ka wall-clock timestamp
+- Har conversation ka server-allocated monotonic sequence number
+@answer 4
 @explain Client aur server clocks skew karte hain. Global counter bottleneck hai aur zaroorat bhi nahi. Per-conversation seq sirf usi chat ke andar order deta hai, jo chahiye.
 :::
 
@@ -573,10 +573,10 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 @q Network timeout ke baad client ne same message dobara bheja. Duplicate se kaise bachoge?
 @options
 - Client ko retry karne hi mat do
-- clientMsgId ko idempotency key maan ke server same messageId/seq lautaye
-- Do minute tak saare messages block karo
 - Recipient ko dono dikha do
-@answer 2
+- Do minute tak saare messages block karo
+- clientMsgId ko idempotency key maan ke server same messageId/seq lautaye
+@answer 4
 @explain At-least-once retries normal hain. Server-side dedup clientMsgId pe, aur client-side dedup messageId/seq pe, milke user ko exactly-once dikhate hain.
 :::
 
@@ -595,10 +595,10 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 @q 800 members wale group mein message bhejne ka recommended fan-out?
 @options
 - Sender client har member ko alag WebSocket message bheje
-- Fan-out on write: message ek baar store, har member device ki inbox mein pointer, async workers ke through
 - Fan-out on read: koi push nahi, members khud poll karein
+- Fan-out on write: message ek baar store, har member device ki inbox mein pointer, async workers ke through
 - Message 800 baar poora copy karke store karo
-@answer 2
+@answer 3
 @explain Chhote/medium groups mein on-write sync ko sasta rakhta hai. Body ek hi baar store hoti hai, sirf pointers N baar. Pure fan-out on read mein real-time push phir bhi chahiye aur har sync pe har group check.
 :::
 
@@ -616,11 +616,11 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 ::: quiz
 @q E2EE chat mein server ko kya dikhta hai?
 @options
-- Message ka plaintext
 - Sirf ciphertext aur metadata (kaun, kisko, kab, size)
+- Message ka plaintext
 - Kuch bhi nahi, metadata bhi nahi
 - Sirf media files ka content
-@answer 2
+@answer 1
 @explain Content device pe encrypt/decrypt hota hai, private keys device se bahar nahi jaati. Routing ke liye metadata server ko dikhna zaroori hai.
 :::
 
@@ -628,9 +628,9 @@ Cost ka sabse bada hissa media hai (200 TB/day). Client-side compression (images
 @q Gateway server crash hua aur session registry mein us gateway ki stale entries hain. Naye message ka kya hoga?
 @options
 - Message lost ho jaayega
-- Delivery fail/timeout hogi, message device_inbox mein safe rahega, push fallback chalega aur reconnect pe sync
 - Server message reject kar dega
+- Delivery fail/timeout hogi, message device_inbox mein safe rahega, push fallback chalega aur reconnect pe sync
 - Sender ko error milega aur dobara bhejna padega
-@answer 2
+@answer 3
 @explain Message ack se pehle durable likha ja chuka hai. Registry sirf routing hint hai; delivery ka truth inbox hai, isliye stale entry se sirf delay hota hai, loss nahi.
 :::

@@ -1073,10 +1073,10 @@ class Solution {
 @q Trie mein sirf "apple" insert hua hai. `search("app")` aur `startsWith("app")` kya return karenge?
 @options
 - true, true
-- false, true
-- true, false
 - false, false
-@answer 2
+- true, false
+- false, true
+@answer 4
 @explain Raasta a → p → p maujood hai, toh startsWith true. Lekin "app" pe koi word khatam nahi hota (`isEnd = false`), toh search false. Dono mein farak sirf aakhri `isEnd` check ka hai.
 :::
 
@@ -1128,10 +1128,10 @@ class Solution {
 @q Word Search II mein trie wala approach har word pe alag Word Search chalaane se tez kyun hai?
 @options
 - Trie grid ko sort kar deta hai
-- Ek hi DFS saare words dhoondhta hai jo current raaste ka prefix share karte hain, aur jis prefix se koi word shuru nahi hota wahan turant ruk jaata hai
-- Trie mein lookup O(1) hai jabki HashSet mein O(L)
 - Trie ke saath recursion ki zaroorat nahi padti
-@answer 2
+- Trie mein lookup O(1) hai jabki HashSet mein O(L)
+- Ek hi DFS saare words dhoondhta hai jo current raaste ka prefix share karte hain, aur jis prefix se koi word shuru nahi hota wahan turant ruk jaata hai
+@answer 4
 @explain Per-word search mein "ca" wala raasta "cat", "car", "cart" ke liye teen baar dhoondha jaata hai. Trie ke saath grid ek hi baar ghoomta hai, common prefixes ek baar explore hote hain, aur mila hua word / khaali branch trie se hata dene pe search aur tez ho jaati hai.
 :::
 
@@ -1139,10 +1139,10 @@ class Solution {
 @q Maximum XOR ke bitwise trie mein bits ko MSB se (bit 30 se neeche) kyun process karte hain?
 @options
 - Kyunki Java mein bits ulte stored hote hain
-- Kyunki bit k ki value `2^k` neeche ke saare bits ke total (`2^k − 1`) se badi hai, toh upar ka bit pehle jeetna greedy ko sahi banata hai
 - LSB se bhi same answer aata hai, ye sirf convention hai
+- Kyunki bit k ki value `2^k` neeche ke saare bits ke total (`2^k − 1`) se badi hai, toh upar ka bit pehle jeetna greedy ko sahi banata hai
 - Taaki trie mein nodes kam banein
-@answer 2
+@answer 3
 @explain Upar ka ek bit jeetna neeche ke saare bits milake bhi nahi hara sakte, isliye har level pe "ulta bit mile toh lo" wala greedy safe hai. LSB se chaloge toh chhote bit ke liye liya gaya faisla bade bit ka nuksaan kar sakta hai.
 :::
 
@@ -1150,10 +1150,10 @@ class Solution {
 @q Stream of Characters mein words ko trie mein ulta karke kyun daalte hain?
 @options
 - Memory bachane ke liye
-- Sawaal suffix ka hai (stream kisi word pe khatam hui?), toh newest letter se peeche chalna hai; ulta daalne se har word ka suffix trie ka prefix ban jaata hai
 - Taaki words lexicographic order mein rahein
+- Sawaal suffix ka hai (stream kisi word pe khatam hui?), toh newest letter se peeche chalna hai; ulta daalne se har word ka suffix trie ka prefix ban jaata hai
 - Taaki duplicate words apne aap hat jaayein
-@answer 2
+@answer 3
 @explain Har query pe match stream ke **end** pe chahiye. Ulte trie mein newest letter se peeche chalte ho, aur walk sabse lambe word ki length pe ruk jaata hai. Seedhe trie mein har possible start position se alag walk karna padta.
 :::
 
@@ -1161,10 +1161,10 @@ class Solution {
 @q Words "abc", "ab", "bc", "b" ke trie mein har node pe pass count hai (kitne words us node se guzre). "abc" ka sum of prefix scores kya hai?
 @options
 - 3
-- 5
 - 6
+- 5
 - 4
-@answer 2
+@answer 3
 @explain Prefixes: "a" (pass 2: abc, ab), "ab" (pass 2), "abc" (pass 1). Total 2 + 2 + 1 = 5. "bc" aur "b" doosri branch mein hain, "a" ke subtree mein nahi.
 :::
 
@@ -1172,10 +1172,10 @@ class Solution {
 @q MapSum mein `insert("apple", 3)`, `insert("app", 2)`, phir `insert("apple", 5)` kiya. Ab `sum("ap")` kya hai?
 @options
 - 10
-- 7
-- 5
 - 8
-@answer 2
+- 5
+- 7
+@answer 4
 @explain Same key dobara aane pe value override hoti hai: "apple" ab 5 hai, "app" 2. Total 7. Agar override pe raaste mein poori val (5) jod di toh 3 + 2 + 5 = 10 aata. Isiliye sirf difference `5 − 3 = 2` jodte hain.
 :::
 

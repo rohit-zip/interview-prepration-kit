@@ -1289,9 +1289,9 @@ Ek spinner CSS animation se ghoom raha hai. Phir JS 2 second ka sync loop chalat
 @options
 - `https://shop.com` aur `https://api.shop.com`
 - `http://localhost:3000` aur `http://127.0.0.1:3000`
-- `https://shop.com:443/cart` aur `https://shop.com/orders`
 - `https://shop.com` aur `http://shop.com`
-@answer 3
+- `https://shop.com:443/cart` aur `https://shop.com/orders`
+@answer 4
 @explain 443 https ka default port hai, toh dono ka origin `https://shop.com` hai; path count nahi hota. Subdomain, `localhost` vs `127.0.0.1`, aur `http` vs `https` sab alag origin hain.
 :::
 
@@ -1331,11 +1331,11 @@ Ek spinner CSS animation se ghoom raha hai. Phir JS 2 second ka sync loop chalat
 ::: quiz
 @q Spring Boot + Spring Security app mein controllers pe `@CrossOrigin` laga hai, phir bhi browser mein preflight 401 de raha hai. Sabse sahi fix?
 @options
-- Frontend mein `mode: 'no-cors'` lagao
 - `http.cors(Customizer.withDefaults())` aur ek `CorsConfigurationSource` bean, taaki `CorsFilter` authentication se pehle chale
+- Frontend mein `mode: 'no-cors'` lagao
 - `OPTIONS` requests pe bhi JWT bhejo
 - `allowedOrigins("*")` kar do
-@answer 2
+@answer 1
 @explain Preflight mein `Authorization` header browser kabhi nahi bhejta, toh Security chain use 401 de deti hai, MVC ke CORS config tak pahunchne se pehle. CORS ko Security chain mein enable karna hi fix hai.
 :::
 
@@ -1376,10 +1376,10 @@ Ek spinner CSS animation se ghoom raha hai. Phir JS 2 second ka sync loop chalat
 @q INP ke baare mein kaunsa statement sahi hai?
 @options
 - INP sirf pehli interaction ka input delay naapta hai
-- INP page ki interactions (click, tap, key) ki latency naapta hai, input delay + processing + presentation delay tak; good ≤ 200 ms, aur isne 2024 mein FID ko replace kiya
-- INP Lighthouse lab run mein directly measure hota hai
 - INP layout shift naapta hai
-@answer 2
+- INP Lighthouse lab run mein directly measure hota hai
+- INP page ki interactions (click, tap, key) ki latency naapta hai, input delay + processing + presentation delay tak; good ≤ 200 ms, aur isne 2024 mein FID ko replace kiya
+@answer 4
 @explain FID sirf pehli interaction ka input delay tha. INP poore visit ki interactions dekhta hai aur agle paint tak ka time leta hai. Lab mein asli user interaction nahi hoti, isliye Lighthouse TBT ko proxy maanta hai. Layout shift CLS hai.
 :::
 

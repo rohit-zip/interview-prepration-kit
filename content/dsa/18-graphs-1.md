@@ -1166,10 +1166,10 @@ Time: O(N · 26 · L²) — har word max ek baar queue mein, har word ke 26 · L
 @q Ek graph mein V = 10^5 nodes aur E = 2 × 10^5 edges hain. Kaunsa representation lena chahiye?
 @options
 - Adjacency matrix, kyunki edge check O(1) hai
-- Adjacency list: O(V + E) memory, jabki matrix ko 10^10 cells chahiye
 - Edge list, aur har BFS step pe poori list scan
+- Adjacency list: O(V + E) memory, jabki matrix ko 10^10 cells chahiye
 - Kuch bhi, teeno O(V + E) hain
-@answer 2
+@answer 3
 @explain Graph sparse hai (E, V ke order ka). Matrix V² = 10^10 cells maangta hai, jo memory mein aayega hi nahi, aur BFS mein har node ki row scan karne se O(V²) time. Edge list pe har node ke padosi dhoondhna O(E) hai, toh BFS O(V · E). Adjacency list O(V + E) space aur time deti hai.
 :::
 
@@ -1177,10 +1177,10 @@ Time: O(N · 26 · L²) — har word max ek baar queue mein, har word ke 26 · L
 @q 0/1 grid mein har cell ki **sabse nazdeek 0** se distance chahiye. Sabse achha approach?
 @options
 - Har 1 se alag BFS, jab tak koi 0 na mile
-- Saare 0s ko shuru mein queue mein daal ke ek multi-source BFS
-- Har cell se DFS, minimum depth track karte hue
 - Grid ko sort karke two pointers
-@answer 2
+- Har cell se DFS, minimum depth track karte hue
+- Saare 0s ko shuru mein queue mein daal ke ek multi-source BFS
+@answer 4
 @explain Ulta socho: saare 0s distance 0 pe sources hain. Ek hi BFS mein lehrein har 0 se ek saath failti hain, aur har cell ko pehli baar jo lehar chhooti hai wahi uska nearest 0 hai. O(R·C). Har 1 se alag BFS worst case O((R·C)²) hai, aur DFS shortest distance deta hi nahi.
 :::
 
@@ -1198,11 +1198,11 @@ Time: O(N · 26 · L²) — har word max ek baar queue mein, har word ke 26 · L
 ::: quiz
 @q Undirected graph pe DFS mein tum node u pe ho, jahan tum parent p se aaye ho. Padosi v pehle se visited hai. Cycle kab maanoge?
 @options
-- Hamesha: visited padosi matlab cycle
 - Jab `v != p`
+- Hamesha: visited padosi matlab cycle
 - Jab `v == p`
 - Kabhi nahi, undirected graph mein cycle nahi hoti
-@answer 2
+@answer 1
 @explain Edge u–v dono lists mein hai, toh u pe pahunchte hi parent p hamesha visited dikhega: woh wahi edge hai jis se aaye, cycle nahi. Parent ke alaawa koi visited padosi mila matlab v tak ek aur raasta hai: cycle. Directed graph pe ye check nahi chalta; wahan teen colours chahiye (Graphs II).
 :::
 
@@ -1243,10 +1243,10 @@ Time: O(N · 26 · L²) — har word max ek baar queue mein, har word ke 26 · L
 @q Weighted graph (edges ki cost alag alag) mein plain BFS se minimum cost path kyun nahi milta?
 @options
 - BFS weighted graph pe compile hi nahi hota
-- BFS sabse kam **edges** wala raasta deta hai, aur kam edges ka matlab kam total cost nahi
-- BFS sirf trees pe sahi hai
 - BFS mein visited nahi lagta, isliye loop ho jaata hai
-@answer 2
+- BFS sirf trees pe sahi hai
+- BFS sabse kam **edges** wala raasta deta hai, aur kam edges ka matlab kam total cost nahi
+@answer 4
 @explain BFS ka guarantee "har edge = 1 step" pe tika hai. A → C seedha edge cost 10 ka ho aur A → B → C mein 1 + 1 = 2, toh BFS 1 edge wala (cost 10) raasta pehle pakdega. Weighted ke liye Dijkstra, aur sirf 0/1 weights ke liye 0-1 BFS (dono Graphs II mein).
 :::
 

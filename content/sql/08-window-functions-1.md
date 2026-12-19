@@ -843,10 +843,10 @@ ORDER BY pct_of_spend DESC, c.customer_id;
 @q Salaries (desc): 500, 400, 400, 300. `RANK()` aur `DENSE_RANK()` ke values kya honge?
 @options
 - RANK: 1, 2, 2, 3 · DENSE_RANK: 1, 2, 2, 4
-- RANK: 1, 2, 2, 4 · DENSE_RANK: 1, 2, 2, 3
-- RANK: 1, 2, 3, 4 · DENSE_RANK: 1, 2, 2, 3
 - Dono: 1, 2, 2, 3
-@answer 2
+- RANK: 1, 2, 3, 4 · DENSE_RANK: 1, 2, 2, 3
+- RANK: 1, 2, 2, 4 · DENSE_RANK: 1, 2, 2, 3
+@answer 4
 @explain RANK tie ke baad gap chhodta hai (do log 2 pe, agla 4). DENSE_RANK gap nahi chhodta (agla 3). ROW_NUMBER hota toh 1, 2, 3, 4.
 :::
 
@@ -854,10 +854,10 @@ ORDER BY pct_of_spend DESC, c.customer_id;
 @q `SELECT name FROM employees WHERE ROW_NUMBER() OVER (ORDER BY salary DESC) <= 3;` kya hoga?
 @options
 - Top 3 earners aayenge
-- Error: window function WHERE mein allowed nahi
-- Saari rows aayengi
 - Sirf pehli row
-@answer 2
+- Saari rows aayengi
+- Error: window function WHERE mein allowed nahi
+@answer 4
 @explain WHERE window functions se pehle chalta hai, toh row number tab tak bana hi nahi. Number CTE ya derived table mein banao aur bahar `WHERE rn <= 3` lagao. Kuch warehouses mein `QUALIFY` hai, SQLite / MySQL / Postgres mein nahi.
 :::
 
@@ -897,11 +897,11 @@ ORDER BY pct_of_spend DESC, c.customer_id;
 ::: quiz
 @q HR mein sirf 2 alag salaries hain. `SELECT MAX(salary) FROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) dr FROM employees WHERE dept_id = 5) t WHERE dr = 3;` kya dega?
 @options
-- 0 rows
 - Ek row, value NULL
+- 0 rows
 - Ek row, sabse kam salary
 - Error
-@answer 2
+@answer 1
 @explain `dr = 3` wali koi row nahi, lekin bahar `MAX()` ek aggregate hai jo khaali input pe bhi ek row deta hai, value NULL. "Nth highest exist na kare toh NULL" wale LeetCode questions isi trick pe chalte hain.
 :::
 

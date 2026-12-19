@@ -1160,11 +1160,11 @@ x++;                                        // line 3
 r.run();                                    // line 4
 ```
 @options
-- Line 1
 - Line 2
+- Line 1
 - Line 3
 - Koi error nahi, `0` print hoga
-@answer 2
+@answer 1
 @explain `x++` ki wajah se `x` effectively final nahi raha, aur javac error us jagah report karta hai jahan lambda use reference karta hai: line 2 pe "local variables referenced from a lambda expression must be final or effectively final". Line 3 apne aap mein legal hai.
 :::
 
@@ -1210,10 +1210,10 @@ public class QIdentity {
 ```
 @options
 - true true
-- true false
-- false false
 - false true
-@answer 2
+- false false
+- true false
+@answer 4
 @explain Non-capturing lambda ke liye metafactory ek hi instance bana ke call site se baandh deta hai, toh har evaluation pe same object. Capturing lambda (`n` capture karta hai) har baar naya object banata hai. JLS ye guarantee nahi deta, isliye production code mein lambdas ki identity pe depend mat karo.
 :::
 
@@ -1232,9 +1232,9 @@ public class QIdentity {
 @q `Optional.of("blr").orElse(loadDefault())` mein `loadDefault()` kab chalta hai?
 @options
 - Kabhi nahi, kyunki value maujood hai
-- Hamesha, kyunki argument method call se pehle evaluate hota hai
-- Sirf jab value null ho
 - Sirf pehli baar, phir cache hota hai
-@answer 2
+- Sirf jab value null ho
+- Hamesha, kyunki argument method call se pehle evaluate hota hai
+@answer 4
 @explain Java method call se pehle saare arguments evaluate karta hai, toh `orElse(loadDefault())` value hone par bhi `loadDefault()` chala deta hai. `orElseGet(this::loadDefault)` ek `Supplier` leta hai jo sirf khaali `Optional` pe chalta hai. Mehenga default ho toh `orElseGet` lo.
 :::

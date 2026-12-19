@@ -573,20 +573,20 @@ sequenceDiagram
 @options
 - 50,000 samples/s
 - 500,000 samples/s
-- 5M samples/s
 - 50M samples/s
-@answer 3
+- 5M samples/s
+@answer 4
 @explain 50M series / 10 s = 5M samples/s. Uncompressed 16 B/sample pe yeh ~7 TB/day hai, compressed ~1.5 B pe ~650 GB/day.
 :::
 
 ::: quiz
 @q Gorilla-style timestamp compression mostly 0 kyun store karti hai?
 @options
-- Kyunki timestamps hamesha 0 se shuru hote hain
 - Kyunki regular scrape interval pe consecutive deltas same hote hain, toh delta-of-delta 0 hota hai
+- Kyunki timestamps hamesha 0 se shuru hote hain
 - Kyunki timestamps ko store hi nahi kiya jaata
 - Kyunki XOR of timestamps hamesha 0 hota hai
-@answer 2
+@answer 1
 @explain 10 s interval pe deltas 10, 10, 10 hain, unka difference 0. Zero ek bit mein likha jaata hai. XOR values ke liye use hota hai, timestamps ke liye delta-of-delta.
 :::
 
@@ -604,11 +604,11 @@ sequenceDiagram
 ::: quiz
 @q 200 pods ka overall p99 latency nikalne ka sahi tarika?
 @options
-- Har pod ka p99 lo aur average karo
-- Har pod ka p99 lo aur max lo
 - Sab pods ke histogram buckets sum karo, phir histogram_quantile lagao
+- Har pod ka p99 lo aur max lo
+- Har pod ka p99 lo aur average karo
 - Sirf sabse busy pod ka p99 dekho
-@answer 3
+@answer 1
 @explain Percentiles average ya combine nahi hote. Buckets counters hain, unhe sum karna valid hai, aur combined distribution se quantile nikalta hai.
 :::
 
@@ -627,10 +627,10 @@ sequenceDiagram
 @q Region-level outage pe 300 service alerts ki jagah ek hi page bhejne ka feature kaunsa hai?
 @options
 - Silence
-- Inhibition (ek bada alert related chhote alerts ko dabaata hai)
-- Recording rule
 - Downsampling
-@answer 2
+- Recording rule
+- Inhibition (ek bada alert related chhote alerts ko dabaata hai)
+@answer 4
 @explain Inhibition rule: "region down" firing hai toh usi region ke matching alerts suppress. Silence manual aur time-bound hota hai; recording rule query precompute karta hai.
 :::
 

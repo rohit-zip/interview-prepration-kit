@@ -514,11 +514,11 @@ Instagram mein interviewer ko sab features nahi chahiye. Shuru mein bolo: "Main 
 ::: quiz
 @q Photo upload ke liye best flow kaunsa hai?
 @options
-- App photo ko API server pe POST kare, server DB BLOB mein save kare
 - App pre-signed URL le, seedha object storage pe PUT kare, phir async processing variants banaye
+- App photo ko API server pe POST kare, server DB BLOB mein save kare
 - App photo base64 mein JSON ke andar feed API ko bheje
 - App photo ko seedha CDN edge pe upload kare jo origin ban jaaye
-@answer 2
+@answer 1
 @explain Pre-signed URL app tier ko bandwidth se bachata hai, multipart/resumable upload deta hai, aur processing async hoti hai. DB BLOBs 100 PB/year pe absurd hain.
 :::
 
@@ -526,10 +526,10 @@ Instagram mein interviewer ko sab features nahi chahiye. Shuru mein bolo: "Main 
 @q Image URLs ko immutable (naya content = naya URL) rakhne ka sabse bada fayda?
 @options
 - Storage kam lagta hai
-- CDN pe bahut lamba cache TTL rakh sakte ho aur invalidation ki zaroorat hi nahi padti
-- Images automatically compress ho jaati hain
 - Private accounts automatically secure ho jaate hain
-@answer 2
+- Images automatically compress ho jaati hain
+- CDN pe bahut lamba cache TTL rakh sakte ho aur invalidation ki zaroorat hi nahi padti
+@answer 4
 @explain Content kabhi nahi badalta toh stale cache ka risk zero. `max-age=1 year, immutable` se hit ratio max, aur purge sirf rare deletes ke liye.
 :::
 
@@ -548,21 +548,21 @@ Instagram mein interviewer ko sab features nahi chahiye. Shuru mein bolo: "Main 
 @q Ek viral post pe 1 lakh likes/minute. `UPDATE posts SET like_count = like_count + 1` ka problem?
 @options
 - SQL mein increment possible nahi
-- Ek hi row pe lock contention aur shard pe load: hot row
-- Likes ka data lost ho jaayega
 - Ye eventual consistency deta hai
-@answer 2
+- Likes ka data lost ho jaayega
+- Ek hi row pe lock contention aur shard pe load: hot row
+@answer 4
 @explain Har like same row ko lock karta hai, writes serialize ho jaati hain aur poora shard slow. Edge table + async aggregated (aur sharded) counters se bachte hain.
 :::
 
 ::: quiz
 @q Stories tray ke liye fan-out on read kyun fit hai?
 @options
-- Stories permanent hoti hain
 - Stories 24h mein expire hoti hain aur tray ko sirf followees ∩ active-stories chahiye; har story ko crore followers tak push karna waste hai
+- Stories permanent hoti hain
 - Fan-out on read hamesha fan-out on write se fast hota hai
 - Stories ka koi ranking nahi hota
-@answer 2
+@answer 1
 @explain Short-lived content ke liye push karna bahut writes banata hai jo jaldi bekaar ho jaate hain. Active-stories set se intersection read time pe sasta hai.
 :::
 
@@ -581,9 +581,9 @@ Instagram mein interviewer ko sab features nahi chahiye. Shuru mein bolo: "Main 
 @q Media processor Kafka se at-least-once events padhta hai. Duplicate processing safe kaise banaoge?
 @options
 - Duplicate events ko ignore karna possible nahi, toh har baar naye variant keys banao
-- Processing idempotent rakho: same mediaId ke variants same deterministic keys pe overwrite hon aur status update conditional ho
 - Kafka ko at-most-once pe chalao
+- Processing idempotent rakho: same mediaId ke variants same deterministic keys pe overwrite hon aur status update conditional ho
 - Har event ke saath sleep karo
-@answer 2
+@answer 3
 @explain Deterministic output keys (`m/{mediaId}/{variant}`) ka matlab dobara processing same result overwrite karti hai. At-most-once se uploads stuck reh sakte hain.
 :::

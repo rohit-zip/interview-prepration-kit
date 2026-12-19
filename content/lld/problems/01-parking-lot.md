@@ -796,11 +796,11 @@ Nayi `SpotAllocationStrategy`: `TopFloorFirstStrategy` (floors reverse order), a
 ::: quiz
 @q Do entry gates ek saath `if (spot.isFree()) spot.setVehicle(v)` chalati hain (spot pe koi lock nahi). Kya ho sakta hai?
 @options
-- Kuch nahi, `isFree()` ek read hai toh safe hai
 - Dono gates ko same spot ka ticket mil sakta hai, kyunki check aur write ke beech doosri gate bhi check pass kar leti hai
+- Kuch nahi, `isFree()` ek read hai toh safe hai
 - Deadlock ho jaayega
 - JVM ek gate ko `ConcurrentModificationException` dega
-@answer 2
+@answer 1
 @explain Ye check-then-act race hai. Dono threads `isFree()` pe `true` dekhte hain, dono likhte hain. Fix: check aur write ek atomic step, jaise `AtomicReference.compareAndSet(null, v)` ya spot pe lock.
 :::
 
@@ -818,11 +818,11 @@ Nayi `SpotAllocationStrategy`: `TopFloorFirstStrategy` (floors reverse order), a
 ::: quiz
 @q Naya `ELECTRIC_CAR` type add karna hai jo pehle `EV_CHARGING` spot, phir `MEDIUM` le. Humare design mein kya badlega?
 @options
-- `NearestFirstStrategy` mein naya `if` branch
-- `ParkingLotService.park` mein naya `switch` case
 - `SpotType` aur `VehicleType` enums mein ek-ek entry (fitsIn list ke saath) aur fee strategy mein naya rate; service aur allocation strategy untouched
+- `ParkingLotService.park` mein naya `switch` case
+- `NearestFirstStrategy` mein naya `if` branch
 - Naya `ElectricCarParkingLotService` subclass
-@answer 3
+@answer 1
 @explain Kaunsi gaadi kahan fit hoti hai ye data `VehicleType.fitsIn()` mein hai, strategy usi list pe loop karti hai. Isliye naya type = enum mein entry + rate. Yahi OCP ka faayda hai.
 :::
 
@@ -852,10 +852,10 @@ Nayi `SpotAllocationStrategy`: `TopFloorFirstStrategy` (floors reverse order), a
 @q Display board pe floor 1 ka `MEDIUM` count 1 dikh raha hai. Gate code `if (availability().get(1).get(MEDIUM) > 0) parkOnFloor1()` likhta hai. Problem?
 @options
 - Koi problem nahi, count fresh hai
-- Count ek snapshot hai; padhne aur park karne ke beech koi aur wo spot le sakta hai. Allocation spot ke CAS pe honi chahiye, count pe nahi
-- `EnumMap` thread-safe nahi hai isliye crash hoga
 - Count hamesha 0 return karega
-@answer 2
+- `EnumMap` thread-safe nahi hai isliye crash hoga
+- Count ek snapshot hai; padhne aur park karne ke beech koi aur wo spot le sakta hai. Allocation spot ke CAS pe honi chahiye, count pe nahi
+@answer 4
 @explain Count dekh ke faisla lena phir se check-then-act hai. Count display ke liye theek hai (thoda purana ho toh chalega), par spot dena hamesha atomic step (CAS) se.
 :::
 

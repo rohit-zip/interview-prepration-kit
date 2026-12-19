@@ -543,10 +543,10 @@ Dedup ke liye `keyBy(clickId)` hota hai jo naturally evenly spread hai, toh hot 
 @q Dedup state ke liye exact keyed state (TTL 1 hour) Bloom filter se behtar kyun hai is problem mein?
 @options
 - Bloom filter memory zyada leta hai
-- Bloom filter ke false positives asli clicks ko duplicate maan ke drop kar denge, jo billing mein loss hai
 - Bloom filter duplicates detect hi nahi kar sakta
+- Bloom filter ke false positives asli clicks ko duplicate maan ke drop kar denge, jo billing mein loss hai
 - Exact state ko checkpoint nahi karna padta
-@answer 2
+@answer 3
 @explain Bloom filter "shayad dekha hai" bolta hai kabhi kabhi galat. Billing mein galti se drop hua click = paisa gaya. Exact state kuch GB hai, affordable.
 :::
 
@@ -554,21 +554,21 @@ Dedup ke liye `keyBy(clickId)` hota hai jo naturally evenly spread hai, toh hot 
 @q Sink ko idempotent upsert banane ke liye key kya honi chahiye?
 @options
 - Random UUID per write
-- (window_start, ad_id, dimension values)
-- Kafka offset
 - Processing timestamp
-@answer 2
+- Kafka offset
+- (window_start, ad_id, dimension values)
+@answer 4
 @explain Same window ka result replay pe same key pe overwrite hoga, double nahi. Random UUID ya timestamp har write ko naya row bana denge.
 :::
 
 ::: quiz
 @q Ek ad pe 20% traffic aa raha hai aur keyBy(adId) wala task bottleneck hai. Best fix?
 @options
-- Kafka partitions badha do, bas
 - Key salting (adId + bucket) se partial counts, phir doosre stage mein merge
+- Kafka partitions badha do, bas
 - Us ad ke clicks sample karke gino
 - Window size 1 hour kar do
-@answer 2
+@answer 1
 @explain Kafka partitions badhane se keyBy ka skew nahi jaata, kyunki same key same task pe hi jaayega. Salting load ko N tasks mein baant'ta hai, doosra stage sirf N partial numbers merge karta hai. Sampling billing ke liye galat hai.
 :::
 
@@ -576,10 +576,10 @@ Dedup ke liye `keyBy(clickId)` hota hai jo naturally evenly spread hai, toh hot 
 @q Billing ke liye final click counts kahan se aane chahiye?
 @options
 - Sirf real-time stream ke results se
-- Daily batch job jo raw data pe full-day dedup aur fraud rules chalata hai, stream ke saath reconciliation
 - Dashboard cache se
+- Daily batch job jo raw data pe full-day dedup aur fraud rules chalata hai, stream ke saath reconciliation
 - Click service ke local logs se
-@answer 2
+@answer 3
 @explain Stream fast hai par bahut late events, TTL ke baad ke duplicates aur rule updates miss kar sakta hai. Batch raw lake se exact count deta hai, aur stream vs batch diff bugs pakadta hai.
 :::
 
@@ -587,9 +587,9 @@ Dedup ke liye `keyBy(clickId)` hota hai jo naturally evenly spread hai, toh hot 
 @q Minute-level rows se "aaj ke unique users" kaise nikaaloge?
 @options
 - Saari minutes ke unique counts jod do
-- Har row mein HyperLogLog sketch rakho aur din bhar ke sketches merge karo
-- Max minute unique count lo
 - Raw data pe har query mein COUNT(DISTINCT) chalao, hamesha
-@answer 2
+- Max minute unique count lo
+- Har row mein HyperLogLog sketch rakho aur din bhar ke sketches merge karo
+@answer 4
 @explain Uniques additive nahi hote. HLL sketches mergeable hain, toh chhote error ke saath din ka unique count sasta milta hai. Raw COUNT DISTINCT exact hai par dashboard ke liye bahut mehenga.
 :::

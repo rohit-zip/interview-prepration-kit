@@ -495,11 +495,11 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 ::: quiz
 @q Redis Cluster mein resharding ke dauraan client ko ASK redirect mila. Client ko kya karna chahiye?
 @options
-- Slot map permanently update karo
 - Sirf is request ke liye ASKING ke saath target node pe jaao, map mat badlo
+- Slot map permanently update karo
 - Error throw karo
 - Thodi der baad source node pe retry karo
-@answer 2
+@answer 1
 @explain ASK ka matlab hai migration chal raha hai aur ye key target pe pahunch chuki hai. Ownership abhi badli nahi; complete hone pe MOVED aayega, tab map update.
 :::
 
@@ -507,10 +507,10 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 @q Cache ke liye async replication choose karne ka main cost kya hai?
 @options
 - Reads slow ho jaate hain
-- Failover pe last kuch writes lost ho sakti hain
 - Sharding possible nahi rehti
+- Failover pe last kuch writes lost ho sakti hain
 - Eviction kaam nahi karta
-@answer 2
+@answer 3
 @explain Primary replica ke ack ka wait nahi karta, toh crash pe unreplicated writes chali jaati hain. Cache mein iska matlab bas kuch extra misses hai, isliye ye trade-off theek hai.
 :::
 
@@ -518,10 +518,10 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 @q Redis approximated LRU kaise kaam karta hai?
 @options
 - Saari keys ka exact linked list rakhta hai
-- Eviction ke waqt kuch random keys sample karke unme sabse purani (LRU clock se) hatata hai
-- Sabse pehle insert hui key hatata hai
 - Random key hatata hai
-@answer 2
+- Sabse pehle insert hui key hatata hai
+- Eviction ke waqt kuch random keys sample karke unme sabse purani (LRU clock se) hatata hai
+@answer 4
 @explain Har object mein 24-bit LRU clock hota hai. Sampling (default 5, configurable) aur ek eviction pool se exact LRU ke kareeb result milta hai bina per-key pointers aur list update ke.
 :::
 
@@ -539,11 +539,11 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 ::: quiz
 @q Jo keys kabhi padhi nahi jaati, unka TTL khatam hone pe memory kaise free hoti hai?
 @options
-- Lazy expiry se
 - Active expiry cycle se, jo expires dict sample karke expired keys hatata hai
+- Lazy expiry se
 - Sirf eviction se
 - Kabhi free nahi hoti
-@answer 2
+@answer 1
 @explain Lazy expiry sirf access pe chalti hai. Background active cycle unread expired keys ko bhi saaf karta hai, CPU limit ke saath.
 :::
 
@@ -551,10 +551,10 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 @q Ek batch job ne ek baar saari keys scan ki aur uske baad hit ratio gir gaya. Kaunsi eviction policy ise rokti?
 @options
 - allkeys-lru
-- allkeys-lfu
 - noeviction
+- allkeys-lfu
 - volatile-ttl
-@answer 2
+@answer 3
 @explain LRU mein scan wali keys "recent" ban jaati hain aur popular keys bahar ho jaati hain. LFU frequency dekhta hai, toh ek baar padhi keys jaldi evict hoti hain.
 :::
 
@@ -562,9 +562,9 @@ Hot **write** keys (ek counter pe lakhs INCR/s): local aggregation (har app inst
 @q Lakhs keys same TTL ke saath ek saath set hui thi aur ek saath expire hui, DB pe spike aaya. Sabse seedha fix?
 @options
 - TTL hata do
-- TTL mein random jitter (jaise ±10%) jodo
-- Cache size double karo
 - Replicas badhao
-@answer 2
+- Cache size double karo
+- TTL mein random jitter (jaise ±10%) jodo
+@answer 4
 @explain Jitter expiry ko time pe phaila deta hai, toh misses aur DB load ek saath nahi aate (cache avalanche). Size ya replicas se ye pattern nahi badalta.
 :::

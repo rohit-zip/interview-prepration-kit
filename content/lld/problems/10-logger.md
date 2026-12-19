@@ -765,11 +765,11 @@ Ek `MaskingLayout` decorator jo andar ke layout ka output le ke regex se mask ka
 ::: quiz
 @q Async appender mein ek thread ki lines usi order mein file mein aayein, iske liye kya zaroori hai?
 @options
-- Har event pe timestamp aur baad mein sort
 - FIFO queue aur sirf ek worker jo likhe
+- Har event pe timestamp aur baad mein sort
 - Har thread ka alag queue
 - Appender ko `synchronized` banana kaafi hai
-@answer 2
+@answer 1
 @explain Same thread ke puts sequential hain aur FIFO queue unka order rakhti hai; ek hi consumer usi order mein likhta hai. Do workers hon toh order toot sakta hai. `synchronized` sirf line ko tootne se bachata hai, order nahi deta. Timestamps same millisecond pe barabar ho sakte hain.
 :::
 
@@ -787,11 +787,11 @@ Ek `MaskingLayout` decorator jo andar ke layout ka output le ke regex se mask ka
 ::: quiz
 @q Payments audit log ke liye async appender ki overflow policy kya honi chahiye?
 @options
-- DROP, kyunki latency sabse important hai
 - BLOCK, kyunki ek bhi audit line khona manzoor nahi
+- DROP, kyunki latency sabse important hai
 - Queue unbounded kar do, policy ki zaroorat nahi
 - Overflow pe exception phenko taaki payment fail ho
-@answer 2
+@answer 1
 @explain Audit lines compliance ke liye zaroori hain, toh khona nahi chahiye: BLOCK (back-pressure). Unbounded queue slow disk pe memory khatam karke OOM deta hai. Logging ki wajah se payment fail karna sabse bura outcome hai.
 :::
 
@@ -799,10 +799,10 @@ Ek `MaskingLayout` decorator jo andar ke layout ka output le ke regex se mask ka
 @q `flush()` ko "queue mein FlushMarker + CountDownLatch" se implement kiya. Ye correct kyun hai?
 @options
 - Kyunki latch worker ko tez chalata hai
-- Kyunki queue FIFO hai: marker tak pahunchne ka matlab pehle ke saare events likhe ja chuke
-- Kyunki marker queue ko clear kar deta hai
 - Ye correct nahi hai, `Thread.sleep` behtar hai
-@answer 2
+- Kyunki marker queue ko clear kar deta hai
+- Kyunki queue FIFO hai: marker tak pahunchne ka matlab pehle ke saare events likhe ja chuke
+@answer 4
 @explain Marker unhi events ke baad queue mein jaata hai jo flush se pehle aaye the. Ek worker FIFO order mein process karta hai, toh marker process hone tak wo sab delegate tak pahunch chuke hote hain. `sleep` guess hai, guarantee nahi.
 :::
 
@@ -810,10 +810,10 @@ Ek `MaskingLayout` decorator jo andar ke layout ka output le ke regex se mask ka
 @q Request id har log line mein chahiye, aur logging async hai. MDC value kab padhni chahiye?
 @options
 - Worker thread pe likhte waqt `ThreadLocal` se
-- Caller thread pe event banate waqt, copy karke event mein
-- Shutdown ke time
 - Layout ke andar static field se
-@answer 2
+- Shutdown ke time
+- Caller thread pe event banate waqt, copy karke event mein
+@answer 4
 @explain `ThreadLocal` per thread hai. Worker alag thread hai, wahan padhoge toh khaali (ya galat) context milega. Event banate waqt caller thread pe snapshot lo aur event ke saath bhejo. Thread pool pe `finally` mein clear karna mat bhoolo.
 :::
 

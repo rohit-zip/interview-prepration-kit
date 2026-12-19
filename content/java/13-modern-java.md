@@ -1263,10 +1263,10 @@ public class MTrap8 {
 @q `var list = new ArrayList<>();` mein `list` ka type kya hai?
 @options
 - `List<Object>`
-- `ArrayList<Object>`
-- `ArrayList<?>`
 - Compile error
-@answer 2
+- `ArrayList<?>`
+- `ArrayList<Object>`
+@answer 4
 @explain Diamond ko type argument chahiye, aur `var` ke saath left side pe koi target type nahi hai, toh compiler `Object` maan leta hai. `var` concrete type deta hai, toh `List` nahi `ArrayList`. Fix: `new ArrayList<String>()`.
 :::
 
@@ -1354,11 +1354,11 @@ public class QDom {
 ::: quiz
 @q Java 25 mein primitive type patterns (`case byte b`, `x instanceof int i`) ka status kya hai?
 @options
-- Java 21 se final hain
-- Java 25 mein final hue
 - Java 25 mein abhi bhi preview hain (`--enable-preview` chahiye)
+- Java 25 mein final hue
+- Java 21 se final hain
 - Java 23 mein hata diye gaye
-@answer 3
+@answer 1
 @explain Primitive patterns 23 aur 24 mein preview the aur Java 25 mein third preview (JEP 507) hain. Bina flag ke compiler "primitive patterns are a preview feature and are disabled by default" deta hai. Java 23 mein String Templates hataye gaye the, primitive patterns nahi.
 :::
 

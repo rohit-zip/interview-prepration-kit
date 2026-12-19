@@ -1109,11 +1109,11 @@ Lambda `USER` variable capture karta hai, uski **binding** nahi. Binding dynamic
 ::: quiz
 @q 1 thread ka fixed pool. Task 1: `USER.set("alice")`, phir kaam, koi `remove()` nahi. Task 2 (baad mein, same pool): `USER.get()` kya dega?
 @options
-- `null`, kyunki har task naya context leta hai
 - `"alice"`, kyunki pool ka same thread reuse hua aur value uske map mein padi hai
+- `null`, kyunki har task naya context leta hai
 - `IllegalStateException`
 - Undefined, kabhi `null` kabhi `"alice"`, kyunki 1 thread pe bhi race hai
-@answer 2
+@answer 1
 @explain Pool thread task ke baad marta nahi; uska `threadLocals` map bhi saath rehta hai. Yahi data bleeding hai. Fix: `try/finally` mein `remove()`.
 :::
 
@@ -1131,11 +1131,11 @@ Lambda `USER` variable capture karta hai, uski **binding** nahi. Binding dynamic
 ::: quiz
 @q `ThreadLocalMap` mein weak reference kis cheez pe hai, aur iska practical matlab kya hai?
 @options
-- Value pe; value GC hote hi entry hat jaati hai, toh leak impossible hai
 - Key (ThreadLocal object) pe; value strong hai, toh `remove()` ke bina value thread ki life tak reh sakti hai
+- Value pe; value GC hote hi entry hat jaati hai, toh leak impossible hai
 - Thread pe; thread idle ho toh map clear ho jaata hai
 - Kisi pe nahi; sab strong references hain
-@answer 2
+@answer 1
 @explain `Entry extends WeakReference<ThreadLocal<?>>` with strong `value`. Static ThreadLocal ki key kabhi clear nahi hoti, aur clear ho bhi jaaye toh stale value expunge tak rehti hai.
 :::
 
@@ -1143,10 +1143,10 @@ Lambda `USER` variable capture karta hai, uski **binding** nahi. Binding dynamic
 @q `InheritableThreadLocal` ki value child thread mein kab copy hoti hai?
 @options
 - Har baar jab child `get()` kare, parent ki latest value
-- Child `Thread` object ke construction ke waqt, ek baar
-- Executor mein task submit hone pe
 - Kabhi nahi, sirf virtual threads mein hoti hai
-@answer 2
+- Executor mein task submit hone pe
+- Child `Thread` object ke construction ke waqt, ek baar
+@answer 4
 @explain Thread constructor parent ka inheritable map copy karta hai. Isliye pool threads us request ki value pakad lete hain jiske dauraan woh bane, aur baad ke tasks ko galat value dikhti hai.
 :::
 
@@ -1170,11 +1170,11 @@ System.out.println(USER.get());
 ::: quiz
 @q `ScopedValue.where(REQ, "r1").run(...)` ke andar se task bheja. Kis case mein task ko `REQ` ki binding milegi?
 @options
-- `ExecutorService.submit()` se bheja task
-- `CompletableFuture.supplyAsync()` se bheja task
 - `StructuredTaskScope.fork()` se bana subtask
+- `CompletableFuture.supplyAsync()` se bheja task
+- `ExecutorService.submit()` se bheja task
 - Teeno mein
-@answer 3
+@answer 1
 @explain ScopedValue sirf structured case mein inherit hota hai: `StructuredTaskScope` (Java 25 mein preview) ke forked subtasks. Plain executors mein scope ke andar value capture karke task mein dobara bind karo.
 :::
 
@@ -1193,9 +1193,9 @@ System.out.println(USER.get());
 @q Request filter ke liye inme se sabse sahi cleanup kaunsa hai?
 @options
 - `CTX.set(u); chain.doFilter(req, res); CTX.remove();`
-- `CTX.set(u); try { chain.doFilter(req, res); } finally { CTX.remove(); }`
-- `CTX.set(u); chain.doFilter(req, res); CTX.set(null);`
 - Kuch nahi, weak keys GC pe apne aap saaf kar dengi
-@answer 2
+- `CTX.set(u); chain.doFilter(req, res); CTX.set(null);`
+- `CTX.set(u); try { chain.doFilter(req, res); } finally { CTX.remove(); }`
+@answer 4
 @explain Pehle option mein exception pe `remove()` skip hota hai, teesre mein entry bachi rehti hai, aur weak keys static ThreadLocal ki value kabhi saaf nahi karti. `finally` mein `remove()` har path pe thread ko saaf lautata hai.
 :::

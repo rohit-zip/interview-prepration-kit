@@ -648,32 +648,32 @@ Third-party API ko 100 calls/s se zyada nahi bhejna. Yahan blocking `acquire()` 
 @q Service per-key limiter aise banati hai: `l = map.get(k); if (l == null) { l = create(); map.put(k, l); }` (map `ConcurrentHashMap` hai). 20 threads ek naye key pe ek saath pehli request bhejte hain. Kya risk hai?
 @options
 - Koi risk nahi, ConcurrentHashMap thread-safe hai
-- Ek key ke kai limiters ban sakte hain, aur us dauraan limit se zyada requests pass ho sakti hain
-- Deadlock
 - `ConcurrentModificationException`
-@answer 2
+- Deadlock
+- Ek key ke kai limiters ban sakte hain, aur us dauraan limit se zyada requests pass ho sakti hain
+@answer 4
 @explain Map ke individual calls atomic hain, par get-create-put ka sequence nahi. Kai threads null dekh ke apna-apna limiter banate hain aur har ek pe token kharch karte hain. `computeIfAbsent` ek key ka ek hi limiter guarantee karta hai.
 :::
 
 ::: quiz
 @q Fixed window limiter ka `tryAcquire` aisa hai: `count` ek `AtomicInteger` hai; `if (count.get() >= limit) return false; count.incrementAndGet(); return true;`. Kya galat hai?
 @options
-- Kuch nahi, AtomicInteger thread-safe hai
 - Check aur increment do alag steps hain; kai threads `limit - 1` dekh ke sab increment kar sakte hain, limit tootegi
+- Kuch nahi, AtomicInteger thread-safe hai
 - `incrementAndGet` slow hai
 - AtomicInteger negative ho jaata hai
-@answer 2
+@answer 1
 @explain Atomic variable ka har operation atomic hai, unka combination nahi. Fix: poora check+increment ek lock mein, ya CAS loop (`compareAndSet(c, c + 1)` sirf jab `c < limit`), aur window reset bhi isi atomic step mein.
 :::
 
 ::: quiz
 @q Login API pe 5 attempts per 15 minutes, exactly. Kaunsa algorithm sabse sahi hai?
 @options
-- Fixed window
 - Sliding window log
+- Fixed window
 - Token bucket with capacity 100
 - Koi limit nahi, captcha kaafi hai
-@answer 2
+@answer 1
 @explain Chhoti limit aur exactness chahiye (security), aur boundary pe 2x burst manzoor nahi. Sliding log exact hai aur 5 timestamps per user ki memory na ke barabar hai. Fixed window boundary pe 10 attempts de sakta hai; badi capacity wala token bucket bada burst deta hai.
 :::
 

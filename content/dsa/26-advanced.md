@@ -1477,10 +1477,10 @@ class Solution {
 @q 10^5 elements, aur 10^5 mixed operations. Kis case mein BIT kaafi nahi hai aur segment tree chahiye?
 @options
 - Point update + range sum
-- Range minimum query + point update
 - Inversions count karna
+- Range minimum query + point update
 - Point update + prefix XOR
-@answer 2
+@answer 3
 @explain BIT range query `query(r) − query(l − 1)` se nikaalta hai, jo sirf un operations pe chalta hai jinka "ulta" ho (sum, count, XOR). Prefix min se range min nahi nikal sakta, toh range min / max ke liye segment tree.
 :::
 
@@ -1513,10 +1513,10 @@ h = (h - left * pw % MOD) % MOD;   // drop the left char
 ```
 @options
 - Koi problem nahi
-- Java mein `%` negative result de sakta hai, toh same window ka hash alag aa sakta hai; `+ MOD` karke phir `% MOD` chahiye
-- `pw` hamesha overflow karega
 - `%` ki jagah `/` hona chahiye
-@answer 2
+- `pw` hamesha overflow karega
+- Java mein `%` negative result de sakta hai, toh same window ka hash alag aa sakta hai; `+ MOD` karke phir `% MOD` chahiye
+@answer 4
 @explain `h` chhota aur `left * pw % MOD` bada ho toh difference negative hai, aur Java ka `%` sign rakhta hai: `(-7) % 5 == -2`. Ab ek hi substring ke do alag hashes ban sakte hain aur match chhoot jaata hai. Sahi: `(h - left * pw % MOD + MOD) % MOD`.
 :::
 
@@ -1524,10 +1524,10 @@ h = (h - left * pw % MOD) % MOD;   // drop the left char
 @q Rabin-Karp mein window ka hash pattern ke hash ke barabar nikla (single hash, mod 10^9 + 7). Sahi agla kadam kya hai?
 @options
 - Match pakka hai, index return karo
-- Chars compare karke verify karo (ya pehle se double hashing use karo)
 - Hash ko doosre base se dobara nikaalo, hamesha
+- Chars compare karke verify karo (ya pehle se double hashing use karo)
 - Is window ko skip kar do, equal hash aksar collision hota hai
-@answer 2
+@answer 3
 @explain Equal hash sirf "shayad equal" hai: M values hain aur strings anant, toh collisions ho sakte hain. Verify karne se answer hamesha sahi rehta hai, aur cost sirf asli match ya kabhi kabhaar collision pe lagti hai. Double hashing collision chance ~10^-18 tak gira deta hai.
 :::
 
@@ -1535,10 +1535,10 @@ h = (h - left * pw % MOD) % MOD;   // drop the left char
 @q Longest Duplicate Substring mein length pe binary search kyun valid hai?
 @options
 - Kyunki string sorted hai
-- Kyunki length L ka duplicate hai toh length L − 1 ka bhi hai, toh "duplicate exists" length mein monotonic hai
-- Kyunki hash values sorted hoti hain
 - Kyunki answer hamesha n / 2 se chhota hota hai
-@answer 2
+- Kyunki hash values sorted hoti hain
+- Kyunki length L ka duplicate hai toh length L − 1 ka bhi hai, toh "duplicate exists" length mein monotonic hai
+@answer 4
 @explain Dono occurrences ka aakhri char hata do, toh L − 1 length ka duplicate mil gaya. Toh lengths pe answer `true, ..., true, false, ..., false` hai, aur sabse aakhri true binary search se O(log n) checks mein milta hai.
 :::
 
@@ -1546,10 +1546,10 @@ h = (h - left * pw % MOD) % MOD;   // drop the left char
 @q Har element ke liye "uske right mein kitne elements usse chhote hain" ginna hai. n = 10^5, values −10^9 se 10^9. Sabse saaf O(n log n) tareeka?
 @options
 - Har element ke right mein loop
-- Right se left chalo, BIT on compressed values: pehle `query(rank − 1)`, phir `update(rank)`
-- Prefix sum array on values
 - 2 × 10^9 size ka BIT
-@answer 2
+- Prefix sum array on values
+- Right se left chalo, BIT on compressed values: pehle `query(rank − 1)`, phir `update(rank)`
+@answer 4
 @explain Values badi aur negative hain, toh compression se ranks 1..m do. Right se left chalte hue BIT mein ab tak right wale elements hain; `query(rank − 1)` unmein se strictly chhote gin deta hai. Loop O(n²) hai, values pe seedha array 2 × 10^9 ka banega, aur prefix sum updates ke saath nahi chalta.
 :::
 

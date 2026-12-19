@@ -1223,11 +1223,11 @@ Few-shot mein 3 examples se 30 kar diye. Better?
 ::: quiz
 @q Reasoning ("thinking") model ke saath simple field extraction ke liye kya sahi hai?
 @options
-- Har prompt mein detailed "step 1, step 2, step 3" reasoning instructions likho
 - Effort level kam rakho aur eval se check karo; extra thinking yahan sirf cost aur latency badhata hai
+- Har prompt mein detailed "step 1, step 2, step 3" reasoning instructions likho
 - `max_tokens` jitna ho sake kam rakho, kyunki thinking free hai
 - Prefill se jawab ka pehla token force karo
-@answer 2
+@answer 1
 @explain Simple extraction ko lambi reasoning ki zaroorat nahi, aur thinking tokens output ki tarah bill hote hain aur `max_tokens` mein gine jaate hain, toh woh free nahi. Detailed steps reasoning models ki planning bigaad sakte hain, aur naye models pe prefill reject ho sakta hai.
 :::
 
@@ -1235,21 +1235,21 @@ Few-shot mein 3 examples se 30 kar diye. Better?
 @q Few-shot ke liye pool label se sorted hai aur code pehli 4 rows utha leta hai. Sabse badi problem kya hai?
 @options
 - 4 examples bahut kam hain, kam se kam 20 chahiye
-- Examples shayad sab ek hi label ke hain, toh model us label ki taraf jhukega aur baaki labels ka format nahi dekhega
-- Examples ka order koi farak nahi daalta, toh koi problem nahi
 - Pehli rows hamesha sabse purani hoti hain, isliye outdated hain
-@answer 2
+- Examples ka order koi farak nahi daalta, toh koi problem nahi
+- Examples shayad sab ek hi label ke hain, toh model us label ki taraf jhukega aur baaki labels ka format nahi dekhega
+@answer 4
 @explain Sorted pool ki pehli rows ek hi label ki ho sakti hain, jo label bias aur missing coverage dono laati hain. Balanced, diverse examples chuno aur order shuffle karo. 2–5 examples aam taur pe kaafi hain, aur order effects asli hote hain.
 :::
 
 ::: quiz
 @q Prompt registry mein `ticket-classifier@v2` pehle se hai. Kisi ne v2 ke text mein ek chhota fix karke usi version naam se register karna chaha. Achhi registry kya karegi?
 @options
-- Chupke se v2 ka content update kar degi
 - Content hash compare karke mana karegi aur v3 banane ko kahegi
+- Chupke se v2 ka content update kar degi
 - Dono contents v2 ke naam se rakh legi aur random chunegi
 - Purane v2 ko delete karke naya save karegi
-@answer 2
+@answer 1
 @explain Versions immutable hone chahiye, warna logs mein "v2" do alag prompts ka naam hoga aur debugging aur rollback dono toot-te hain. Hash ek trailing space ka farak bhi pakad leta hai.
 :::
 
@@ -1279,10 +1279,10 @@ Few-shot mein 3 examples se 30 kar diye. Better?
 @q Template engine ek customer value ko substitute karta hai jismein `{{labels}}` likha hai. Sahi behaviour kya hai?
 @options
 - Value ke andar ka `{{labels}}` bhi expand karna chahiye taaki prompt complete ho
-- Substitution ek pass mein template pe ho; value ke andar ka placeholder literal text rahe (aur value escaped ho)
-- Value ko reject karna chahiye kyunki usmein curly braces hain
 - Value ko lowercase karna chahiye
-@answer 2
+- Value ko reject karna chahiye kyunki usmein curly braces hain
+- Substitution ek pass mein template pe ho; value ke andar ka placeholder literal text rahe (aur value escaped ho)
+@answer 4
 @explain Value ko dobara scan karna attacker ko tumhare template variables bharne ya padhne deta hai. Ek pass mein template substitution aur untrusted value ka escape sahi hai. Curly braces wale normal customer text ko reject karna zaroori nahi.
 :::
 
@@ -1290,10 +1290,10 @@ Few-shot mein 3 examples se 30 kar diye. Better?
 @q Refund emails ke liye sabse achha design kaunsa hai?
 @options
 - Model se poocho "should we refund?" aur uska yes/no seedha apply karo
-- Model se structured facts extract karao (intent, order ID, item mila ya nahi, payment method) aur refund policy code mein lagao
-- Model ko poori refund policy aur saare past refunds context mein do aur faisla usi pe chhod do
 - Har email ko ALL CAPS rules ke saath model ko do taaki woh galti na kare
-@answer 2
+- Model ko poori refund policy aur saare past refunds context mein do aur faisla usi pe chhod do
+- Model se structured facts extract karao (intent, order ID, item mila ya nahi, payment method) aur refund policy code mein lagao
+@answer 4
 @explain Policy decisions consistent, auditable aur testable hone chahiye, jo code mein aasaan hai; model extraction mein achha hai. Policy badle toh code badlo. Faisla model pe chhodna har baar thoda alag result de sakta hai aur explain karna mushkil hai.
 :::
 

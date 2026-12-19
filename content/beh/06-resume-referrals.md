@@ -1156,11 +1156,11 @@ Is chapter ke saare numbers (salaries, offers, buyout, joining bonus, ESOP value
 ::: quiz
 @q Kabir apne resume mein ye bullet likhta hai: "Led the migration of order side effects to Kafka, improving system reliability." Woh 3 engineers mein se main engineer tha aur loyalty outage mein checkout bacha tha. Is bullet ki sabse badi kami kya hai?
 @options
-- "Led" galat verb hai; use "Was part of the team that" likhna chahiye
-- Kafka ka naam resume pe nahi likhna chahiye, ATS tools ke naam ignore karta hai
 - Result vague hai: na scale, na team size, na koi measurable outcome jaise "checkout unaffected during a 40-minute loyalty outage"
+- Kafka ka naam resume pe nahi likhna chahiye, ATS tools ke naam ignore karta hai
+- "Led" galat verb hai; use "Was part of the team that" likhna chahiye
 - Bullet bahut chhota hai; har bullet kam se kam 4 lines ka hona chahiye
-@answer 3
+@answer 1
 @explain "Improving system reliability" kuch prove nahi karta. Kabir sach mein main engineer tha, toh "Led a 3-engineer project" honest hai; "Was part of the team" apna kaam chhota karna hai. Kafka keyword search mein madad karta hai. Length ka koi rule nahi; kami missing scale aur outcome ki hai.
 :::
 
@@ -1202,9 +1202,9 @@ Is chapter ke saare numbers (salaries, offers, buyout, joining bonus, ESOP value
 @options
 - B har tarah se aage hai kyunki uska headline CTC ₹59.2 L hai aur A ka ₹54 L
 - A har tarah se aage hai kyunki RSU hamesha ESOP se better hai
-- Year-1 cash mein B aage hai (₹49.2 L vs ₹44 L), par liquid 4-year total mein A aage hai (₹198 L vs ₹187.8 L); B tabhi aage jab ESOPs ki realised value ₹10.2 L se zyada ho
 - Dono barabar hain kyunki dono ka equity ₹40 L hai
-@answer 3
+- Year-1 cash mein B aage hai (₹49.2 L vs ₹44 L), par liquid 4-year total mein A aage hai (₹198 L vs ₹187.8 L); B tabhi aage jab ESOPs ki realised value ₹10.2 L se zyada ho
+@answer 4
 @explain A: 46 + 48 + 52 + 52 = 198; year-1 cash 36 + 8 = 44. B cash: 49.2 + 46.2 × 3 = 187.8. Farak 10.2, jo ESOPs ko realise karna hoga. Headline CTC year-by-year shape aur risk chhupata hai; "RSU hamesha better" bhi galat hai kyunki stock gir sakta hai aur cash component alag hai.
 :::
 
@@ -1222,11 +1222,11 @@ Is chapter ke saare numbers (salaries, offers, buyout, joining bonus, ESOP value
 ::: quiz
 @q Company A ke recruiter ne bola: "Base ₹36 L is the top of the band for this level." Kabir ke competing offer ka year-1 zyada hai. Agla best move?
 @options
-- Base pe ada raho aur bolo "match karo warna nahi aaunga"
-- Turant accept kar lo kyunki band ka top hai, kuch nahi ho sakta
 - Doosre levers maango: RSU grant aur year-1 joining bonus, competing offer ke year-1 gap ko reason banake
+- Turant accept kar lo kyunki band ka top hai, kuch nahi ho sakta
+- Base pe ada raho aur bolo "match karo warna nahi aaunga"
 - Bolo ki tumhare paas teen aur offers hain, chahe ek hi ho
-@answer 3
+@answer 1
 @explain Band ke top pe base aksar sach mein nahi hilta, par joining bonus aur RSU aksar zyada flexible hote hain. Ultimatum tabhi jab follow karne ko ready ho, aur fake offers proof maangte hi pakde jaate hain. Turant accept karna negotiable cheezein table pe chhod dena hai.
 :::
 
@@ -1234,10 +1234,10 @@ Is chapter ke saare numbers (salaries, offers, buyout, joining bonus, ESOP value
 @q Kabir ka offer letter RSU ke baare mein bas "₹40 L RSU grant" bolta hai. Usne Blind pe padha ki is company ka vesting 25% per year hai. Sign karne se pehle sabse zaroori kya hai?
 @options
 - Kuch nahi; Blind pe jo likha hai wahi schedule hoga
-- Grant agreement / written confirmation lo: vesting schedule, cliff, conversion price aur date, aur unvested ka kya hota hai chhodne pe
-- Sirf total ₹40 L check karo, schedule se farak nahi padta
 - Recruiter se phone pe confirm kar lo, likhit mein zaroori nahi
-@answer 2
+- Sirf total ₹40 L check karo, schedule se farak nahi padta
+- Grant agreement / written confirmation lo: vesting schedule, cliff, conversion price aur date, aur unvested ka kya hota hai chhodne pe
+@answer 4
 @explain Vesting schedules publicly official nahi hain; Blind/Levels.fyi sirf reported patterns hain aur level ya time ke saath badal sakte hain. Schedule se year-by-year pay bahut badalta hai (5/15/40/40 vs 25×4), aur conversion price tay karta hai kitne shares milenge. Verbal confirmation recruiter badalte hi gayab ho sakta hai: likhit mein lo.
 :::
 
@@ -1257,8 +1257,8 @@ Is chapter ke saare numbers (salaries, offers, buyout, joining bonus, ESOP value
 @options
 - Counter-offer accept karo, B ko kuch mat batao, woh khud samajh jaayenge
 - Counter-offer ko B ke saath aur paisa nikalne ke liye use karo, chahe jaane ka irada ho ya na ho
-- Socho ki jaane ki wajah paisa thi ya kaam; yahan wajah kaam hai jo raise se nahi badlega, toh politely counter decline karo aur B ke saath aage badho
 - Dono offers ko joining date tak hold pe rakho, phir decide karo
-@answer 3
+- Socho ki jaane ki wajah paisa thi ya kaam; yahan wajah kaam hai jo raise se nahi badlega, toh politely counter decline karo aur B ke saath aage badho
+@answer 4
 @explain Counter-offer sirf paise ki problem solve karta hai; Kabir ki wajah kaam ka type hai, jo raise se nahi badlega. Agar woh counter le bhi le, toh B ko turant politely batana zaroori hai; ghost karna ya last din tak hold karna bridges jalata hai. Bina irade ke dono taraf se paisa kheenchna trust todta hai.
 :::

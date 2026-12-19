@@ -548,21 +548,21 @@ Order matter karta hai: pehle DB (durable + dedup), phir Redis (derived), phir o
 @q Redis sorted set mein ZREVRANK ki complexity kya hai aur kyun?
 @options
 - O(1), kyunki hash table mein rank stored hai
-- O(log n), kyunki skip list ke pointers span count rakhte hain
-- O(n), kyunki upar ke saare members ginne padte hain
 - O(log n + m), kyunki range scan hota hai
-@answer 2
+- O(n), kyunki upar ke saare members ginne padte hain
+- O(log n), kyunki skip list ke pointers span count rakhte hain
+@answer 4
 @explain Skip list ke har forward pointer pe span (kitne nodes skip hue) store hota hai. Search karte waqt spans jodne se rank mil jaata hai, O(log n). Hash table sirf member → score deta hai.
 :::
 
 ::: quiz
 @q SQL table pe `(board_id, score DESC)` index hai. "Mera rank" query slow kyun hai?
 @options
-- Index score DESC support nahi karta
 - COUNT(*) WHERE score > mine utni index entries ginta hai jitne log upar hain, yaani O(n)
+- Index score DESC support nahi karta
 - SQL mein ORDER BY LIMIT kaam nahi karta
 - Index sirf equality queries ke liye hota hai
-@answer 2
+@answer 1
 @explain B-tree index sorted hai, par usme subtree counts nahi hote. Rank nikalne ke liye upar ki saari entries ginni padti hain. 5 crore rank wale player ke liye 5 crore entries.
 :::
 
@@ -591,11 +591,11 @@ Order matter karta hai: pehle DB (durable + dedup), phir Redis (derived), phir o
 ::: quiz
 @q 1 billion players, aur product ko bas top 10,000 ke exact rank chahiye, baaki ko "Top X%". Sabse simple design?
 @options
-- Ek single ZSET mein sab 1 billion
 - Top 10,000 ka exact ZSET + baaki ke liye score histogram se approximate percentile
+- Ek single ZSET mein sab 1 billion
 - Har player ke liye alag key
 - SQL table pe COUNT(*)
-@answer 2
+@answer 1
 @explain Exact rank sirf top ke liye chahiye. Histogram (kuch hazaar counters) se cumulative count nikaal ke percentile mil jaata hai, memory aur write cost bahut kam.
 :::
 
@@ -603,10 +603,10 @@ Order matter karta hai: pehle DB (durable + dedup), phir Redis (derived), phir o
 @q Weekly leaderboard reset karne ka best tareeka?
 @options
 - Monday ko saare players ka score 0 set karne wala batch job
-- Har week ki alag key; writer event time se current week ki key pe likhe; purani key freeze, snapshot, phir EXPIRE
-- Poore ZSET pe DEL, phir naye scores
 - Har week Redis restart
-@answer 2
+- Poore ZSET pe DEL, phir naye scores
+- Har week ki alag key; writer event time se current week ki key pe likhe; purani key freeze, snapshot, phir EXPIRE
+@answer 4
 @explain Naya key = koi heavy job nahi, purana board read-only results ke liye bacha rehta hai, aur event time se late events sahi board mein jaate hain (grace period ke andar).
 :::
 

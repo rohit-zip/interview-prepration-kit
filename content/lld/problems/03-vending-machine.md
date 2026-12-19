@@ -814,10 +814,10 @@ Har `Purchase` aur refund ko ek `Transaction` record bana ke repository mein app
 @q Machine mein ₹5 × 1 aur ₹2 × 3 hain, ₹1 koi nahi. ₹6 change dena hai. Greedy (largest first, available counts tak) kya karega?
 @options
 - 5 + 1 dega
-- ₹5 lega, phir ₹1 na hone se fail ho jaayega, jabki 2 + 2 + 2 possible tha
-- 2 + 2 + 2 dega
 - 5 + 2 dega aur ₹1 extra wapas lega
-@answer 2
+- 2 + 2 + 2 dega
+- ₹5 lega, phir ₹1 na hone se fail ho jaayega, jabki 2 + 2 + 2 possible tha
+@answer 4
 @explain Greedy pehle sabse bada fit hone wala coin uthata hai aur peeche nahi dekhta. Limited counts ke saath ye solution miss kar deta hai. Bounded coin change DP (ya backtracking) sahi jawab deta hai.
 :::
 
@@ -825,10 +825,10 @@ Har `Purchase` aur refund ko ek `Transaction` record bana ke repository mein app
 @q `HAS_MONEY` state mein customer ne select kiya, balance kaafi hai par change nahi ban sakta. Sahi behaviour?
 @options
 - Item de do, change baad mein admin dega
-- Sale reject, escrow customer ka hi rahe aur state `HAS_MONEY`; customer exact paise daale ya cancel kare
 - State `IDLE` kar do aur paise machine mein rakh lo
+- Sale reject, escrow customer ka hi rahe aur state `HAS_MONEY`; customer exact paise daale ya cancel kare
 - Machine ko `OUT_OF_SERVICE` mein daal do
-@answer 2
+@answer 3
 @explain Change pakka hone se pehle item nahi girta. Failure pe rollback: escrow cash box se wapas, state same. Customer ka paisa kabhi chupchaap gayab nahi hona chahiye.
 :::
 
@@ -836,32 +836,32 @@ Har `Purchase` aur refund ko ek `Transaction` record bana ke repository mein app
 @q Har method `synchronized` hai. Asha `insert(20)`, ravi (doosre thread se) `insert(10)`, asha `select("A2")` (price 30). Kya hoga?
 @options
 - Asha ka select fail hoga kyunki uske paas 20 hi hain
-- Asha ko item mil jaayega ravi ke ₹10 se; per-method lock poori baatcheet ko protect nahi karta
-- Deadlock
 - Ravi ka insert automatically reject ho jaayega
-@answer 2
+- Deadlock
+- Asha ko item mil jaayega ravi ke ₹10 se; per-method lock poori baatcheet ko protect nahi karta
+@answer 4
 @explain Har method atomic hai par sequence nahi. Escrow shared hai, toh balance 30 ho gaya. Session-level exclusion (session ke poore time ka lock ya owner token) chahiye.
 :::
 
 ::: quiz
 @q Session lock ke liye `ReentrantLock` chuna. `synchronized` kyun nahi chalta yahan?
 @options
-- `synchronized` slow hai
 - Lock `openSession` mein lena aur `close` mein chhodna hai (alag methods); `synchronized` block-scoped hai. Saath mein `tryLock`, fairness aur `isHeldByCurrentThread` chahiye
+- `synchronized` slow hai
 - `synchronized` virtual threads pe kaam nahi karta
 - `synchronized` exceptions pe lock nahi chhodta
-@answer 2
+@answer 1
 @explain Intrinsic lock ek block/method ke andar hi acquire-release hota hai. Cross-method lock + busy check + FIFO ke liye explicit `Lock`.
 :::
 
 ::: quiz
 @q Customer ne ₹10 aur ₹5 coins daale, phir cancel. Escrow design mein kya wapas milega?
 @options
-- Machine ke paas jo bhi ₹15 ke coins hon
 - Wahi ₹10 aur ₹5 jo daale the
+- Machine ke paas jo bhi ₹15 ke coins hon
 - ₹20 ka note, ₹5 machine rakh legi
 - Kuch nahi, cancel ke baad paise machine ke
-@answer 2
+@answer 1
 @explain Escrow cash box se alag hai, toh cancel pe exact pieces wapas. Cash box ko chhuna hi nahi padta.
 :::
 

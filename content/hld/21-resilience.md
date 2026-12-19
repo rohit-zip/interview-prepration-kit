@@ -743,21 +743,21 @@ Strong closing: "Har outbound call pe p99-based timeout aur propagated deadline;
 @q Timeout value chunne ka sabse sahi base kya hai?
 @options
 - Downstream ki average latency
-- Downstream ki p99/p99.9 latency + margin, caller ke budget ke andar
-- Hamesha 30 seconds
 - Koi timeout nahi, taaki request kabhi fail na ho
-@answer 2
+- Hamesha 30 seconds
+- Downstream ki p99/p99.9 latency + margin, caller ke budget ke andar
+@answer 4
 @explain Average pe set kiya toh normal slow requests fail hongi; bahut lamba ya infinite timeout threads atka deta hai. Tail latency + margin aur caller ka budget dono dekho.
 :::
 
 ::: quiz
 @q Payment capture API ne timeout diya. Sabse sahi next step?
 @options
-- Turant same request bina kisi key ke retry karo
 - Same idempotency key ke saath retry karo ya pehle payment status check karo
+- Turant same request bina kisi key ke retry karo
 - Maan lo payment fail hua aur user ko error do
 - Circuit breaker hamesha ke liye open kar do
-@answer 2
+@answer 1
 @explain Timeout ka matlab result unknown hai; payment shayad ho chuka. Idempotency key ke saath retry ya status check se double charge nahi hoga.
 :::
 
@@ -775,11 +775,11 @@ Strong closing: "Har outbound call pe p99-based timeout aur propagated deadline;
 ::: quiz
 @q Exponential backoff mein jitter ka main purpose kya hai?
 @options
-- Total retry time kam karna
 - Retries ko time mein bikhera ke synchronized thundering herd rokna
+- Total retry time kam karna
 - Retries ki sankhya badhana
 - Non-idempotent operations ko safe banana
-@answer 2
+@answer 1
 @explain Bina jitter ke ek saath fail hue clients ek saath retry karte hain aur recovering service ko phir gira dete hain. Randomness unhe spread kar deti hai.
 :::
 
@@ -787,21 +787,21 @@ Strong closing: "Har outbound call pe p99-based timeout aur propagated deadline;
 @q Circuit breaker OPEN state mein kya karta hai?
 @options
 - Har call ko teen baar retry karta hai
-- Calls ko dependency tak jaane hi nahi deta, turant fallback ya error deta hai
 - Calls ko queue mein rakhta hai jab tak dependency theek na ho
+- Calls ko dependency tak jaane hi nahi deta, turant fallback ya error deta hai
 - Sirf 4xx errors ko block karta hai
-@answer 2
+@answer 3
 @explain Open state fail fast hai: caller ke threads bachte hain aur dependency ko recover hone ka time milta hai. Wait duration ke baad half-open mein trial calls jaati hain.
 :::
 
 ::: quiz
 @q Half-open state mein trial call fail ho gayi. Breaker kya karega?
 @options
-- Closed ho jaayega
 - Wapas Open, aur wait duration phir se shuru
+- Closed ho jaayega
 - Half-open mein hi rahega aur saari calls jaane dega
 - Dependency ko restart karega
-@answer 2
+@answer 1
 @explain Trial failure batata hai ki dependency abhi bhi bimaar hai, toh breaker wapas open hota hai aur kuch der baad dobara probe karta hai.
 :::
 
@@ -820,10 +820,10 @@ Strong closing: "Har outbound call pe p99-based timeout aur propagated deadline;
 @q Hedged requests kis tarah ke operations ke liye safe hain?
 @options
 - Payment capture
-- Idempotent reads, jaise product details fetch
-- Email bhejna
 - Order create karna
-@answer 2
+- Email bhejna
+- Idempotent reads, jaise product details fetch
+@answer 4
 @explain Hedging mein same request do baar ja sakti hai. Reads pe koi side effect nahi, par payments, emails, order creation duplicate ho jaayenge.
 :::
 

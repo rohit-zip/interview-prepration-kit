@@ -1215,11 +1215,11 @@ Mock partner na mile toh khud ko record karo, aur is page ke **flashcards** (nee
 ::: quiz
 @q Candidate ka answer: "We noticed checkout was slow, so we investigated, found an N+1 query, and we fixed it. Latency went back to normal." Amazon interviewer ke liye sabse badi problem kya hai?
 @options
-- Answer mein STAR ka Situation part missing hai
 - Candidate ka personal contribution pata hi nahi chalta, aur koi number nahi hai
+- Answer mein STAR ka Situation part missing hai
 - N+1 jaisi technical baat behavioral round mein nahi bolni chahiye
 - Story incident ki hai, aur incidents LP questions ke liye allowed nahi
-@answer 2
+@answer 1
 @explain Notes "I" actions aur evidence pe bante hain; "we" mein candidate observer bhi ho sakta hai, aur "back to normal" mein koi metric nahi. Situation thoda chhota hai, par woh secondary problem hai. Technical detail bilkul allowed hai (Dive Deep mein toh zaroori), aur incidents best LP stories mein se hain.
 :::
 
@@ -1228,9 +1228,9 @@ Mock partner na mile toh khud ko record karo, aur is page ke **flashcards** (nee
 @options
 - Escalation ka zikr karna Backbone ke against hai
 - Answer bahut chhota hai, 2–3 minute hona chahiye tha
-- Past-behaviour question ka hypothetical jawab diya; koi real situation ya evidence nahi
 - Manager ke saath disagreement ki story Amazon mein risky hai, peer wali deni chahiye thi
-@answer 3
+- Past-behaviour question ka hypothetical jawab diya; koi real situation ya evidence nahi
+@answer 4
 @explain "Tell me about a time" evidence maangta hai; "I would" theory hai, aur interviewer maan leta hai ki example hai hi nahi. Length issue real hai par root cause nahi. Respectful escalation ka zikr galat nahi, aur manager se disagreement wali story bilkul theek hai.
 :::
 

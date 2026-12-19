@@ -1065,11 +1065,11 @@ Mock mein dost ko yeh chapter ka ladder de do. Jo sawaal pe tum atke, wahi sheet
 ::: quiz
 @q Interviewer poochta hai "Why not just save the order and publish to Kafka right after the commit?" Kaunsa jawab sabse strong hai?
 @options
-- "Because Kafka is asynchronous, so it can't be used after a commit."
 - "That's a dual write. If the pod crashes after the commit, the event is lost; if we publish first and the commit fails, consumers act on an order that doesn't exist. The outbox writes the event in the same DB transaction, and a relay publishes it later."
+- "Because Kafka is asynchronous, so it can't be used after a commit."
 - "We'd wrap both in a Kafka transaction: begin it before the DB write and commit it after the DB commit, so the order row and the event become atomic together."
 - "We used an outbox because it is the industry best practice for event-driven systems."
-@answer 2
+@answer 1
 @explain Strong jawab dual-write ke dono failure directions batata hai aur outbox ka mechanism bhi. Option 3 tempting hai par galat: Kafka transactions sirf Kafka ke andar atomic hain, Postgres unka hissa nahi banta. DB commit ke baad aur Kafka commit se pehle crash hua toh order hai par event abort: wahi dual write, bas naye kapdon mein. Option 4 "best practice" bina kaaran ke hai: interviewer agla "kyun" poochega.
 :::
 
@@ -1088,10 +1088,10 @@ Mock mein dost ko yeh chapter ka ladder de do. Jo sawaal pe tum atke, wahi sheet
 @q Loyalty consumer: `processed_events` insert aur points credit ek DB transaction mein. Kaunsa order sahi hai?
 @options
 - Pehle Kafka offset commit, phir DB transaction
-- Pehle DB transaction commit, phir Kafka offset commit
-- Dono ka order matter nahi karta kyunki dedup table hai
 - Offset commit karo hi mat; har restart pe shuru se padho
-@answer 2
+- Dono ka order matter nahi karta kyunki dedup table hai
+- Pehle DB transaction commit, phir Kafka offset commit
+@answer 4
 @explain DB pehle: agar offset commit se pehle crash hua toh event dobara aayega aur processed_events ka conflict use skip karega. Offset pehle commit kiya aur DB transaction se pehle crash hua toh event kabhi dobara nahi aayega: points lost (at-most-once). Dedup table duplicates sambhalti hai, lost events nahi, isliye order matter karta hai.
 :::
 

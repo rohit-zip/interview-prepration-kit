@@ -1587,9 +1587,9 @@ real : [ 'a', 'b', 'c' ]
 @options
 - `[2, NaN, 6]`
 - `[2, 6]`
-- `[2, <1 empty item>, 6]`
 - `[2, 0, 6]`
-@answer 3
+- `[2, <1 empty item>, 6]`
+@answer 4
 @explain `map` holes ke liye callback call nahi karta, aur result same length ka hota hai, toh hole result mein bhi hole rehta hai. `[2, 6]` `filter` jaisa behaviour hota; `NaN` tab aata jab hole ko `undefined` ki tarah visit kiya jaata (spread/`Array.from` ke baad).
 :::
 
@@ -1651,22 +1651,22 @@ real : [ 'a', 'b', 'c' ]
 ::: quiz
 @q `Promise.all([slow(100), failsAt(10), slow(50)])` ke baare mein kya sahi hai?
 @options
-- 100 ms pe reject hota hai, sabke khatam hone ke baad
-- ~10 ms pe reject hota hai, aur baaki dono promises cancel ho jaate hain
 - ~10 ms pe reject hota hai; baaki promises chalte rehte hain aur unke side effects hote hain
+- ~10 ms pe reject hota hai, aur baaki dono promises cancel ho jaate hain
+- 100 ms pe reject hota hai, sabke khatam hone ke baad
 - Resolve hota hai, failed wale ki jagah `undefined`
-@answer 3
+@answer 1
 @explain `Promise.all` fail-fast hai, par promises mein cancellation nahi hoti: jo kaam shuru ho chuka woh chalta rahega. "Sab ka result chahiye, fail ho ya pass" ke liye `allSettled`.
 :::
 
 ::: quiz
 @q `Promise.race([])` aur `Promise.any([])` kya karte hain?
 @options
-- Dono turant `undefined` se resolve
 - `race` hamesha pending rehta hai; `any` turant `AggregateError` se reject
+- Dono turant `undefined` se resolve
 - `race` turant reject; `any` hamesha pending
 - Dono `TypeError` phenkte hain
-@answer 2
+@answer 1
 @explain `race` pehle settle hone wale ka intezaar karta hai, aur koi hai hi nahi. `any` ko kam se kam ek fulfilment chahiye; khaali input mein woh kabhi nahi aayega, toh turant `AggregateError`.
 :::
 

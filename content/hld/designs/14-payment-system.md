@@ -544,10 +544,10 @@ Common follow-ups:
 @q Payment create karte waqt PSP ka response timeout ho gaya. Sahi next step?
 @options
 - Payment FAILED mark karo aur customer ko dobara pay karne do
-- Payment ko UNKNOWN rakho aur same idempotency key se retry ya PSP status API se pata karo
-- Naya PSP payment naye key ke saath bana do
 - Kuch mat karo, customer khud support ko bolega
-@answer 2
+- Naya PSP payment naye key ke saath bana do
+- Payment ko UNKNOWN rakho aur same idempotency key se retry ya PSP status API se pata karo
+@answer 4
 @explain Timeout ka matlab "pata nahi". Fail maana toh double charge ka risk. Same key se retry PSP ko duplicate banane se rokta hai, aur status API se asli result milta hai.
 :::
 
@@ -609,10 +609,10 @@ Common follow-ups:
 ::: quiz
 @q Card details ke liye PCI scope minimum kaise hota hai?
 @options
-- Card numbers encrypt karke apne DB mein rakho
 - PSP ka hosted page / embedded SDK use karo aur sirf tokens store karo
+- Card numbers encrypt karke apne DB mein rakho
 - Card numbers sirf logs mein rakho
 - CVV bhi store karo taaki repeat payment fast ho
-@answer 2
+@answer 1
 @explain Raw card data hamare servers se guzra hi nahi toh audit scope bahut chhota. Encrypt karke store karna bhi full PCI scope mein aata hai, aur CVV store karna allowed hi nahi.
 :::

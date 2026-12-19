@@ -651,11 +651,11 @@ Trade-off bhi khud bolo, bina pooche: "LSM ki keemat compaction hai: background 
 ::: quiz
 @q Append-only log + in-memory hash index (Bitcask-style) engine kya **nahi** kar sakta?
 @options
-- Fast writes
-- Ek disk seek mein point read
 - Efficient range query, jaise "user:100 se user:200 tak"
+- Ek disk seek mein point read
+- Fast writes
 - Crash ke baad recovery
-@answer 3
+@answer 1
 @explain Hash index mein keys ka koi order nahi, toh range query ke liye poora index scan karna padta hai. Isi ke liye sorted structures (B-tree, LSM) chahiye. Saari keys RAM mein fit honi chahiye, ye uski doosri limit hai.
 :::
 
@@ -674,10 +674,10 @@ Trade-off bhi khud bolo, bina pooche: "LSM ki keemat compaction hai: background 
 @q MySQL InnoDB table mein primary key UUIDv4 se UUIDv7 kiya. Inserts fast kyun ho gaye?
 @options
 - UUIDv7 chhota hai (8 bytes)
-- UUIDv7 time-ordered hai, toh naye rows right-most leaf pe jaate hain aur random page splits band
-- InnoDB UUIDv7 ko hash index mein rakhta hai
 - UUIDv7 ke saath secondary indexes nahi bante
-@answer 2
+- InnoDB UUIDv7 ko hash index mein rakhta hai
+- UUIDv7 time-ordered hai, toh naye rows right-most leaf pe jaate hain aur random page splits band
+@answer 4
 @explain UUIDv7 bhi 16 bytes hai, par shuru ke bits timestamp hain. Naye IDs badhte order mein aate hain, toh clustered B+tree mein inserts end pe append hote hain: kam page splits, full pages, hot pages buffer pool mein.
 :::
 
@@ -695,11 +695,11 @@ Trade-off bhi khud bolo, bina pooche: "LSM ki keemat compaction hai: background 
 ::: quiz
 @q LSM ke read path mein Bloom filter ne kisi SSTable ke liye "key nahi hai" bola. Iska matlab?
 @options
-- Key shayad hai, file padh ke confirm karo
 - Key pakka us file mein nahi hai, file skip kar sakte ho
+- Key shayad hai, file padh ke confirm karo
 - Key delete ho chuki hai
 - Key memtable mein hai
-@answer 2
+@answer 1
 @explain Bloom filter false negative nahi deta: "nahi" ka matlab pakka nahi. Sirf "ho sakti hai" galat ho sakta hai (false positive), tab ek block read bekaar jaata hai.
 :::
 
@@ -718,10 +718,10 @@ Trade-off bhi khud bolo, bina pooche: "LSM ki keemat compaction hai: background 
 @q Ek team Cassandra table ko job queue ki tarah use kar rahi hai (insert, process, delete). Kuch hafton mein reads bahut slow ho gaye. Sabse likely wajah?
 @options
 - Memtable bahut chhota hai
-- Deletes tombstones bana rahe hain, aur reads ko hazaron tombstones scan karne pad rahe hain
-- Bloom filters disable ho gaye
 - WAL full ho gaya
-@answer 2
+- Bloom filters disable ho gaye
+- Deletes tombstones bana rahe hain, aur reads ko hazaron tombstones scan karne pad rahe hain
+@answer 4
 @explain LSM mein delete ek tombstone write hai jo `gc_grace_seconds` aur compaction tak rehta hai. Queue pattern mein tombstones ka dher lagta hai aur har read unhe chhaanta hai. Ye famous anti-pattern hai; queue ke liye Kafka/SQS jaisa system lo.
 :::
 
@@ -729,9 +729,9 @@ Trade-off bhi khud bolo, bina pooche: "LSM ki keemat compaction hai: background 
 @q "Pichle 90 din ka city-wise revenue" jaisi analytics query crore rows pe chalani hai, table mein 50 columns hain. Kaunsa storage sabse sahi hai?
 @options
 - Row-oriented B-tree OLTP database
-- Columnar store / data warehouse (jaise ClickHouse, BigQuery)
-- Bitcask-style key-value store
 - Redis
-@answer 2
+- Bitcask-style key-value store
+- Columnar store / data warehouse (jaise ClickHouse, BigQuery)
+@answer 4
 @explain Query bahut rows ke sirf kuch columns pe aggregate karti hai. Column store sirf wo columns padhta hai aur achhe compression ke saath; row store ko har row ke saare 50 columns padhne padte.
 :::

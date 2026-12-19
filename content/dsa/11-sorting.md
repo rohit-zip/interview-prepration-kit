@@ -1254,20 +1254,20 @@ class Solution {
 @options
 - Quicksort (Lomuto partition)
 - Heap sort
-- Merge sort
 - Selection sort
-@answer 3
+- Merge sort
+@answer 4
 @explain Merge sort tie pe left half se uthata hai (`<=`), toh equal keys ka order bacha rehta hai. Quicksort aur heap sort swaps se elements ko door tak kooda dete hain. Selection sort bhi: `[2a, 2b, 1]` → `[1, 2b, 2a]`.
 :::
 
 ::: quiz
 @q Java mein `Arrays.sort(int[])` aur `Arrays.sort(Integer[])` ke baare mein kaunsa statement sahi hai?
 @options
-- Dono TimSort use karte hain
 - `int[]` pe dual-pivot quicksort (unstable), `Integer[]` pe TimSort (stable)
+- Dono TimSort use karte hain
 - `int[]` pe TimSort, `Integer[]` pe dual-pivot quicksort
 - Dono merge sort use karte hain, isliye dono stable hain
-@answer 2
+@answer 1
 @explain Primitives ke liye stability ka koi matlab nahi (do 5 mein farak nahi kar sakte), toh tez aur kam memory wala dual-pivot quicksort. Objects ke liye stable TimSort, kyunki equal key wale objects baaki fields mein alag ho sakte hain.
 :::
 
@@ -1295,9 +1295,9 @@ list.sort(Comparator.comparing(Emp::dept)
 @options
 - dept A-Z, same dept mein name Z-A
 - dept Z-A, same dept mein name A-Z
-- dept Z-A, same dept mein name Z-A
 - Compile error
-@answer 3
+- dept Z-A, same dept mein name Z-A
+@answer 4
 @explain `.reversed()` poori chain ke result ko ulta karta hai, sirf aakhri key ko nahi. Sirf name ulta chahiye toh `.thenComparing(Emp::name, Comparator.reverseOrder())`.
 :::
 
@@ -1315,11 +1315,11 @@ list.sort(Comparator.comparing(Emp::dept)
 ::: quiz
 @q 10^7 exam scores sort karne hain, har score 0 se 100 ke beech integer hai. Sabse achha choice kaunsa hai?
 @options
-- Merge sort
-- Quicksort with random pivot
 - Counting sort
+- Quicksort with random pivot
+- Merge sort
 - Heap sort
-@answer 3
+@answer 1
 @explain Range k = 101 bahut chhoti hai, toh counting sort O(n + k), practically O(n). Comparison sorts n log n ki limit se neeche nahi ja sakte.
 :::
 
@@ -1337,11 +1337,11 @@ list.sort(Comparator.comparing(Emp::dept)
 ::: quiz
 @q Merge sort se inversions ginte waqt (left half = `a[lo..mid]`), jab right half ka `a[j]` left half ke `a[i]` se pehle output mein jaata hai, kitne inversions add karte ho?
 @options
-- 1
-- `j − mid`
 - `mid − i + 1`
+- `j − mid`
+- 1
 - `hi − j + 1`
-@answer 3
+@answer 1
 @explain Left half sorted hai aur `a[i] > a[j]`, toh `a[i..mid]` ke saare elements `a[j]` se bade hain, aur sab original array mein `a[j]` se pehle the. Woh `mid − i + 1` elements hain.
 :::
 

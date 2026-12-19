@@ -1605,10 +1605,10 @@ Click 1 turant. Click 2 (150) aur 3 (900) burst mein the, aur har click ne timer
 @q Trailing debounce (wait 300 ms) ko calls t = 0, 100, 200 pe milti hain, phir kuch nahi. Function kab aur kis call ke args ke saath chalega?
 @options
 - t=300, pehli call ke args
-- t=500, last call (t=200) ke args
-- Teen baar: 300, 400, 500
 - t=0 pe turant, pehli call ke args
-@answer 2
+- Teen baar: 300, 400, 500
+- t=500, last call (t=200) ke args
+@answer 4
 @explain Har call pichhla timer cancel karke naya 300 ms ka timer lagati hai. Last call t=200 pe thi, toh 200 + 300 = 500 pe ek baar, latest args ke saath.
 :::
 
@@ -1626,11 +1626,11 @@ Click 1 turant. Click 2 (150) aur 3 (900) burst mein the, aur har click ne timer
 ::: quiz
 @q Timestamp-based throttle (wait 100) ko scroll events t = 0, 50, 100, 150 pe milte hain, phir user ruk jaata hai. Kaunse events process honge?
 @options
-- Sirf t=0
 - t=0 aur t=100; t=150 wali last position drop
+- Sirf t=0
 - t=0, 100 aur 150
 - Saare chaaron
-@answer 2
+@answer 1
 @explain t=0 chala (last = 0), 50 drop, 100 chala (100 − 0 ≥ 100), 150 drop (150 − 100 < 100). Koi trailing call nahi hai, toh final position UI tak nahi pahunchti. Leading + trailing throttle ye fix karta hai.
 :::
 
@@ -1649,10 +1649,10 @@ Click 1 turant. Click 2 (150) aur 3 (900) burst mein the, aur har click ne timer
 @q `document > div > button` pe sab elements pe capture aur bubble listeners hain. Button click pe order kya hai?
 @options
 - button, div, document (sirf bubble)
-- document(capture), div(capture), button, div(bubble), document(bubble)
 - div(capture), document(capture), button, document(bubble), div(bubble)
+- document(capture), div(capture), button, div(bubble), document(bubble)
 - button(capture), div(capture), document(capture), phir bubble
-@answer 2
+@answer 3
 @explain Capture phase top-down `document` se target ke parent tak, phir target pe listeners, phir bubble phase bottom-up wapas `document` tak.
 :::
 

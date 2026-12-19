@@ -777,10 +777,10 @@ Nayi `EmiScheduleStrategy`: purchase date se agli cycle date nikaalo. `CreditAcc
 @q ₹100.00 (10000 paise) ko 3 equal parts mein todna hai, total exact rakhte hue. Sahi split?
 @options
 - 33.33, 33.33, 33.33
-- 33.34, 33.33, 33.33
-- 33.33, 33.33, 33.35
 - 33.3333 teen baar (double)
-@answer 2
+- 33.33, 33.33, 33.35
+- 33.34, 33.33, 33.33
+@answer 4
 @explain 10000 / 3 = 3333, remainder 1. Ek extra paisa pehle part mein: 3334 + 3333 + 3333 = 10000. Pehla option ek paisa kha jaata hai, teesra galat jagah 2 paise daalta hai, aur double exact hi nahi.
 :::
 
@@ -788,21 +788,21 @@ Nayi `EmiScheduleStrategy`: purchase date se agli cycle date nikaalo. `CreditAcc
 @q User ke installments: A (due Jan 25, unpaid 500 + fee 50), B (due Jan 31, 333.34). Wo ₹600 pay karta hai. Allocation?
 @options
 - B pe 333.34, A pe 266.66
-- A pe fee 50 + principal 500, B pe 50
-- A pe principal 500, B pe 100, fee baad mein
 - Dono pe barabar 300
-@answer 2
+- A pe principal 500, B pe 100, fee baad mein
+- A pe fee 50 + principal 500, B pe 50
+@answer 4
 @explain Oldest due first (A), aur installment ke andar fee pehle: A ko 50 + 500 = 550, bacha 50 B ke principal pe. Isse overdue jaldi saaf hota hai aur fees nahi badhti.
 :::
 
 ::: quiz
 @q Limit 1000, 10 threads ek saath 300 ki purchase karte hain, `purchase` `synchronized` per account hai. Kya result guaranteed hai?
 @options
-- 10 approved
 - Exactly 3 approved, used 900
+- 10 approved
 - 3 ya 4 approved, timing pe depend
 - 0 approved, deadlock
-@answer 2
+@answer 1
 @explain Lock ki wajah se check + add serial hote hain. Teen ke baad available 100 bachta hai, toh baaki 7 reject. Order kuch bhi ho, ginti same: deterministic aggregate.
 :::
 
@@ -842,10 +842,10 @@ Nayi `EmiScheduleStrategy`: purchase date se agli cycle date nikaalo. `CreditAcc
 ::: quiz
 @q Multi-instance deployment mein parallel checkouts ke liye best fix?
 @options
-- `synchronized` method, sab servers pe
 - `UPDATE accounts SET used = used + ? WHERE id = ? AND used + ? <= credit_limit`, affected rows check, idempotency key ke saath
+- `synchronized` method, sab servers pe
 - Har server apni limit copy rakhe
 - Client side pe button disable
-@answer 2
+@answer 1
 @explain Conditional update DB mein atomic check-and-act hai, saare instances pe kaam karta hai. Idempotency key retries pe double purchase rokti hai. JVM lock ek process tak hai; client side check bypass ho sakta hai.
 :::

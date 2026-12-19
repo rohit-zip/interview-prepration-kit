@@ -1097,10 +1097,10 @@ Model SQL query generate karta hai aur app use seedha DB pe chalata hai. Kya dik
 @q Ek request ka input 95,000 tokens hai aur `max_tokens` 10,000 hai. Model ka context window 100,000 tokens hai. Kya hoga?
 @options
 - Request chal jaayegi, kyunki input window se chhota hai
-- Request reject hogi ya output jaldi kategi, kyunki input + output window share karte hain
-- Model input ke pehle 5,000 tokens apne aap chhod dega aur poora output dega
 - `max_tokens` window mein count nahi hota, sirf billing mein
-@answer 2
+- Model input ke pehle 5,000 tokens apne aap chhod dega aur poora output dega
+- Request reject hogi ya output jaldi kategi, kyunki input + output window share karte hain
+@answer 4
 @explain Output tokens bhi context window mein aate hain: 95,000 + 10,000 > 100,000. Input akela fit hona kaafi nahi. Model khud input nahi chhodta (ye app ka kaam hai), aur max_tokens billing ke alawa window ka hissa bhi hai.
 :::
 
@@ -1140,22 +1140,22 @@ Model SQL query generate karta hai aur app use seedha DB pe chalata hai. Kya dik
 ::: quiz
 @q Attention mein scores ko `sqrt(d)` se kyun divide karte hain?
 @options
-- Taaki weights ka sum 1 ho jaaye
 - Taaki bade `d` pe dot products itne bade na hon ki softmax ek hi token pe saturate ho jaaye
+- Taaki weights ka sum 1 ho jaaye
 - Taaki future tokens mask ho jaayein
 - Taaki values ka size chhota ho jaaye
-@answer 2
+@answer 1
 @explain Dimension badhne pe dot products ka spread badhta hai; bina scaling ke softmax lagbhag one-hot ho jaata aur training ke gradients kharab hote. Sum 1 softmax karta hai, masking causal mask karta hai, aur values pe scaling nahi lagti.
 :::
 
 ::: quiz
 @q Ek LLM endpoint pe TTFT 3 s hai, phir tokens tezi se aate hain. Sabse likely wajah kya hai?
 @options
-- Decode phase slow hai
 - Bada input prompt (lamba prefill) ya server pe queueing
+- Decode phase slow hai
 - Output tokens bahut zyada hain
 - Client ka JSON parser slow hai
-@answer 2
+@answer 1
 @explain TTFT = queue/network + prefill, aur prefill input length ke saath badhta hai. Decode speed aur output length total time badhate hain, TTFT nahi, aur yahan tokens aane ke baad tez hain. Client parsing itna bada delay nahi deta.
 :::
 
@@ -1174,10 +1174,10 @@ Model SQL query generate karta hai aur app use seedha DB pe chalata hai. Kya dik
 @q Chat app mein har turn pe billed input tokens badhte kyun jaate hain, jabki user ka har message chhota hai?
 @options
 - Model har turn pe khud apni memory badhata hai
-- API stateless hai, toh app har turn pe poori history dobara bhejti hai
-- Provider purane messages ka extra storage charge karta hai
 - Tokenizer lambi conversation mein words ko zyada pieces mein todta hai
-@answer 2
+- Provider purane messages ka extra storage charge karta hai
+- API stateless hai, toh app har turn pe poori history dobara bhejti hai
+@answer 4
 @explain Model ko pichhli request yaad nahi; app system prompt + saari history + naya message har baar bhejti hai, toh input har turn badhta hai. Koi hidden memory ya storage charge nahi hai, aur tokenizer ka behaviour conversation length se nahi badalta. Isi cost ko prompt caching aur history trimming kam karte hain.
 :::
 

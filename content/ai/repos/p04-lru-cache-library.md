@@ -401,10 +401,10 @@ Agla step jo bol sakte ho: poora cache ek lock pe hai, aur `LoadingCache` ka ek 
 @q Starter mein capacity 2: `put a`, `put b`, `get a`, `put c`. Kaun evict hota hai aur kyun?
 @options
 - `b`, kyunki `a` abhi padha gaya
-- `a`, kyunki `get` ne naya `Entry` banaya par map mein store nahi kiya, toh `a` ka tick 1 hi raha
 - `c`, kyunki naya entry sabse chhota tick leta hai
+- `a`, kyunki `get` ne naya `Entry` banaya par map mein store nahi kiya, toh `a` ka tick 1 hi raha
 - Koi nahi, capacity check `>` hai
-@answer 2
+@answer 3
 @explain `touched()` record ka naya copy lautata hai; result discard hua. Scan ko `a` ka tick 1 dikhta hai jo `b` ke 2 se chhota hai, toh `a` evict. Sahi LRU mein `b` jaana chahiye tha.
 :::
 
@@ -423,10 +423,10 @@ Agla step jo bol sakte ho: poora cache ek lock pe hai, aur `LoadingCache` ka ek 
 @q Entry 10:00 pe 10 minute TTL ke saath store hui. 10:10:00 pe `get` hua. Spec ke hisaab se kya hona chahiye?
 @options
 - Hit, kyunki 10:10:00 deadline ke baad nahi hai
-- Miss: entry hatao, `misses++`, listener ko `EXPIRED`
-- Miss, aur `evictions++`
 - Hit, aur entry ka deadline 10 minute aage badh jaaye
-@answer 2
+- Miss, aur `evictions++`
+- Miss: entry hatao, `misses++`, listener ko `EXPIRED`
+@answer 4
 @explain `now >= t + ttl` true hai. Expiry eviction nahi hai (evictions sirf `SIZE` ke liye), aur TTL read pe extend nahi hota.
 :::
 
@@ -445,20 +445,20 @@ Agla step jo bol sakte ho: poora cache ek lock pe hai, aur `LoadingCache` ka ek 
 @q Hand-rolled list mein `invalidate` sirf `index.remove(key)` karta hai. `lru_order_survives_mixed_operations` mein kya dikhega?
 @options
 - Kuch nahi, map hi source of truth hai
-- Listener log mein ek already-invalidated key `SIZE` cause ke saath dobara aati hai, aur asli LRU entry bach jaati hai
-- `NullPointerException` hamesha
 - Sirf `size()` galat
-@answer 2
+- `NullPointerException` hamesha
+- Listener log mein ek already-invalidated key `SIZE` cause ke saath dobara aati hai, aur asli LRU entry bach jaati hai
+@answer 4
 @explain Ghost node list ke tail ki taraf pada rehta hai; eviction `tail.prev` uthati hai, wahi ghost. Ek `remove(node)` helper jo map aur list dono se nikaale, ye rokta hai.
 :::
 
 ::: quiz
 @q Saare tests pass hone ke baad bhi is library mein sabse bada production risk kaunsa bachta hai?
 @options
-- `HashMap` ka iteration order
 - `LoadingCache` ka ek lock: ek slow loader saare keys ke loads rok deta hai; aur listener lock ke andar chalta hai
+- `HashMap` ka iteration order
 - Sentinels memory waste karte hain
 - `CacheStats` record immutable hai
-@answer 2
+@answer 1
 @explain Correctness ke liye single lock theek hai, par throughput ke liye nahi. Agla step: `ConcurrentHashMap` plus per-key in-flight futures, aur listener ko lock ke bahar chalana.
 :::

@@ -645,21 +645,21 @@ Browse traffic booking se 100× zyada hai, aur thoda stale chalega:
 @q Multi-seat hold mein deadlock se bachne ke liye kya karna chahiye?
 @options
 - Isolation level SERIALIZABLE karo
-- Seats hamesha ek fixed order (jaise seat id) mein lock/update karo
-- Har seat alag transaction mein
 - Locks hata do
-@answer 2
+- Har seat alag transaction mein
+- Seats hamesha ek fixed order (jaise seat id) mein lock/update karo
+@answer 4
 @explain Do transactions agar seats ulte order mein lock karein toh ek doosre ka wait karke deadlock. Same order mein locking se cycle ban hi nahi sakti.
 :::
 
 ::: quiz
 @q Redis TTL holds ka sabse bada correctness risk kya hai?
 @options
-- Redis bahut slow hai
 - Primary failover pe async replication se recent holds lose ho sakte hain, aur holds/bookings do jagah rehte hain
+- Redis bahut slow hai
 - TTL kaam nahi karta
 - Redis mein multi-key operations nahi hote
-@answer 2
+@answer 1
 @explain Lost holds ka matlab do users ko same seat "held" dikh sakti hai. Isliye final confirm hamesha DB pe conditional check ke saath, aur ek source of truth prefer karo.
 :::
 
@@ -678,20 +678,20 @@ Browse traffic booking se 100× zyada hai, aur thoda stale chalega:
 @q 10 lakh users ek concert ki 50,000 seats ke liye ek saath aaye. Sabse effective protection?
 @options
 - Booking service ko 100× autoscale
-- Virtual waiting room se controlled admission with signed access tokens
-- Seat map hata do
 - Sirf pehle 50,000 requests accept, baaki 500 error
-@answer 2
+- Seat map hata do
+- Virtual waiting room se controlled admission with signed access tokens
+@answer 4
 @explain Contention inventory rows pe hai jo autoscale se nahi badhti. Waiting room load ko bound karta hai, fairness deta hai aur bots ko limit karta hai.
 :::
 
 ::: quiz
 @q booked_seats table pe PRIMARY KEY (show_id, seat_id) kyun rakhte hain jab app logic already conditional updates karta hai?
 @options
-- Query fast karne ke liye sirf
 - Last line of defence: app bug ho tab bhi DB ek seat pe do bookings insert nahi hone dega
+- Query fast karne ke liye sirf
 - Payment ke liye zaroori hai
 - Sharding ke liye
-@answer 2
+@answer 1
 @explain Defence in depth. Constraint violation pe insert fail hoga aur alert jaayega, double booking customer tak nahi pahunchegi.
 :::

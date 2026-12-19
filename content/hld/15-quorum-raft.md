@@ -708,10 +708,10 @@ Senior signal: consensus ko **chhota rakhne** ki baat karo. "Har request ko Raft
 @q N = 3, W = 1, R = 1. Kaunsa statement sahi hai?
 @options
 - Har read latest write dikhayega
-- W + R > N nahi hai, toh stale reads possible hain, par availability sabse zyada
-- Ek node down hone pe saari writes fail hongi
 - Yeh setting linearizable hai
-@answer 2
+- Ek node down hone pe saari writes fail hongi
+- W + R > N nahi hai, toh stale reads possible hain, par availability sabse zyada
+@answer 4
 @explain 1 + 1 = 2, N = 3 se bada nahi, toh read set aur write set overlap nahi bhi kar sakte. Badle mein do nodes down hon tab bhi reads aur writes chalte hain.
 :::
 
@@ -751,22 +751,22 @@ Senior signal: consensus ko **chhota rakhne** ki baat karo. "Har request ko Raft
 ::: quiz
 @q Raft mein ek term mein do leaders kyun nahi ban sakte?
 @options
-- Kyunki leader ka IP fixed hota hai
 - Kyunki har node ek term mein ek hi vote deta hai aur leader ko majority chahiye; do majorities hamesha overlap karti hain
+- Kyunki leader ka IP fixed hota hai
 - Kyunki clocks synchronized hain
 - Kyunki ZooKeeper leader assign karta hai
-@answer 2
+@answer 1
 @explain 5 nodes mein majority 3; do candidates ko 3 + 3 = 6 votes chahiye honge, jo ek vote per node per term ke saath impossible hai.
 :::
 
 ::: quiz
 @q S5 ka last log entry term 1 ka hai, baaki nodes ka term 2. S5 election ladta hai. Kya hoga?
 @options
-- S5 jeet jaayega kyunki usne sabse pehle timeout kiya
 - S5 ko votes nahi milenge, kyunki election restriction kehta hai ki voter sirf utne ya zyada up-to-date log wale candidate ko vote de
+- S5 jeet jaayega kyunki usne sabse pehle timeout kiya
 - S5 jeet ke baaki logs ko apne log se overwrite karega
 - Cluster permanently band ho jaayega
-@answer 2
+@answer 1
 @explain Voters last entry ka term compare karte hain; term 2 wale nodes term 1 wale candidate ko vote nahi denge. Isi se committed entries future leaders ke log mein bachi rehti hain.
 :::
 
@@ -785,10 +785,10 @@ Senior signal: consensus ko **chhota rakhne** ki baat karo. "Har request ko Raft
 @q Client ne lock liya, 20 second ke GC pause mein lease expire hui, doosre client ne lock le ke storage pe likha. Pehla client jaag ke likhne aaya. Kya chiz corruption rokegi?
 @options
 - Lock ka TTL lamba karna
-- Fencing token: storage chhote token wali write reject kare
-- Redis ka `SET NX`
 - Client pe NTP sync
-@answer 2
+- Redis ka `SET NX`
+- Fencing token: storage chhote token wali write reject kare
+@answer 4
 @explain Lock service sahi kaam kar rahi thi; problem yeh hai ki purana client nahi jaanta ki uska lease gaya. Badhte token ki storage-side check hi purani write ko rok sakti hai. TTL lamba karne se pause ka risk khatam nahi hota.
 :::
 
@@ -796,10 +796,10 @@ Senior signal: consensus ko **chhota rakhne** ki baat karo. "Har request ko Raft
 @q Kafka 4.0 aur KRaft ke baare mein kaunsa statement sahi hai?
 @options
 - Kafka ab partition data bhi Raft se replicate karta hai, ISR khatam
-- KRaft mein cluster metadata controller quorum Raft-variant se manage hota hai, aur 4.0 se ZooKeeper mode hata diya gaya; partition data ISR se replicate hota hai
-- Kafka ab Paxos use karta hai
 - KRaft ka matlab hai Kafka ab ZooKeeper ke andar chalta hai
-@answer 2
+- Kafka ab Paxos use karta hai
+- KRaft mein cluster metadata controller quorum Raft-variant se manage hota hai, aur 4.0 se ZooKeeper mode hata diya gaya; partition data ISR se replicate hota hai
+@answer 4
 @explain KRaft metadata ke liye hai (topics, partitions, leaders). Partition data ki replication abhi bhi leader + in-sync replicas model se hoti hai.
 :::
 

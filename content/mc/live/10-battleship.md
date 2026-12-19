@@ -1803,10 +1803,10 @@ Determinism yahan bhi rule hai. Randomness chahiye (jaise hunt order shuffle kar
 @q 10×10 board, hamara convention (letter = row, number = column, 1 se). "C7" kis (row, col) pe hai?
 @options
 - (6, 2)
-- (2, 6)
-- (3, 7)
 - (2, 7)
-@answer 2
+- (3, 7)
+- (2, 6)
+@answer 4
 @explain C = row 2 (A = 0), 7 = column index 6 (1-based number se 1 ghatao). (6, 2) row/col swap ka bug hai, (2, 7) off-by-one ka.
 :::
 
